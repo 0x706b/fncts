@@ -65,7 +65,7 @@ export const makeExpressApp: IO<Scope | ExpressAppConfig, never, ExpressApp> = D
     ),
   );
 
-  function runtime<Handlers extends Array<RequestHandlerRouteIO>>(handlers: Handlers) {
+  const runtime = function <Handlers extends Array<RequestHandlerRouteIO>>(handlers: Handlers) {
     return IO.runtime<
       _R<
         {
@@ -81,7 +81,7 @@ export const makeExpressApp: IO<Scope | ExpressAppConfig, never, ExpressApp> = D
           );
         }),
       );
-  }
+  };
 
   return {
     app,

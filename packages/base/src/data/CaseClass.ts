@@ -101,8 +101,9 @@ export function Tagged<Tag extends string | symbol, Key extends string | symbol>
   key?: Key,
 ): CaseConstructorTagged<Tag, string> {
   if (key) {
+    const tagKey: string | symbol = key;
     class X extends CaseClass<{}> {
-      readonly [key] = tag;
+      readonly [tagKey] = tag;
     }
     // @ts-expect-error
     return X;

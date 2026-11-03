@@ -58,10 +58,7 @@ export function serve(): <R, E>(
 ) => Layer<Server | Exclude<R, ServerRequest | Scope>, never, never>;
 export function serve<R, E, App extends HttpApp.Default<any, any>>(
   middleware: Middleware.Applied<R, E, App>,
-): (
-  httpApp: HttpApp.Default<R, E>,
-  middleware: Middleware.Applied<R, E, App>,
-) => Layer<Server | Exclude<R, ServerRequest | Scope>, never, never>;
+): (httpApp: HttpApp.Default<R, E>) => Layer<Server | Exclude<R, ServerRequest | Scope>, never, never>;
 export function serve<R, E, App extends HttpApp.Default<any, any>>(
   middleware?: Middleware.Applied<R, E, App>,
 ): (httpApp: HttpApp.Default<R, E>) => Layer<Server | Exclude<R, ServerRequest | Scope>, never, never> {
@@ -77,10 +74,7 @@ export function serveIO(): <R, E>(
 ) => IO<Server | Exclude<R, ServerRequest | Scope>, never, never>;
 export function serveIO<R, E, App extends HttpApp.Default<any, any>>(
   middleware: Middleware.Applied<R, E, App>,
-): (
-  httpApp: HttpApp.Default<R, E>,
-  middleware: Middleware.Applied<R, E, App>,
-) => IO<Server | Exclude<R, ServerRequest | Scope>, never, never>;
+): (httpApp: HttpApp.Default<R, E>) => IO<Server | Exclude<R, ServerRequest | Scope>, never, never>;
 export function serveIO<R, E, App extends HttpApp.Default<any, any>>(
   middleware?: Middleware.Applied<R, E, App>,
 ): (httpApp: HttpApp.Default<R, E>) => IO<Server | Exclude<R, ServerRequest | Scope>, never, never> {

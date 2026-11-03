@@ -1,6 +1,6 @@
 import { globalValue } from "@fncts/base/data/Global";
 
-import { ASTTag } from "./AST.js";
+import { ASTTag, concrete } from "./AST.js";
 import { getKeysForIndexSignature, memoize } from "./utils.js";
 
 /**
@@ -31,7 +31,7 @@ function goMemo(ast: AST): Eq<any> {
 }
 
 function go(ast: AST): Eq<any> {
-  AST.concrete(ast);
+  ast.concrete()
   switch (ast._tag) {
     case ASTTag.Declaration:
       return ast.annotations

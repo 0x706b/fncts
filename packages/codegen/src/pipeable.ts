@@ -3,7 +3,7 @@ import type { Preset } from "./codegen.js";
 import generate from "@babel/generator";
 import { parse } from "@babel/parser";
 import * as fs from "fs";
-import * as ts from "typescript";
+import * as ts from "typescript-api";
 
 /**
  * A simple static analysis that tries to infer

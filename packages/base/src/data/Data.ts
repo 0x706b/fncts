@@ -101,8 +101,9 @@ export const TaggedClass = <Tag extends string | symbol, Key extends string | sy
   key?: Key,
 ): TaggedDataClassConstructor<Tag, Key> => {
   if (key) {
+    const tagKey: string | symbol = key;
     class Base extends Structural<any> {
-      readonly [key] = tag;
+      readonly [tagKey] = tag;
     }
     return Base as any;
   }

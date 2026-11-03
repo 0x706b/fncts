@@ -42,7 +42,6 @@
   "dependencies": {
     "@fncts/base": "workspace:*",
     "@fncts/io": "workspace:*",
-    "@fncts/transformers": "workspace:*",
     "@fncts/typelevel": "workspace:*"
   },
   "devDependencies": {

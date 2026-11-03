@@ -105,7 +105,7 @@ export function failNow<E>(e: E, __tsplusTrace?: string): Layer<never, E, never>
 }
 
 /**
- * @tsplus getter fncts.io.Layer flatten
+ * @tsplus fluent fncts.io.Layer flatten
  */
 export function flatten<RIn, E, RIn1, E1, ROut>(
   self: Layer<RIn, E, Layer<RIn1, E1, ROut>>,

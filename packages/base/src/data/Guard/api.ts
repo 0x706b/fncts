@@ -278,31 +278,25 @@ export function readonlyArray<A>(/** @tsplus implicit local */ base: Guard<A>): 
 /**
  * @tsplus derive fncts.Guard<_> 15
  */
-export function deriveRecord<A extends Record<string, any>>(
-  ...[key, value, requiredKeys]: Check<Check.IsRecord<A>> extends Check.True
+export function deriveRecord<A extends Record<PropertyKey, any>>(
+  ...[_, value]: Check<Check.IsRecord<A>> extends Check.True
     ? [
         key: Guard<keyof A>,
         value: Guard<A[keyof A]>,
-        requiredKeys: {
-          [k in keyof A]: 0;
-        },
       ]
     : never
 ): Guard<A> {
-  const requiredKeysSet = new Set(Object.keys(requiredKeys));
   return Guard((record): record is A => {
-    const missing = new Set(requiredKeysSet);
     if (!Derive<Guard<{}>>().is(record)) {
       return false;
     }
     for (const k of Object.keys(record)) {
       // @ts-expect-error
-      if (requiredKeysSet.has(k) && !value.is(record[k])) {
+      if(!value.is(record[k])) {
         return false;
       }
-      missing.delete(k);
     }
-    return missing.size === 0;
+    return true
   });
 }
 
@@ -330,7 +324,7 @@ export function deriveDictionary<A extends Record<string, any>>(
  * @tsplus static fncts.GuardOps record
  * @tsplus static fncts.GuardOps record
  */
-export function record<A>(codomain: Guard<A>): Guard<Record<string, A>> {
+export function record<A>(codomain: Guard<A>): Guard<Record<PropertyKey, A>> {
   return Derive();
 }
 

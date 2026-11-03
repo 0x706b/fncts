@@ -62,7 +62,7 @@ export function makeBy<A>(n: number, f: (i: number) => A): ReadonlyNonEmptyArray
 }
 
 /**
- * @tsplus static fncts.ReadonlyNonEmptyArray replicate
+ * @tsplus static fncts.ReadonlyNonEmptyArrayOps replicate
  */
 export function replicate<A>(n: number, a: A): ReadonlyNonEmptyArray<A> {
   return ReadonlyNonEmptyArray.makeBy(n, () => a);

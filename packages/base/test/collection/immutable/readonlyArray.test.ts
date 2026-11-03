@@ -713,10 +713,10 @@ suite("ReadonlyArray", () => {
   suite("unzip", () => {
     test(
       "unzips pairs",
-      [
+      ([
         [1, "a"],
         [2, "b"],
-      ].unzip.assert(
+      ] as ReadonlyArray<readonly [number, string]>).unzip.assert(
         deepEqualTo([
           [1, 2],
           ["a", "b"],

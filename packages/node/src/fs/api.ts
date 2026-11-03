@@ -92,13 +92,12 @@ export function createReadStream(
 
         Δ(IO.fail(Nothing()).when(() => bytes === 0));
         Δ(state.set([pos + n, end]));
+        let buffer = chunk;
         if (bytes !== chunk.length) {
-          const dst = Buffer.allocUnsafeSlow(bytes);
-          chunk.copy(dst, 0, 0, bytes);
-          return Conc.fromBuffer(dst);
-        } else {
-          return Conc.fromBuffer(chunk);
+          buffer = Buffer.allocUnsafeSlow(bytes);
+          chunk.copy(buffer, 0, 0, bytes);
         }
+        return Conc.fromBuffer(buffer);
       }),
     ),
   );
@@ -126,35 +125,25 @@ export function createWriteSink<InErr>(
         );
 
         const maybeError = _(errorRef.get);
-        if (!st && maybeError.isJust()) {
-          const reader = Channel.readWith(
-            (_: Conc<Byte>) => Channel.fail(maybeError.value) > Channel.end(undefined),
-            (err: InErr) => Channel.failCause(Cause.sequential(Cause.fail(maybeError.value), Cause.fail(err))),
-            (_: unknown) => Channel.fail(maybeError.value),
-          );
-          return reader;
-        } else {
-          const reader: Channel<
-            never,
-            InErr,
-            Conc<Byte>,
-            unknown,
-            InErr | ErrnoException,
-            Conc<never>,
-            void
-          > = Channel.readWith(
-            (inp: Conc<Byte>) =>
-              Channel.unwrap(
-                st![1].get
-                  .flatMap((pos) => write(st![0], inp, pos))
-                  .flatMap(() => st![1].update((n) => (n !== undefined ? n + inp.length : undefined)))
-                  .map(() => reader),
-              ),
-            (err) => Channel.fail(err),
-            (_: unknown) => Channel.end(undefined),
-          );
-          return reader;
-        }
+        const reader: Channel<never, InErr, Conc<Byte>, unknown, InErr | ErrnoException, Conc<never>, void> =
+          !st && maybeError.isJust()
+            ? Channel.readWith(
+                (_: Conc<Byte>) => Channel.fail(maybeError.value) > Channel.end(undefined),
+                (err: InErr) => Channel.failCause(Cause.sequential(Cause.fail(maybeError.value), Cause.fail(err))),
+                (_: unknown) => Channel.fail(maybeError.value),
+              )
+            : Channel.readWith(
+                (inp: Conc<Byte>) =>
+                  Channel.unwrap(
+                    st![1].get
+                      .flatMap((pos) => write(st![0], inp, pos))
+                      .flatMap(() => st![1].update((n) => (n !== undefined ? n + inp.length : undefined)))
+                      .map(() => reader),
+                  ),
+                (err) => Channel.fail(err),
+                (_: unknown) => Channel.end(undefined),
+              );
+        return reader;
       }),
     ),
   );

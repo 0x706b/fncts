@@ -41,13 +41,11 @@
   },
   "dependencies": {
     "@fncts/base": "workspace:*",
-    "@fncts/transformers": "workspace:*",
     "@fncts/typelevel": "workspace:*"
   },
   "devDependencies": {
     "@fncts/config": "workspace:*",
     "@fncts/eslint-config": "workspace:*",
-    "@fncts/scripts": "workspace:*",
-    "@fncts/transformers": "workspace:*"
+    "@fncts/scripts": "workspace:*"
   }
 }

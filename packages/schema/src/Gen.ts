@@ -1,7 +1,7 @@
 import type { Hook } from "@fncts/schema/ASTAnnotation";
 import type { Sized } from "@fncts/test/control/Sized";
 
-import { ASTTag } from "@fncts/schema/AST";
+import { ASTTag, concrete } from "@fncts/schema/AST";
 import { ASTAnnotation } from "@fncts/schema/ASTAnnotation";
 import { InvalidInterpretationError } from "@fncts/schema/InvalidInterpretationError";
 import { memoize } from "@fncts/schema/utils";
@@ -40,7 +40,7 @@ function record<K extends PropertyKey, V>(
 }
 
 const go = memoize(function go(ast: AST): Gen<Sized, any> {
-  AST.concrete(ast);
+  ast.concrete();
   switch (ast._tag) {
     case ASTTag.Declaration:
       return getHook(ast).match(

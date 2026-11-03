@@ -77,7 +77,7 @@ export class Right<A> extends Either<never, A> {
   }
 
   get [Symbol.hash](): number {
-    return Hashable.combine(rightHash, Hashable.unknown(this.left));
+    return Hashable.combine(rightHash, Hashable.unknown(this.right));
   }
 
   [Symbol.equals](that: unknown, context: EqualsContext): boolean {

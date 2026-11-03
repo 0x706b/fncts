@@ -6,9 +6,9 @@ export default defineConfig({
     sourcemap: true,
   },
   test: {
-    projects: ["packages/*"],
+    projects: ["packages/*/vitest.config.ts"],
     fsModuleCache: true,
-    maxWorkers: Math.max(1, Math.min(8, os.availableParallelism() - 1)),
+    maxWorkers: Math.max(1, Math.min(2, os.availableParallelism() - 1)),
     pool: "threads",
   },
 });

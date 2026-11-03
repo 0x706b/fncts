@@ -19,9 +19,6 @@
     },
     {
       "path": "../test/tsconfig.build.json"
-    },
-    {
-      "path": "../transformers/tsconfig.build.json"
     }
   ]
 }

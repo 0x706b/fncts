@@ -2,7 +2,7 @@ import { globalValue } from "@fncts/base/data/Global";
 import { isRecord } from "@fncts/base/util/predicates";
 import { getKeysForIndexSignature, memoize } from "@fncts/schema/utils";
 
-import { ASTTag, getSearchTree } from "./AST.js";
+import { ASTTag, concrete, getSearchTree } from "./AST.js";
 import { parserFor } from "./Parser.js";
 
 /**
@@ -33,7 +33,7 @@ function goMemo(ast: AST): Guard<any> {
 }
 
 function go(ast: AST): Guard<any> {
-  AST.concrete(ast);
+  ast.concrete()
   switch (ast._tag) {
     case ASTTag.Declaration: {
       const parser = parserFor(ast, true);

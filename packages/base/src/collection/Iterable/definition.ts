@@ -1,10 +1,9 @@
 declare global {
   /**
    * @tsplus type fncts.Iterable
+   * @tsplus companion fncts.IterableOps
    */
   export interface Iterable<T> {}
-
-  export const Iterable: IterableOps;
 }
 
 /**

@@ -44,7 +44,6 @@
   },
   "devDependencies": {
     "@fncts/config": "workspace:*",
-    "@fncts/eslint-config": "workspace:*",
-    "@fncts/transformers": "workspace:*"
+    "@fncts/eslint-config": "workspace:*"
   }
 }

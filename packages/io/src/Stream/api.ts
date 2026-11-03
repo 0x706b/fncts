@@ -886,9 +886,10 @@ export function debounce(duration: Lazy<Duration>, __tsplusTrace?: string) {
       IO.transplant((grafter) =>
         Do((Δ) => {
           const handoff = Δ(Handoff<HandoffSignal<E, A>>());
-          function enqueue(last: Conc<A>, __tsplusTrace?: string) {
-            return grafter.graft(Clock.sleep(duration).as(last).fork).map((f) => consumer(DebounceState.Previous(f)));
-          }
+          const enqueue = (
+            last: Conc<A>,
+            __tsplusTrace?: string,
+          ) => grafter.graft(Clock.sleep(duration).as(last).fork).map((f) => consumer(DebounceState.Previous(f)));
           const producer: Channel<R, E, Conc<A>, unknown, E, never, unknown> = Channel.readWithCause(
             (inp: Conc<A>) =>
               inp.last.match(
@@ -898,7 +899,7 @@ export function debounce(duration: Lazy<Duration>, __tsplusTrace?: string) {
             (cause: Cause<E>) => Channel.fromIO(handoff.offer(HandoffSignal.Halt(cause))),
             () => Channel.fromIO(handoff.offer(HandoffSignal.End(new UpstreamEnd()))),
           );
-          function consumer(
+          const consumer = function (
             state: DebounceState<E, A>,
             __tsplusTrace?: string,
           ): Channel<R, unknown, unknown, unknown, E, Conc<A>, unknown> {
@@ -942,7 +943,7 @@ export function debounce(duration: Lazy<Duration>, __tsplusTrace?: string) {
                   ),
               }),
             );
-          }
+          };
           return Stream.scoped(stream.channel.pipeTo(producer).runScoped.fork).zipRight(
             new Stream(consumer(DebounceState.NotStarted)),
           );

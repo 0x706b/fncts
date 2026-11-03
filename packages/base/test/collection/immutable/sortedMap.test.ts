@@ -305,12 +305,18 @@ suite("SortedMap", () => {
   });
 
   suite("iterator", () => {
+    function nextEntry<K, V>(iterator: Iterator<readonly [K, V]>): readonly [K, V] {
+      const entry = iterator.next();
+      if (entry.done) throw new Error("Expected another map entry");
+      return entry.value;
+    }
+
     test("next yields entries", () => {
       const map  = fromNumbers([1, "a"], [2, "b"]);
       const iter = map[Symbol.iterator]();
       return (
-        iter.next().value!.assert(deepEqualTo([1, "a"] as const)) &&
-        iter.next().value!.assert(deepEqualTo([2, "b"] as const)) &&
+        nextEntry(iter).assert(deepEqualTo([1, "a"] as const)) &&
+        nextEntry(iter).assert(deepEqualTo([2, "b"] as const)) &&
         (iter.next().done === true).assert(isTrue)
       );
     });
@@ -321,8 +327,8 @@ suite("SortedMap", () => {
       iter.next();
       const cloned = iter.clone();
       return (
-        iter.next().value!.assert(deepEqualTo([2, "b"] as const)) &&
-        cloned.next().value!.assert(deepEqualTo([2, "b"] as const))
+        nextEntry(iter).assert(deepEqualTo([2, "b"] as const)) &&
+        nextEntry(cloned).assert(deepEqualTo([2, "b"] as const))
       );
     });
 
@@ -331,7 +337,7 @@ suite("SortedMap", () => {
       const iter = forward(map)[Symbol.iterator]();
       iter.next();
       const reversed = iter.reverse();
-      return reversed.next().value!.assert(deepEqualTo([2, "b"] as const));
+      return nextEntry(reversed).assert(deepEqualTo([2, "b"] as const));
     });
 
     test("hasNext / hasPrev", () => {

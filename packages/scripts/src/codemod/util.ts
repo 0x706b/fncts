@@ -4,7 +4,7 @@ import * as BabelCore from "@babel/core";
 import { transformFromAstAsync } from "@babel/core";
 import fs from "node:fs/promises";
 import { parse, print } from "recast";
-import ts from "typescript";
+import ts from "typescript-api";
 
 export type Babel = typeof BabelCore;
 

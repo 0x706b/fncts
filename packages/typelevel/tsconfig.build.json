@@ -5,7 +5,7 @@
     "declarationDir": "./build/dts",
     "outDir": "./build/esm",
     "rootDir": "./src",
-    "tsPlusConfig": "../../tsplus.config.json",
+    "tsPlusConfig": "../config/tsplus.config.json",
     "tsBuildInfoFile": "build/tsbuildinfo/esm.tsbuildinfo"
   },
   "include": [

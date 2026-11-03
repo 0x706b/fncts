@@ -1,6 +1,7 @@
 {
-  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "js/ts.tsdk.path": "./node_modules/typescript",
   "js/ts.preferences.importModuleSpecifier": "non-relative",
+  "js/ts.experimental.useTsgo": true,
   "editor.formatOnSave": false,
   "[typescript]": {
     "editor.formatOnSave": false,

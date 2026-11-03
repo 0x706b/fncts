@@ -8,13 +8,7 @@
     "declarationDir": "./build/dts",
     "sourceMap": true,
     "tsPlusConfig": "../config/tsplus.config.json",
-    "tsBuildInfoFile": "build/tsbuildinfo/esm.tsbuildinfo",
-    "transformers": [
-      {
-        "name": "@fncts/transformers/id",
-        "position": "after"
-      }
-    ]
+    "tsBuildInfoFile": "build/tsbuildinfo/esm.tsbuildinfo"
   },
   "include": ["./src/**/*"],
   "references": [
@@ -23,9 +17,6 @@
     },
     {
       "path": "../io/tsconfig.build.json"
-    },
-    {
-      "path": "../transformers/tsconfig.build.json"
     }
   ]
 }

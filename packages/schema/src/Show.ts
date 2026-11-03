@@ -11,7 +11,7 @@ import type {
 } from "@fncts/schema/AST";
 
 import { globalValue } from "@fncts/base/data/Global";
-import { ASTTag } from "@fncts/schema/AST";
+import { ASTTag, concrete } from "@fncts/schema/AST";
 import { formatUnknown } from "@fncts/schema/utils";
 
 const showMemoMap        = globalValue(Symbol.for("fncts.schema.Guard.showMemoMap"), () => new WeakMap<AST, string>());
@@ -46,7 +46,7 @@ export function showAST(verbose: boolean = false) {
 }
 
 function go(ast: AST, verbose: boolean): string {
-  AST.concrete(ast);
+  ast.concrete()
   switch (ast._tag) {
     case ASTTag.Declaration: {
       return ast.getFormattedExpected(verbose).getOrElse("<declaration schema>");

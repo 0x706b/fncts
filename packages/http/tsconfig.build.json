@@ -16,9 +16,6 @@
       "path": "../typelevel/tsconfig.build.json"
     },
     {
-      "path": "../transformers/tsconfig.build.json"
-    },
-    {
       "path": "../base/tsconfig.build.json"
     },
     {
