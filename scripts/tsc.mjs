@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import ts from "typescript-api";
+import ts from "typescript";
 
 const args = process.argv.slice(2);
 const fromPackage = args[0] === "--init-cwd";
@@ -14,7 +14,7 @@ const cwd = fromPackage
   : process.cwd();
 const compiler = process.env.FNCTS_TSC
   ? path.resolve(cwd, process.env.FNCTS_TSC)
-  : fileURLToPath(import.meta.resolve("typescript/package.json"));
+  : fileURLToPath(import.meta.resolve("@typescript/native/package.json"));
 const compilerArgs = process.env.FNCTS_TSC
   ? []
   : [path.join(path.dirname(compiler), "bin", "tsc")];

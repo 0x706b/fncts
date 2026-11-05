@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { decode, encode } from "@jridgewell/sourcemap-codec";
-import ts from "typescript-api";
+import ts from "typescript";
 
 const workspace = fileURLToPath(new URL("../", import.meta.url));
 const tagFactory = path.join(

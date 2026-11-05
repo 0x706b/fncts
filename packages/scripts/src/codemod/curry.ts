@@ -1,4 +1,4 @@
-import ts from "typescript-api";
+import ts from "typescript";
 
 export const curry =
   (program: ts.Program): ts.TransformerFactory<ts.SourceFile> =>

@@ -5,7 +5,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
-import ts from "typescript-api";
+import ts from "typescript";
 import { decode, encode } from "@jridgewell/sourcemap-codec";
 
 import {

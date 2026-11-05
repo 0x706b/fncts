@@ -16,21 +16,13 @@ The package dependency and platform override currently target the sibling checko
 and Linux x64. Set `FNCTS_TSC` to an absolute native compiler path to override the
 installed package. Both the root
 build and package `org:tsc` commands use `scripts/tsc.mjs`; package commands retain
-the invoking package's working directory. The `typescript` dependency is the local native compiler. Tooling that needs
-the JavaScript compiler API, including the build-time Tag-ID codemod, imports
-`typescript-api`, an npm alias for TypeScript 6. It does not compile the
-workspace or its tests.
-
-Tools that import `typescript` directly can use the JavaScript API via the
-process-scoped `scripts/typescript-api-register.mjs` Node resolution hook. The
-workspace ESLint commands load it automatically; it redirects both CommonJS and
-ES module imports, including TypeScript subpaths, without changing compiler
-resolution in other processes. Run `pnpm build-lint-deps` before linting to
-build the workspace packages used by the ESLint configuration. For another
-Node-based tool that needs the API, start it with
-`node --import ./scripts/typescript-api-register.mjs <tool-entrypoint> ...`.
-This provides the stock TypeScript 6 API, not ts-plus semantic checking or a
-native language service. Do not preload the hook for native compiler builds.
+the invoking package's working directory. The `@typescript/native` dependency
+points to the local native compiler. Tooling that needs the JavaScript compiler
+API, including the build-time Tag-ID codemod, imports `typescript` (TypeScript 6).
+It does not compile the workspace or its tests. Run `pnpm build-lint-deps`
+before linting to build the workspace packages used by the ESLint configuration.
+The JavaScript API does not provide ts-plus semantic checking or a native
+language service.
 
 ## Testing emitted JavaScript
 
