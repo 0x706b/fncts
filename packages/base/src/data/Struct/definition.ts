@@ -1,7 +1,3 @@
-interface StructN extends HKT {
-  type: Struct<this["A"]>;
-}
-
 /**
  * @@ type fncts.Struct
  */
@@ -15,8 +11,8 @@ export interface Struct<A> extends Newtype<
 /**
  * @@ type fncts.StructOps
  */
-export interface StructOps extends NewtypeIso<StructN> {}
+export interface StructOps extends NewtypeIso1<Struct> {}
 
-export const Struct: StructOps = Newtype<StructN>();
+export const Struct: StructOps = Newtype.iso1<Struct>();
 
 export {};

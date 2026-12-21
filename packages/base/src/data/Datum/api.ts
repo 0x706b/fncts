@@ -1,4 +1,3 @@
-import type { DatumF } from "@fncts/base/data/Datum/definition";
 import type { Eq } from "@fncts/base/data/Eq";
 import type * as P from "@fncts/base/typeclass";
 
@@ -363,19 +362,19 @@ export function toReplete<A>(self: Datum<A>): Datum<A> {
 }
 
 /**
- * @@ getter fncts.Datum traverse
+ * @@ fluent fncts.Datum traverse
  */
-export function traverse_<A>(self: Datum<A>) {
-  return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
-    <K, Q, W, X, I, S, R, E1, B>(
-      f: (a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E1, B>,
-    ): HKT.Kind<G, GC, K, Q, W, X, I, S, R, E1, Datum<B>> =>
-      self.match({
-        Initial: () => G.pure(Initial()),
-        Pending: () => G.pure(Pending()),
-        Refresh: (a) => f(a).pipe(G.map((b) => Refresh(b))),
-        Replete: (a) => f(a).pipe(G.map((b) => Replete(b))),
-      });
+export function traverse_<A, G extends Kind<Out<_>>, B>(
+  self: Datum<A>,
+  f: (a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<Datum<B>> {
+  return self.match({
+    Initial: () => G.pure(Initial()),
+    Pending: () => G.pure(Pending()),
+    Refresh: (a) => G.map(f(a), (b) => Refresh(b)),
+    Replete: (a) => G.map(f(a), (b) => Replete(b)),
+  });
 }
 
 /**
@@ -385,7 +384,7 @@ export function value<A>(self: Datum<A>): A | undefined {
   return self.isNonEmpty() ? self.value : undefined;
 }
 
-export const traverse: P.Traversable<DatumF>["traverse"] = (G) => (f) => (self) => self.traverse(G)(f);
+export const traverse: P.Traversable<Datum>["traverse"] = traverse_;
 
 /**
  * @@ pipeable fncts.Datum zip

@@ -1,16 +1,49 @@
-import type { EitherF } from "@fncts/base/data/Either/definition.js";
-
-import { map } from "@fncts/base/data/Either/api";
-import { concrete, Either, EitherTag, Right } from "@fncts/base/data/Either/definition";
+import { left, right } from "@fncts/base/data/Either/constructors";
+import { Either } from "@fncts/base/data/Either/definition";
 
 import * as P from "../../typeclass.js";
 
 /**
+ * @@ static fncts.EitherOps Functor
+ */
+export const Functor: P.Functor<Either<Forall, _>> = {
+  map: (fa, f) => fa.map(f),
+};
+
+/**
+ * @@ static fncts.EitherOps Apply
+ */
+export const Apply: P.Apply<Either<Forall, _>> = {
+  ...Functor,
+  zip: (fa, fb) => fa.zip(fb),
+  zipWith: (fa, fb, f) => fa.zipWith(fb, f),
+};
+
+/**
+ * @@ static fncts.EitherOps Applicative
+ */
+export const Applicative: P.Applicative<Either<Forall, _>> = {
+  ...Apply,
+  pure: right,
+};
+
+/**
+ * @@ static fncts.EitherOps Monad
+ */
+export const Monad: P.Monad<Either<Forall, _>> = {
+  ...Applicative,
+  flatMap: (fa, f) => fa.flatMap(f),
+};
+
+/**
+ * @@ static fncts.EitherOps MonadExcept
  * @@ implicit
  */
-export const Functor = HKT.instance<P.Functor<EitherF>>({
-  map,
-});
+export const MonadExcept: P.MonadExcept<Either> = {
+  ...Monad,
+  fail: left,
+  catchAll: (fa, f) => fa.catchAll(f),
+};
 
 /**
  * @@ static fncts.EitherOps getEq
@@ -46,54 +79,16 @@ export function deriveEq<A extends Either<any, any>>(
 /**
  * @@ static fncts.EitherOps getFilterable
  */
-export function getFilerable<E>(/** @@ auto */ ME: P.Monoid<E>): P.Filterable<EitherF, HKT.Fix<"E", E>> {
-  return HKT.instance<P.Filterable<EitherF, HKT.Fix<"E", E>>>({
+export function getFilterable<E>(/** @@ auto */ ME: P.Monoid<E>): P.Filterable<Either<E, _>> {
+  return {
     ...Functor,
-    partitionMap: (f) => (fa) => {
-      concrete(fa);
-      if (fa._tag === EitherTag.Left) {
-        return [fa, fa];
-      }
-      const fb = f(fa.right);
-      concrete(fb);
-      switch (fb._tag) {
-        case EitherTag.Left:
-          return [Right(fb.left), Either.left(ME.nat)];
-        case EitherTag.Right:
-          return [Either.left(ME.nat), fb];
-      }
-    },
-    filter:
-      <A>(p: Predicate<A>) =>
-      (fa: Either<E, A>) => {
-        concrete(fa);
-        switch (fa._tag) {
-          case EitherTag.Left:
-            return fa;
-          case EitherTag.Right:
-            return p(fa.right) ? fa : Either.left(ME.nat);
-        }
-      },
-    filterMap: (f) => (fa) => {
-      concrete(fa);
-      if (fa._tag === EitherTag.Left) {
-        return fa;
-      }
-      return f(fa.right).match(
-        () => Either.left(ME.nat),
-        (b) => Either.right(b),
-      );
-    },
-    partition:
-      <A>(p: Predicate<A>) =>
-      (fa: Either<E, A>): readonly [Either<E, A>, Either<E, A>] => {
-        concrete(fa);
-        if (fa._tag === EitherTag.Left) {
-          return [fa, fa];
-        }
-        return p(fa.right) ? [Either.left(ME.nat), fa] : [fa, Either.left(ME.nat)];
-      },
-  });
+    partitionMap: (fa, f) => fa.partitionMap(f, ME),
+    filter: (<A>(fa: Either<E, A>, p: Predicate<A>) => fa.filter(p, ME)) as P.Filterable<Either<E, _>>["filter"],
+    filterMap: (fa, f) => fa.filterMap(f, ME),
+    partition: (<A>(fa: Either<E, A>, p: Predicate<A>) => fa.partition(p, ME)) as P.Filterable<
+      Either<E, _>
+    >["partition"],
+  };
 }
 
 /**

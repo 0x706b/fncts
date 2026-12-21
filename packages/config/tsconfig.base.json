@@ -15,6 +15,7 @@
     "moduleResolution": "bundler",
     "stableTypeOrdering": true,
     "useDefineForClassFields": true,
+    "experimentalHigherKindedTypes": true,
     "paths": {
       "@fncts/typelevel/*": ["../typelevel/src/*"],
       "@fncts/typelevel": ["../typelevel/src/index"],

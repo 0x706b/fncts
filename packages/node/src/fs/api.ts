@@ -2,16 +2,13 @@ import * as fs from "fs";
 
 type ErrnoException = NodeJS.ErrnoException;
 
-interface FileDescriptorN extends HKT {
-  type: FileDescriptor;
-}
 export interface FileDescriptor extends Newtype<
   {
     readonly FileDescriptor: unique symbol;
   },
   number
 > {}
-export const FileDescriptor = Newtype<FileDescriptorN>();
+export const FileDescriptor = Newtype<FileDescriptor>();
 
 function unitErrorCallback(cb: (_: IO<never, ErrnoException, void>) => void): (err: ErrnoException | null) => void {
   return (err) => (err ? cb(IO.fail(err)) : cb(IO.unit));
@@ -125,24 +122,24 @@ export function createWriteSink<InErr>(
         );
 
         const maybeError = _(errorRef.get);
-        const reader: Channel<never, InErr, Conc<Byte>, unknown, InErr | ErrnoException, Conc<never>, void> =
-          !st && maybeError.isJust()
-            ? Channel.readWith(
-                (_: Conc<Byte>) => Channel.fail(maybeError.value) > Channel.end(undefined),
-                (err: InErr) => Channel.failCause(Cause.sequential(Cause.fail(maybeError.value), Cause.fail(err))),
-                (_: unknown) => Channel.fail(maybeError.value),
-              )
-            : Channel.readWith(
-                (inp: Conc<Byte>) =>
-                  Channel.unwrap(
-                    st![1].get
-                      .flatMap((pos) => write(st![0], inp, pos))
-                      .flatMap(() => st![1].update((n) => (n !== undefined ? n + inp.length : undefined)))
-                      .map(() => reader),
-                  ),
-                (err) => Channel.fail(err),
-                (_: unknown) => Channel.end(undefined),
-              );
+        const reader: Channel<never, InErr, Conc<Byte>, unknown, InErr | ErrnoException, Conc<never>, void> = !st &&
+        maybeError.isJust()
+          ? Channel.readWith(
+              (_: Conc<Byte>) => Channel.fail(maybeError.value) > Channel.end(undefined),
+              (err: InErr) => Channel.failCause(Cause.sequential(Cause.fail(maybeError.value), Cause.fail(err))),
+              (_: unknown) => Channel.fail(maybeError.value),
+            )
+          : Channel.readWith(
+              (inp: Conc<Byte>) =>
+                Channel.unwrap(
+                  st![1].get
+                    .flatMap((pos) => write(st![0], inp, pos))
+                    .flatMap(() => st![1].update((n) => (n !== undefined ? n + inp.length : undefined)))
+                    .map(() => reader),
+                ),
+              (err) => Channel.fail(err),
+              (_: unknown) => Channel.end(undefined),
+            );
         return reader;
       }),
     ),

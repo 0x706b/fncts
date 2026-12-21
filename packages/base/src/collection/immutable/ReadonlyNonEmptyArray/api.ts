@@ -1,5 +1,3 @@
-import type { ReadonlyNonEmptyArrayF } from "@fncts/base/collection/immutable/ReadonlyNonEmptyArray/definition";
-
 import { allocWithHead } from "@fncts/base/collection/immutable/ReadonlyNonEmptyArray/constructors";
 import { identity } from "@fncts/base/data/function";
 import * as P from "@fncts/base/typeclass";
@@ -409,45 +407,33 @@ export function sort<A>(/** @@ auto */ O: P.Ord<A>) {
 }
 
 /**
- * @@ getter fncts.ReadonlyNonEmptyArray traverseWithIndex
+ * @@ fluent fncts.ReadonlyNonEmptyArray traverseWithIndex
  */
-export function _traverseWithIndex<A>(
+export function _traverseWithIndex<A, G extends Kind<Out<_>>, B>(
   self: ReadonlyNonEmptyArray<A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K, Q, W, X, I, S, R, E, B>(
-  f: (i: number, a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, B>,
-) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, ReadonlyNonEmptyArray<B>>;
-export function _traverseWithIndex<A>(
-  self: ReadonlyNonEmptyArray<A>,
-): <G>(
-  G: P.Applicative<HKT.F<G>>,
-) => <B>(f: (i: number, a: A) => HKT.FK1<G, B>) => HKT.FK1<G, ReadonlyNonEmptyArray<B>> {
-  return (G) => (f) =>
-    self.tail.foldLeftWithIndex(f(0, self.head).pipe(G.map((b) => [b].unsafeAsNonEmptyArray)), (i, fbs, a) =>
-      fbs.pipe(G.zipWith(f(i + 1, a), (bs, b) => bs.append(b))),
-    );
+  f: (i: number, a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<ReadonlyNonEmptyArray<B>> {
+  return self.tail.foldLeftWithIndex(
+    G.map(f(0, self.head), (b) => [b].unsafeAsNonEmptyArray),
+    (i, fbs, a) => G.zipWith(fbs, f(i + 1, a), (bs, b) => bs.append(b)),
+  );
 }
 
 /**
- * @@ getter fncts.ReadonlyNonEmptyArray traverse
+ * @@ fluent fncts.ReadonlyNonEmptyArray traverse
  */
-export function _traverse<A>(
+export function _traverse<A, G extends Kind<Out<_>>, B>(
   self: ReadonlyNonEmptyArray<A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K, Q, W, X, I, S, R, E, B>(
-  f: (a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, B>,
-) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, ReadonlyNonEmptyArray<B>> {
-  return (G) => (f) => self.traverseWithIndex(G)((_, a) => f(a));
+  f: (a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<ReadonlyNonEmptyArray<B>> {
+  return self.traverseWithIndex((_, a) => f(a), G);
 }
 
-export const traverseWithIndex: P.TraversableWithIndex<ReadonlyNonEmptyArrayF>["traverseWithIndex"] =
-  (G) => (f) => (self) =>
-    self.traverseWithIndex(G)(f);
+export const traverseWithIndex: P.TraversableWithIndex<ReadonlyNonEmptyArray, number>["traverseWithIndex"] = _traverseWithIndex;
 
-export const traverse: P.Traversable<ReadonlyNonEmptyArrayF>["traverse"] = (G) => (f) => (self) =>
-  self.traverseWithIndex(G)((_, a) => f(a));
+export const traverse: P.Traversable<ReadonlyNonEmptyArray>["traverse"] = _traverse;
 
 /**
  * @@ pipeable fncts.ReadonlyNonEmptyArray uniq

@@ -1,5 +1,4 @@
 import type { Node, UpdateFn } from "./internal.js";
-import type { HashMapF } from "@fncts/base/collection/immutable/HashMap/definition";
 
 import { HashMapIterator } from "@fncts/base/collection/immutable/HashMap/definition";
 import {
@@ -67,19 +66,16 @@ export function empty<K, V>(): HashMap<K, V> {
  *
  * @@ pipeable fncts.HashMapOps fromFoldable
  */
-export function fromFoldable<F extends HKT, C, K, A>(config: P.HashEq<K>, S: P.Semigroup<A>, F: P.Foldable<F, C>) {
-  return <K_, Q, W, X, I, S, R, E>(self: HKT.Kind<F, C, K_, Q, W, X, I, S, R, E, readonly [K, A]>): HashMap<K, A> => {
-    return pipe(
-      self,
-      F.foldLeft(makeWith(config), (b, [k, a]) => {
-        const oa: Maybe<A> = b.get(k);
-        if (oa.isJust()) {
-          return b.set(k, S.combine(a)(oa.value));
-        } else {
-          return b.set(k, a);
-        }
-      }),
-    );
+export function fromFoldable<F extends Kind<Out<_>>, K, A>(config: P.HashEq<K>, S: P.Semigroup<A>, F: P.Foldable<F>) {
+  return (self: F<readonly [K, A]>): HashMap<K, A> => {
+    return F.foldLeft(self, makeWith(config), (b, [k, a]) => {
+      const oa: Maybe<A> = b.get(k);
+      if (oa.isJust()) {
+        return b.set(k, S.combine(a)(oa.value));
+      } else {
+        return b.set(k, a);
+      }
+    });
   };
 }
 
@@ -657,45 +653,40 @@ export function find<V>(p: Predicate<V>) {
 }
 
 /**
- * @@ getter fncts.HashMap traverseWithIndex
+ * @@ fluent fncts.HashMap traverseWithIndex
  */
-export function _traverseWithIndex<K, A>(
+export function _traverseWithIndex<K, A, G extends Kind<Out<_>>, B>(
   self: HashMap<K, A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K1, Q, W, X, I, S, R, E, B>(
-  f: (i: K, a: A) => HKT.Kind<G, GC, K1, Q, W, X, I, S, R, E, B>,
-) => HKT.Kind<G, GC, K1, Q, W, X, I, S, R, E, HashMap<K, B>>;
-export function _traverseWithIndex<K, A>(
-  self: HashMap<K, A>,
-): <G>(G: P.Applicative<HKT.F<G>>) => <B>(f: (i: K, a: A) => HKT.FK1<G, B>) => HKT.FK1<G, HashMap<K, B>> {
-  return (G) => (f) =>
-    self.foldLeftWithIndex(G.pure(HashMap.makeWith(self.config)), (k, b, a) =>
-      pipe(
-        b,
-        G.zipWith(f(k, a), (map, b) => map.set(k, b)),
-      ),
-    );
+  f: (i: K, a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<HashMap<K, B>> {
+  return self.foldLeftWithIndex(G.pure(HashMap.makeWith(self.config)), (k, b, a) =>
+    G.zipWith(b, f(k, a), (map, b) => map.set(k, b)),
+  );
 }
 
 /**
- * @@ getter fncts.HashMap traverse
+ * @@ fluent fncts.HashMap traverse
  */
-export function _traverse<K, A>(
+export function _traverse<K, A, G extends Kind<Out<_>>, B>(
   self: HashMap<K, A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K1, Q, W, X, I, S, R, E, B>(
-  f: (a: A) => HKT.Kind<G, GC, K1, Q, W, X, I, S, R, E, B>,
-) => HKT.Kind<G, GC, K1, Q, W, X, I, S, R, E, HashMap<K, B>> {
-  return (G) => (f) => self.traverseWithIndex(G)((_, a) => f(a));
+  f: (a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<HashMap<K, B>> {
+  return self.traverseWithIndex((_, a) => f(a), G);
 }
 
-export const traverseWithIndex: P.TraversableWithIndex<HashMapF>["traverseWithIndex"] = (G) => (f) => (ta) =>
-  ta.traverseWithIndex(G)(f);
+export const traverseWithIndex = <K, G extends Kind<Out<_>>, A, B>(
+  ta: HashMap<K, A>,
+  f: (i: K, a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<HashMap<K, B>> => ta.traverseWithIndex(f, G);
 
-export const traverse: P.Traversable<HashMapF>["traverse"] = (G) => (f) => (ta) =>
-  ta.traverseWithIndex(G)((_, a) => f(a));
+export const traverse = <K, G extends Kind<Out<_>>, A, B>(
+  ta: HashMap<K, A>,
+  f: (a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<HashMap<K, B>> => ta.traverseWithIndex((_, a) => f(a), G);
 
 /**
  * @@ pipeable fncts.HashMap unsafeGet
@@ -707,66 +698,72 @@ export function unsafeGet<K>(key: K) {
 }
 
 /**
- * @@ getter fncts.HashMap witherWithIndex
+ * @@ fluent fncts.HashMap witherWithIndex
  */
-export function _witherWithIndex<K, A>(
+export function _witherWithIndex<K, A, G extends Kind<Out<_>>, B>(
   self: HashMap<K, A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K1, Q, W, X, I, S, R, E, B>(
-  f: (i: K, a: A) => HKT.Kind<G, GC, K1, Q, W, X, I, S, R, E, Maybe<B>>,
-) => HKT.Kind<G, GC, K1, Q, W, X, I, S, R, E, HashMap<K, B>> {
-  return (G) => (f) => self.traverseWithIndex(G)(f).pipe(G.map(compact));
+  f: (i: K, a: A) => G<Maybe<B>>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<HashMap<K, B>> {
+  return G.map(self.traverseWithIndex(f, G), compact);
 }
 
 /**
- * @@ getter fncts.HashMap wither
+ * @@ fluent fncts.HashMap wither
  */
-export function _wither<K, A>(
+export function _wither<K, A, G extends Kind<Out<_>>, B>(
   self: HashMap<K, A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K1, Q, W, X, I, S, R, E, B>(
-  f: (a: A) => HKT.Kind<G, GC, K1, Q, W, X, I, S, R, E, Maybe<B>>,
-) => HKT.Kind<G, GC, K1, Q, W, X, I, S, R, E, HashMap<K, B>> {
-  return (G) => (f) => self.witherWithIndex(G)((_, a) => f(a));
+  f: (a: A) => G<Maybe<B>>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<HashMap<K, B>> {
+  return self.witherWithIndex((_, a) => f(a), G);
 }
 
-export const witherWithIndex: P.WitherableWithIndex<HashMapF>["witherWithIndex"] = (G) => (f) => (wa) =>
-  wa.witherWithIndex(G)(f);
+export const witherWithIndex = <K, G extends Kind<Out<_>>, A, B>(
+  wa: HashMap<K, A>,
+  f: (i: K, a: A) => G<Maybe<B>>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<HashMap<K, B>> => wa.witherWithIndex(f, G);
 
-export const wither: P.Witherable<HashMapF>["wither"] = (G) => (f) => (wa) => wa.witherWithIndex(G)((_, a) => f(a));
+export const wither = <K, G extends Kind<Out<_>>, A, B>(
+  wa: HashMap<K, A>,
+  f: (a: A) => G<Maybe<B>>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<HashMap<K, B>> => wa.witherWithIndex((_, a) => f(a), G);
 
 /**
- * @@ getter fncts.HashMap wiltWithIndex
+ * @@ fluent fncts.HashMap wiltWithIndex
  */
-export function _wiltWithIndex<K, A>(
+export function _wiltWithIndex<K, A, G extends Kind<Out<_>>, B, B2>(
   self: HashMap<K, A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K1, Q, W, X, I, S, R, E, B, B2>(
-  f: (i: K, a: A) => HKT.Kind<G, GC, K1, Q, W, X, I, S, R, E, Either<B, B2>>,
-) => HKT.Kind<G, GC, K1, Q, W, X, I, S, R, E, readonly [HashMap<K, B>, HashMap<K, B2>]> {
-  return (G) => (f) => self.traverseWithIndex(G)(f).pipe(G.map(separate));
+  f: (i: K, a: A) => G<Either<B, B2>>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<readonly [HashMap<K, B>, HashMap<K, B2>]> {
+  return G.map(self.traverseWithIndex(f, G), separate);
 }
 
 /**
- * @@ getter fncts.HashMap wilt
+ * @@ fluent fncts.HashMap wilt
  */
-export function _wilt<K, A>(
+export function _wilt<K, A, G extends Kind<Out<_>>, B, B2>(
   self: HashMap<K, A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K1, Q, W, X, I, S, R, E, B, B2>(
-  f: (a: A) => HKT.Kind<G, GC, K1, Q, W, X, I, S, R, E, Either<B, B2>>,
-) => HKT.Kind<G, GC, K1, Q, W, X, I, S, R, E, readonly [HashMap<K, B>, HashMap<K, B2>]> {
-  return (G) => (f) => self.wiltWithIndex(G)((_, a) => f(a));
+  f: (a: A) => G<Either<B, B2>>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<readonly [HashMap<K, B>, HashMap<K, B2>]> {
+  return self.wiltWithIndex((_, a) => f(a), G);
 }
 
-export const wiltWithIndex: P.WitherableWithIndex<HashMapF>["wiltWithIndex"] = (G) => (f) => (wa) =>
-  wa.wiltWithIndex(G)(f);
+export const wiltWithIndex = <K, G extends Kind<Out<_>>, A, B, B2>(
+  wa: HashMap<K, A>,
+  f: (i: K, a: A) => G<Either<B, B2>>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<readonly [HashMap<K, B>, HashMap<K, B2>]> => wa.wiltWithIndex(f, G);
 
-export const wilt: P.Witherable<HashMapF>["wilt"] = (G) => (f) => (wa) => wa.wiltWithIndex(G)((_, a) => f(a));
+export const wilt = <K, G extends Kind<Out<_>>, A, B, B2>(
+  wa: HashMap<K, A>,
+  f: (a: A) => G<Either<B, B2>>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<readonly [HashMap<K, B>, HashMap<K, B2>]> => wa.wiltWithIndex((_, a) => f(a), G);
 
 /**
  * @@ pipeable fncts.HashMap unionWith

@@ -1,14 +1,3 @@
-export interface PureF extends HKT {
-  type: Pure<this["W"], this["S"], this["S"], this["R"], this["E"], this["A"]>;
-  variance: {
-    W: "+";
-    S: "_";
-    R: "-";
-    E: "+";
-    A: "+";
-  };
-}
-
 export const PureVariance = Symbol.for("fncts.Pure.Variance");
 export type PureVariance = typeof PureVariance;
 

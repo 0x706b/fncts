@@ -18,10 +18,6 @@ export class Running {
 
 export type State = Exited | Running;
 
-interface ReleaseMapN extends HKT {
-  readonly type: ReleaseMap;
-}
-
 /**
  * @@ type fncts.io.Scope.ReleaseMap
  */
@@ -35,6 +31,6 @@ export interface ReleaseMap extends Newtype<
 /**
  * @@ type fncts.io.Scope.ReleaseMapOps
  */
-export interface ReleaseMapOps extends Newtype.Iso<ReleaseMapN> {}
+export interface ReleaseMapOps extends Newtype.Iso<ReleaseMap> {}
 
-export const ReleaseMap: ReleaseMapOps = Newtype<ReleaseMapN>();
+export const ReleaseMap: ReleaseMapOps = Newtype<ReleaseMap>();

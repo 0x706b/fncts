@@ -1,25 +1,30 @@
 import type * as P from "../../typeclass.js";
-import type { IdentityN } from "@fncts/base/data/Identity/definition";
 
-import { map, pure, zip, zipWith } from "./api.js";
+import { pure } from "./api.js";
+
 /**
  * @@ static fncts.IdentityOps Functor
+ * @@ implicit
  */
-export const Functor = HKT.instance<P.Functor<IdentityN>>({
-  map,
-});
+export const Functor: P.Functor<Identity> = {
+  map: (fa, f) => fa.map(f),
+};
+
 /**
  * @@ static fncts.IdentityOps Apply
+ * @@ implicit
  */
-export const Apply = HKT.instance<P.Apply<IdentityN>>({
+export const Apply: P.Apply<Identity> = {
   ...Functor,
-  zip,
-  zipWith,
-});
+  zip: (fa, fb) => fa.zip(fb),
+  zipWith: (fa, fb, f) => fa.zipWith(fb, f),
+};
+
 /**
  * @@ static fncts.IdentityOps Applicative
+ * @@ implicit
  */
-export const Applicative = HKT.instance<P.Applicative<IdentityN>>({
+export const Applicative: P.Applicative<Identity> = {
   ...Apply,
   pure,
-});
+};

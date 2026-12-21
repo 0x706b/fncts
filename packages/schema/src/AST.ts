@@ -216,7 +216,7 @@ export function createLiteral(literal: LiteralValue, annotations: ASTAnnotationM
  * @@ fluent fncts.schema.AST isLiteral
  */
 export function isLiteral(self: AST): self is Literal {
-  self.concrete()
+  self.concrete();
   return self._tag === ASTTag.Literal;
 }
 
@@ -260,7 +260,7 @@ export function createUniqueSymbol(
  * @@ fluent fncts.schema.AST isUniqueSymbol
  */
 export function isUniqueSymbol(self: AST): self is UniqueSymbol {
-  self.concrete()
+  self.concrete();
   return self._tag === ASTTag.UniqueSymbol;
 }
 
@@ -420,7 +420,7 @@ export const stringKeyword: StringKeyword = new StringKeyword(
  * @@ fluent fncts.schema.AST isStringKeyword
  */
 export function isStringKeyword(self: AST): self is StringKeyword {
-  self.concrete()
+  self.concrete();
   return self._tag === ASTTag.StringKeyword;
 }
 
@@ -454,7 +454,7 @@ export const numberKeyword: NumberKeyword = new NumberKeyword(
  * @@ fluent fncts.schema.AST isNumberKeyword
  */
 export function isNumberKeyword(self: AST): self is NumberKeyword {
-  self.concrete()
+  self.concrete();
   return self._tag === ASTTag.NumberKeyword;
 }
 
@@ -488,7 +488,7 @@ export const booleanKeyword: BooleanKeyword = new BooleanKeyword(
  * @@ fluent fncts.schema.AST isBooleanKeyword
  */
 export function isBooleanKeyword(self: AST): self is BooleanKeyword {
-  self.concrete()
+  self.concrete();
   return self._tag === ASTTag.BooleanKeyword;
 }
 
@@ -522,7 +522,7 @@ export const bigIntKeyword: BigIntKeyword = new BigIntKeyword(
  * @@ fluent fncts.schema.AST isBigIntKeyword
  */
 export function isBigIntKeyword(self: AST): self is BigIntKeyword {
-  self.concrete()
+  self.concrete();
   return self._tag === ASTTag.BigIntKeyword;
 }
 
@@ -556,7 +556,7 @@ export const symbolKeyword: SymbolKeyword = new SymbolKeyword(
  * @@ fluent fncts.schema.AST isSymbolKeyword
  */
 export function isSymbolKeyword(self: AST): self is SymbolKeyword {
-  self.concrete()
+  self.concrete();
   return self._tag === ASTTag.SymbolKeyword;
 }
 
@@ -900,7 +900,7 @@ export class TypeLiteral extends AST implements Equatable {
  * @@ fluent fncts.schema.AST isTypeLiteral
  */
 export function isTypeLiteral(self: AST): self is TypeLiteral {
-  self.concrete()
+  self.concrete();
   return self._tag === ASTTag.TypeLiteral;
 }
 
@@ -956,7 +956,7 @@ export class Union extends AST implements Equatable {
  * @@ fluent fncts.schema.AST isUnion
  */
 export function isUnion(self: AST): self is Union {
-  self.concrete()
+  self.concrete();
   return self._tag === ASTTag.Union;
 }
 
@@ -1008,7 +1008,7 @@ export function createLazy(getAST: () => AST, annotations?: ASTAnnotationMap) {
  * @@ fluent fncts.schema.AST isLazy
  */
 export function isLazy(self: AST): self is Lazy {
-  self.concrete()
+  self.concrete();
   return self._tag === ASTTag.Lazy;
 }
 
@@ -1060,7 +1060,7 @@ export function createRefinement(
 }
 
 export function isRefinement(self: AST): self is Refinement {
-  self.concrete()
+  self.concrete();
   return self._tag === ASTTag.Refinement;
 }
 
@@ -1167,7 +1167,7 @@ export function createValidation(
  * @@ tailRec
  */
 export function getCardinality(ast: AST): number {
-  ast.concrete()
+  ast.concrete();
   switch (ast._tag) {
     case ASTTag.NeverKeyword:
       return 0;
@@ -1214,7 +1214,7 @@ function maxWeightAll(weights: Iterable<Weight>): Weight {
 const emptyWeight: Weight = [0, 0, 0];
 
 export function getWeight(ast: AST): Weight {
-  ast.concrete()
+  ast.concrete();
   switch (ast._tag) {
     case ASTTag.Declaration:
       return ast.annotations.get(ASTAnnotation.Surrogate).match(
@@ -1345,7 +1345,7 @@ export function getParameter(
  * @@ getter fncts.schema.AST getPropertySignatures
  */
 export function getPropertySignatures(self: AST): Vector<PropertySignature> {
-  self.concrete()
+  self.concrete();
   switch (self._tag) {
     case ASTTag.Declaration:
       return self.annotations.get(ASTAnnotation.Surrogate).match(
@@ -1390,7 +1390,7 @@ export function getPropertySignatures(self: AST): Vector<PropertySignature> {
  * @@ getter fncts.schema.AST keysof
  */
 export function keysOf(ast: AST): Vector<AST> {
-  ast.concrete()
+  ast.concrete();
   switch (ast._tag) {
     case ASTTag.Declaration:
       return ast.annotations.get(ASTAnnotation.Surrogate).match(
@@ -1436,7 +1436,7 @@ export function createRecord(key: AST, value: AST, isReadonly: boolean): TypeLit
   const indexSignatures: MutableVector<IndexSignature>       = Vector.emptyPushable();
 
   function go(key: AST): void {
-    key.concrete()
+    key.concrete();
     switch (key._tag) {
       case ASTTag.NeverKeyword:
         break;
@@ -1493,7 +1493,7 @@ export function omit(keys: Vector<PropertyKey>) {
  * @@ getter fncts.schema.AST partial
  */
 export function partial(self: AST): AST {
-  self.concrete()
+  self.concrete();
   switch (self._tag) {
     case ASTTag.Tuple:
       return createTuple(
@@ -1530,7 +1530,7 @@ export function createKey(key: PropertyKey): AST {
  * @@ getter fncts.schema.AST getFrom
  */
 export function getFrom(ast: AST): AST {
-  ast.concrete()
+  ast.concrete();
   switch (ast._tag) {
     case ASTTag.Declaration: {
       const surrogate = ast.annotations.get(ASTAnnotation.Surrogate);
@@ -1569,7 +1569,7 @@ export function getFrom(ast: AST): AST {
  * @@ getter fncts.schema.AST getTo
  */
 export function getTo(ast: AST): AST {
-  ast.concrete()
+  ast.concrete();
   switch (ast._tag) {
     case ASTTag.Declaration: {
       const surrogate = ast.annotations.get(ASTAnnotation.Surrogate);
@@ -1610,14 +1610,14 @@ export function getTo(ast: AST): AST {
  */
 export function getCompiler<A>(match: AST.Match<A>): AST.Compiler<A> {
   const compile: AST.Compiler<A> = memoize((ast: AST) => {
-    ast.concrete()
+    ast.concrete();
     return match[ast._tag](ast as any, compile);
   });
   return compile;
 }
 
 export function getLiterals(ast: AST, isDecoding: boolean): ReadonlyArray<[PropertyKey, Literal]> {
-  ast.concrete()
+  ast.concrete();
   switch (ast._tag) {
     case ASTTag.Declaration: {
       const surrogate = ast.annotations.get(ASTAnnotation.Surrogate);

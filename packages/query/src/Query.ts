@@ -1,6 +1,7 @@
 // codegen:start { preset: barrel, include: ./Query/*.ts }
 export * from "./Query/api.js";
 export * from "./Query/definition.js";
+export * from "./Query/instances.js";
 // codegen:end
 
 // codegen:start { preset: barrel, include: ./Query/api/*.ts }

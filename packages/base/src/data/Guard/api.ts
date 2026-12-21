@@ -279,12 +279,7 @@ export function readonlyArray<A>(/** @@ implicit local */ base: Guard<A>): Guard
  * @@ derive fncts.Guard<_> 15
  */
 export function deriveRecord<A extends Record<PropertyKey, any>>(
-  ...[_, value]: Check<Check.IsRecord<A>> extends Check.True
-    ? [
-        key: Guard<keyof A>,
-        value: Guard<A[keyof A]>,
-      ]
-    : never
+  ...[_, value]: Check<Check.IsRecord<A>> extends Check.True ? [key: Guard<keyof A>, value: Guard<A[keyof A]>] : never
 ): Guard<A> {
   return Guard((record): record is A => {
     if (!Derive<Guard<{}>>().is(record)) {
@@ -292,11 +287,11 @@ export function deriveRecord<A extends Record<PropertyKey, any>>(
     }
     for (const k of Object.keys(record)) {
       // @ts-expect-error
-      if(!value.is(record[k])) {
+      if (!value.is(record[k])) {
         return false;
       }
     }
-    return true
+    return true;
   });
 }
 

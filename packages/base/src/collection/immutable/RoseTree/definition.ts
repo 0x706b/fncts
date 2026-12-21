@@ -4,13 +4,6 @@ export type RoseTreeVariance = typeof RoseTreeVariance;
 export const RoseTreeTypeId = Symbol.for("fncts.RoseTree");
 export type RoseTreeTypeId = typeof RoseTreeTypeId;
 
-export interface RoseTreeF extends HKT {
-  type: RoseTree<this["A"]>;
-  variance: {
-    A: "+";
-  };
-}
-
 /**
  * @@ type fncts.RoseTree
  * @@ companion fncts.RoseTreeOps

@@ -1,4 +1,4 @@
-import type { Applicative, CompatibleApplicative } from "@fncts/base/typeclass/Applicative";
+import type { Applicative } from "@fncts/base/typeclass/Applicative";
 import type { Foldable } from "@fncts/base/typeclass/Foldable";
 import type { Functor } from "@fncts/base/typeclass/Functor";
 
@@ -6,15 +6,14 @@ import { identity } from "@fncts/base/data/function";
 
 /**
  * @@ type fncts.Traversable
+ * @@ derive nominal
  */
-export interface Traversable<F extends HKT, FC = HKT.None> extends Functor<F, FC>, Foldable<F, FC> {
-  traverse: <G extends HKT, GC = HKT.None>(
-    G: Applicative<G, GC>,
-  ) => <A, KG, QG, WG, XG, IG, SG, RG, EG, B>(
-    f: (a: A) => HKT.Kind<G, GC, KG, QG, WG, XG, IG, SG, RG, EG, B>,
-  ) => <KF, QF, WF, XF, IF, SF, RF, EF>(
-    ta: HKT.Kind<F, FC, KF, QF, WF, XF, IF, SF, RF, EF, A>,
-  ) => HKT.Kind<G, GC, KG, QG, WG, XG, IG, SG, RG, EG, HKT.Kind<F, FC, KF, QF, WF, XF, IF, SF, RF, EF, B>>;
+export interface Traversable<F extends Kind<Out<_>>> extends Functor<F>, Foldable<F> {
+  readonly traverse: <G extends Kind<Out<_>>, A, B>(
+    ta: F<A>,
+    f: (a: A) => G<B>,
+    /** @@ auto */ G: Applicative<G>,
+  ) => G<F<B>>;
 }
 
 /**
@@ -25,40 +24,26 @@ export interface TraversableOps {}
 export const Traversable: TraversableOps = {};
 
 /**
- * @@ static fncts.TraversableOps makeTraverse
+ * @@ static fncts.TraversableOps traverse
+ * @@ fluent global traverse
  */
-export function mkTraverse_<F extends HKT, FC = HKT.None>(): (
-  i: <K, Q, W, X, I, S, R, E, A, B, G>(_: {
-    A: A;
-    B: B;
-    G: G;
-    K: K;
-    Q: Q;
-    W: W;
-    X: X;
-    I: I;
-    S: S;
-    R: R;
-    E: E;
-  }) => (
-    G: Applicative<HKT.F<G>>,
-  ) => (
-    f: (a: A) => HKT.FK1<G, B>,
-  ) => (ta: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>) => HKT.FK1<G, HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, B>>,
-) => Traversable<F, FC>["traverse"];
-export function mkTraverse_() {
-  return (i: any) => i();
+export function traverse<F extends Kind<Out<_>>, G extends Kind<Out<_>>, A, B>(
+  self: F<A>,
+  f: (a: A) => G<B>,
+  /** @@ auto */ F: Traversable<F>,
+  /** @@ auto */ G: Applicative<G>,
+): G<F<B>> {
+  return F.traverse(self, f);
 }
 
 /**
  * @@ static fncts.TraversableOps sequence
+ * @@ fluent global sequence
  */
-export function sequence<F extends HKT, FC>(
-  F: Traversable<F, FC>,
-): <G extends HKT, GC = HKT.None>(
-  G: Applicative<G, GC>,
-) => <KF, QF, WF, XF, IF, SF, RF, EF, KG, QG, WG, XG, IG, SG, RG, EG, A>(
-  ta: HKT.Kind<F, FC, KF, QF, WF, XF, IF, SF, RF, EF, HKT.Kind<G, GC, KG, QG, WG, XG, IG, SG, RG, EG, A>>,
-) => HKT.Kind<G, GC, KG, QG, WG, XG, IG, SG, RG, EG, HKT.Kind<F, FC, KF, QF, WF, XF, IF, SF, RF, EF, A>> {
-  return (G) => F.traverse(G)(identity);
+export function sequence<F extends Kind<Out<_>>, G extends Kind<Out<_>>, A>(
+  ta: F<G<A>>,
+  /** @@ auto */ F: Traversable<F>,
+  /** @@ auto */ G: Applicative<G>,
+): G<F<A>> {
+  return ta.traverse(identity);
 }

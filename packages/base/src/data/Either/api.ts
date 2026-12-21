@@ -1,5 +1,4 @@
 import type * as P from "../../typeclass.js";
-import type { EitherF } from "./definition.js";
 
 import { identity } from "../function.js";
 import { EitherTag, EitherTypeId, Left, Right } from "./definition.js";
@@ -194,20 +193,24 @@ export function swap<E, A>(self: Either<E, A>): Either<A, E> {
 }
 
 /**
- * @@ getter fncts.Either traverse
+ * @@ fluent fncts.Either traverse
  */
-export function traverse_<E, A>(self: Either<E, A>) {
-  return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
-    <K, Q, W, X, I, S, R, E1, B>(
-      f: (a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E1, B>,
-    ): HKT.Kind<G, GC, K, Q, W, X, I, S, R, E1, Either<E, B>> =>
-      self.match(
-        (e) => G.pure(Left(e)),
-        (a) => f(a).pipe(G.map((b) => Right(b))),
-      );
+export function traverse_<E, A, G extends Kind<Out<_>>, B>(
+  self: Either<E, A>,
+  f: (a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<Either<E, B>> {
+  return self.match(
+    (e) => G.pure(Left(e)),
+    (a) => G.map(f(a), (b) => Right(b)),
+  );
 }
 
-export const traverse: P.Traversable<EitherF>["traverse"] = (A) => (f) => (self) => self.traverse(A)(f);
+export const traverse = <E, G extends Kind<Out<_>>, A, B>(
+  self: Either<E, A>,
+  f: (a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<Either<E, B>> => self.traverse(f, G);
 
 /**
  * @@ pipeable fncts.Either filter

@@ -415,13 +415,13 @@ suite("ReadonlyNonEmptyArray", () => {
     test(
       "traverses with Maybe",
       ReadonlyNonEmptyArray(1, 2)
-        .traverse(Maybe.Applicative)((n) => Just(n * 2))
+        .traverse((n) => Just(n * 2))
         .assert(deepEqualTo(Just([2, 4]))),
     );
     test(
       "short-circuits with Maybe",
       ReadonlyNonEmptyArray(1, 2)
-        .traverse(Maybe.Applicative)((n) => (n > 1 ? Nothing() : Just(n)))
+        .traverse((n) => (n > 1 ? Nothing() : Just(n)))
         .assert(strictEqualTo(Nothing())),
     );
   });
@@ -430,7 +430,7 @@ suite("ReadonlyNonEmptyArray", () => {
     test(
       "traverses with indexes",
       ReadonlyNonEmptyArray(1, 2)
-        .traverseWithIndex(Maybe.Applicative)((i, n) => Just(i + n))
+        .traverseWithIndex((i, n) => Just(i + n))
         .assert(deepEqualTo(Just([1, 3]))),
     );
   });

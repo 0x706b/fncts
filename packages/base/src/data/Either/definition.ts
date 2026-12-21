@@ -11,14 +11,6 @@ export type EitherVariance = typeof EitherVariance;
 export const EitherTypeId = Symbol.for("fncts.data.Either");
 export type EitherTypeId = typeof EitherTypeId;
 
-export interface EitherF extends HKT {
-  type: Either<this["E"], this["A"]>;
-  variance: {
-    E: "+";
-    A: "+";
-  };
-}
-
 const IOTypeId = Symbol.for("fncts.io.IO");
 type IOTypeId = typeof IOTypeId;
 

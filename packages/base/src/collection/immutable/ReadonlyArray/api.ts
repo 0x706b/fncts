@@ -1,4 +1,3 @@
-import type { ReadonlyArrayF } from "@fncts/base/collection/immutable/ReadonlyArray/definition";
 import type { Monoid } from "@fncts/base/typeclass";
 
 import { EitherTag } from "@fncts/base/data/Either";
@@ -208,9 +207,7 @@ function comprehensionLoop<A, R>(
   if (input.length === 0) {
     return g(...scope) ? Eval.now([f(...scope)]) : Eval.now([]);
   } else {
-    return input[0]!
-      .traverse(Eval.Applicative)((a) => comprehensionLoop(scope.prepend(a), input.slice(1), f, g))
-      .map((rs) => rs.flatten);
+    return input[0]!.traverse((a) => comprehensionLoop(scope.prepend(a), input.slice(1), f, g)).map((rs) => rs.flatten);
   }
 }
 
@@ -1356,47 +1353,32 @@ export function takeWhile<A>(p: Predicate<A>) {
 }
 
 /**
- * @@ getter fncts.ReadonlyArray traverse
- * @@ getter fncts.Array traverse
+ * @@ fluent fncts.ReadonlyArray traverse
+ * @@ fluent fncts.Array traverse
  */
-export function traverse_<A>(
+export function traverse_<A, G extends Kind<Out<_>>, B>(
   self: ReadonlyArray<A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K, Q, W, X, I, S, R, E, B>(
-  f: (a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, B>,
-) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, ReadonlyArray<B>> {
-  return (G) => (f) => self.traverseWithIndex(G)((_, a) => f(a));
+  f: (a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<ReadonlyArray<B>> {
+  return self.traverseWithIndex((_, a) => f(a), G);
 }
 
 /**
- * @@ getter fncts.ReadonlyArray traverseWithIndex
- * @@ getter fncts.Array traverseWithIndex
+ * @@ fluent fncts.ReadonlyArray traverseWithIndex
+ * @@ fluent fncts.Array traverseWithIndex
  */
-export function traverseWithIndex_<A>(
+export function traverseWithIndex_<A, G extends Kind<Out<_>>, B>(
   self: ReadonlyArray<A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K, Q, W, X, I, S, R, E, B>(
-  f: (i: number, a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, B>,
-) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, ReadonlyArray<B>>;
-export function traverseWithIndex_<A>(
-  self: ReadonlyArray<A>,
-): <G>(G: P.Applicative<HKT.F<G>>) => <B>(f: (i: number, a: A) => HKT.FK1<G, B>) => HKT.FK1<G, ReadonlyArray<B>> {
-  return (G) => (f) =>
-    self.foldLeftWithIndex(G.pure(Array.empty()), (i, fbs, a) =>
-      pipe(
-        fbs,
-        G.zipWith(f(i, a), (bs, b) => bs.append(b)),
-      ),
-    );
+  f: (i: number, a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<ReadonlyArray<B>> {
+  return self.foldLeftWithIndex(G.pure(Array.empty()), (i, fbs, a) => G.zipWith(fbs, f(i, a), (bs, b) => bs.append(b)));
 }
 
-export const traverseWithIndex: P.TraversableWithIndex<ReadonlyArrayF>["traverseWithIndex"] = (G) => (f) => (self) =>
-  self.traverseWithIndex(G)(f);
+export const traverseWithIndex: P.TraversableWithIndex<ReadonlyArray, number>["traverseWithIndex"] = traverseWithIndex_;
 
-export const traverse: P.Traversable<ReadonlyArrayF>["traverse"] = (G) => (f) => (self) =>
-  self.traverseWithIndex(G)((_, a) => f(a));
+export const traverse: P.Traversable<ReadonlyArray>["traverse"] = traverse_;
 
 /**
  * @@ pipeable fncts.ReadonlyArray union
@@ -1528,92 +1510,86 @@ export function updateAt<A>(i: number, a: A) {
 }
 
 /**
- * @@ getter fncts.ReadonlyArray wilt
- * @@ getter fncts.Array wilt
+ * @@ fluent fncts.ReadonlyArray wilt
+ * @@ fluent fncts.Array wilt
  */
-export function wilt_<A>(self: ReadonlyArray<A>) {
-  return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
-    <K, Q, W, X, I, S, R, E, B, B2>(
-      f: (a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, Either<B, B2>>,
-    ): HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, readonly [ReadonlyArray<B>, ReadonlyArray<B2>]> =>
-      self.wiltWithIndex(G)((_, a) => f(a));
+export function wilt_<A, G extends Kind<Out<_>>, B, B2>(
+  self: ReadonlyArray<A>,
+  f: (a: A) => G<Either<B, B2>>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<readonly [ReadonlyArray<B>, ReadonlyArray<B2>]> {
+  return self.wiltWithIndex((_, a) => f(a), G);
 }
 
 /**
- * @@ getter fncts.ReadonlyArray wiltWithIndex
- * @@ getter fncts.Array wiltWithIndex
+ * @@ fluent fncts.ReadonlyArray wiltWithIndex
+ * @@ fluent fncts.Array wiltWithIndex
  */
-export function wiltWithIndex_<A>(self: ReadonlyArray<A>) {
-  return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
-    <K, Q, W, X, I, S, R, E, B, B2>(
-      f: (i: number, a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, Either<B, B2>>,
-    ): HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, readonly [ReadonlyArray<B>, ReadonlyArray<B2>]> =>
-      self
-        .foldLeftWithIndex(G.pure([[] as Array<B>, [] as Array<B2>] as const), (i, fbs, a) =>
-          f(i, a).pipe(
-            G.zipWith(fbs, (eb, r) =>
-              eb.match(
-                (b1) => {
-                  r[0].push(b1);
-                  return r;
-                },
-                (b2) => {
-                  r[1].push(b2);
-                  return r;
-                },
-              ),
-            ),
-          ),
-        )
-        .pipe(G.map(([b1s, b2s]) => [b1s, b2s]));
+export function wiltWithIndex_<A, G extends Kind<Out<_>>, B, B2>(
+  self: ReadonlyArray<A>,
+  f: (i: number, a: A) => G<Either<B, B2>>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<readonly [ReadonlyArray<B>, ReadonlyArray<B2>]> {
+  return G.map(
+    self.foldLeftWithIndex(G.pure([[] as Array<B>, [] as Array<B2>] as const), (i, fbs, a) =>
+      G.zipWith(f(i, a), fbs, (eb, r) =>
+        eb.match(
+          (b1) => {
+            r[0].push(b1);
+            return r;
+          },
+          (b2) => {
+            r[1].push(b2);
+            return r;
+          },
+        ),
+      ),
+    ),
+    ([b1s, b2s]): readonly [ReadonlyArray<B>, ReadonlyArray<B2>] => [b1s, b2s],
+  );
 }
 
 /**
- * @@ getter fncts.ReadonlyArray wither
- * @@ getter fncts.Array wither
+ * @@ fluent fncts.ReadonlyArray wither
+ * @@ fluent fncts.Array wither
  */
-export function wither_<A>(self: ReadonlyArray<A>) {
-  return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
-    <K, Q, W, X, I, S, R, E, B>(
-      f: (a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, Maybe<B>>,
-    ): HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, ReadonlyArray<B>> =>
-      self.witherWithIndex(G)((_, a) => f(a));
+export function wither_<A, G extends Kind<Out<_>>, B>(
+  self: ReadonlyArray<A>,
+  f: (a: A) => G<Maybe<B>>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<ReadonlyArray<B>> {
+  return self.witherWithIndex((_, a) => f(a), G);
 }
 
 /**
- * @@ getter fncts.ReadonlyArray witherWithIndex
- * @@ getter fncts.Array witherWithIndex
+ * @@ fluent fncts.ReadonlyArray witherWithIndex
+ * @@ fluent fncts.Array witherWithIndex
  */
-export function witherWithIndex_<A>(self: ReadonlyArray<A>) {
-  return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
-    <K, Q, W, X, I, S, R, E, B>(
-      f: (i: number, a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, Maybe<B>>,
-    ): HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, ReadonlyArray<B>> =>
-      self
-        .foldLeftWithIndex(G.pure([] as Array<B>), (i, b, a) =>
-          f(i, a).pipe(
-            G.zipWith(b, (maybeB, bs) => {
-              if (maybeB.isJust()) {
-                bs.push(maybeB.value);
-              }
-              return bs;
-            }),
-          ),
-        )
-        .pipe(G.map((bs) => bs));
+export function witherWithIndex_<A, G extends Kind<Out<_>>, B>(
+  self: ReadonlyArray<A>,
+  f: (i: number, a: A) => G<Maybe<B>>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<ReadonlyArray<B>> {
+  return G.map(
+    self.foldLeftWithIndex(G.pure([] as Array<B>), (i, b, a) =>
+      G.zipWith(f(i, a), b, (maybeB, bs) => {
+        if (maybeB.isJust()) {
+          bs.push(maybeB.value);
+        }
+        return bs;
+      }),
+    ),
+    (bs): ReadonlyArray<B> => bs,
+  );
 }
 
-export const wiltWithIndex: P.WitherableWithIndex<ReadonlyArrayF>["wiltWithIndex"] = (G) => (f) => (self) =>
-  self.wiltWithIndex(G)(f);
+export const wiltWithIndex: P.WitherableWithIndex<ReadonlyArray, number>["wiltWithIndex"] = wiltWithIndex_;
 
-export const wilt: P.WitherableWithIndex<ReadonlyArrayF>["wilt"] = (G) => (f) => (self) =>
-  self.wiltWithIndex(G)((_, a) => f(a));
+export const wilt: P.WitherableWithIndex<ReadonlyArray, number>["wilt"] = wilt_;
 
-export const witherWithIndex: P.WitherableWithIndex<ReadonlyArrayF>["witherWithIndex"] = (G) => (f) => (self) =>
-  self.witherWithIndex(G)(f);
+export const witherWithIndex: P.WitherableWithIndex<ReadonlyArray, number>["witherWithIndex"] = witherWithIndex_;
 
-export const wither: P.Witherable<ReadonlyArrayF>["wither"] = (G) => (f) => (self) =>
-  self.witherWithIndex(G)((_, a) => f(a));
+export const wither: P.Witherable<ReadonlyArray>["wither"] = wither_;
 
 /**
  * @@ getter fncts.Array toIterable

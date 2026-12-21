@@ -33,7 +33,7 @@ function goMemo(ast: AST): Guard<any> {
 }
 
 function go(ast: AST): Guard<any> {
-  ast.concrete()
+  ast.concrete();
   switch (ast._tag) {
     case ASTTag.Declaration: {
       const parser = parserFor(ast, true);

@@ -16,14 +16,6 @@ export const enum ConcTag {
   ByteChunk = "ByteChunk",
 }
 
-export interface ConcF extends HKT {
-  type: Conc<this["A"]>;
-  variance: {
-    A: "+";
-  };
-  index: number;
-}
-
 /**
  * @@ type fncts.Conc
  * @@ companion fncts.ConcOps

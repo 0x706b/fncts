@@ -2,16 +2,6 @@ import type { Cause } from "@fncts/base/data/Cause";
 
 import { IO } from "@fncts/io/IO";
 
-interface SinkN extends HKT {
-  readonly type: Sink<this["I"], this["R"], this["E"], this["A"]>;
-  readonly variance: {
-    I: "+";
-    R: "+";
-    E: "-";
-    A: "-";
-  };
-}
-
 /**
  * @@ type fncts.io.Push.Sink
  */
@@ -20,9 +10,9 @@ export interface Sink<Env, R, E, A> extends Newtype<{ readonly Sink: unique symb
 /**
  * @@ type fncts.io.Push.SinkOps
  */
-export interface SinkOps extends NewtypeIso<SinkN> {}
+export interface SinkOps extends NewtypeIso4<Sink> {}
 
-export const Sink: SinkOps = Newtype<SinkN>();
+export const Sink: SinkOps = Newtype.iso4<Sink>();
 
 /**
  * @@ type fncts.io.Push.Sink

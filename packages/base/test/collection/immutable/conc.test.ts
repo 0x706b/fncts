@@ -917,14 +917,14 @@ suite("Conc", { timeout: 20_000 }, () => {
     test(
       "succeeds when all effects succeed",
       Conc(1, 2, 3)
-        .traverse(Maybe.Applicative)((n) => Just(n * 2))
+        .traverse((n) => Just(n * 2))
         .assert(strictEqualTo(Just(Conc(2, 4, 6)))),
     );
 
     test(
       "fails when any effect fails",
       Conc(1, 2, 3)
-        .traverse(Maybe.Applicative)((n) => (n === 2 ? Nothing() : Just(n)))
+        .traverse((n) => (n === 2 ? Nothing() : Just(n)))
         .assert(strictEqualTo(Nothing())),
     );
   });
@@ -933,7 +933,7 @@ suite("Conc", { timeout: 20_000 }, () => {
     test(
       "traverses with indexes",
       Conc(1, 2, 3)
-        .traverseWithIndex(Maybe.Applicative)((i, n) => Just(i + n))
+        .traverseWithIndex((i, n) => Just(i + n))
         .assert(strictEqualTo(Just(Conc(1, 3, 5)))),
     );
   });

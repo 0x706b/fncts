@@ -3,8 +3,9 @@ import type { Monad } from "@fncts/base/typeclass/Monad";
 
 /**
  * @@ type fncts.MonadExcept
+ * @@ derive nominal
  */
-export interface MonadExcept<F extends HKT, FC = HKT.None> extends Monad<F, FC>, ApplicativeExcept<F, FC> {}
+export interface MonadExcept<F extends Kind<Out<_>, Out<_>>> extends Monad<F<Forall, _>>, ApplicativeExcept<F> {}
 
 /**
  * @@ type fncts.MonadExceptOps
@@ -15,14 +16,16 @@ export const MonadExcept: MonadExceptOps = {};
 
 /**
  * @@ static fncts.MonadExceptOps absolve
+ * @@ fluent global absolve
  */
-export function absolve<F extends HKT, FC = HKT.None>(
-  F: MonadExcept<F, FC>,
-): <K, Q, W, X, I, S, R, E, E1, A>(
-  fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, Either<E1, A>>,
-) => HKT.Kind<F, FC, K, Q, W, X, I, S, R, HKT.Mix<F, "E", [E, E1]>, A>;
-export function absolve<F>(
-  F: MonadExcept<HKT.F<F>>,
-): <E, A, E1>(fa: HKT.FK2<F, E, Either<E1, A>>) => HKT.FK2<F, HKT.Mix<HKT.F<F>, "E", [E, E1]>, A> {
-  return F.flatMap((r) => r.match(F.fail, F.pure));
+export function absolve<F extends Kind<Out<_>, Out<_>>, E, E1, A>(
+  fa: F<E, Either<E1, A>>,
+  /** @@ auto */ F: MonadExcept<F>,
+): F<E | E1, A> {
+  return fa.flatMap((r) =>
+    r.match(
+      (e) => F.fail(e),
+      (a) => F.pure(a),
+    ),
+  );
 }

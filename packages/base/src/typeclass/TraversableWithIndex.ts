@@ -5,16 +5,15 @@ import type { Traversable } from "@fncts/base/typeclass/Traversable";
 
 /**
  * @@ type fncts.TraversableWithIndex
+ * @@ derive nominal
  */
-export interface TraversableWithIndex<F extends HKT, FC = HKT.None>
-  extends FunctorWithIndex<F, FC>, FoldableWithIndex<F, FC>, Traversable<F, FC> {
-  traverseWithIndex: <G extends HKT, GC = HKT.None>(
-    G: Applicative<G, GC>,
-  ) => <KF, A, KG, QG, WG, XG, IG, SG, RG, EG, B>(
-    f: (i: HKT.IndexFor<F, KF>, a: A) => HKT.Kind<G, GC, KG, QG, WG, XG, IG, SG, RG, EG, B>,
-  ) => <QF, WF, XF, IF, SF, RF, EF>(
-    ta: HKT.Kind<F, FC, KF, QF, WF, XF, IF, SF, RF, EF, A>,
-  ) => HKT.Kind<G, GC, KG, QG, WG, XG, IG, SG, RG, EG, HKT.Kind<F, FC, KF, QF, WF, XF, IF, SF, RF, EF, B>>;
+export interface TraversableWithIndex<F extends Kind<Out<_>>, K>
+  extends FunctorWithIndex<F, K>, FoldableWithIndex<F, K>, Traversable<F> {
+  readonly traverseWithIndex: <G extends Kind<Out<_>>, A, B>(
+    ta: F<A>,
+    f: (i: K, a: A) => G<B>,
+    /** @@ auto */ G: Applicative<G>,
+  ) => G<F<B>>;
 }
 
 /**
@@ -23,29 +22,3 @@ export interface TraversableWithIndex<F extends HKT, FC = HKT.None>
 export interface TraversableWithIndexOps {}
 
 export const TraversableWithIndex: TraversableWithIndexOps = {};
-
-/**
- * @@ static fncts.TraversableWithIndexOps makeTraverseWithIndex
- */
-export function mkTraverseWithIndex_<F extends HKT, FC = HKT.None>(): (
-  i: <K, Q, W, X, I, S, R, E, A, B, G>(_: {
-    A: A;
-    B: B;
-    G: G;
-    K: HKT.OrFix<FC, "K", K>;
-    Q: Q;
-    W: W;
-    X: X;
-    I: I;
-    S: S;
-    R: R;
-    E: E;
-  }) => (
-    G: Applicative<HKT.F<G>>,
-  ) => (
-    f: (i: HKT.IndexFor<F, HKT.OrFix<FC, "K", K>>, a: A) => HKT.FK1<G, B>,
-  ) => (ta: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>) => HKT.FK1<G, HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, B>>,
-) => TraversableWithIndex<F, FC>["traverseWithIndex"];
-export function mkTraverseWithIndex_() {
-  return (i: any) => i();
-}

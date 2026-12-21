@@ -1,7 +1,3 @@
-interface TSemaphoreN extends HKT {
-  readonly type: TSemaphore;
-}
-
 /**
  * @@ type fncts.io.TSemaphore
  */
@@ -15,6 +11,6 @@ export interface TSemaphore extends Newtype<
 /**
  * @@ type fncts.io.TSemaphoreOps
  */
-export interface TSemaphoreOps extends NewtypeIso<TSemaphoreN> {}
+export interface TSemaphoreOps extends NewtypeIso<TSemaphore> {}
 
-export const TSemaphore: TSemaphoreOps = Newtype<TSemaphoreN>();
+export const TSemaphore: TSemaphoreOps = Newtype<TSemaphore>();

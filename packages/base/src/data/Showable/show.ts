@@ -400,9 +400,9 @@ function showRaw(value: object, typedArray?: string): ShowComputation {
               case "InspectionInfo": {
                 base = Pure.succeedNow(info.base);
                 keys = Conc.from(info.keys)
-                  .traverse(Pure.Applicative)((key) => showProperty(value, key, info.extrasType))
+                  .traverse((key) => showProperty(value, key, info.extrasType))
                   .crossWith(
-                    info.protoProps.traverse(Pure.Applicative)((key) => showProperty(value, key, PROTO_TYPE)),
+                    info.protoProps.traverse((key) => showProperty(value, key, PROTO_TYPE)),
                     (k1, k2) => k1.concat(k2),
                   );
                 indices    = info.formatter(value);
@@ -532,14 +532,14 @@ function removeColors(str: string): string {
 
 function showSet(value: Set<unknown>): ShowComputationChunk {
   return Pure.update((_: ShowContext) => _.copy({ indentationLevel: _.indentationLevel + 2 }))
-    .zipRight((value as Iterable<unknown>).traverseToConc(Pure.Applicative)(_show))
+    .zipRight((value as Iterable<unknown>).traverseToConc(_show))
     .zipLeft(Pure.update((_: ShowContext) => _.copy({ indentationLevel: _.indentationLevel - 2 })));
 }
 
 function showMap(value: Map<unknown, unknown>): ShowComputationChunk {
   return Pure.update((_: ShowContext) => _.copy({ indentationLevel: _.indentationLevel + 2 }))
     .zipRight(
-      (value as Iterable<[unknown, unknown]>).traverseToConc(Pure.Applicative)(([k, v]) =>
+      (value as Iterable<[unknown, unknown]>).traverseToConc(([k, v]) =>
         _show(k).crossWith(_show(v), (k, v) => `${k} => ${v}`),
       ),
     )
@@ -571,9 +571,7 @@ function showTypedArray(value: TypedArray): ShowComputationChunk {
           .zipRight(
             Pure.succeedNow(output).flatMap((output) =>
               Conc("BYTES_PER_ELEMENT", "length", "byteLength", "byteOffset", "buffer")
-                .traverse(Pure.Applicative)((key) =>
-                  _show(value[key as keyof TypedArray]).map((shown) => `[${key}]: ${shown}`),
-                )
+                .traverse((key) => _show(value[key as keyof TypedArray]).map((shown) => `[${key}]: ${shown}`))
                 .map((shownKeys) => output.concat(shownKeys)),
             ),
           )
@@ -688,7 +686,7 @@ function showChunk(value: Conc<unknown>): ShowComputationChunk {
     return tuple(remaining, chunk);
   }).flatMap(([remaining, chunk]) =>
     chunk
-      .traverse(Pure.Applicative)(_show)
+      .traverse(_show)
       .map((chunk) => (remaining > 0 ? chunk.append(`... ${remaining} more item${pluralize(remaining)}`) : chunk)),
   );
 }

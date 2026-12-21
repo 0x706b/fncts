@@ -4,15 +4,6 @@ import type { HashEq } from "@fncts/base/typeclass";
 import { isEmptyNode } from "@fncts/base/collection/immutable/HashMap/internal";
 import { identity, tuple } from "@fncts/base/data/function";
 
-export interface HashMapF extends HKT {
-  type: HashMap<this["K"], this["A"]>;
-  variance: {
-    K: "+";
-    A: "+";
-  };
-  index: this["K"];
-}
-
 export const HashMapVariance = Symbol.for("fncts.HashMap.Variance");
 export type HashMapVariance = typeof HashMapVariance;
 

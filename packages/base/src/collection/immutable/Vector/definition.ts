@@ -12,14 +12,6 @@ export type VectorVariance = typeof VectorVariance;
 export const VectorTypeId = Symbol.for("fncts.Vector");
 export type VectorTypeId = typeof VectorTypeId;
 
-export interface VectorF extends HKT {
-  type: Vector<this["A"]>;
-  variance: {
-    A: "+";
-  };
-  index: number;
-}
-
 /**
  * Represents a Vector of elements.
  *
@@ -57,7 +49,7 @@ export class Vector<A> implements Iterable<A>, Equatable {
     return showComputationComplex({
       base: Pure.succeedNow("Vector"),
       braces: ["[", "]"],
-      indices: this.traverseToConc(Pure.Applicative)((a) => _show(a)),
+      indices: this.traverseToConc((a) => _show(a)),
     });
   }
 }

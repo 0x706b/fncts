@@ -1,34 +1,47 @@
-import type { DatumF } from "./definition.js";
 import type * as P from "@fncts/base/typeclass";
 
-import { flatMap, map, replete, zip, zipWith } from "@fncts/base/data/Datum/api";
+import { replete } from "@fncts/base/data/Datum/api";
 
 /**
  * @@ static fncts.DatumOps Functor
  * @@ implicit
  */
-export const Functor = HKT.instance<P.Functor<DatumF>>({ map });
+export const Functor: P.Functor<Datum> = {
+  map: (fa, f) => fa.map(f),
+};
 
 /**
  * @@ static fncts.DatumOps Semimonoidal
  * @@ implicit
  */
-export const Semimonoidal = HKT.instance<P.Semimonoidal<DatumF>>({ zip });
+export const Semimonoidal: P.Semimonoidal<Datum> = {
+  zip: (fa, fb) => fa.zip(fb),
+};
 
 /**
  * @@ static fncts.DatumOps Apply
  * @@ implicit
  */
-export const Apply = HKT.instance<P.Apply<DatumF>>({ map, zip, zipWith });
+export const Apply: P.Apply<Datum> = {
+  ...Functor,
+  ...Semimonoidal,
+  zipWith: (fa, fb, f) => fa.zipWith(fb, f),
+};
 
 /**
  * @@ static fncts.DatumOps Applicative
  * @@ implicit
  */
-export const Applicative = HKT.instance<P.Applicative<DatumF>>({ map, zip, zipWith, pure: replete });
+export const Applicative: P.Applicative<Datum> = {
+  ...Apply,
+  pure: replete,
+};
 
 /**
  * @@ static fncts.DatumOps Monad
  * @@ implicit
  */
-export const Monad = HKT.instance<P.Monad<DatumF>>({ map, zip, zipWith, pure: replete, flatMap });
+export const Monad: P.Monad<Datum> = {
+  ...Applicative,
+  flatMap: (fa, f) => fa.flatMap(f),
+};

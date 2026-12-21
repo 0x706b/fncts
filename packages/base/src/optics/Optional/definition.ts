@@ -44,7 +44,7 @@ export function makePOptional<S, T, A, B>(F: POptionalMin<S, T, A, B>): POptiona
       modifyA: (A) => (f) => (s) =>
         F.getOrModify(s).match(
           (t) => A.pure(t),
-          (a) => f(a).pipe(A.map((b) => s.pipe(F.set(b)))),
+          (a) => A.map(f(a), (b) => s.pipe(F.set(b))),
         ),
     }),
   };

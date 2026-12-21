@@ -2,10 +2,6 @@
  * @@ global
  */
 import type {} from "@fncts/base/global";
-/**
- * @@ global
- */
-import type { HKT } from "@fncts/typelevel/HKT";
 
 /**
  * @@ global

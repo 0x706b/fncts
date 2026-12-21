@@ -171,7 +171,3 @@ import { PTRef, TRef } from "@fncts/io/TRef/definition";
  * @@ global
  */
 import { TSemaphore } from "@fncts/io/TSemaphore/definition";
-/**
- * @@ global
- */
-import { HKT } from "@fncts/typelevel/HKT";

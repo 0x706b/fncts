@@ -1,174 +1,159 @@
-import type { ReadonlyArrayF } from "@fncts/base/collection/immutable/ReadonlyArray/definition";
 import type * as P from "@fncts/base/typeclass";
 
-import {
-  alignWith,
-  alt,
-  cross,
-  crossWith,
-  filter,
-  filterMap,
-  filterMapWithIndex,
-  filterWithIndex,
-  flatMap,
-  foldLeft,
-  foldLeftWithIndex,
-  foldRight,
-  foldRightWithIndex,
-  map,
-  mapWithIndex,
-  partition,
-  partitionMap,
-  partitionMapWithIndex,
-  partitionWithIndex,
-  traverse,
-  traverseWithIndex,
-  wilt,
-  wiltWithIndex,
-  wither,
-  witherWithIndex,
-} from "@fncts/base/collection/immutable/ReadonlyArray/api";
 import { empty } from "@fncts/base/collection/immutable/ReadonlyArray/constructors";
 
 /**
  * @@ implicit
  */
-export const Align = HKT.instance<P.Align<ReadonlyArrayF>>({
-  map,
-  alignWith,
-  nil: empty,
-});
+export const Functor: P.Functor<ReadonlyArray> = {
+  map: (fa, f) => fa.mapWithIndex((_, a) => f(a)),
+};
+
 /**
  * @@ implicit
  */
-export const Functor = HKT.instance<P.Functor<ReadonlyArrayF>>({
-  map,
-});
+export const FunctorWithIndex: P.FunctorWithIndex<ReadonlyArray, number> = {
+  ...Functor,
+  mapWithIndex: (fa, f) => fa.mapWithIndex(f),
+};
+
 /**
  * @@ implicit
  */
-export const FunctorWithIndex = HKT.instance<P.FunctorWithIndex<ReadonlyArrayF>>({
-  map,
-  mapWithIndex,
-});
+export const Apply: P.Apply<ReadonlyArray> = {
+  ...Functor,
+  zip: (fa, fb) => fa.cross(fb),
+  zipWith: (fa, fb, f) => fa.crossWith(fb, f),
+};
+
 /**
  * @@ implicit
  */
-export const Apply = HKT.instance<P.Apply<ReadonlyArrayF>>({
-  map,
-  zip: cross,
-  zipWith: crossWith,
-});
-/**
- * @@ implicit
- */
-export const Applicative = HKT.instance<P.Applicative<ReadonlyArrayF>>({
-  map,
-  zip: cross,
-  zipWith: crossWith,
+export const Applicative: P.Applicative<ReadonlyArray> = {
+  ...Apply,
   pure: (a) => [a],
-});
+};
+
 /**
  * @@ implicit
  */
-export const Alt = HKT.instance<P.Alt<ReadonlyArrayF>>({
-  map,
-  alt,
-});
+export const Alt: P.Alt<ReadonlyArray> = {
+  ...Functor,
+  alt: (fa, that) => fa.alt(that),
+};
+
 /**
  * @@ implicit
  */
-export const Alternative = HKT.instance<P.Alternative<ReadonlyArrayF>>({
-  map,
-  zip: cross,
-  zipWith: crossWith,
-  pure: (a) => [a],
-  alt,
+export const Alternative: P.Alternative<ReadonlyArray> = {
+  ...Applicative,
+  ...Alt,
   nil: empty,
-});
+};
+
 /**
  * @@ implicit
  */
-export const Filterable = HKT.instance<P.Filterable<ReadonlyArrayF>>({
-  map,
-  filter: filter,
-  filterMap: filterMap,
-  partition: partition,
-  partitionMap: partitionMap,
-});
+export const Align: P.Align<ReadonlyArray> = {
+  ...Functor,
+  alignWith: (fa, fb, f) => fa.alignWith(fb, f),
+  nil: empty,
+};
+
 /**
  * @@ implicit
  */
-export const FilterableWithIndex = HKT.instance<P.FilterableWithIndex<ReadonlyArrayF>>({
+export const Filterable: P.Filterable<ReadonlyArray> = {
+  ...Functor,
+  filter: <A>(fa: ReadonlyArray<A>, p: Predicate<A>) => fa.filterWithIndex((_, a) => p(a)),
+  filterMap: (fa, f) => fa.filterMapWithIndex((_, a) => f(a)),
+  partition: <A>(fa: ReadonlyArray<A>, p: Predicate<A>) => fa.partition(p),
+  partitionMap: (fa, f) => fa.partitionMap(f),
+};
+
+/**
+ * @@ implicit
+ */
+export const FilterableWithIndex: P.FilterableWithIndex<ReadonlyArray, number> = {
   ...FunctorWithIndex,
   ...Filterable,
-  filterWithIndex: filterWithIndex,
-  filterMapWithIndex: filterMapWithIndex,
-  partitionWithIndex: partitionWithIndex,
-  partitionMapWithIndex: partitionMapWithIndex,
-});
+  filterWithIndex: ((fa: ReadonlyArray<any>, p: PredicateWithIndex<number, any>) =>
+    fa.filterWithIndex(p)) as P.FilterableWithIndex<ReadonlyArray, number>["filterWithIndex"],
+  filterMapWithIndex: (fa, f) => fa.filterMapWithIndex(f),
+  partitionWithIndex: ((fa: ReadonlyArray<any>, p: PredicateWithIndex<number, any>) =>
+    fa.partitionWithIndex(p)) as P.FilterableWithIndex<ReadonlyArray, number>["partitionWithIndex"],
+  partitionMapWithIndex: (fa, f) => fa.partitionMapWithIndex(f),
+};
+
 /**
  * @@ implicit
  */
-export const Foldable = HKT.instance<P.Foldable<ReadonlyArrayF>>({
-  foldLeft,
-  foldRight,
-});
+export const Foldable: P.Foldable<ReadonlyArray> = {
+  foldLeft: (fa, b, f) => fa.foldLeft(b, f),
+  foldRight: (fa, b, f) => fa.foldRight(b, f),
+};
+
 /**
  * @@ implicit
  */
-export const FoldableWithIndex = HKT.instance<P.FoldableWithIndex<ReadonlyArrayF>>({
+export const FoldableWithIndex: P.FoldableWithIndex<ReadonlyArray, number> = {
   ...Foldable,
-  foldLeftWithIndex,
-  foldRightWithIndex,
-});
+  foldLeftWithIndex: (fa, b, f) => fa.foldLeftWithIndex(b, f),
+  foldRightWithIndex: (fa, b, f) => fa.foldRightWithIndex(b, f),
+};
+
 /**
  * @@ implicit
  */
-export const FlatMap = HKT.instance<P.FlatMap<ReadonlyArrayF>>({
+export const FlatMap: P.FlatMap<ReadonlyArray> = {
   ...Functor,
-  flatMap,
-});
+  flatMap: (fa, f) => fa.flatMapWithIndex((_, a) => f(a)),
+};
+
 /**
  * @@ implicit
  */
-export const Monad = HKT.instance<P.Monad<ReadonlyArrayF>>({
+export const Monad: P.Monad<ReadonlyArray> = {
   ...Applicative,
   ...FlatMap,
-});
+};
+
 /**
  * @@ implicit
  */
-export const Traversable = HKT.instance<P.Traversable<ReadonlyArrayF>>({
+export const Traversable: P.Traversable<ReadonlyArray> = {
   ...Functor,
   ...Foldable,
-  traverse,
-});
+  traverse: (fa, f, G) => fa.traverse(f, G),
+};
+
 /**
  * @@ implicit
  */
-export const TraversableWithIndex = HKT.instance<P.TraversableWithIndex<ReadonlyArrayF>>({
+export const TraversableWithIndex: P.TraversableWithIndex<ReadonlyArray, number> = {
   ...Traversable,
   ...FoldableWithIndex,
   ...FunctorWithIndex,
-  traverseWithIndex,
-});
+  traverseWithIndex: (fa, f, G) => fa.traverseWithIndex(f, G),
+};
+
 /**
  * @@ implicit
  */
-export const Witherable = HKT.instance<P.Witherable<ReadonlyArrayF>>({
+export const Witherable: P.Witherable<ReadonlyArray> = {
   ...Traversable,
   ...Filterable,
-  wither,
-  wilt,
-});
+  wither: (fa, f, G) => fa.wither(f, G),
+  wilt: (fa, f, G) => fa.wilt(f, G),
+};
+
 /**
  * @@ implicit
  */
-export const WitherableWithIndex = HKT.instance<P.WitherableWithIndex<ReadonlyArrayF>>({
+export const WitherableWithIndex: P.WitherableWithIndex<ReadonlyArray, number> = {
   ...TraversableWithIndex,
   ...FilterableWithIndex,
   ...Witherable,
-  witherWithIndex,
-  wiltWithIndex,
-});
+  witherWithIndex: (fa, f, G) => fa.witherWithIndex(f, G),
+  wiltWithIndex: (fa, f, G) => fa.wiltWithIndex(f, G),
+};

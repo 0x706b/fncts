@@ -51,7 +51,9 @@ export function deriveStruct<A extends Record<string, any>>(
     ? [
         ...[
           requiredFields: {
-            [k in Exclude<RequiredKeys<A>, MaybeKeys<A>> as Check<Check.IsLiteral<k>> extends Check.True ? k : never]: Schema<A[k]>;
+            [
+              k in Exclude<RequiredKeys<A>, MaybeKeys<A>> as Check<Check.IsLiteral<k>> extends Check.True ? k : never
+            ]: Schema<A[k]>;
           },
         ],
         ...([OptionalKeys<A>] extends [never]
@@ -65,7 +67,11 @@ export function deriveStruct<A extends Record<string, any>>(
           ? [maybeFields: {}]
           : [
               maybeFields: {
-                [k in MaybeKeys<A> as Check<Check.IsLiteral<k>> extends Check.True ? k : never]: [A[k]] extends [Maybe<infer _A>] ? Schema<_A> : never;
+                [k in MaybeKeys<A> as Check<Check.IsLiteral<k>> extends Check.True ? k : never]: [A[k]] extends [
+                  Maybe<infer _A>,
+                ]
+                  ? Schema<_A>
+                  : never;
               },
             ]),
         ...[indexSchema: IndexSignatures<A>],

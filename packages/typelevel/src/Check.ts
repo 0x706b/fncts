@@ -74,7 +74,7 @@ export declare namespace Check {
   /**
    * @@ type fncts.Check.IsRecord
    */
-  type IsRecord<A> = IsEqual<A, Record<keyof A, A[keyof A]>> & Extends<PropertyKey, keyof A>
+  type IsRecord<A> = IsEqual<A, Record<keyof A, A[keyof A]>> & Extends<PropertyKey, keyof A>;
 
   /**
    * @@ type fncts.Check.HaveSameLength

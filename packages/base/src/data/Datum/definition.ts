@@ -8,13 +8,6 @@ export const enum DatumTag {
 export const DatumTypeId = Symbol.for("fncts.Datum");
 export type DatumTypeId = typeof DatumTypeId;
 
-export interface DatumF extends HKT {
-  type: Datum<this["A"]>;
-  variance: {
-    A: "+";
-  };
-}
-
 /**
  * @@ type fncts.Datum
  */

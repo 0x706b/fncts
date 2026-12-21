@@ -9,27 +9,15 @@ import { PSetter } from "@fncts/base/optics/Setter";
  * @@ type fncts.optics.PTraversal
  */
 export interface PTraversal<S, T, A, B> extends PSetter<S, T, A, B>, Fold<S, A> {
-  modifyA: <F extends HKT, FC = HKT.None>(
-    F: Applicative<F, FC>,
-  ) => <K, Q, W, X, I, _S, R, E>(
-    f: (a: A) => HKT.Kind<F, FC, K, Q, W, X, I, _S, R, E, B>,
-  ) => (s: S) => HKT.Kind<F, FC, K, Q, W, X, I, _S, R, E, T>;
+  modifyA: <F extends Kind<Out<_>>>(F: Applicative<F>) => (f: (a: A) => F<B>) => (s: S) => F<T>;
 }
 
 export interface PTraversalPartiallyApplied<T, A, B> extends PSetterPartiallyApplied<T, A, B>, FoldPartiallyApplied<A> {
-  modifyA: <F extends HKT, FC = HKT.None>(
-    F: Applicative<F, FC>,
-  ) => <K, Q, W, X, I, _S, R, E>(
-    f: (a: A) => HKT.Kind<F, FC, K, Q, W, X, I, _S, R, E, B>,
-  ) => HKT.Kind<F, FC, K, Q, W, X, I, _S, R, E, T>;
+  modifyA: <F extends Kind<Out<_>>>(F: Applicative<F>) => (f: (a: A) => F<B>) => F<T>;
 }
 
 export interface PTraversalMin<S, T, A, B> {
-  modifyA: <F extends HKT, FC = HKT.None>(
-    F: Applicative<F, FC>,
-  ) => <K, Q, W, X, I, _S, R, E>(
-    f: (a: A) => HKT.Kind<F, FC, K, Q, W, X, I, _S, R, E, B>,
-  ) => (s: S) => HKT.Kind<F, FC, K, Q, W, X, I, _S, R, E, T>;
+  modifyA: <F extends Kind<Out<_>>>(F: Applicative<F>) => (f: (a: A) => F<B>) => (s: S) => F<T>;
 }
 
 /**

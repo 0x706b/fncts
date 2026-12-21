@@ -1,7 +1,4 @@
 import type { TRef } from "../TRef.js";
-interface TFutureN extends HKT {
-  readonly type: TFuture<this["E"], this["A"]>;
-}
 
 /**
  * @@ type fncts.io.TFuture
@@ -16,6 +13,6 @@ export interface TFuture<E, A> extends Newtype<
 /**
  * @@ type fncts.io.TFutureOps
  */
-export interface TFutureOps extends NewtypeIso<TFutureN> {}
+export interface TFutureOps extends NewtypeIso2<TFuture> {}
 
-export const TFuture: TFutureOps = Newtype<TFutureN>();
+export const TFuture: TFutureOps = Newtype.iso2<TFuture>();

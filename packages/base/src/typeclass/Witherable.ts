@@ -2,38 +2,21 @@ import type { Applicative } from "@fncts/base/typeclass/Applicative";
 import type { Filterable } from "@fncts/base/typeclass/Filterable";
 import type { Traversable } from "@fncts/base/typeclass/Traversable";
 
-import { pipe } from "@fncts/base/data/function";
 /**
  * @@ type fncts.Witherable
+ * @@ derive nominal
  */
-export interface Witherable<F extends HKT, FC = HKT.None> extends Filterable<F, FC>, Traversable<F, FC> {
-  wither: <G extends HKT, GC = HKT.None>(
-    G: Applicative<G, GC>,
-  ) => <A, KG, QG, WG, XG, IG, SG, RG, EG, B>(
-    f: (a: A) => HKT.Kind<G, GC, KG, QG, WG, XG, IG, SG, RG, EG, Maybe<B>>,
-  ) => <KF, QF, WF, XF, IF, SF, RF, EF>(
-    wa: HKT.Kind<F, FC, KF, QF, WF, XF, IF, SF, RF, EF, A>,
-  ) => HKT.Kind<G, GC, KG, QG, WG, XG, IG, SG, RG, EG, HKT.Kind<F, FC, KF, QF, WF, XF, IF, SF, RF, EF, B>>;
-
-  wilt: <G extends HKT, GC = HKT.None>(
-    G: Applicative<G, GC>,
-  ) => <A, KG, QG, WG, XG, IG, SG, RG, EG, B, B1>(
-    f: (a: A) => HKT.Kind<G, GC, KG, QG, WG, XG, IG, SG, RG, EG, Either<B, B1>>,
-  ) => <KF, QF, WF, XF, IF, SF, RF, EF>(
-    wa: HKT.Kind<F, FC, KF, QF, WF, XF, IF, SF, RF, EF, A>,
-  ) => HKT.Kind<
-    G,
-    GC,
-    KG,
-    QG,
-    WG,
-    XG,
-    IG,
-    SG,
-    RG,
-    EG,
-    readonly [HKT.Kind<F, FC, KF, QF, WF, XF, IF, SF, RF, EF, B>, HKT.Kind<F, FC, KF, QF, WF, XF, IF, SF, RF, EF, B1>]
-  >;
+export interface Witherable<F extends Kind<Out<_>>> extends Filterable<F>, Traversable<F> {
+  readonly wither: <G extends Kind<Out<_>>, A, B>(
+    wa: F<A>,
+    f: (a: A) => G<Maybe<B>>,
+    /** @@ auto */ G: Applicative<G>,
+  ) => G<F<B>>;
+  readonly wilt: <G extends Kind<Out<_>>, A, B, B1>(
+    wa: F<A>,
+    f: (a: A) => G<Either<B, B1>>,
+    /** @@ auto */ G: Applicative<G>,
+  ) => G<readonly [F<B>, F<B1>]>;
 }
 
 /**
@@ -44,22 +27,39 @@ export interface WitherableOps {}
 export const Witherable: WitherableOps = {};
 
 /**
+ * @@ static fncts.WitherableOps wither
+ * @@ fluent global wither
+ */
+export function wither<F extends Kind<Out<_>>, G extends Kind<Out<_>>, A, B>(
+  self: F<A>,
+  f: (a: A) => G<Maybe<B>>,
+  /** @@ auto */ F: Witherable<F>,
+  /** @@ auto */ G: Applicative<G>,
+): G<F<B>> {
+  return F.wither(self, f, G);
+}
+
+/**
+ * @@ static fncts.WitherableOps wilt
+ * @@ fluent global wilt
+ */
+export function wilt<F extends Kind<Out<_>>, G extends Kind<Out<_>>, A, B, B1>(
+  self: F<A>,
+  f: (a: A) => G<Either<B, B1>>,
+  /** @@ auto */ F: Witherable<F>,
+  /** @@ auto */ G: Applicative<G>,
+): G<readonly [F<B>, F<B1>]> {
+  return F.wilt(self, f, G);
+}
+
+/**
  * @@ static fncts.WitherableOps filterA
  */
-export function filterA<F extends HKT, FC = HKT.None>(
-  F: Witherable<F, FC>,
-): <G extends HKT, GC = HKT.None>(
-  G: Applicative<G, GC>,
-) => <AF, KG, QG, WG, XG, IG, SG, RG, EG>(
-  p: (a: AF) => HKT.Kind<G, GC, KG, QG, WG, XG, IG, SG, RG, EG, boolean>,
-) => <KF, QF, WF, XF, IF, SF, RF, EF>(
-  fa: HKT.Kind<F, FC, KF, QF, WF, XF, IF, SF, RF, EF, AF>,
-) => HKT.Kind<G, GC, KG, QG, WG, XG, IG, SG, RG, EG, HKT.Kind<F, FC, KF, QF, WF, XF, IF, SF, RF, EF, AF>> {
-  return (G) => (p) =>
-    F.wither(G)((a) =>
-      pipe(
-        p(a),
-        G.map((bb) => (bb ? Just(a) : Nothing())),
-      ),
-    );
+export function filterA<F extends Kind<Out<_>>, G extends Kind<Out<_>>, A>(
+  fa: F<A>,
+  p: (a: A) => G<boolean>,
+  /** @@ auto */ F: Witherable<F>,
+  /** @@ auto */ G: Applicative<G>,
+): G<F<A>> {
+  return fa.wither((a) => p(a).map((keep) => (keep ? Just(a) : Nothing())));
 }

@@ -31,7 +31,7 @@ function goMemo(ast: AST): Eq<any> {
 }
 
 function go(ast: AST): Eq<any> {
-  ast.concrete()
+  ast.concrete();
   switch (ast._tag) {
     case ASTTag.Declaration:
       return ast.annotations

@@ -1,7 +1,3 @@
-export interface IdentityN extends HKT {
-  type: Identity<this["A"]>;
-}
-
 /**
  * @@ type fncts.Identity
  */
@@ -10,6 +6,6 @@ export interface Identity<A> extends Newtype<"Identity", A> {}
 /**
  * @@ type fncts.IdentityOps
  */
-export interface IdentityOps extends NewtypeIso<IdentityN> {}
+export interface IdentityOps extends NewtypeIso1<Identity> {}
 
-export const Identity: IdentityOps = Newtype<IdentityN>();
+export const Identity: IdentityOps = Newtype.iso1<Identity>();

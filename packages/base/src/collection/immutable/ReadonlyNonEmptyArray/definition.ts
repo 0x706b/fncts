@@ -1,11 +1,3 @@
-export interface ReadonlyNonEmptyArrayF extends HKT {
-  type: ReadonlyNonEmptyArray<this["A"]>;
-  variance: {
-    A: "+";
-  };
-  index: number;
-}
-
 /**
  * @@ type fncts.NonEmptyArray
  */

@@ -1,7 +1,3 @@
-interface DictionaryN extends HKT {
-  readonly type: Dictionary<this["A"]>;
-}
-
 /**
  * @@ type fncts.Dictionary
  */
@@ -15,6 +11,6 @@ export interface Dictionary<A> extends Newtype<
 /**
  * @@ type fncts.DictionaryOps
  */
-export interface DictionaryOps extends NewtypeIso<DictionaryN> {}
+export interface DictionaryOps extends NewtypeIso1<Dictionary> {}
 
-export const Dictionary: DictionaryOps = Newtype<DictionaryN>();
+export const Dictionary: DictionaryOps = Newtype.iso1<Dictionary>();

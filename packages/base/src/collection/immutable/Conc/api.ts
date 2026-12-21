@@ -1,4 +1,4 @@
-import type { Concat, ConcF } from "@fncts/base/collection/immutable/Conc/definition";
+import type { Concat } from "@fncts/base/collection/immutable/Conc/definition";
 import type * as P from "@fncts/base/typeclass";
 import type { Eq } from "@fncts/base/typeclass";
 
@@ -1070,44 +1070,30 @@ export function takeWhile<A>(p: Predicate<A>) {
   };
 }
 
-export const traverse: P.Traversable<ConcF>["traverse"] = (G) => (f) => (self) => self.traverse(G)(f);
+export const traverse: P.Traversable<Conc>["traverse"] = _traverse;
 
-export const traverseWithIndex: P.TraversableWithIndex<ConcF>["traverseWithIndex"] = (G) => (f) => (self) =>
-  self.traverseWithIndex(G)(f);
+export const traverseWithIndex: P.TraversableWithIndex<Conc, number>["traverseWithIndex"] = _traverseWithIndex;
 
 /**
- * @@ getter fncts.Conc traverseWithIndex
+ * @@ fluent fncts.Conc traverseWithIndex
  */
-export function _traverseWithIndex<A>(
+export function _traverseWithIndex<A, G extends Kind<Out<_>>, B>(
   self: Conc<A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K, Q, W, X, I, S, R, E, B>(
-  f: (i: number, a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, B>,
-) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, Conc<B>>;
-export function _traverseWithIndex<A>(
-  self: Conc<A>,
-): <G>(G: P.Applicative<HKT.F<G>>) => <B>(f: (i: number, a: A) => HKT.FK1<G, B>) => HKT.FK1<G, Conc<B>> {
-  return (G) => (f) =>
-    self.foldLeftWithIndex(G.pure(Conc.empty()), (i, fbs, a) =>
-      pipe(
-        fbs,
-        G.zipWith(f(i, a), (bs, b) => bs.append(b)),
-      ),
-    );
+  f: (i: number, a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<Conc<B>> {
+  return self.foldLeftWithIndex(G.pure(Conc.empty()), (i, fbs, a) => G.zipWith(fbs, f(i, a), (bs, b) => bs.append(b)));
 }
 
 /**
- * @@ getter fncts.Conc traverse
+ * @@ fluent fncts.Conc traverse
  */
-export function _traverse<A>(
+export function _traverse<A, G extends Kind<Out<_>>, B>(
   self: Conc<A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K, Q, W, X, I, S, R, E, B>(
-  f: (a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, B>,
-) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, Conc<B>> {
-  return (G) => (f) => self.traverseWithIndex(G)((_, a) => f(a));
+  f: (a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<Conc<B>> {
+  return self.traverseWithIndex((_, a) => f(a), G);
 }
 
 /**

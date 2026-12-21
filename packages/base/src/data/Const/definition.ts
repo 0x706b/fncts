@@ -1,15 +1,4 @@
 /**
- * @@ type fncts.ConstF
- */
-export interface ConstF extends HKT {
-  type: Const<this["E"], this["A"]>;
-  variance: {
-    E: "_";
-    A: "+";
-  };
-}
-
-/**
  * @@ type fncts.Const
  * @@ companion fncts.ConstOps
  */

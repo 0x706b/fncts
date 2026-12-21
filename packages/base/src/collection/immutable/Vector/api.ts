@@ -1,5 +1,5 @@
 /* eslint-disable prefer-const */
-import type { MutableVector, VectorF } from "@fncts/base/collection/immutable/Vector/definition";
+import type { MutableVector } from "@fncts/base/collection/immutable/Vector/definition";
 import type * as P from "@fncts/base/typeclass";
 import type { Eq, Monoid, Ord, Ordering, Traversable } from "@fncts/base/typeclass";
 
@@ -1343,44 +1343,38 @@ export function toList<A>(self: Vector<A>): List<A> {
 }
 
 /**
- * @@ getter fncts.Vector traverse
+ * @@ fluent fncts.Vector traverse
  */
-export function traverse_<A>(self: Vector<A>) {
-  return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
-    <K, Q, W, X, I, S, R, E, B>(
-      f: (a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, B>,
-    ): HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, Vector<B>> =>
-      self.traverseWithIndex(G)((_, a) => f(a));
+export function traverse_<A, G extends Kind<Out<_>>, B>(
+  self: Vector<A>,
+  f: (a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<Vector<B>> {
+  return self.traverseWithIndex((_, a) => f(a), G);
 }
+
 /**
- * @@ getter fncts.Vector traverseWithIndex
+ * @@ fluent fncts.Vector traverseWithIndex
  */
-export function traverseWithIndex_<A>(
+export function traverseWithIndex_<A, G extends Kind<Out<_>>, B>(
   self: Vector<A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K, Q, W, X, I, S, R, E, B>(
-  f: (i: number, a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, B>,
-) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, Vector<B>>;
-export function traverseWithIndex_<A>(
-  self: Vector<A>,
-): <G>(G: P.Applicative<HKT.F<G>>) => <B>(f: (i: number, a: A) => HKT.FK1<G, B>) => HKT.FK1<G, Vector<B>> {
-  return (G) => (f) =>
-    self.foldLeftWithIndex(G.pure(Vector.emptyPushable()), (i, b, a) =>
-      b.pipe(
-        G.zipWith(f(i, a), (v, b) => {
-          v.push(b);
-          return v;
-        }),
-      ),
-    );
+  f: (i: number, a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<Vector<B>> {
+  return G.map(
+    self.foldLeftWithIndex(G.pure(Vector.emptyPushable<B>()), (i, b, a) =>
+      G.zipWith(b, f(i, a), (v, b) => {
+        v.push(b);
+        return v;
+      }),
+    ),
+    (v): Vector<B> => v,
+  );
 }
 
-export const traverseWithIndex: P.TraversableWithIndex<VectorF>["traverseWithIndex"] = (G) => (f) => (self) =>
-  self.traverseWithIndex(G)(f);
+export const traverseWithIndex: P.TraversableWithIndex<Vector, number>["traverseWithIndex"] = traverseWithIndex_;
 
-export const traverse: Traversable<VectorF>["traverse"] = (G) => (f) => (self) =>
-  self.traverseWithIndex(G)((_, a) => f(a));
+export const traverse: Traversable<Vector>["traverse"] = traverse_;
 
 /**
  * @@ static fncts.VectorOps unfold

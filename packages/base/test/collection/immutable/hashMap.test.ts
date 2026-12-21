@@ -414,12 +414,12 @@ suite("HashMap", () => {
   });
 
   test("traverseWithIndex", () => {
-    const result = HashMap([0, 1], [1, 2]).traverseWithIndex(Maybe.Applicative)((k, v) => Just(k + v));
+    const result = HashMap([0, 1], [1, 2]).traverseWithIndex((k, v) => Just(k + v));
     return result.assert(isJust(deepEqualTo(HashMap([0, 1], [1, 3]))));
   });
 
   test("traverse", () => {
-    const result = HashMap([0, 1], [1, 2]).traverse(Maybe.Applicative)((v) => Just(v + 1));
+    const result = HashMap([0, 1], [1, 2]).traverse((v) => Just(v + 1));
     return result.assert(isJust(deepEqualTo(HashMap([0, 2], [1, 3]))));
   });
 
@@ -428,28 +428,22 @@ suite("HashMap", () => {
   });
 
   test("witherWithIndex", () => {
-    const result = HashMap([0, 1], [1, 2]).witherWithIndex(Maybe.Applicative)((k, v) =>
-      Just(k === 1 ? Just(v) : Nothing()),
-    );
+    const result = HashMap([0, 1], [1, 2]).witherWithIndex((k, v) => Just(k === 1 ? Just(v) : Nothing()));
     return result.assert(isJust(deepEqualTo(HashMap([1, 2]))));
   });
 
   test("wither", () => {
-    const result = HashMap([0, 1], [1, 2]).wither(Maybe.Applicative)((v) => Just(v % 2 === 0 ? Just(v) : Nothing()));
+    const result = HashMap([0, 1], [1, 2]).wither((v) => Just(v % 2 === 0 ? Just(v) : Nothing()));
     return result.assert(isJust(deepEqualTo(HashMap([1, 2]))));
   });
 
   test("wiltWithIndex", () => {
-    const result = HashMap([0, 1], [1, 2]).wiltWithIndex(Maybe.Applicative)((k, v) =>
-      Just(k === 0 ? Either.left(v) : Either.right(v)),
-    );
+    const result = HashMap([0, 1], [1, 2]).wiltWithIndex((k, v) => Just(k === 0 ? Either.left(v) : Either.right(v)));
     return result.assert(isJust(deepEqualTo([HashMap([0, 1]), HashMap([1, 2])] as const)));
   });
 
   test("wilt", () => {
-    const result = HashMap([0, 1], [1, 2]).wilt(Maybe.Applicative)((v) =>
-      Just(v % 2 === 0 ? Either.right(v) : Either.left(v)),
-    );
+    const result = HashMap([0, 1], [1, 2]).wilt((v) => Just(v % 2 === 0 ? Either.right(v) : Either.left(v)));
     return result.assert(isJust(deepEqualTo([HashMap([0, 1]), HashMap([1, 2])] as const)));
   });
 

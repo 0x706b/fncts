@@ -1,53 +1,63 @@
 import type * as P from "../../typeclass.js";
-import type { MaybeF } from "@fncts/base/data/Maybe/definition";
 
-import { filter, filterMap, flatMap, foldLeft, foldRight, map, partition, partitionMap, zip, zipWith } from "./api.js";
 import { just } from "./constructors.js";
 
 /**
  * @@ static fncts.MaybeOps Functor
+ * @@ implicit
  */
-export const Functor = HKT.instance<P.Functor<MaybeF>>({ map });
+export const Functor: P.Functor<Maybe> = {
+  map: (fa, f) => fa.map(f),
+};
 
 /**
  * @@ static fncts.MaybeOps Apply
+ * @@ implicit
  */
-export const Apply = HKT.instance<P.Apply<MaybeF>>({ ...Functor, zip, zipWith });
+export const Apply: P.Apply<Maybe> = {
+  ...Functor,
+  zip: (fa, fb) => fa.zip(fb),
+  zipWith: (fa, fb, f) => fa.zipWith(fb, f),
+};
 
 /**
  * @@ static fncts.MaybeOps Applicative
+ * @@ implicit
  */
-export const Applicative = HKT.instance<P.Applicative<MaybeF>>({
+export const Applicative: P.Applicative<Maybe> = {
   ...Apply,
   pure: just,
-});
+};
 
 /**
  * @@ static fncts.MaybeOps Monad
+ * @@ implicit
  */
-export const Monad = HKT.instance<P.Monad<MaybeF>>({
+export const Monad: P.Monad<Maybe> = {
   ...Applicative,
-  flatMap,
-});
+  flatMap: (fa, f) => fa.flatMap(f),
+};
 
 /**
  * @@ static fncts.MaybeOps Foldable
+ * @@ implicit
  */
-export const Foldable = HKT.instance<P.Foldable<MaybeF>>({
-  foldLeft,
-  foldRight,
-});
+export const Foldable: P.Foldable<Maybe> = {
+  foldLeft: (fa, b, f) => fa.foldLeft(b, f),
+  foldRight: (fa, b, f) => fa.foldRight(b, f),
+};
 
 /**
  * @@ static fncts.MaybeOps Filterable
+ * @@ implicit
  */
-export const Filterable = HKT.instance<P.Filterable<MaybeF>>({
+export const Filterable: P.Filterable<Maybe> = {
   ...Functor,
-  filter,
-  filterMap,
-  partition,
-  partitionMap,
-});
+  filter: ((fa: Maybe<any>, p: Predicate<any>) => fa.filter(p)) as P.Filterable<Maybe>["filter"],
+  filterMap: (fa, f) => fa.flatMap(f),
+  partition: ((fa: Maybe<any>, p: Predicate<any>) => fa.partition(p)) as P.Filterable<Maybe>["partition"],
+  partitionMap: (fa, f) => fa.partitionMap(f),
+};
 
 /**
  * @@ derive fncts.Guard[fncts.Maybe]<_> 10

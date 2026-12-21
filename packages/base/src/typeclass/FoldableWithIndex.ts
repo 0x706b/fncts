@@ -3,16 +3,11 @@ import type { Monoid } from "@fncts/base/typeclass/Monoid";
 
 /**
  * @@ type fncts.FoldableWithIndex
+ * @@ derive nominal
  */
-export interface FoldableWithIndex<F extends HKT, FC = HKT.None> extends Foldable<F, FC> {
-  foldLeftWithIndex: <K, A, B>(
-    b: B,
-    f: (i: HKT.IndexFor<F, K>, b: B, a: A) => B,
-  ) => <Q, W, X, I, S, R, E>(fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>) => B;
-  foldRightWithIndex: <K, A, B>(
-    b: Eval<B>,
-    f: (i: HKT.IndexFor<F, K>, a: A, b: Eval<B>) => Eval<B>,
-  ) => <Q, W, X, I, S, R, E>(fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>) => Eval<B>;
+export interface FoldableWithIndex<F extends Kind<Out<_>>, K> extends Foldable<F> {
+  readonly foldLeftWithIndex: <A, B>(fa: F<A>, b: B, f: (i: K, b: B, a: A) => B) => B;
+  readonly foldRightWithIndex: <A, B>(fa: F<A>, b: Eval<B>, f: (i: K, a: A, b: Eval<B>) => Eval<B>) => Eval<B>;
 }
 
 /**
@@ -25,11 +20,11 @@ export const FoldableWithIndex: FoldableWithIndexOps = {};
 /**
  * @@ static fncts.FoldableWithIndexOps foldMapWithIndex
  */
-export function foldMapWithIndex<F extends HKT, FC = HKT.None>(
-  F: FoldableWithIndex<F, FC>,
-): <K, A, M>(
-  f: (k: HKT.IndexFor<F, K>, a: A) => M,
+export function foldMapWithIndex<F extends Kind<Out<_>>, K, A, M>(
+  fa: F<A>,
+  f: (k: K, a: A) => M,
+  /** @@ auto */ F: FoldableWithIndex<F, K>,
   /** @@ auto */ M: Monoid<M>,
-) => <Q, W, X, I, S, R, E>(fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>) => M {
-  return (f, M) => F.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(f(i, a))(b));
+): M {
+  return F.foldLeftWithIndex(fa, M.nat, (i, b, a) => M.combine(f(i, a))(b));
 }

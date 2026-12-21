@@ -1,11 +1,11 @@
 import type { Functor } from "@fncts/base/typeclass/Functor";
 
-export interface FunctorWithIndex<F extends HKT, FC = HKT.None> extends Functor<F, FC> {
-  readonly mapWithIndex: <K, A, B>(
-    f: (i: HKT.IndexFor<F, K>, a: A) => B,
-  ) => <W, Q, X, I, S, R, E>(
-    fa: HKT.Kind<F, FC, K, W, Q, X, I, S, R, E, A>,
-  ) => HKT.Kind<F, FC, K, W, Q, X, I, S, R, E, B>;
+/**
+ * @@ type fncts.FunctorWithIndex
+ * @@ derive nominal
+ */
+export interface FunctorWithIndex<F extends Kind<Out<_>>, K> extends Functor<F> {
+  readonly mapWithIndex: <A, B>(fa: F<A>, f: (i: K, a: A) => B) => F<B>;
 }
 
 /**

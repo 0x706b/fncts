@@ -1,11 +1,3 @@
-export interface DatumEitherF extends HKT {
-  type: DatumEither<this["E"], this["A"]>;
-  variance: {
-    E: "+";
-    A: "+";
-  };
-}
-
 /**
  * @@ type fncts.DatumEither
  */

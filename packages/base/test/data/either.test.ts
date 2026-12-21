@@ -262,13 +262,13 @@ suite("Either", () => {
     test(
       "left",
       Either.left<number, number>(1)
-        .traverse(Maybe.Applicative)((n) => Just(n))
+        .traverse((n) => Just(n))
         .assert(strictEqualTo(Just(Either.left(1)))),
     );
     test(
       "right",
       Either.right<number, number>(1)
-        .traverse(Maybe.Applicative)((n) => Just(n))
+        .traverse((n) => Just(n))
         .assert(strictEqualTo(Just(Either.right(1)))),
     );
   });

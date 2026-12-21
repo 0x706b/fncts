@@ -3,38 +3,15 @@ import type { FunctorWithIndex } from "@fncts/base/typeclass/FunctorWithIndex";
 
 /**
  * @@ type fncts.FilterableWithIndex
+ * @@ derive nominal
  */
-export interface FilterableWithIndex<F extends HKT, FC = HKT.None> extends FunctorWithIndex<F, FC>, Filterable<F, FC> {
-  filterWithIndex<K, A, B extends A>(
-    refinement: RefinementWithIndex<HKT.IndexFor<F, K>, A, B>,
-  ): <Q, W, X, I, S, R, E>(
-    fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-  ) => HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, B>;
-  filterWithIndex<K, A>(
-    predicate: PredicateWithIndex<HKT.IndexFor<F, K>, A>,
-  ): <Q, W, X, I, S, R, E>(
-    fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-  ) => HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>;
-  filterMapWithIndex<K, A, B>(
-    f: (i: HKT.IndexFor<F, K>, a: A) => Maybe<B>,
-  ): <Q, W, X, I, S, R, E>(
-    fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-  ) => HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, B>;
-  partitionWithIndex<K, A, B extends A>(
-    refinement: RefinementWithIndex<HKT.IndexFor<F, K>, A, B>,
-  ): <Q, W, X, I, S, R, E>(
-    fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-  ) => readonly [HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>, HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, B>];
-  partitionWithIndex<K, A>(
-    predicate: PredicateWithIndex<HKT.IndexFor<F, K>, A>,
-  ): <Q, W, X, I, S, R, E>(
-    fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-  ) => readonly [HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>, HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>];
-  partitionMapWithIndex<K, A, B, B1>(
-    f: (i: HKT.IndexFor<F, K>, a: A) => Either<B, B1>,
-  ): <Q, W, X, I, S, R, E>(
-    fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-  ) => readonly [HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, B>, HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, B1>];
+export interface FilterableWithIndex<F extends Kind<Out<_>>, K> extends FunctorWithIndex<F, K>, Filterable<F> {
+  filterWithIndex<A, B extends A>(fa: F<A>, refinement: RefinementWithIndex<K, A, B>): F<B>;
+  filterWithIndex<A>(fa: F<A>, predicate: PredicateWithIndex<K, A>): F<A>;
+  readonly filterMapWithIndex: <A, B>(fa: F<A>, f: (i: K, a: A) => Maybe<B>) => F<B>;
+  partitionWithIndex<A, B extends A>(fa: F<A>, refinement: RefinementWithIndex<K, A, B>): readonly [F<A>, F<B>];
+  partitionWithIndex<A>(fa: F<A>, predicate: PredicateWithIndex<K, A>): readonly [F<A>, F<A>];
+  readonly partitionMapWithIndex: <A, B, B1>(fa: F<A>, f: (i: K, a: A) => Either<B, B1>) => readonly [F<B>, F<B1>];
 }
 
 /**

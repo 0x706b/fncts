@@ -46,7 +46,7 @@ export function showAST(verbose: boolean = false) {
 }
 
 function go(ast: AST, verbose: boolean): string {
-  ast.concrete()
+  ast.concrete();
   switch (ast._tag) {
     case ASTTag.Declaration: {
       return ast.getFormattedExpected(verbose).getOrElse("<declaration schema>");

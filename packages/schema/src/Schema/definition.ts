@@ -7,10 +7,6 @@ export type SchemaTypeId = typeof SchemaTypeId;
 export const OptionalSchemaSymbol = Symbol.for("fncts.schema.Schema.OptionalSchema");
 export type OptionalSchemaSymbol = typeof OptionalSchemaSymbol;
 
-export interface SchemaF extends HKT {
-  readonly type: Schema<this["A"]>;
-}
-
 /**
  * @@ type fncts.schema.Schema
  * @@ companion fncts.schema.SchemaOps

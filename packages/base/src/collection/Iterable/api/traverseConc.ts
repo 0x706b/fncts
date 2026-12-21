@@ -1,35 +1,32 @@
 import type * as P from "@fncts/base/typeclass";
 
 /**
- * @@ getter fncts.Iterable traverseToConcWithIndex
+ * @@ fluent fncts.Iterable traverseToConcWithIndex
  */
-export function _traverseToConcWithIndex<A>(ta: Iterable<A>) {
-  return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
-    <K, Q, W, X, I, S, R, E, B>(
-      f: (i: number, a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, B>,
-    ): HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, Conc<B>> => {
-      let output     = G.pure<Conc<B>, K, Q, W, X, I, S, R, E>(Conc.empty<B>());
-      const iterator = ta[Symbol.iterator]();
-      let result: IteratorResult<A>;
-      let i          = 0;
-      while (!(result = iterator.next()).done) {
-        output = output.pipe(G.zipWith(f(i, result.value), (bs, b) => bs.append(b))) as typeof output;
-        i++;
-      }
+export function _traverseToConcWithIndex<A, G extends Kind<Out<_>>, B>(
+  ta: Iterable<A>,
+  f: (i: number, a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<Conc<B>> {
+  let output     = G.pure(Conc.empty<B>());
+  const iterator = ta[Symbol.iterator]();
+  let result: IteratorResult<A>;
+  let i          = 0;
+  while (!(result = iterator.next()).done) {
+    output = G.zipWith(output, f(i, result.value), (bs, b) => bs.append(b));
+    i++;
+  }
 
-      return output;
-    };
+  return output;
 }
 
 /**
- * @@ getter fncts.Iterable traverseToConc
+ * @@ fluent fncts.Iterable traverseToConc
  */
-export function _traverseToConc<A>(
+export function _traverseToConc<A, G extends Kind<Out<_>>, B>(
   ta: Iterable<A>,
-): <G extends HKT, GC = HKT.None>(
-  G: P.Applicative<G, GC>,
-) => <K, Q, W, X, I, S, R, E, B>(
-  f: (a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, B>,
-) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E, Conc<B>> {
-  return (G) => (f) => ta.traverseToConcWithIndex(G)((_, a) => f(a));
+  f: (a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<Conc<B>> {
+  return ta.traverseToConcWithIndex((_, a) => f(a), G);
 }

@@ -16,13 +16,6 @@ export type MaybeTypeId = typeof MaybeTypeId;
 const IOTypeId = Symbol.for("fncts.io.IO");
 type IOTypeId = typeof IOTypeId;
 
-export interface MaybeF extends HKT {
-  type: Maybe<this["A"]>;
-  variance: {
-    A: "+";
-  };
-}
-
 const _justHash    = Hashable.string("fncts.Just");
 const _nothingHash = Hashable.string("fncts.Nothing");
 

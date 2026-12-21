@@ -1,7 +1,3 @@
-interface FinalizerN extends HKT {
-  readonly type: Finalizer;
-}
-
 /**
  * @@ type fncts.io.Managed.Finalizer
  */
@@ -15,9 +11,9 @@ export interface Finalizer extends Newtype<
 /**
  * @@ type fncts.io.Managed.FinalizerOps
  */
-export interface FinalizerOps extends Newtype.Iso<FinalizerN> {}
+export interface FinalizerOps extends Newtype.Iso<Finalizer> {}
 
-export const Finalizer: FinalizerOps = Newtype<FinalizerN>();
+export const Finalizer: FinalizerOps = Newtype<Finalizer>();
 
 /**
  * @@ static fncts.io.Managed.FinalizerOps noop

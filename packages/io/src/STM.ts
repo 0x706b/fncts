@@ -2,6 +2,7 @@
 export * from "./STM/api.js";
 export * from "./STM/definition.js";
 export * from "./STM/driver.js";
+export * from "./STM/instances.js";
 // codegen:end
 
 // codegen:start { preset: barrel, include: STM/api/*.ts }

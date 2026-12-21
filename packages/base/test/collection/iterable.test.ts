@@ -563,31 +563,29 @@ suite("Iterable", () => {
 
   suite("traverseToConc", () => {
     test("all Just", () => {
-      const result = [1, 2, 3].toIterable.traverseToConc(Maybe.Applicative)((n) => Just(n * 2));
+      const result = [1, 2, 3].toIterable.traverseToConc((n) => Just(n * 2));
       return result.assert(isJust(strictEqualTo(Conc(2, 4, 6))));
     });
 
     test("Nothing short-circuits", () => {
-      const result = [1, 2, 3].toIterable.traverseToConc(Maybe.Applicative)((n) => (n === 2 ? Nothing() : Just(n)));
+      const result = [1, 2, 3].toIterable.traverseToConc((n) => (n === 2 ? Nothing() : Just(n)));
       return result.assert(strictEqualTo(Nothing()));
     });
 
     test("empty", () => {
-      const result = ([] as Array<number>).toIterable.traverseToConc(Maybe.Applicative)((n) => Just(n));
+      const result = ([] as Array<number>).toIterable.traverseToConc((n) => Just(n));
       return result.assert(isJust(strictEqualTo(Conc.empty<number>())));
     });
   });
 
   suite("traverseToConcWithIndex", () => {
     test("with index", () => {
-      const result = [1, 2, 3].toIterable.traverseToConcWithIndex(Maybe.Applicative)((i, n) => Just(i + n));
+      const result = [1, 2, 3].toIterable.traverseToConcWithIndex((i, n) => Just(i + n));
       return result.assert(isJust(strictEqualTo(Conc(1, 3, 5))));
     });
 
     test("Nothing", () => {
-      const result = [1, 2, 3].toIterable.traverseToConcWithIndex(Maybe.Applicative)((i, n) =>
-        i === 1 ? Nothing() : Just(n),
-      );
+      const result = [1, 2, 3].toIterable.traverseToConcWithIndex((i, n) => (i === 1 ? Nothing() : Just(n)));
       return result.assert(strictEqualTo(Nothing()));
     });
   });

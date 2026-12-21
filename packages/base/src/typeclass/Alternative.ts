@@ -4,8 +4,9 @@ import type { Nil } from "@fncts/base/typeclass/Nil";
 
 /**
  * @@ type fncts.Alternative
+ * @@ derive nominal
  */
-export interface Alternative<F extends HKT, FC = HKT.None> extends Applicative<F, FC>, Nil<F, FC>, Alt<F, FC> {}
+export interface Alternative<F extends Kind<Out<_>>> extends Applicative<F>, Nil<F>, Alt<F> {}
 
 /**
  * @@ type fncts.AlternativeOps

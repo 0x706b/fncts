@@ -19,13 +19,6 @@ export type EvalOp<Tag extends number, Body = {}> = EvalPrimitive &
     _tag: Tag;
   };
 
-export interface EvalF extends HKT {
-  type: Eval<this["A"]>;
-  variance: {
-    A: "+";
-  };
-}
-
 /**
  * @@ type fncts.control.Eval
  */

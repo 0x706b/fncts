@@ -41,7 +41,7 @@ export abstract class SimpleRequest<X extends Record<PropertyKey, any>, E, A> ex
     return showComputationComplex({
       base: Pure.succeedNow(`Request (${this.constructor.name})`),
       braces: ["{", "}"],
-      keys: this[CaseClassTypeId].traverse(Pure.Applicative)((key) => showProperty(this, key, 0)).map(Conc.from),
+      keys: this[CaseClassTypeId].traverse((key) => showProperty(this, key, 0)).map(Conc.from),
     });
   }
 }

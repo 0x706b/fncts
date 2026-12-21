@@ -1,7 +1,3 @@
-export interface GuardF extends HKT {
-  readonly type: Guard<this["A"]>;
-}
-
 export const GuardVariance = Symbol.for("fncts.Guard.Variance");
 export type GuardVariance = typeof GuardVariance;
 

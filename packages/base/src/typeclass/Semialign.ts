@@ -5,9 +5,10 @@ import { identity, tuple } from "@fncts/base/data/function";
 
 /**
  * @@ type fncts.Semialign
+ * @@ derive nominal
  */
-export interface Semialign<F extends HKT, FC = HKT.None> extends Functor<F, FC> {
-  readonly alignWith: alignWith<F, FC>;
+export interface Semialign<F extends Kind<Out<_>>> extends Functor<F> {
+  readonly alignWith: <A, B, C>(fa: F<A>, fb: F<B>, f: (th: These<A, B>) => C) => F<C>;
 }
 
 /**
@@ -17,439 +18,91 @@ export interface SemialignOps {}
 
 export const Semialign: SemialignOps = {};
 
-export interface align<F extends HKT, FC = HKT.None> {
-  <K, Q, W, X, I, S, R, E, K1, Q1, W1, X1, I1, S1, R1, E1, B>(
-    fb: HKT.Kind<
-      F,
-      FC,
-      HKT.Intro<F, "K", K, K1>,
-      HKT.Intro<F, "Q", Q, Q1>,
-      HKT.Intro<F, "W", W, W1>,
-      HKT.Intro<F, "X", X, X1>,
-      HKT.Intro<F, "I", I, I1>,
-      HKT.Intro<F, "S", S, S1>,
-      HKT.Intro<F, "R", R, R1>,
-      HKT.Intro<F, "E", E, E1>,
-      B
-    >,
-  ): <A>(
-    fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-  ) => HKT.Kind<
-    F,
-    FC,
-    HKT.Mix<F, "K", [K, K1]>,
-    HKT.Mix<F, "Q", [Q, Q1]>,
-    HKT.Mix<F, "W", [W, W1]>,
-    HKT.Mix<F, "X", [X, X1]>,
-    HKT.Mix<F, "I", [I, I1]>,
-    HKT.Mix<F, "S", [S, S1]>,
-    HKT.Mix<F, "R", [R, R1]>,
-    HKT.Mix<F, "E", [E, E1]>,
-    These<A, B>
-  >;
-}
-
 /**
  * @@ static fncts.SemialignOps align
+ * @@ fluent global align
  */
-export function align<F extends HKT, FC = HKT.None>(
-  F: Semialign<F, FC>,
-): <K, Q, W, X, I, S, R, E, K1, Q1, W1, X1, I1, S1, R1, E1, B>(
-  fb: HKT.Kind<
-    F,
-    FC,
-    HKT.Intro<F, "K", K, K1>,
-    HKT.Intro<F, "Q", Q, Q1>,
-    HKT.Intro<F, "W", W, W1>,
-    HKT.Intro<F, "X", X, X1>,
-    HKT.Intro<F, "I", I, I1>,
-    HKT.Intro<F, "S", S, S1>,
-    HKT.Intro<F, "R", R, R1>,
-    HKT.Intro<F, "E", E, E1>,
-    B
-  >,
-) => <A>(
-  fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-) => HKT.Kind<
-  F,
-  FC,
-  HKT.Mix<F, "K", [K, K1]>,
-  HKT.Mix<F, "Q", [Q, Q1]>,
-  HKT.Mix<F, "W", [W, W1]>,
-  HKT.Mix<F, "X", [X, X1]>,
-  HKT.Mix<F, "I", [I, I1]>,
-  HKT.Mix<F, "S", [S, S1]>,
-  HKT.Mix<F, "R", [R, R1]>,
-  HKT.Mix<F, "E", [E, E1]>,
-  These<A, B>
-> {
-  return (fb) => F.alignWith(fb, identity);
-}
-
-export interface alignWith<F extends HKT, FC = HKT.None> {
-  <K, Q, W, X, I, S, R, E, A, K1, Q1, W1, X1, I1, S1, R1, E1, B, C>(
-    fb: HKT.Kind<
-      F,
-      FC,
-      HKT.Intro<F, "K", K, K1>,
-      HKT.Intro<F, "Q", Q, Q1>,
-      HKT.Intro<F, "W", W, W1>,
-      HKT.Intro<F, "X", X, X1>,
-      HKT.Intro<F, "I", I, I1>,
-      HKT.Intro<F, "S", S, S1>,
-      HKT.Intro<F, "R", R, R1>,
-      HKT.Intro<F, "E", E, E1>,
-      B
-    >,
-    f: (th: These<A, B>) => C,
-  ): (
-    fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-  ) => HKT.Kind<
-    F,
-    FC,
-    HKT.Mix<F, "K", [K, K1]>,
-    HKT.Mix<F, "Q", [Q, Q1]>,
-    HKT.Mix<F, "W", [W, W1]>,
-    HKT.Mix<F, "X", [X, X1]>,
-    HKT.Mix<F, "I", [I, I1]>,
-    HKT.Mix<F, "S", [S, S1]>,
-    HKT.Mix<F, "R", [R, R1]>,
-    HKT.Mix<F, "E", [E, E1]>,
-    C
-  >;
+export function align<F extends Kind<Out<_>>, A, B>(
+  fa: F<A>,
+  fb: F<B>,
+  /** @@ auto */ F: Semialign<F>,
+): F<These<A, B>> {
+  return fa.alignWith(fb, identity);
 }
 
 /**
  * @@ static fncts.SemialignOps alignWith
+ * @@ fluent global alignWith
  */
-export function alignWith<F extends HKT, FC = HKT.None>(
-  F: Semialign<F, FC>,
-): <K, Q, W, X, I, S, R, E, A, K1, Q1, W1, X1, I1, S1, R1, E1, B, C>(
-  fb: HKT.Kind<
-    F,
-    FC,
-    HKT.Intro<F, "K", K, K1>,
-    HKT.Intro<F, "Q", Q, Q1>,
-    HKT.Intro<F, "W", W, W1>,
-    HKT.Intro<F, "X", X, X1>,
-    HKT.Intro<F, "I", I, I1>,
-    HKT.Intro<F, "S", S, S1>,
-    HKT.Intro<F, "R", R, R1>,
-    HKT.Intro<F, "E", E, E1>,
-    B
-  >,
+export function alignWith<F extends Kind<Out<_>>, A, B, C>(
+  fa: F<A>,
+  fb: F<B>,
   f: (th: These<A, B>) => C,
-) => (
-  fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-) => HKT.Kind<
-  F,
-  FC,
-  HKT.Mix<F, "K", [K, K1]>,
-  HKT.Mix<F, "Q", [Q, Q1]>,
-  HKT.Mix<F, "W", [W, W1]>,
-  HKT.Mix<F, "X", [X, X1]>,
-  HKT.Mix<F, "I", [I, I1]>,
-  HKT.Mix<F, "S", [S, S1]>,
-  HKT.Mix<F, "R", [R, R1]>,
-  HKT.Mix<F, "E", [E, E1]>,
-  C
-> {
-  return (fb, f) => F.alignWith(fb, f);
-}
-
-export interface alignCombine<F extends HKT, FC = HKT.None> {
-  <K, Q, W, X, I, S, R, E, A, K1, Q1, W1, X1, I1, S1, R1, E1>(
-    that: HKT.Kind<
-      F,
-      FC,
-      HKT.Intro<F, "K", K, K1>,
-      HKT.Intro<F, "Q", Q, Q1>,
-      HKT.Intro<F, "W", W, W1>,
-      HKT.Intro<F, "X", X, X1>,
-      HKT.Intro<F, "I", I, I1>,
-      HKT.Intro<F, "S", S, S1>,
-      HKT.Intro<F, "R", R, R1>,
-      HKT.Intro<F, "E", E, E1>,
-      A
-    >,
-    S: Semigroup<A>,
-  ): (
-    self: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-  ) => HKT.Kind<
-    F,
-    FC,
-    HKT.Mix<F, "K", [K, K1]>,
-    HKT.Mix<F, "Q", [Q, Q1]>,
-    HKT.Mix<F, "W", [W, W1]>,
-    HKT.Mix<F, "X", [X, X1]>,
-    HKT.Mix<F, "I", [I, I1]>,
-    HKT.Mix<F, "S", [S, S1]>,
-    HKT.Mix<F, "R", [R, R1]>,
-    HKT.Mix<F, "E", [E, E1]>,
-    A
-  >;
+  /** @@ auto */ F: Semialign<F>,
+): F<C> {
+  return F.alignWith(fa, fb, f);
 }
 
 /**
  * @@ static fncts.SemialignOps alignCombine
+ * @@ fluent global alignCombine
  */
-export function alignCombine<F extends HKT, FC = HKT.None>(
-  F: Semialign<F, FC>,
-): <K, Q, W, X, I, S, R, E, A, K1, Q1, W1, X1, I1, S1, R1, E1>(
-  that: HKT.Kind<
-    F,
-    FC,
-    HKT.Intro<F, "K", K, K1>,
-    HKT.Intro<F, "Q", Q, Q1>,
-    HKT.Intro<F, "W", W, W1>,
-    HKT.Intro<F, "X", X, X1>,
-    HKT.Intro<F, "I", I, I1>,
-    HKT.Intro<F, "S", S, S1>,
-    HKT.Intro<F, "R", R, R1>,
-    HKT.Intro<F, "E", E, E1>,
-    A
-  >,
+export function alignCombine<F extends Kind<Out<_>>, A>(
+  self: F<A>,
+  that: F<A>,
+  /** @@ auto */ F: Semialign<F>,
   /** @@ auto */ S: Semigroup<A>,
-) => (
-  self: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-) => HKT.Kind<
-  F,
-  FC,
-  HKT.Mix<F, "K", [K, K1]>,
-  HKT.Mix<F, "Q", [Q, Q1]>,
-  HKT.Mix<F, "W", [W, W1]>,
-  HKT.Mix<F, "X", [X, X1]>,
-  HKT.Mix<F, "I", [I, I1]>,
-  HKT.Mix<F, "S", [S, S1]>,
-  HKT.Mix<F, "R", [R, R1]>,
-  HKT.Mix<F, "E", [E, E1]>,
-  A
-> {
-  return (that, S) => F.alignWith(that, (th) => th.match(identity, identity, (a, b) => S.combine(b)(a)));
-}
-
-export interface padZip<F extends HKT, FC = HKT.None> {
-  <K, Q, W, X, I, S, R, E, K1, Q1, W1, X1, I1, S1, R1, E1, B>(
-    fb: HKT.Kind<
-      F,
-      FC,
-      HKT.Intro<F, "K", K, K1>,
-      HKT.Intro<F, "Q", Q, Q1>,
-      HKT.Intro<F, "W", W, W1>,
-      HKT.Intro<F, "X", X, X1>,
-      HKT.Intro<F, "I", I, I1>,
-      HKT.Intro<F, "S", S, S1>,
-      HKT.Intro<F, "R", R, R1>,
-      HKT.Intro<F, "E", E, E1>,
-      B
-    >,
-  ): <A>(
-    fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-  ) => HKT.Kind<
-    F,
-    FC,
-    HKT.Mix<F, "K", [K, K1]>,
-    HKT.Mix<F, "Q", [Q, Q1]>,
-    HKT.Mix<F, "W", [W, W1]>,
-    HKT.Mix<F, "X", [X, X1]>,
-    HKT.Mix<F, "I", [I, I1]>,
-    HKT.Mix<F, "S", [S, S1]>,
-    HKT.Mix<F, "R", [R, R1]>,
-    HKT.Mix<F, "E", [E, E1]>,
-    readonly [Maybe<A>, Maybe<B>]
-  >;
+): F<A> {
+  return self.alignWith(that, (th) => th.match(identity, identity, (a, b) => S.combine(b)(a)));
 }
 
 /**
- * @@ pipeable fncts.Kind padZip
+ * @@ static fncts.SemialignOps padZip
+ * @@ fluent global padZip
  */
-export function padZip<F extends HKT, FC = HKT.None>(
-  F: Semialign<F, FC>,
-): <K, Q, W, X, I, S, R, E, K1, Q1, W1, X1, I1, S1, R1, E1, B>(
-  fb: HKT.Kind<
-    F,
-    FC,
-    HKT.Intro<F, "K", K, K1>,
-    HKT.Intro<F, "Q", Q, Q1>,
-    HKT.Intro<F, "W", W, W1>,
-    HKT.Intro<F, "X", X, X1>,
-    HKT.Intro<F, "I", I, I1>,
-    HKT.Intro<F, "S", S, S1>,
-    HKT.Intro<F, "R", R, R1>,
-    HKT.Intro<F, "E", E, E1>,
-    B
-  >,
-) => <A>(
-  fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-) => HKT.Kind<
-  F,
-  FC,
-  HKT.Mix<F, "K", [K, K1]>,
-  HKT.Mix<F, "Q", [Q, Q1]>,
-  HKT.Mix<F, "W", [W, W1]>,
-  HKT.Mix<F, "X", [X, X1]>,
-  HKT.Mix<F, "I", [I, I1]>,
-  HKT.Mix<F, "S", [S, S1]>,
-  HKT.Mix<F, "R", [R, R1]>,
-  HKT.Mix<F, "E", [E, E1]>,
-  readonly [Maybe<A>, Maybe<B>]
-> {
-  return (fb) => Semialign.padZipWith(F)(fb, identity);
-}
-
-export interface padZipWith<F extends HKT, FC = HKT.None> {
-  <K, Q, W, X, I, S, R, E, A, K1, Q1, W1, X1, I1, S1, R1, E1, B, D>(
-    fb: HKT.Kind<
-      F,
-      FC,
-      HKT.Intro<F, "K", K, K1>,
-      HKT.Intro<F, "Q", Q, Q1>,
-      HKT.Intro<F, "W", W, W1>,
-      HKT.Intro<F, "X", X, X1>,
-      HKT.Intro<F, "I", I, I1>,
-      HKT.Intro<F, "S", S, S1>,
-      HKT.Intro<F, "R", R, R1>,
-      HKT.Intro<F, "E", E, E1>,
-      B
-    >,
-    f: (_: readonly [Maybe<A>, Maybe<B>]) => D,
-  ): (
-    fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-  ) => HKT.Kind<
-    F,
-    FC,
-    HKT.Mix<F, "K", [K, K1]>,
-    HKT.Mix<F, "Q", [Q, Q1]>,
-    HKT.Mix<F, "W", [W, W1]>,
-    HKT.Mix<F, "X", [X, X1]>,
-    HKT.Mix<F, "I", [I, I1]>,
-    HKT.Mix<F, "S", [S, S1]>,
-    HKT.Mix<F, "R", [R, R1]>,
-    HKT.Mix<F, "E", [E, E1]>,
-    D
-  >;
+export function padZip<F extends Kind<Out<_>>, A, B>(
+  fa: F<A>,
+  fb: F<B>,
+  /** @@ auto */ F: Semialign<F>,
+): F<readonly [Maybe<A>, Maybe<B>]> {
+  return fa.padZipWith(fb, identity);
 }
 
 /**
  * @@ static fncts.SemialignOps padZipWith
+ * @@ fluent global padZipWith
  */
-export function padZipWith<F extends HKT, FC = HKT.None>(
-  F: Semialign<F, FC>,
-): <K, Q, W, X, I, S, R, E, A, K1, Q1, W1, X1, I1, S1, R1, E1, B, D>(
-  fb: HKT.Kind<
-    F,
-    FC,
-    HKT.Intro<F, "K", K, K1>,
-    HKT.Intro<F, "Q", Q, Q1>,
-    HKT.Intro<F, "W", W, W1>,
-    HKT.Intro<F, "X", X, X1>,
-    HKT.Intro<F, "I", I, I1>,
-    HKT.Intro<F, "S", S, S1>,
-    HKT.Intro<F, "R", R, R1>,
-    HKT.Intro<F, "E", E, E1>,
-    B
-  >,
+export function padZipWith<F extends Kind<Out<_>>, A, B, D>(
+  fa: F<A>,
+  fb: F<B>,
   f: (_: readonly [Maybe<A>, Maybe<B>]) => D,
-) => (
-  fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-) => HKT.Kind<
-  F,
-  FC,
-  HKT.Mix<F, "K", [K, K1]>,
-  HKT.Mix<F, "Q", [Q, Q1]>,
-  HKT.Mix<F, "W", [W, W1]>,
-  HKT.Mix<F, "X", [X, X1]>,
-  HKT.Mix<F, "I", [I, I1]>,
-  HKT.Mix<F, "S", [S, S1]>,
-  HKT.Mix<F, "R", [R, R1]>,
-  HKT.Mix<F, "E", [E, E1]>,
-  D
-> {
-  return (fb, f) =>
-    F.alignWith(fb, (th) =>
-      th.match(
-        (a) => f([Just(a), Nothing()]),
-        (b) => f([Nothing(), Just(b)]),
-        (a, b) => f([Just(a), Just(b)]),
-      ),
-    );
-}
-export interface zipAll<F extends HKT, FC = HKT.None> {
-  <K, Q, W, X, I, S, R, E, A, K1, Q1, W1, X1, I1, S1, R1, E1, B>(
-    fb: HKT.Kind<
-      F,
-      FC,
-      HKT.Intro<F, "K", K, K1>,
-      HKT.Intro<F, "Q", Q, Q1>,
-      HKT.Intro<F, "W", W, W1>,
-      HKT.Intro<F, "X", X, X1>,
-      HKT.Intro<F, "I", I, I1>,
-      HKT.Intro<F, "S", S, S1>,
-      HKT.Intro<F, "R", R, R1>,
-      HKT.Intro<F, "E", E, E1>,
-      B
-    >,
-    a: A,
-    b: B,
-  ): (
-    fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-  ) => HKT.Kind<
-    F,
-    FC,
-    HKT.Mix<F, "K", [K, K1]>,
-    HKT.Mix<F, "Q", [Q, Q1]>,
-    HKT.Mix<F, "W", [W, W1]>,
-    HKT.Mix<F, "X", [X, X1]>,
-    HKT.Mix<F, "I", [I, I1]>,
-    HKT.Mix<F, "S", [S, S1]>,
-    HKT.Mix<F, "R", [R, R1]>,
-    HKT.Mix<F, "E", [E, E1]>,
-    readonly [A, B]
-  >;
+  /** @@ auto */ F: Semialign<F>,
+): F<D> {
+  return fa.alignWith(fb, (th) =>
+    th.match(
+      (a) => f([Just(a), Nothing()]),
+      (b) => f([Nothing(), Just(b)]),
+      (a, b) => f([Just(a), Just(b)]),
+    ),
+  );
 }
 
 /**
  * @@ static fncts.SemialignOps zipAll
+ * @@ fluent global zipAll
  */
-export function zipAll<F extends HKT, FC = HKT.None>(
-  F: Semialign<F, FC>,
-): <K, Q, W, X, I, S, R, E, A, K1, Q1, W1, X1, I1, S1, R1, E1, B>(
-  fb: HKT.Kind<
-    F,
-    FC,
-    HKT.Intro<F, "K", K, K1>,
-    HKT.Intro<F, "Q", Q, Q1>,
-    HKT.Intro<F, "W", W, W1>,
-    HKT.Intro<F, "X", X, X1>,
-    HKT.Intro<F, "I", I, I1>,
-    HKT.Intro<F, "S", S, S1>,
-    HKT.Intro<F, "R", R, R1>,
-    HKT.Intro<F, "E", E, E1>,
-    B
-  >,
+export function zipAll<F extends Kind<Out<_>>, A, B>(
+  fa: F<A>,
+  fb: F<B>,
   a: A,
   b: B,
-) => (
-  fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
-) => HKT.Kind<
-  F,
-  FC,
-  HKT.Mix<F, "K", [K, K1]>,
-  HKT.Mix<F, "Q", [Q, Q1]>,
-  HKT.Mix<F, "W", [W, W1]>,
-  HKT.Mix<F, "X", [X, X1]>,
-  HKT.Mix<F, "I", [I, I1]>,
-  HKT.Mix<F, "S", [S, S1]>,
-  HKT.Mix<F, "R", [R, R1]>,
-  HKT.Mix<F, "E", [E, E1]>,
-  readonly [A, B]
-> {
-  return (fb, a, b) =>
-    F.alignWith(fb, (th) =>
-      th.match(
-        (x) => [x, b],
-        (x) => [a, x],
-        tuple,
-      ),
-    );
+  /** @@ auto */ F: Semialign<F>,
+): F<readonly [A, B]> {
+  return fa.alignWith(fb, (th) =>
+    th.match(
+      (x) => [x, b],
+      (x) => [a, x],
+      tuple,
+    ),
+  );
 }

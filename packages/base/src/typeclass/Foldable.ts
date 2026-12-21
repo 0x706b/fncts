@@ -2,16 +2,11 @@ import type { Monoid } from "@fncts/base/typeclass/Monoid";
 
 /**
  * @@ type fncts.Foldable
+ * @@ derive nominal
  */
-export interface Foldable<F extends HKT, FC = HKT.None> extends HKT.Typeclass<F, FC> {
-  foldLeft: <A, B>(
-    b: B,
-    f: (b: B, a: A) => B,
-  ) => <K, Q, W, X, I, S, R, E>(fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>) => B;
-  foldRight: <A, B>(
-    b: Eval<B>,
-    f: (a: A, b: Eval<B>) => Eval<B>,
-  ) => <K, Q, W, X, I, S, R, E>(fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>) => Eval<B>;
+export interface Foldable<F extends Kind<Out<_>>> {
+  readonly foldLeft: <A, B>(fa: F<A>, b: B, f: (b: B, a: A) => B) => B;
+  readonly foldRight: <A, B>(fa: F<A>, b: Eval<B>, f: (a: A, b: Eval<B>) => Eval<B>) => Eval<B>;
 }
 
 /**
@@ -22,13 +17,40 @@ export interface FoldableOps {}
 export const Foldable: FoldableOps = {};
 
 /**
- * @@ static fncts.FoldableOps foldMap
+ * @@ static fncts.FoldableOps foldLeft
+ * @@ fluent global foldLeft
  */
-export function foldMap<F extends HKT, FC = HKT.None>(
-  F: Foldable<F, FC>,
-): <A, M>(
+export function foldLeft<F extends Kind<Out<_>>, A, B>(
+  self: F<A>,
+  b: B,
+  f: (b: B, a: A) => B,
+  /** @@ auto */ F: Foldable<F>,
+): B {
+  return F.foldLeft(self, b, f);
+}
+
+/**
+ * @@ static fncts.FoldableOps foldRight
+ * @@ fluent global foldRight
+ */
+export function foldRight<F extends Kind<Out<_>>, A, B>(
+  self: F<A>,
+  b: Eval<B>,
+  f: (a: A, b: Eval<B>) => Eval<B>,
+  /** @@ auto */ F: Foldable<F>,
+): Eval<B> {
+  return F.foldRight(self, b, f);
+}
+
+/**
+ * @@ static fncts.FoldableOps foldMap
+ * @@ fluent global foldMap
+ */
+export function foldMap<F extends Kind<Out<_>>, A, M>(
+  fa: F<A>,
   f: (a: A) => M,
+  /** @@ auto */ F: Foldable<F>,
   /** @@ auto */ M: Monoid<M>,
-) => <K, Q, W, X, I, S, R, E>(fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>) => M {
-  return (f, M) => F.foldLeft(M.nat, (b, a) => M.combine(f(a))(b));
+): M {
+  return fa.foldLeft(M.nat, (b, a) => M.combine(f(a))(b));
 }

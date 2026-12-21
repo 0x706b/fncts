@@ -713,10 +713,12 @@ suite("ReadonlyArray", () => {
   suite("unzip", () => {
     test(
       "unzips pairs",
-      ([
-        [1, "a"],
-        [2, "b"],
-      ] as ReadonlyArray<readonly [number, string]>).unzip.assert(
+      (
+        [
+          [1, "a"],
+          [2, "b"],
+        ] as ReadonlyArray<readonly [number, string]>
+      ).unzip.assert(
         deepEqualTo([
           [1, 2],
           ["a", "b"],
@@ -787,54 +789,41 @@ suite("ReadonlyArray", () => {
   });
 
   suite("traverse", () => {
-    test(
-      "traverses with Maybe",
-      [1, 2, 3]
-        .traverse(Maybe.Applicative)((a) => Just(a * 2))
-        .assert(deepEqualTo(Just([2, 4, 6]))),
-    );
+    test("traverses with Maybe", [1, 2, 3].traverse((a) => Just(a * 2)).assert(deepEqualTo(Just([2, 4, 6]))));
     test(
       "short-circuits on Nothing",
-      [1, 2, 3]
-        .traverse(Maybe.Applicative)((a) => (a > 1 ? Just(a) : Nothing()))
-        .assert(deepEqualTo(Nothing())),
+      [1, 2, 3].traverse((a) => (a > 1 ? Just(a) : Nothing())).assert(deepEqualTo(Nothing())),
     );
   });
 
   suite("traverseWithIndex", () => {
     test(
       "traverses with index",
-      [1, 2, 3]
-        .traverseWithIndex(Maybe.Applicative)((i, a) => Just(a + i))
-        .assert(deepEqualTo(Just([1, 3, 5]))),
+      [1, 2, 3].traverseWithIndex((i, a) => Just(a + i)).assert(deepEqualTo(Just([1, 3, 5]))),
     );
   });
 
   suite("wither", () => {
     test("filters with Eval", () => {
-      const result = [1, 2, 3, 4].wither(Eval.Applicative)((a) => Eval.now(a % 2 === 0 ? Just(a) : Nothing()));
+      const result = [1, 2, 3, 4].wither((a) => Eval.now(a % 2 === 0 ? Just(a) : Nothing()));
       return Eval.run(result).assert(deepEqualTo([2, 4]));
     });
     test("all Nothing returns empty", () => {
-      const result = [1, 2, 3].wither(Eval.Applicative)(() => Eval.now(Nothing()));
+      const result = [1, 2, 3].wither(() => Eval.now(Nothing()));
       return Eval.run(result).assert(deepEqualTo([]));
     });
   });
 
   suite("witherWithIndex", () => {
     test("filters by index", () => {
-      const result = [1, 2, 3, 4].witherWithIndex(Eval.Applicative)((i, a) =>
-        Eval.now(i % 2 === 0 ? Just(a) : Nothing()),
-      );
+      const result = [1, 2, 3, 4].witherWithIndex((i, a) => Eval.now(i % 2 === 0 ? Just(a) : Nothing()));
       return Eval.run(result).assert(deepEqualTo([1, 3]));
     });
   });
 
   suite("wilt", () => {
     test("partitions with Eval", () => {
-      const result = [1, 2, 3, 4].wilt(Eval.Applicative)((a) =>
-        Eval.now(a % 2 === 0 ? Either.right(a) : Either.left(a)),
-      );
+      const result = [1, 2, 3, 4].wilt((a) => Eval.now(a % 2 === 0 ? Either.right(a) : Either.left(a)));
       return Eval.run(result).assert(
         deepEqualTo([
           [1, 3],
@@ -846,9 +835,7 @@ suite("ReadonlyArray", () => {
 
   suite("wiltWithIndex", () => {
     test("partitions by index", () => {
-      const result = [1, 2, 3, 4].wiltWithIndex(Eval.Applicative)((i, a) =>
-        Eval.now(i % 2 === 0 ? Either.right(a) : Either.left(a)),
-      );
+      const result = [1, 2, 3, 4].wiltWithIndex((i, a) => Eval.now(i % 2 === 0 ? Either.right(a) : Either.left(a)));
       return Eval.run(result).assert(
         deepEqualTo([
           [2, 4],

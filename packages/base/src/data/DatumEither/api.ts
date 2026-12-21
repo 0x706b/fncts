@@ -1,4 +1,3 @@
-import type { DatumEitherF } from "@fncts/base/data/DatumEither/definition";
 import type * as P from "@fncts/base/typeclass";
 
 import * as _ from "@fncts/base/data/Datum/api";
@@ -324,24 +323,28 @@ export const toPending: <E, A>(self: DatumEither<E, A>) => DatumEither<E, A> = _
 export const toReplete: <E, A>(self: DatumEither<E, A>) => DatumEither<E, A> = _.toReplete;
 
 /**
- * @@ getter fncts.DatumEither traverse
+ * @@ fluent fncts.DatumEither traverse
  */
-export function traverse_<E, A>(self: DatumEither<E, A>) {
-  return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
-    <K, Q, W, X, I, S, R, E1, B>(
-      f: (a: A) => HKT.Kind<G, GC, K, Q, W, X, I, S, R, E1, B>,
-    ): HKT.Kind<G, GC, K, Q, W, X, I, S, R, E1, DatumEither<E, B>> =>
-      self.matchAll({
-        Initial: () => G.pure(self.unsafeCoerce()),
-        Pending: () => G.pure(self.unsafeCoerce()),
-        RefreshLeft: () => G.pure(self.unsafeCoerce()),
-        RefreshRight: (a) => f(a).pipe(G.map((b) => DatumEither.refreshRight(b))),
-        RepleteLeft: () => G.pure(self.unsafeCoerce()),
-        RepleteRight: (a) => f(a).pipe(G.map((b) => DatumEither.repleteRight(b))),
-      });
+export function traverse_<E, A, G extends Kind<Out<_>>, B>(
+  self: DatumEither<E, A>,
+  f: (a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<DatumEither<E, B>> {
+  return self.matchAll({
+    Initial: () => G.pure(self.unsafeCoerce()),
+    Pending: () => G.pure(self.unsafeCoerce()),
+    RefreshLeft: () => G.pure(self.unsafeCoerce()),
+    RefreshRight: (a) => G.map(f(a), (b) => DatumEither.refreshRight(b)),
+    RepleteLeft: () => G.pure(self.unsafeCoerce()),
+    RepleteRight: (a) => G.map(f(a), (b) => DatumEither.repleteRight(b)),
+  });
 }
 
-export const traverse: P.Traversable<DatumEitherF>["traverse"] = (G) => (f) => (self) => self.traverse(G)(f);
+export const traverse = <E, G extends Kind<Out<_>>, A, B>(
+  self: DatumEither<E, A>,
+  f: (a: A) => G<B>,
+  /** @@ auto */ G: P.Applicative<G>,
+): G<DatumEither<E, B>> => self.traverse(f, G);
 
 /**
  * @@ pipeable fncts.DatumEither zipWith

@@ -1,103 +1,98 @@
-import type { ReadonlyNonEmptyArrayF } from "@fncts/base/collection/immutable/ReadonlyNonEmptyArray/definition";
 import type * as P from "@fncts/base/typeclass";
 
-import {
-  alignWith,
-  cross,
-  crossWith,
-  flatMap,
-  foldLeft,
-  foldLeftWithIndex,
-  foldRight,
-  foldRightWithIndex,
-  map,
-  mapWithIndex,
-  traverse,
-  traverseWithIndex,
-} from "@fncts/base/collection/immutable/ReadonlyNonEmptyArray/api";
 import { make } from "@fncts/base/collection/immutable/ReadonlyNonEmptyArray/constructors";
 
 /**
- * @@ static fncts.ReadonlyNonEmptyArrayOps Semialign
- */
-export const Semialign = HKT.instance<P.Semialign<ReadonlyNonEmptyArrayF>>({
-  map,
-  alignWith,
-});
-
-/**
  * @@ static fncts.ReadonlyNonEmptyArrayOps Functor
+ * @@ implicit
  */
-export const Functor = HKT.instance<P.Functor<ReadonlyNonEmptyArrayF>>({
-  map,
-});
+export const Functor: P.Functor<ReadonlyNonEmptyArray> = {
+  map: (fa, f) => fa.mapWithIndex((_, a) => f(a)),
+};
 
 /**
  * @@ static fncts.ReadonlyNonEmptyArrayOps FunctorWithIndex
+ * @@ implicit
  */
-export const FunctorWithIndex = HKT.instance<P.FunctorWithIndex<ReadonlyNonEmptyArrayF>>({
-  map,
-  mapWithIndex,
-});
+export const FunctorWithIndex: P.FunctorWithIndex<ReadonlyNonEmptyArray, number> = {
+  ...Functor,
+  mapWithIndex: (fa, f) => fa.mapWithIndex(f),
+};
+
+/**
+ * @@ static fncts.ReadonlyNonEmptyArrayOps Semialign
+ * @@ implicit
+ */
+export const Semialign: P.Semialign<ReadonlyNonEmptyArray> = {
+  ...Functor,
+  alignWith: (fa, fb, f) => fa.alignWith(fb, f),
+};
 
 /**
  * @@ static fncts.ReadonlyNonEmptyArrayOps Apply
+ * @@ implicit
  */
-export const Apply = HKT.instance<P.Apply<ReadonlyNonEmptyArrayF>>({
+export const Apply: P.Apply<ReadonlyNonEmptyArray> = {
   ...Functor,
-  zip: cross,
-  zipWith: crossWith,
-});
+  zip: (fa, fb) => fa.cross(fb),
+  zipWith: (fa, fb, f) => fa.crossWith(fb, f),
+};
 
 /**
  * @@ static fncts.ReadonlyNonEmptyArrayOps Applicative
+ * @@ implicit
  */
-export const Applicative = HKT.instance<P.Applicative<ReadonlyNonEmptyArrayF>>({
+export const Applicative: P.Applicative<ReadonlyNonEmptyArray> = {
   ...Apply,
   pure: make,
-});
+};
 
 /**
  * @@ static fncts.ReadonlyNonEmptyArrayOps Monad
+ * @@ implicit
  */
-export const Monad = HKT.instance<P.Monad<ReadonlyNonEmptyArrayF>>({
+export const Monad: P.Monad<ReadonlyNonEmptyArray> = {
   ...Applicative,
-  flatMap,
-});
+  flatMap: (fa, f) => fa.flatMap1(f),
+};
 
 /**
  * @@ static fncts.ReadonlyNonEmptyArrayOps Foldable
+ * @@ implicit
  */
-export const Foldable = HKT.instance<P.Foldable<ReadonlyNonEmptyArrayF>>({
-  foldLeft,
-  foldRight,
-});
+export const Foldable: P.Foldable<ReadonlyNonEmptyArray> = {
+  foldLeft: (fa, b, f) => fa.foldLeft(b, f),
+  foldRight: (fa, b, f) => fa.foldRight(b, f),
+};
 
 /**
  * @@ static fncts.ReadonlyNonEmptyArrayOps FoldableWithIndex
+ * @@ implicit
  */
-export const FoldableWithIndex = HKT.instance<P.FoldableWithIndex<ReadonlyNonEmptyArrayF>>({
+export const FoldableWithIndex: P.FoldableWithIndex<ReadonlyNonEmptyArray, number> = {
   ...Foldable,
-  foldLeftWithIndex,
-  foldRightWithIndex,
-});
+  foldLeftWithIndex: (fa, b, f) => fa.foldLeftWithIndex(b, f),
+  foldRightWithIndex: (fa, b, f) => fa.foldRightWithIndex(b, f),
+};
 
 /**
  * @@ static fncts.ReadonlyNonEmptyArrayOps Traversable
+ * @@ implicit
  */
-export const Traversable = HKT.instance<P.Traversable<ReadonlyNonEmptyArrayF>>({
+export const Traversable: P.Traversable<ReadonlyNonEmptyArray> = {
   ...Functor,
   ...Foldable,
-  traverse: traverse,
-});
+  traverse: (fa, f, G) => fa.traverse(f, G),
+};
 
 /**
  * @@ static fncts.ReadonlyNonEmptyArrayOps TraversableWithIndex
+ * @@ implicit
  */
-export const TraversableWithIndex = HKT.instance<P.TraversableWithIndex<ReadonlyNonEmptyArrayF>>({
+export const TraversableWithIndex: P.TraversableWithIndex<ReadonlyNonEmptyArray, number> = {
   ...Functor,
   ...FunctorWithIndex,
   ...FoldableWithIndex,
   ...Traversable,
-  traverseWithIndex: traverseWithIndex,
-});
+  traverseWithIndex: (fa, f, G) => fa.traverseWithIndex(f, G),
+};

@@ -11,15 +11,6 @@ export type IOVariance = typeof IOVariance;
 export const IOTypeId = Symbol.for("fncts.io.IO");
 export type IOTypeId = typeof IOTypeId;
 
-export interface IOF extends HKT {
-  type: IO<this["R"], this["E"], this["A"]>;
-  variance: {
-    R: "+";
-    E: "+";
-    A: "+";
-  };
-}
-
 /**
  * @@ type fncts.io.IO
  * @@ companion fncts.io.IOOps

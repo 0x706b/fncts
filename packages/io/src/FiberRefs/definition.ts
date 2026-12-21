@@ -1,7 +1,3 @@
-export interface FiberRefsN extends HKT {
-  readonly type: FiberRefs;
-}
-
 /**
  * @@ type fncts.io.FiberRefs
  */
@@ -13,6 +9,6 @@ export interface FiberRefs extends Newtype<
 /**
  * @@ type fncts.io.FiberRefsOps
  */
-export interface FiberRefsOps extends NewtypeIso<FiberRefsN> {}
+export interface FiberRefsOps extends NewtypeIso<FiberRefs> {}
 
-export const FiberRefs: FiberRefsOps = Newtype();
+export const FiberRefs: FiberRefsOps = Newtype<FiberRefs>();

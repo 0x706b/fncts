@@ -187,7 +187,7 @@ import { Just, Maybe, MaybeTag, Nothing } from "@fncts/base/data/Maybe/definitio
 /**
  * @@ global
  */
-import { Newtype, NewtypeIso } from "@fncts/base/data/Newtype";
+import { Newtype, NewtypeIso, NewtypeIso1, NewtypeIso2, NewtypeIso4 } from "@fncts/base/data/Newtype";
 /**
  * @@ global
  */
@@ -253,7 +253,3 @@ import { Has } from "@fncts/base/typeclass/Has";
  * @@ global
  */
 import { hasTypeId, isByte, isObject } from "@fncts/base/util/predicates";
-/**
- * @@ global
- */
-import { HKT } from "@fncts/typelevel/HKT";

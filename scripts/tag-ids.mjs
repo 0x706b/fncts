@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
+import { decode, encode } from "@jridgewell/sourcemap-codec";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { decode, encode } from "@jridgewell/sourcemap-codec";
 import ts from "typescript";
 
-const workspace = fileURLToPath(new URL("../", import.meta.url));
+const workspace  = fileURLToPath(new URL("../", import.meta.url));
 const tagFactory = path.join(
   workspace,
   "packages/base/src/data/Tag/constructors.ts",
@@ -129,7 +129,7 @@ export function insertTagIds(
       throw new Error(
         "Unsupported JavaScript source map; no files were written.",
       );
-    const mappings = decode(map.mappings);
+    const mappings    = decode(map.mappings);
     const editsByLine = new Map();
     for (const edit of edits) {
       if (!editsByLine.has(edit.line)) editsByLine.set(edit.line, []);
@@ -175,6 +175,7 @@ function readProjects(configFile, seen = new Set()) {
     "tsPlusTypes",
     "stableTypeOrdering",
     "transformers",
+    "experimentalHigherKindedTypes",
   ]);
   const errors = parsed.errors.filter(
     (diagnostic) =>
@@ -219,14 +220,14 @@ export function createOutputProgram(
   factorySource = tagFactory,
 ) {
   const configs = [];
-  const seen = new Set();
+  const seen    = new Set();
   for (const project of projects) configs.push(...readProjects(project, seen));
   const outputs = new Map();
-  const owners = new Map();
+  const owners  = new Map();
   for (const config of configs) {
     for (const source of config.fileNames) {
       const emitted = emittedFiles(config, source);
-      const output = emitted.find((name) => javascript.test(name));
+      const output  = emitted.find((name) => javascript.test(name));
       if (output && path.resolve(output) !== path.resolve(source)) {
         outputs.set(path.resolve(source), path.resolve(output));
         // Relative imports may resolve to a colocated .d.ts before their .js.
@@ -258,7 +259,7 @@ export function createOutputProgram(
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     types: [],
   };
-  const host = ts.createCompilerHost(options);
+  const host              = ts.createCompilerHost(options);
   host.resolveModuleNames = (names, containingFile) =>
     names.map((name) => {
       const resolved = ts.resolveModuleName(
@@ -283,7 +284,7 @@ export function createOutputProgram(
       };
     });
   const factoryFile = outputs.get(path.resolve(factorySource));
-  const program = ts.createProgram({
+  const program     = ts.createProgram({
     rootNames: [...new Set(factoryFile ? [...roots, factoryFile] : roots)],
     options,
     host,
@@ -336,7 +337,7 @@ export function applyTagIds(
   );
   if (!factoryFile) return 0;
   const changes = collectTagIdInsertions(program, factoryFile, files);
-  const writes = [];
+  const writes  = [];
   for (const change of changes) {
     const mapFile = mapFor(change.fileName, change.source);
     if (mapFile && mapFile !== change.fileName + ".map")
@@ -344,7 +345,7 @@ export function applyTagIds(
         `Unsupported source map path in ${change.fileName}; no files were written.`,
       );
     const sourceMap = mapFile ? fs.readFileSync(mapFile, "utf8") : undefined;
-    const updated = insertTagIds(
+    const updated   = insertTagIds(
       change.source,
       change.positions,
       createId,
@@ -376,7 +377,7 @@ export function applyTagIds(
 }
 
 export function runTagIds(args) {
-  let mode = "check";
+  let mode       = "check";
   const projects = [],
     files = [];
   for (let i = 0; i < args.length; i++) {
