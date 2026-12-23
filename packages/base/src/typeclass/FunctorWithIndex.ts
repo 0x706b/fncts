@@ -9,7 +9,7 @@ export interface FunctorWithIndex<F extends HKT, FC = HKT.None> extends Functor<
 }
 
 /**
- * @tsplus type fncts.FunctorWithIndexOps
+ * @@ type fncts.FunctorWithIndexOps
  */
 export interface FunctorWithIndexOps {}
 

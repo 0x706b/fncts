@@ -1,6 +1,6 @@
 /**
- * @tsplus type fncts.io.Console
- * @tsplus companion fncts.io.ConsoleOps
+ * @@ type fncts.io.Console
+ * @@ companion fncts.io.ConsoleOps
  */
 export abstract class Console {
   abstract show(...data: unknown[]): UIO<void>;
@@ -9,7 +9,7 @@ export abstract class Console {
 }
 
 /**
- * @tsplus static fncts.io.ConsoleOps Tag
- * @tsplus implicit
+ * @@ static fncts.io.ConsoleOps Tag
+ * @@ implicit
  */
 export const ConsoleTag = Tag<Console>("fncts.io.Console");

@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.observable.Observable windowCount
+ * @@ pipeable fncts.observable.Observable windowCount
  */
 export function windowCount(windowSize: number, startWindowEvery = 0) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, Observable<never, E, A>> => {

@@ -1,7 +1,7 @@
 import { FiberRefsPatch } from "@fncts/io/FiberRefs";
 
 /**
- * @tsplus getter fncts.io.IO diffFiberRefs
+ * @@ getter fncts.io.IO diffFiberRefs
  */
 export function diffFiberRefs<R, E, A>(
   self: IO<R, E, A>,

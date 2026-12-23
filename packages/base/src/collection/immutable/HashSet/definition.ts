@@ -19,8 +19,8 @@ export const HashSetTypeId = Symbol.for("fncts.HashSet");
 export type HashSetTypeId = typeof HashSetTypeId;
 
 /**
- * @tsplus type fncts.HashSet
- * @tsplus companion fncts.HashSetOps
+ * @@ type fncts.HashSet
+ * @@ companion fncts.HashSetOps
  */
 export class HashSet<in out A> implements Iterable<A>, P.Hashable, P.Equatable {
   readonly [HashSetTypeId]: HashSetTypeId = HashSetTypeId;
@@ -73,7 +73,7 @@ export class HashSet<in out A> implements Iterable<A>, P.Hashable, P.Equatable {
 }
 
 /**
- * @tsplus static fncts.HashSetOps is
+ * @@ static fncts.HashSetOps is
  */
 export function isHashSet<A>(u: Iterable<A>): u is HashSet<A>;
 export function isHashSet(u: unknown): u is HashSet<unknown>;

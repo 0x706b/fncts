@@ -47,12 +47,12 @@ export class Composite implements Hashable, Equatable {
 }
 
 /**
- * @tsplus type fncts.FiberId
+ * @@ type fncts.FiberId
  */
 export type FiberId = None | Runtime | Composite;
 
 /**
- * @tsplus type fncts.FiberIdOps
+ * @@ type fncts.FiberIdOps
  */
 export interface FiberIdOps {}
 
@@ -65,31 +65,31 @@ export declare namespace FiberId {
 }
 
 /**
- * @tsplus static fncts.FiberIdOps isFiberId
+ * @@ static fncts.FiberIdOps isFiberId
  */
 export function isFiberId(u: unknown): u is FiberId {
   return isObject(u) && FiberIdTypeId in u;
 }
 
 /**
- * @tsplus static fncts.FiberIdOps isNone
- * @tsplus fluent fncts.FiberId isNone
+ * @@ static fncts.FiberIdOps isNone
+ * @@ fluent fncts.FiberId isNone
  */
 export function isNone(fiberId: FiberId): fiberId is None {
   return fiberId._tag === "None";
 }
 
 /**
- * @tsplus static fncts.FiberIdOps isRuntime
- * @tsplus fluent fncts.FiberId isRuntime
+ * @@ static fncts.FiberIdOps isRuntime
+ * @@ fluent fncts.FiberId isRuntime
  */
 export function isRuntime(fiberId: FiberId): fiberId is Runtime {
   return fiberId._tag === "Runtime";
 }
 
 /**
- * @tsplus static fncts.FiberIdOps isComposite
- * @tsplus fluent fncts.FiberId isComposite
+ * @@ static fncts.FiberIdOps isComposite
+ * @@ fluent fncts.FiberId isComposite
  */
 export function isComposite(fiberId: FiberId): fiberId is Composite {
   return fiberId._tag === "Composite";

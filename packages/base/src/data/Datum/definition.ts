@@ -16,12 +16,12 @@ export interface DatumF extends HKT {
 }
 
 /**
- * @tsplus type fncts.Datum
+ * @@ type fncts.Datum
  */
 export type Datum<A> = Initial | Pending | Refresh<A> | Replete<A>;
 
 /**
- * @tsplus type fncts.DatumOps
+ * @@ type fncts.DatumOps
  */
 export interface DatumOps {}
 
@@ -29,8 +29,8 @@ export const Datum: DatumOps = {};
 const datumHash       = Hashable.string("fncts.Datum");
 const initialHash     = Hashable.combine(datumHash, Hashable.string(DatumTag.Initial));
 /**
- * @tsplus type fncts.Datum.Initial
- * @tsplus companion fncts.Datum.InitialOps
+ * @@ type fncts.Datum.Initial
+ * @@ companion fncts.Datum.InitialOps
  */
 export class Initial implements Hashable, Equatable {
   readonly _tag = DatumTag.Initial;
@@ -46,8 +46,8 @@ export class Initial implements Hashable, Equatable {
 const pendingHash = Hashable.combine(datumHash, Hashable.string(DatumTag.Pending));
 
 /**
- * @tsplus type fncts.Datum.Pending
- * @tsplus companion fncts.Datum.PendingOps
+ * @@ type fncts.Datum.Pending
+ * @@ companion fncts.Datum.PendingOps
  */
 export class Pending implements Hashable, Equatable {
   readonly [DatumTypeId]: DatumTypeId = DatumTypeId;
@@ -61,8 +61,8 @@ export class Pending implements Hashable, Equatable {
 }
 
 /**
- * @tsplus type fncts.Datum.Refresh
- * @tsplus companion fncts.Datum.RefreshOps
+ * @@ type fncts.Datum.Refresh
+ * @@ companion fncts.Datum.RefreshOps
  */
 export class Refresh<A> implements Hashable, Equatable {
   readonly [DatumTypeId]: DatumTypeId = DatumTypeId;
@@ -77,8 +77,8 @@ export class Refresh<A> implements Hashable, Equatable {
 }
 
 /**
- * @tsplus type fncts.Datum.Replete
- * @tsplus companion fncts.Datum.RepleteOps
+ * @@ type fncts.Datum.Replete
+ * @@ companion fncts.Datum.RepleteOps
  */
 export class Replete<A> implements Hashable, Equatable {
   readonly [DatumTypeId]: DatumTypeId = DatumTypeId;
@@ -93,7 +93,7 @@ export class Replete<A> implements Hashable, Equatable {
 }
 
 /**
- * @tsplus static fncts.DatumOps is
+ * @@ static fncts.DatumOps is
  */
 export function isDatum(u: unknown): u is Datum<unknown> {
   return isObject(u) && DatumTypeId in u;

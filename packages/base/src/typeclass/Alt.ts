@@ -1,7 +1,7 @@
 import type { Functor } from "@fncts/base/typeclass/Functor";
 
 /**
- * @tsplus type fncts.Alt
+ * @@ type fncts.Alt
  */
 export interface Alt<F extends HKT, FC = HKT.None> extends Functor<F, FC> {
   alt: <K, Q, W, X, I, S, R, E, A, K1, Q1, W1, X1, I1, S1, R1, E1, B>(
@@ -38,7 +38,7 @@ export interface Alt<F extends HKT, FC = HKT.None> extends Functor<F, FC> {
 }
 
 /**
- * @tsplus type fncts.AltOps
+ * @@ type fncts.AltOps
  */
 export interface AltOps {}
 

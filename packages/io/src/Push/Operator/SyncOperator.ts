@@ -41,8 +41,8 @@ export function FilterMap<A, B>(f: (a: A) => Maybe<B>): FilterMap<A, B> {
 }
 
 /**
- * @tsplus type fncts.io.Push.SyncOperator
- * @tsplus companion fncts.io.Push.SyncOperatorOps
+ * @@ type fncts.io.Push.SyncOperator
+ * @@ companion fncts.io.Push.SyncOperatorOps
  */
 export type SyncOperator<A = any, B = any> = Map<A, B> | Filter<A> | FilterMap<A, B>;
 
@@ -78,7 +78,7 @@ const SyncOperatorFusionMap: SyncOperatorFusionMap = {
 };
 
 /**
- * @tsplus pipeable fncts.io.Push.SyncOperator fuse
+ * @@ pipeable fncts.io.Push.SyncOperator fuse
  */
 export function fuse(that: SyncOperator) {
   return (self: SyncOperator) => {
@@ -87,7 +87,7 @@ export function fuse(that: SyncOperator) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Push.SyncOperator match
+ * @@ pipeable fncts.io.Push.SyncOperator match
  */
 export function match<A, B, C, D, E>(cases: {
   readonly Map: (f: Map<A, B>) => C;

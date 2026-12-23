@@ -9,12 +9,12 @@ export interface LeftJson<E> {
 }
 
 /**
- * @tsplus type fncts.EitherJson
+ * @@ type fncts.EitherJson
  */
 export type EitherJson<E, A> = LeftJson<E> | RightJson<A>;
 
 /**
- * @tsplus type fncts.EitherJsonOps
+ * @@ type fncts.EitherJsonOps
  */
 export interface EitherJsonOps {}
 

@@ -9,7 +9,7 @@ export interface getPartiallyApplied<A> {
 }
 
 /**
- * @tsplus type fncts.optics.Getter
+ * @@ type fncts.optics.Getter
  */
 export interface Getter<S, A> extends Fold<S, A> {
   readonly get: get<S, A>;
@@ -20,7 +20,7 @@ export interface GetterPartiallyApplied<A> extends FoldPartiallyApplied<A> {
 }
 
 /**
- * @tsplus type fncts.optics.GetterOps
+ * @@ type fncts.optics.GetterOps
  */
 export interface GetterOps {}
 
@@ -31,7 +31,7 @@ export interface GetterMin<S, A> {
 }
 
 /**
- * @tsplus static fncts.optics.GetterOps __call
+ * @@ static fncts.optics.GetterOps __call
  */
 export function makeGetter<S, A>(F: GetterMin<S, A>): Getter<S, A> {
   return {

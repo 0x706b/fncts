@@ -5,17 +5,17 @@ import { Route, RouteContext } from "./definition.js";
 import { RouteImpl } from "./internal.js";
 
 /**
- * @tsplus static fncts.http.RouteContextOps params
+ * @@ static fncts.http.RouteContextOps params
  */
 export const params = IO.service(RouteContext.Tag).map((routeContext) => routeContext.params);
 
 /**
- * @tsplus static fncts.http.RouteContextOps searchParams
+ * @@ static fncts.http.RouteContextOps searchParams
  */
 export const searchParams = IO.service(RouteContext.Tag).map((routeContext) => routeContext.searchParams);
 
 /**
- * @tsplus static fncts.http.RouteContextOps schemaParams
+ * @@ static fncts.http.RouteContextOps schemaParams
  */
 export function schemaParams<A>(schema: Schema<A>): IO<RouteContext, ParseError, A> {
   const decode = schema.decode;
@@ -25,7 +25,7 @@ export function schemaParams<A>(schema: Schema<A>): IO<RouteContext, ParseError,
 }
 
 /**
- * @tsplus static fncts.http.RouteContextOps schemaPathParams
+ * @@ static fncts.http.RouteContextOps schemaPathParams
  */
 export function schemaPathParams<A>(schema: Schema<A>): IO<RouteContext, ParseError, A> {
   const decode = schema.decode;
@@ -33,7 +33,7 @@ export function schemaPathParams<A>(schema: Schema<A>): IO<RouteContext, ParseEr
 }
 
 /**
- * @tsplus static fncts.http.RouteContextOps schemaSearchParams
+ * @@ static fncts.http.RouteContextOps schemaSearchParams
  */
 export function schemaSearchParams<A>(schema: Schema<A>): IO<RouteContext, ParseError, A> {
   const decode = schema.decode;
@@ -41,7 +41,7 @@ export function schemaSearchParams<A>(schema: Schema<A>): IO<RouteContext, Parse
 }
 
 /**
- * @tsplus static fncts.http.RouteOps __call
+ * @@ static fncts.http.RouteOps __call
  */
 export function make<R, E>(
   method: Method | "*",
@@ -59,41 +59,41 @@ export function route(method: Method | "*") {
 }
 
 /**
- * @tsplus static fncts.http.RouteOps get
+ * @@ static fncts.http.RouteOps get
  */
 export const get: <R, E>(path: PathInput, handler: Route.Handler<R, E>) => Route<R, E> = route("GET");
 
 /**
- * @tsplus static fncts.http.RouteOps post
+ * @@ static fncts.http.RouteOps post
  */
 export const post: <R, E>(path: PathInput, handler: Route.Handler<R, E>) => Route<R, E> = route("POST");
 
 /**
- * @tsplus static fncts.http.RouteOps put
+ * @@ static fncts.http.RouteOps put
  */
 export const put: <R, E>(path: PathInput, handler: Route.Handler<R, E>) => Route<R, E> = route("PUT");
 
 /**
- * @tsplus static fncts.http.RouteOps patch
+ * @@ static fncts.http.RouteOps patch
  */
 export const patch: <R, E>(path: PathInput, handler: Route.Handler<R, E>) => Route<R, E> = route("PATCH");
 
 /**
- * @tsplus static fncts.http.RouteOps del
+ * @@ static fncts.http.RouteOps del
  */
 export const del: <R, E>(path: PathInput, handler: Route.Handler<R, E>) => Route<R, E> = route("DELETE");
 
 /**
- * @tsplus static fncts.http.RouteOps head
+ * @@ static fncts.http.RouteOps head
  */
 export const head: <R, E>(path: PathInput, handler: Route.Handler<R, E>) => Route<R, E> = route("HEAD");
 
 /**
- * @tsplus static fncts.http.RouteOps options
+ * @@ static fncts.http.RouteOps options
  */
 export const options: <R, E>(path: PathInput, handler: Route.Handler<R, E>) => Route<R, E> = route("OPTIONS");
 
 /**
- * @tsplus static fncts.http.RouteOps all
+ * @@ static fncts.http.RouteOps all
  */
 export const all: <R, E>(path: PathInput, handler: Route.Handler<R, E>) => Route<R, E> = route("*");

@@ -16,7 +16,7 @@ import { IO } from "@fncts/io/IO/definition";
  * Attempts to convert defects into a failure, throwing away all information
  * about the cause of the failure.
  *
- * @tsplus pipeable fncts.io.IO absorbWith
+ * @@ pipeable fncts.io.IO absorbWith
  */
 export function absorbWith<R, E, A>(f: (e: E) => unknown, __tsplusTrace?: string) {
   return (ma: IO<R, E, A>): IO<R, unknown, A> =>
@@ -24,7 +24,7 @@ export function absorbWith<R, E, A>(f: (e: E) => unknown, __tsplusTrace?: string
 }
 
 /**
- * @tsplus pipeable fncts.io.IO as
+ * @@ pipeable fncts.io.IO as
  */
 export function as<B>(b: Lazy<B>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R, E, B> => {
@@ -35,7 +35,7 @@ export function as<B>(b: Lazy<B>, __tsplusTrace?: string) {
 /**
  * Maps the success value of this effect to an optional value.
  *
- * @tsplus getter fncts.io.IO asJust
+ * @@ getter fncts.io.IO asJust
  */
 export function asJust<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, E, Maybe<A>> {
   return self.map(Maybe.just);
@@ -44,14 +44,14 @@ export function asJust<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R
 /**
  * Maps the error value of this IO to an optional value.
  *
- * @tsplus getter fncts.io.IO asJustError
+ * @@ getter fncts.io.IO asJustError
  */
 export function asJustError<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, Maybe<E>, A> {
   return self.mapError(Maybe.just);
 }
 
 /**
- * @tsplus getter fncts.io.IO asUnit
+ * @@ getter fncts.io.IO asUnit
  */
 export function asUnit<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, E, void> {
   return self.as(undefined);
@@ -60,7 +60,7 @@ export function asUnit<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R
 /**
  * Imports an asynchronous side-effect into a `IO`
  *
- * @tsplus static fncts.io.IOOps async
+ * @@ static fncts.io.IOOps async
  */
 export function async<R, E, A>(
   register: (resolve: (_: IO<R, E, A>) => void) => void,
@@ -78,7 +78,7 @@ export function async<R, E, A>(
  * Returns an IO whose failure and success channels have been mapped by
  * the specified pair of functions, `f` and `g`.
  *
- * @tsplus pipeable fncts.io.IO bimap
+ * @@ pipeable fncts.io.IO bimap
  */
 export function bimap<E, A, E1, B>(onFailure: (e: E) => E1, onSuccess: (a: A) => B, __tsplusTrace?: string) {
   return <R>(self: IO<R, E, A>): IO<R, E1, B> => {
@@ -93,7 +93,7 @@ export function bimap<E, A, E1, B>(onFailure: (e: E) => E1, onSuccess: (a: A) =>
  * Returns an IO that effectfully "peeks" at the failure or success of
  * this effect.
  *
- * @tsplus pipeable fncts.io.IO bitap
+ * @@ pipeable fncts.io.IO bitap
  */
 export function bitap<E, A, R1, E1, R2, E2>(
   onFailure: (e: E) => IO<R1, E1, any>,
@@ -115,7 +115,7 @@ export function bitap<E, A, R1, E1, R2, E2>(
 /**
  * Recovers from all errors
  *
- * @tsplus pipeable fncts.io.IO catchAll
+ * @@ pipeable fncts.io.IO catchAll
  */
 export function catchAll<E, R1, E1, A1>(onFailure: (e: E) => IO<R1, E1, A1>, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R | R1, E1, A | A1> => {
@@ -127,7 +127,7 @@ export function catchAll<E, R1, E1, A1>(onFailure: (e: E) => IO<R1, E1, A1>, __t
  *
  * Recovers from all errors with provided cause.
  *
- * @tsplus pipeable fncts.io.IO catchAllCause
+ * @@ pipeable fncts.io.IO catchAllCause
  */
 export function catchAllCause<R, E, A, R1, E1, A1>(onFailure: (_: Cause<E>) => IO<R1, E1, A1>, __tsplusTrace?: string) {
   return (self: IO<R, E, A>): IO<R | R1, E1, A | A1> => self.matchCauseIO(onFailure, IO.succeedNow);
@@ -136,7 +136,7 @@ export function catchAllCause<R, E, A, R1, E1, A1>(onFailure: (_: Cause<E>) => I
 /**
  * Recovers from some or all of the error cases.
  *
- * @tsplus pipeable fncts.io.IO catchJust
+ * @@ pipeable fncts.io.IO catchJust
  */
 export function catchJust<E, R1, E1, A1>(onFailure: (e: E) => Maybe<IO<R1, E1, A1>>, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R | R1, E | E1, A | A1> => {
@@ -150,7 +150,7 @@ export function catchJust<E, R1, E1, A1>(onFailure: (e: E) => Maybe<IO<R1, E1, A
 /**
  * Recovers from some or all of the error cases with provided cause.
  *
- * @tsplus pipeable fncts.io.IO catchJustCause
+ * @@ pipeable fncts.io.IO catchJustCause
  */
 export function catchJustCause<E, R1, E1, A1>(
   onFailure: (_: Cause<E>) => Maybe<IO<R1, E1, A1>>,
@@ -169,7 +169,7 @@ export function catchJustCause<E, R1, E1, A1>(
  * system, to transmit information on a defect for diagnostic or explanatory
  * purposes.
  *
- * @tsplus pipeable fncts.io.IO catchJustDefect
+ * @@ pipeable fncts.io.IO catchJustDefect
  */
 export function catchJustDefect<R1, E1, A1>(onFailure: (_: unknown) => Maybe<IO<R1, E1, A1>>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R | R1, E | E1, A | A1> => {
@@ -180,7 +180,7 @@ export function catchJustDefect<R1, E1, A1>(onFailure: (_: unknown) => Maybe<IO<
 /**
  * Recovers from the specified error
  *
- * @tsplus pipeable IO catchTag
+ * @@ pipeable IO catchTag
  */
 export function catchTag<T extends E["_tag"] & string, E extends { _tag: string }, R1, E1, A1>(
   tag: T,
@@ -195,7 +195,7 @@ export function catchTag<T extends E["_tag"] & string, E extends { _tag: string 
 /**
  * Recovers from the specified error
  *
- * @tsplus pipeable fncts.io.IO catch
+ * @@ pipeable fncts.io.IO catch
  */
 export function catchTagWith<K extends keyof E, T extends E[K] & string, E, R1, E1, A1>(
   tagKey: K,
@@ -214,14 +214,14 @@ export function catchTagWith<K extends keyof E, T extends E[K] & string, E, R1, 
 }
 
 /**
- * @tsplus getter fncts.io.IO cause
+ * @@ getter fncts.io.IO cause
  */
 export function cause<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, never, Cause<E>> {
   return self.matchCauseIO(IO.succeedNow, () => IO.succeedNow(Cause.empty()));
 }
 
 /**
- * @tsplus pipeable fncts.io.IO causeAsError
+ * @@ pipeable fncts.io.IO causeAsError
  */
 export function causeAsError(__tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R, Cause<E>, A> => {
@@ -233,7 +233,7 @@ export function causeAsError(__tsplusTrace?: string) {
  * Checks the interrupt status, and produces the IO returned by the
  * specified callback.
  *
- * @tsplus static fncts.io.IOOps checkInterruptible
+ * @@ static fncts.io.IOOps checkInterruptible
  */
 export function checkInterruptible<R, E, A>(
   f: (i: InterruptStatus) => IO<R, E, A>,
@@ -243,7 +243,7 @@ export function checkInterruptible<R, E, A>(
 }
 
 /**
- * @tsplus pipeable fncts.io.IO collect
+ * @@ pipeable fncts.io.IO collect
  */
 export function collect<A, E1, A1>(f: Lazy<E1>, pf: (a: A) => Maybe<A1>, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, A>): IO<R, E | E1, A1> => {
@@ -252,7 +252,7 @@ export function collect<A, E1, A1>(f: Lazy<E1>, pf: (a: A) => Maybe<A1>, __tsplu
 }
 
 /**
- * @tsplus pipeable fncts.io.IO collectIO
+ * @@ pipeable fncts.io.IO collectIO
  */
 export function collectIO<A, R1, E1, A1, E2>(
   onNothing: Lazy<E2>,
@@ -265,7 +265,7 @@ export function collectIO<A, R1, E1, A1, E2>(
 }
 
 /**
- * @tsplus static fncts.io.IOOps if
+ * @@ static fncts.io.IOOps if
  */
 export function cond<R, E, A, R1, E1, A1>(
   b: boolean,
@@ -277,7 +277,7 @@ export function cond<R, E, A, R1, E1, A1>(
 }
 
 /**
- * @tsplus static fncts.io.IOOps condIO
+ * @@ static fncts.io.IOOps condIO
  */
 export function condIO<R, R1, E, A>(
   b: boolean,
@@ -294,7 +294,7 @@ export function condIO<R, R1, E, A>(
  * it is conceptually equivalent to `flatten(succeed(io))`. If you wonder if the effect throws exceptions,
  * do not use this method, use `IO.deferTryCatch`.
  *
- * @tsplus static fncts.io.IOOps defer
+ * @@ static fncts.io.IOOps defer
  */
 export function defer<R = never, E = never, A = never>(io: Lazy<IO<R, E, A>>, __tsplusTrace?: string): IO<R, E, A> {
   const out = new IOPrimitive(IOTag.OnSuccess) as any;
@@ -309,7 +309,7 @@ export function defer<R = never, E = never, A = never>(io: Lazy<IO<R, E, A>>, __
  * Returns a lazily constructed effect, whose construction may itself require effects.
  * When no environment is required (i.e., when R == never) it is conceptually equivalent to `flatten(tryCatch(io))`.
  *
- * @tsplus static fncts.io.IOOps deferTry
+ * @@ static fncts.io.IOOps deferTry
  */
 export function deferTry<R = never, E = never, A = never>(
   io: Lazy<IO<R, E, A>>,
@@ -330,7 +330,7 @@ export function deferTry<R = never, E = never, A = never>(
  *
  * When no environment is required (i.e., when R == never) it is conceptually equivalent to `flatten(try(io))`.
  *
- * @tsplus static IOOps deferTryCatch
+ * @@ static IOOps deferTryCatch
  */
 export function deferTryCatch<R, E, A, E1>(
   io: Lazy<IO<R, E, A>>,
@@ -349,14 +349,14 @@ export function deferTryCatch<R, E, A, E1>(
 /**
  * Folds an `IO` that may fail with `E` or succeed with `A` into one that never fails but succeeds with `Either<E, A>`
  *
- * @tsplus getter fncts.io.IO either
+ * @@ getter fncts.io.IO either
  */
 export function either<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): URIO<R, Either<E, A>> {
   return self.match(Either.left, Either.right);
 }
 
 /**
- * @tsplus pipeable fncts.io.IO errorAsCause
+ * @@ pipeable fncts.io.IO errorAsCause
  */
 export function errorAsCause(__tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, Cause<E>, A>): IO<R, E, A> => {
@@ -365,14 +365,14 @@ export function errorAsCause(__tsplusTrace?: string) {
 }
 
 /**
- * @tsplus getter fncts.io.IO eventually
+ * @@ getter fncts.io.IO eventually
  */
 export function eventually<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, never, A> {
   return self.orElse(self.eventually);
 }
 
 /**
- * @tsplus pipeable fncts.io.IO exitWith
+ * @@ pipeable fncts.io.IO exitWith
  */
 export function exitWith<E, A, R1, E1, B>(f: (exit: Exit<E, A>) => IO<R1, E1, B>, __tsplusTrace?: string) {
   return <R>(self: IO<R, E, A>): IO<R | R1, E1, B> => {
@@ -384,7 +384,7 @@ export function exitWith<E, A, R1, E1, B>(f: (exit: Exit<E, A>) => IO<R1, E1, B>
 }
 
 /**
- * @tsplus pipeable fncts.io.IO extend
+ * @@ pipeable fncts.io.IO extend
  */
 export function extend<R, E, A, B>(f: (io: IO<R, E, A>) => B, __tsplusTrace?: string) {
   return (self: IO<R, E, A>): IO<R, E, B> => {
@@ -393,7 +393,7 @@ export function extend<R, E, A, B>(f: (io: IO<R, E, A>) => B, __tsplusTrace?: st
 }
 
 /**
- * @tsplus static fncts.io.IOOps fail
+ * @@ static fncts.io.IOOps fail
  */
 export function fail<E>(e: Lazy<E>, __tsplusTrace?: string): FIO<E, never> {
   return IO.failCause(Cause.fail(e()));
@@ -402,7 +402,7 @@ export function fail<E>(e: Lazy<E>, __tsplusTrace?: string): FIO<E, never> {
 /**
  * Returns an effect that models failure with the specified lazily-evaluated `Cause`.
  *
- * @tsplus static fncts.io.IOOps failCause
+ * @@ static fncts.io.IOOps failCause
  */
 export function failCause<E = never, A = never>(cause: Lazy<Cause<E>>, __tsplusTrace?: string): FIO<E, A> {
   return IO.stackTrace(__tsplusTrace).flatMap((trace) => IO.refailCause(Cause.traced(cause(), trace)));
@@ -411,7 +411,7 @@ export function failCause<E = never, A = never>(cause: Lazy<Cause<E>>, __tsplusT
 /**
  * Creates a `IO` that has failed with the specified `Cause`
  *
- * @tsplus static fncts.io.IOOps failCauseNow
+ * @@ static fncts.io.IOOps failCauseNow
  */
 export function failCauseNow<E>(cause: Cause<E>, __tsplusTrace?: string): FIO<E, never> {
   const io = new IOPrimitive(IOTag.Fail) as any;
@@ -421,7 +421,7 @@ export function failCauseNow<E>(cause: Cause<E>, __tsplusTrace?: string): FIO<E,
 }
 
 /**
- * @tsplus static fncts.io.IOOps failNow
+ * @@ static fncts.io.IOOps failNow
  */
 export function failNow<E>(e: E, __tsplusTrace?: string): FIO<E, never> {
   return IO.failCause(Cause.fail(e));
@@ -430,12 +430,12 @@ export function failNow<E>(e: E, __tsplusTrace?: string): FIO<E, never> {
 /**
  * Returns the `FiberId` of the `Fiber` on which this `IO` is running
  *
- * @tsplus static fncts.io.IOOps fiberId
+ * @@ static fncts.io.IOOps fiberId
  */
 export const fiberId: IO<never, never, FiberId> = IO.fiberIdWith((id) => IO.succeedNow(id));
 
 /**
- * @tsplus static fncts.io.IOOps fiberIdWith
+ * @@ static fncts.io.IOOps fiberIdWith
  */
 export function fiberIdWith<R, E, A>(f: (id: FiberId.Runtime) => IO<R, E, A>): IO<R, E, A> {
   return IO.withFiberRuntime((fiber) => f(fiber.id));
@@ -444,7 +444,7 @@ export function fiberIdWith<R, E, A>(f: (id: FiberId.Runtime) => IO<R, E, A>): I
 /**
  * Filters the collection using the specified effectual predicate.
  *
- * @tsplus static fncts.io.IOOps filter
+ * @@ static fncts.io.IOOps filter
  */
 export function filter<A, R, E>(
   as: Iterable<A>,
@@ -464,7 +464,7 @@ export function filter<A, R, E>(
 }
 
 /**
- * @tsplus static fncts.io.IOOps filterMap
+ * @@ static fncts.io.IOOps filterMap
  */
 export function filterMap<A, R, E, B>(
   as: Iterable<A>,
@@ -475,7 +475,7 @@ export function filterMap<A, R, E, B>(
 }
 
 /**
- * @tsplus static fncts.io.IOOps filterMapWithIndex
+ * @@ static fncts.io.IOOps filterMapWithIndex
  */
 export function filterMapWithIndex<A, R, E, B>(
   as: Iterable<A>,
@@ -498,7 +498,7 @@ export function filterMapWithIndex<A, R, E, B>(
  * Filters the collection using the specified effectual predicate, removing
  * all elements that satisfy the predicate.
  *
- * @tsplus static fncts.io.IOOps filterNot
+ * @@ static fncts.io.IOOps filterNot
  */
 export function filterNot<A, R, E>(
   as: Iterable<A>,
@@ -511,7 +511,7 @@ export function filterNot<A, R, E>(
 /**
  * Applies `or` if the predicate fails.
  *
- * @tsplus pipeable fncts.io.IO filterOrElse
+ * @@ pipeable fncts.io.IO filterOrElse
  */
 export function filterOrElse<A, B extends A, R1, E1, A1>(
   refinement: Refinement<A, B>,
@@ -534,7 +534,7 @@ export function filterOrElse<A>(predicate: Predicate<A>, or: unknown, __tsplusTr
 /**
  * Fails with `failWith` if the predicate fails.
  *
- * @tsplus pipeable fncts.io.IO filterOrFail
+ * @@ pipeable fncts.io.IO filterOrFail
  */
 export function filterOrFail<A, B extends A, E1>(
   refinement: Refinement<A, B>,
@@ -552,7 +552,7 @@ export function filterOrFail<A>(predicate: Predicate<A>, failWith: unknown, __ts
 /**
  * Halts with specified `unknown` if the predicate fails.
  *
- * @tsplus pipeable fncts.io.IO filterOrHalt
+ * @@ pipeable fncts.io.IO filterOrHalt
  */
 export function filterOrHalt<A, B extends A>(
   refinement: Refinement<A, B>,
@@ -573,7 +573,7 @@ export function filterOrHalt<A>(predicate: Predicate<A>, haltWith: unknown, __ts
  * Returns an `IO` that yields the value of the first
  * `IO` to succeed.
  *
- * @tsplus static fncts.io.IOOps firstSuccess
+ * @@ static fncts.io.IOOps firstSuccess
  */
 export function firstSuccess<R, E, A>(ios: ReadonlyNonEmptyArray<IO<R, E, A>>, __tsplusTrace?: string): IO<R, E, A> {
   return ios.reduce((b, a) => b.orElse(a));
@@ -583,7 +583,7 @@ export function firstSuccess<R, E, A>(ios: ReadonlyNonEmptyArray<IO<R, E, A>>, _
  * the passing of its value to the specified continuation function `f`,
  * followed by the effect that it returns.
  *
- * @tsplus pipeable fncts.io.IO flatMap
+ * @@ pipeable fncts.io.IO flatMap
  */
 export function flatMap<A, R1, E1, B>(f: (a: A) => IO<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, A>): IO<R | R1, E | E1, B> => {
@@ -597,7 +597,7 @@ export function flatMap<A, R1, E1, B>(f: (a: A) => IO<R1, E1, B>, __tsplusTrace?
 }
 
 /**
- * @tsplus pipeable fncts.io.IO flatMapError
+ * @@ pipeable fncts.io.IO flatMapError
  */
 export function flatMapError<R1, E, E1>(f: (e: E) => IO<R1, never, E1>, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R | R1, E1, A> => {
@@ -606,7 +606,7 @@ export function flatMapError<R1, E, E1>(f: (e: E) => IO<R1, never, E1>, __tsplus
 }
 
 /**
- * @tsplus getter fncts.io.IO flatten
+ * @@ getter fncts.io.IO flatten
  */
 export function flatten<R, E, R1, E1, A>(self: IO<R, E, IO<R1, E1, A>>, __tsplusTrace?: string): IO<R | R1, E | E1, A> {
   return self.flatMap(identity);
@@ -614,8 +614,8 @@ export function flatten<R, E, R1, E1, A>(self: IO<R, E, IO<R1, E1, A>>, __tsplus
 /**
  * Folds an `Iterable<A>` using an effectful function f, working sequentially from left to right.
  *
- * @tsplus static fncts.io.IOOps foldLeft
- * @tsplus fluent fncts.Iterable foldLeftIO
+ * @@ static fncts.io.IOOps foldLeft
+ * @@ fluent fncts.Iterable foldLeftIO
  */
 export function foldLeft<A, B, R, E>(
   as: Iterable<A>,
@@ -629,13 +629,13 @@ export function foldLeft<A, B, R, E>(
 /**
  * Combines an array of `IO`s using a `Monoid`
  *
- * @tsplus static fncts.io.IOOps foldMap
- * @tsplus fluent fncts.Iterable foldMapIO
+ * @@ static fncts.io.IOOps foldMap
+ * @@ fluent fncts.Iterable foldMapIO
  */
 export function foldMap<R, E, A, M>(
   ios: Iterable<IO<R, E, A>>,
   f: (a: A) => M,
-  /** @tsplus auto */ M: P.Monoid<M>,
+  /** @@ auto */ M: P.Monoid<M>,
 ): IO<R, E, M> {
   return IO.foldLeft(ios, M.nat, (m, a) => a.map((a) => M.combine(f(a))(m)));
 }
@@ -643,8 +643,8 @@ export function foldMap<R, E, A, M>(
 /**
  * Performs a right-associative fold of an `Iterable<A>`
  *
- * @tsplus static fncts.io.IOOps foldRight
- * @tsplus fluent fncts.Iterable foldRightIO
+ * @@ static fncts.io.IOOps foldRight
+ * @@ fluent fncts.Iterable foldRightIO
  */
 export function foldRight<A, B, R, E>(
   as: Iterable<A>,
@@ -672,8 +672,8 @@ function foldRightLoop<A, B, R, E>(
  * For a parallel version of this method, see `foreachC`.
  * If you do not need the results, see `foreachUnit` for a more efficient implementation.
  *
- * @tsplus static fncts.io.IOOps foreach
- * @tsplus fluent fncts.Iterable foreachIO
+ * @@ static fncts.io.IOOps foreach
+ * @@ fluent fncts.Iterable foreachIO
  */
 export function foreach<A, R, E, B>(
   as: Iterable<A>,
@@ -695,8 +695,8 @@ export function foreach<A, R, E, B>(
  * Applies the function `f` to each element of the `Iterable<A>` and runs
  * produced IOs sequentially.
  *
- * @tsplus static fncts.io.IOOps foreachDiscard
- * @tsplus fluent fncts.Iterable foreachDiscardIO
+ * @@ static fncts.io.IOOps foreachDiscard
+ * @@ fluent fncts.Iterable foreachDiscardIO
  */
 export function foreachDiscard<A, R, E, B>(
   as: Iterable<A>,
@@ -713,8 +713,8 @@ export function foreachDiscard<A, R, E, B>(
  * For a parallel version of this method, see `foreachC`.
  * If you do not need the results, see `foreachUnit` for a more efficient implementation.
  *
- * @tsplus static fncts.io.IOOps foreachWithIndex
- * @tsplus fluent fncts.Iterable foreachWithIndexIO
+ * @@ static fncts.io.IOOps foreachWithIndex
+ * @@ fluent fncts.Iterable foreachWithIndexIO
  */
 export function foreachWithIndex<A, R, E, B>(
   as: Iterable<A>,
@@ -733,8 +733,8 @@ export function foreachWithIndex<A, R, E, B>(
 }
 
 /**
- * @tsplus static fncts.io.IOOps foreachWithIndexDiscard
- * @tsplus fluent fncts.Iterable foreachWithIndexDiscardIO
+ * @@ static fncts.io.IOOps foreachWithIndexDiscard
+ * @@ fluent fncts.Iterable foreachWithIndexDiscardIO
  */
 export function foreachWithIndexDiscard<A, R, E, B>(
   as: Iterable<A>,
@@ -757,7 +757,7 @@ function foreachWithIndexDiscardLoop<A, R, E, B>(
 /**
  * Repeats this effect forever (until the first failure).
  *
- * @tsplus getter fncts.io.IO forever
+ * @@ getter fncts.io.IO forever
  */
 export function forever<R, E, A>(ma: IO<R, E, A>, __tsplusTrace?: string): IO<R, E, never> {
   return ma.zipRight(IO.yieldNow).flatMap(() => ma.forever);
@@ -766,7 +766,7 @@ export function forever<R, E, A>(ma: IO<R, E, A>, __tsplusTrace?: string): IO<R,
 /**
  * Lifts an `Either` into an `IO`
  *
- * @tsplus static fncts.io.IOOps fromEither
+ * @@ static fncts.io.IOOps fromEither
  */
 export function fromEither<E, A>(either: Lazy<Either<E, A>>, __tsplusTrace?: string): IO<never, E, A> {
   return IO.succeed(either).flatMap((ea) => ea.match(IO.failNow, IO.succeedNow));
@@ -775,8 +775,8 @@ export function fromEither<E, A>(either: Lazy<Either<E, A>>, __tsplusTrace?: str
 /**
  * Lifts an `Either` into an `IO`
  *
- * @tsplus static fncts.io.IOOps fromEitherNow
- * @tsplus getter fncts.Either toIO
+ * @@ static fncts.io.IOOps fromEitherNow
+ * @@ getter fncts.Either toIO
  */
 export function fromEitherNow<E, A>(either: Either<E, A>, __tsplusTrace?: string): IO<never, E, A> {
   return either.match(IO.failNow, IO.succeedNow);
@@ -785,8 +785,8 @@ export function fromEitherNow<E, A>(either: Either<E, A>, __tsplusTrace?: string
 /**
  * Lifts an `Eval` into an `IO`
  *
- * @tsplus static fncts.io.IOOps fromEval
- * @tsplus getter fncts.Eval toIO
+ * @@ static fncts.io.IOOps fromEval
+ * @@ getter fncts.Eval toIO
  */
 export function fromEval<A>(computation: Eval<A>, __tsplusTrace?: string): IO<never, never, A> {
   return IO.succeed(computation.run);
@@ -795,7 +795,7 @@ export function fromEval<A>(computation: Eval<A>, __tsplusTrace?: string): IO<ne
 /**
  * Creates a `IO` from an exit value
  *
- * @tsplus static fncts.io.IOOps fromExit
+ * @@ static fncts.io.IOOps fromExit
  */
 export function fromExit<E, A>(exit: Lazy<Exit<E, A>>, __tsplusTrace?: string): FIO<E, A> {
   return IO.defer(exit().match(IO.failCauseNow, IO.succeedNow));
@@ -804,8 +804,8 @@ export function fromExit<E, A>(exit: Lazy<Exit<E, A>>, __tsplusTrace?: string): 
 /**
  * Creates a `IO` from an exit value
  *
- * @tsplus static fncts.io.IOOps fromExitNow
- * @tsplus getter fncts.Exit toIO
+ * @@ static fncts.io.IOOps fromExitNow
+ * @@ getter fncts.Exit toIO
  */
 export function fromExitNow<E, A>(exit: Exit<E, A>, __tsplusTrace?: string): FIO<E, A> {
   return exit.match(IO.failCauseNow, IO.succeedNow);
@@ -815,15 +815,15 @@ export function fromExitNow<E, A>(exit: Exit<E, A>, __tsplusTrace?: string): FIO
  * Lifts a `Maybe` into an `IO` but preserves the error as a `Maybe` in the error channel, making it easier to compose
  * in some scenarios.
  *
- * @tsplus static fncts.io.IOOps fromMaybe
+ * @@ static fncts.io.IOOps fromMaybe
  */
 export function fromMaybe<A>(maybe: Lazy<Maybe<A>>, __tsplusTrace?: string): FIO<Maybe<never>, A> {
   return IO.succeed(maybe).flatMap((m) => m.match(() => IO.failNow(Nothing()), IO.succeedNow));
 }
 
 /**
- * @tsplus static fncts.io.IOOps fromMaybeNow
- * @tsplus getter fncts.Maybe toIO
+ * @@ static fncts.io.IOOps fromMaybeNow
+ * @@ getter fncts.Maybe toIO
  */
 export function fromMaybeNow<A = never>(maybe: Maybe<A>, __tsplusTrace?: string): IO<never, NoSuchElementError, A> {
   return maybe.match(() => IO.failNow(new NoSuchElementError("IO.fromMaybeNow")), IO.succeedNow);
@@ -833,7 +833,7 @@ export function fromMaybeNow<A = never>(maybe: Maybe<A>, __tsplusTrace?: string)
  * Create an IO that when executed will construct `promise` and wait for its result,
  * errors will produce failure as `unknown`
  *
- * @tsplus static fncts.io.IOOps fromPromise
+ * @@ static fncts.io.IOOps fromPromise
  */
 export function fromPromise<A>(promise: Lazy<Promise<A>>, __tsplusTrace?: string): FIO<unknown, A> {
   return IO.fromPromiseCatch(promise, identity);
@@ -843,7 +843,7 @@ export function fromPromise<A>(promise: Lazy<Promise<A>>, __tsplusTrace?: string
  * Create an IO that when executed will construct `promise` and wait for its result,
  * errors will be handled using `onReject`
  *
- * @tsplus static fncts.io.IOOps fromPromiseCatch
+ * @@ static fncts.io.IOOps fromPromiseCatch
  */
 export function fromPromiseCatch<E, A>(
   promise: Lazy<Promise<A>>,
@@ -860,7 +860,7 @@ export function fromPromiseCatch<E, A>(
 /**
  * Like fromPromise but produces a defect in case of errors
  *
- * @tsplus static fncts.io.IOOps fromPromiseHalt
+ * @@ static fncts.io.IOOps fromPromiseHalt
  */
 export function fromPromiseHalt<A>(promise: Lazy<Promise<A>>, __tsplusTrace?: string): FIO<never, A> {
   return async((k) => {
@@ -873,7 +873,7 @@ export function fromPromiseHalt<A>(promise: Lazy<Promise<A>>, __tsplusTrace?: st
 /**
  * Unwraps the optional success of an `IO`, but can fail with a `Nothing` value.
  *
- * @tsplus getter fncts.io.IO get
+ * @@ getter fncts.io.IO get
  */
 export function get<R, E, A>(ma: IO<R, E, Maybe<A>>, __tsplusTrace?: string): IO<R, Maybe<E>, A> {
   return ma.matchCauseIO(
@@ -883,7 +883,7 @@ export function get<R, E, A>(ma: IO<R, E, Maybe<A>>, __tsplusTrace?: string): IO
 }
 
 /**
- * @tsplus static fncts.io.IOOps getFiberRefs
+ * @@ static fncts.io.IOOps getFiberRefs
  */
 export function getFiberRefs(__tsplusTrace?: string): UIO<FiberRefs> {
   return IO.withFiberRuntime((fiberState) => IO.succeed(fiberState.getFiberRefs()));
@@ -892,7 +892,7 @@ export function getFiberRefs(__tsplusTrace?: string): UIO<FiberRefs> {
 /**
  * Extracts the optional value, or returns the given 'orElse'.
  *
- * @tsplus pipeable fncts.io.IO getOrElse
+ * @@ pipeable fncts.io.IO getOrElse
  */
 export function getOrElse<B>(orElse: Lazy<B>, __tsplusTrace?: string) {
   return <R, E, A>(ma: IO<R, E, Maybe<A>>): IO<R, E, A | B> => {
@@ -903,7 +903,7 @@ export function getOrElse<B>(orElse: Lazy<B>, __tsplusTrace?: string) {
 /**
  * Extracts the optional value, or executes the effect 'orElse'.
  *
- * @tsplus pipeable fncts.io.IO getOrElseIO
+ * @@ pipeable fncts.io.IO getOrElseIO
  */
 export function getOrElseIO<R1, E1, B>(orElse: Lazy<IO<R1, E1, B>>, __tsplusTrace?: string) {
   return <R, E, A>(ma: IO<R, E, Maybe<A>>): IO<R | R1, E | E1, A | B> => {
@@ -914,7 +914,7 @@ export function getOrElseIO<R1, E1, B>(orElse: Lazy<IO<R1, E1, B>>, __tsplusTrac
 /**
  * Lifts a Maybe into a IO, if the Maybe is `Nothing` it fails with Unit.
  *
- * @tsplus static fncts.io.IOOps getOrFailUnit
+ * @@ static fncts.io.IOOps getOrFailUnit
  */
 export function getOrFailUnit<A>(option: Maybe<A>, __tsplusTrace?: string): FIO<void, A> {
   return IO.getOrFailWith(option, undefined);
@@ -923,7 +923,7 @@ export function getOrFailUnit<A>(option: Maybe<A>, __tsplusTrace?: string): FIO<
 /**
  * Lifts a Maybe into an IO. If the option is `Nothing`, fail with `onNothing`.
  *
- * @tsplus static fncts.io.IOOps getOrFailWith
+ * @@ static fncts.io.IOOps getOrFailWith
  */
 export function getOrFailWith<E, A>(maybe: Maybe<A>, onNothing: Lazy<E>, __tsplusTrace?: string): FIO<E, A> {
   return IO.defer(maybe.match(() => IO.fail(onNothing), IO.succeedNow));
@@ -934,7 +934,7 @@ export function getOrFailWith<E, A>(maybe: Maybe<A>, onNothing: Lazy<E>, __tsplu
  * This method can be used for terminating a fiber because a defect has been
  * detected in the code.
  *
- * @tsplus static fncts.io.IOOps halt
+ * @@ static fncts.io.IOOps halt
  */
 export function halt(e: Lazy<unknown>, __tsplusTrace?: string): UIO<never> {
   return IO.failCause(() => Cause.halt(e(), Trace.none), __tsplusTrace);
@@ -945,14 +945,14 @@ export function halt(e: Lazy<unknown>, __tsplusTrace?: string): UIO<never> {
  * This method can be used for terminating a fiber because a defect has been
  * detected in the code.
  *
- * @tsplus static fncts.io.IOOps haltNow
+ * @@ static fncts.io.IOOps haltNow
  */
 export function haltNow(e: unknown, __tsplusTrace?: string): UIO<never> {
   return IO.failCauseNow(Cause.halt(e, Trace.none), __tsplusTrace);
 }
 
 /**
- * @tsplus pipeable fncts.io.IO ifIO
+ * @@ pipeable fncts.io.IO ifIO
  */
 export function ifIO<R1, E1, B, R2, E2, C>(
   onFalse: Lazy<IO<R1, E1, B>>,
@@ -965,7 +965,7 @@ export function ifIO<R1, E1, B, R2, E2, C>(
 }
 
 /**
- * @tsplus getter fncts.io.IO ignore
+ * @@ getter fncts.io.IO ignore
  */
 export function ignore<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): URIO<R, void> {
   return self.match(
@@ -977,7 +977,7 @@ export function ignore<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): URIO
 /**
  * Folds a `IO` to a boolean describing whether or not it is a failure
  *
- * @tsplus getter fncts.io.IO isFailure
+ * @@ getter fncts.io.IO isFailure
  */
 export function isFailure<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, never, boolean> {
   return self.match(
@@ -988,7 +988,7 @@ export function isFailure<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): I
 /**
  * Folds a `IO` to a boolean describing whether or not it is a success
  *
- * @tsplus getter fncts.io.IO isSuccess
+ * @@ getter fncts.io.IO isSuccess
  */
 export function isSuccess<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, never, boolean> {
   return self.match(
@@ -1010,7 +1010,7 @@ export function isSuccess<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): I
  * return s;
  * ```
  *
- * @tsplus static fncts.io.IOOps iterate
+ * @@ static fncts.io.IOOps iterate
  */
 export function iterate<R, E, A>(
   initial: A,
@@ -1022,7 +1022,7 @@ export function iterate<R, E, A>(
 }
 
 /**
- * @tsplus getter fncts.io.IO just
+ * @@ getter fncts.io.IO just
  */
 export function just<R, E, A>(self: IO<R, E, Maybe<A>>): IO<R, Maybe<E>, A> {
   return self.matchIO(
@@ -1034,14 +1034,14 @@ export function just<R, E, A>(self: IO<R, E, Maybe<A>>): IO<R, Maybe<E>, A> {
 /**
  *  Returns an IO with the value on the left part.
  *
- * @tsplus static fncts.io.IOOps left
+ * @@ static fncts.io.IOOps left
  */
 export function left<A>(a: Lazy<A>, __tsplusTrace?: string): UIO<Either<A, never>> {
   return IO.succeed(a).flatMap((a) => IO.succeedNow(Either.left(a)));
 }
 
 /**
- * @tsplus static fncts.io.IOOps log
+ * @@ static fncts.io.IOOps log
  */
 export function log(message: Lazy<string>, __tsplusTrace?: string): UIO<void> {
   return IO.withFiberRuntime((fiber) => {
@@ -1066,7 +1066,7 @@ export function log(message: Lazy<string>, __tsplusTrace?: string): UIO<void> {
  * A.reverse(as)
  * ```
  *
- * @tsplus static fncts.io.IOOps loop
+ * @@ static fncts.io.IOOps loop
  */
 export function loop<A, R, E, B>(
   initial: A,
@@ -1095,7 +1095,7 @@ export function loop<A, R, E, B>(
  * }
  * ```
  *
- * @tsplus static fncts.io.IOOps loopUnit
+ * @@ static fncts.io.IOOps loopUnit
  */
 export function loopUnit<A, R, E>(
   initial: A,
@@ -1114,7 +1114,7 @@ export function loopUnit<A, R, E>(
 /**
  * Returns an `IO` whose success is mapped by the specified function `f`.
  *
- * @tsplus pipeable fncts.io.IO map
+ * @@ pipeable fncts.io.IO map
  */
 export function map<A, B>(f: (a: A) => B, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, A>): IO<R, E, B> => {
@@ -1129,7 +1129,7 @@ export function map<A, B>(f: (a: A) => B, __tsplusTrace?: string) {
  * function. This can be used to lift a "smaller" error into a "larger"
  * error.
  *
- * @tsplus pipeable fncts.io.IO mapError
+ * @@ pipeable fncts.io.IO mapError
  */
 export function mapError<E, E1>(f: (e: E) => E1, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R, E1, A> => {
@@ -1142,7 +1142,7 @@ export function mapError<E, E1>(f: (e: E) => E1, __tsplusTrace?: string) {
  * the specified function. This can be used to transform errors
  * while preserving the original structure of Cause.
  *
- * @tsplus pipeable fncts.io.IO mapErrorCause
+ * @@ pipeable fncts.io.IO mapErrorCause
  */
 export function mapErrorCause<E, E1>(f: (cause: Cause<E>) => Cause<E1>, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R, E1, A> => {
@@ -1151,8 +1151,8 @@ export function mapErrorCause<E, E1>(f: (cause: Cause<E>) => Cause<E1>, __tsplus
 }
 
 /**
- * @tsplus static fncts.io.IOOps mapTryCatch
- * @tsplus pipeable fncts.io.IO mapTryCatch
+ * @@ static fncts.io.IOOps mapTryCatch
+ * @@ pipeable fncts.io.IO mapTryCatch
  */
 export function mapTryCatch<A, E1, B>(f: (a: A) => B, onThrow: (u: unknown) => E1, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, A>): IO<R, E | E1, B> => {
@@ -1165,7 +1165,7 @@ export function mapTryCatch<A, E1, B>(f: (a: A) => B, onThrow: (u: unknown) => E
  * does not fail, but succeeds with the value returned by the left or right
  * function passed to `match_`.
  *
- * @tsplus pipeable fncts.io.IO match
+ * @@ pipeable fncts.io.IO match
  */
 export function match<E, A, B, C>(onFailure: (e: E) => B, onSuccess: (a: A) => C, __tsplusTrace?: string) {
   return <R>(self: IO<R, E, A>): IO<R, never, B | C> => {
@@ -1179,7 +1179,7 @@ export function match<E, A, B, C>(onFailure: (e: E) => B, onSuccess: (a: A) => C
 /**
  * A more powerful version of `match_` that allows recovering from any kind of failure except interruptions.
  *
- * @tsplus pipeable fncts.io.IO matchCause
+ * @@ pipeable fncts.io.IO matchCause
  */
 export function matchCause<E, A, A1, A2>(
   onFailure: (cause: Cause<E>) => A1,
@@ -1197,7 +1197,7 @@ export function matchCause<E, A, A1, A2>(
 /**
  * A more powerful version of `matchIO` that allows recovering from any kind of failure except interruptions.
  *
- * @tsplus pipeable fncts.io.IO matchCauseIO
+ * @@ pipeable fncts.io.IO matchCauseIO
  */
 export function matchCauseIO<E, A, R1, E1, A1, R2, E2, A2>(
   onFailure: (cause: Cause<E>) => IO<R1, E1, A1>,
@@ -1215,7 +1215,7 @@ export function matchCauseIO<E, A, R1, E1, A1, R2, E2, A2>(
 }
 
 /**
- * @tsplus pipeable fncts.io.IO matchIO
+ * @@ pipeable fncts.io.IO matchIO
  */
 export function matchIO<R1, R2, E, E1, E2, A, A1, A2>(
   onFailure: (e: E) => IO<R1, E1, A1>,
@@ -1230,7 +1230,7 @@ export function matchIO<R1, R2, E, E1, E2, A, A1, A2>(
 /**
  * A version of `matchIO` that gives you the (optional) trace of the error.
  *
- * @tsplus pipeable fncts.io.IO matchTraceIO
+ * @@ pipeable fncts.io.IO matchTraceIO
  */
 export function matchTraceIO<E, A, R1, E1, A1, R2, E2, A2>(
   onFailure: (e: E, trace: Trace) => IO<R1, E1, A1>,
@@ -1246,14 +1246,14 @@ export function matchTraceIO<E, A, R1, E1, A1, R2, E2, A2>(
 }
 
 /**
- * @tsplus getter fncts.io.IO maybe
+ * @@ getter fncts.io.IO maybe
  */
 export function maybe<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): URIO<R, Maybe<A>> {
   return self.match(() => Nothing(), Maybe.just);
 }
 
 /**
- * @tsplus getter fncts.io.IO merge
+ * @@ getter fncts.io.IO merge
  */
 export function merge<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, never, A | E> {
   return self.matchIO(IO.succeedNow, IO.succeedNow);
@@ -1262,7 +1262,7 @@ export function merge<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R,
 /**
  * Merges an `Iterable<IO>` to a single IO, working sequentially.
  *
- * @tsplus static fncts.io.IOOps mergeAll
+ * @@ static fncts.io.IOOps mergeAll
  */
 export function mergeAll<R, E, A, B>(
   ios: Iterable<IO<R, E, A>>,
@@ -1274,7 +1274,7 @@ export function mergeAll<R, E, A, B>(
 }
 
 /**
- * @tsplus static fncts.io.IOOps refailCause
+ * @@ static fncts.io.IOOps refailCause
  */
 export function refailCause<E>(cause: Lazy<Cause<E>>, __tsplusTrace?: string): FIO<E, never> {
   const io = new IOPrimitive(IOTag.Fail) as any;
@@ -1284,7 +1284,7 @@ export function refailCause<E>(cause: Lazy<Cause<E>>, __tsplusTrace?: string): F
 }
 
 /**
- * @tsplus static fncts.io.IOOps refailCauseNow
+ * @@ static fncts.io.IOOps refailCauseNow
  */
 export function refailCauseNow<E>(cause: Cause<E>, __tsplusTrace?: string): FIO<E, never> {
   const io = new IOPrimitive(IOTag.Fail) as any;
@@ -1294,28 +1294,28 @@ export function refailCauseNow<E>(cause: Cause<E>, __tsplusTrace?: string): FIO<
 }
 
 /**
- * @tsplus static fncts.io.IOOps show
+ * @@ static fncts.io.IOOps show
  */
 export function show(message: Lazy<unknown>, options?: Partial<ShowOptions>, __tsplusTrace?: string): UIO<void> {
   return IO.log(showWithOptions(message, options));
 }
 
 /**
- * @tsplus static fncts.io.IOOps nothing
+ * @@ static fncts.io.IOOps nothing
  */
 export const nothing = IO.succeedNow(Nothing());
 
 /**
  * Returns an `IO` that submerges an `Either` into the `IO`.
  *
- * @tsplus getter fncts.io.IO absolve
+ * @@ getter fncts.io.IO absolve
  */
 export function absolve<R, E, E1, A>(self: IO<R, E, Either<E1, A>>, __tsplusTrace?: string): IO<R, E | E1, A> {
   return self.flatMap((ea) => ea.match(IO.failNow, IO.succeedNow));
 }
 
 /**
- * @tsplus static fncts.io.IOOps attempt
+ * @@ static fncts.io.IOOps attempt
  */
 export function attempt<A>(effect: Lazy<A>, __tsplusTrace?: string): FIO<unknown, A> {
   return IO.defer(() => {
@@ -1336,7 +1336,7 @@ export function attempt<A>(effect: Lazy<A>, __tsplusTrace?: string): FIO<unknown
 /**
  * Exposes all parallel errors in a single call
  *
- * @tsplus pipeable fncts.io.IO concurrentErrors
+ * @@ pipeable fncts.io.IO concurrentErrors
  */
 export function concurrentErrors(__tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R, List<E>, A> => {
@@ -1354,7 +1354,7 @@ export function concurrentErrors(__tsplusTrace?: string) {
 /**
  * Converts an option on errors into an option on values.
  *
- * @tsplus getter fncts.io.IO optional
+ * @@ getter fncts.io.IO optional
  */
 export function optional<R, E, A>(self: IO<R, Maybe<E>, A>, __tsplusTrace?: string): IO<R, E, Maybe<A>> {
   return self.matchIO(
@@ -1369,8 +1369,8 @@ export function optional<R, E, A>(self: IO<R, Maybe<E>, A>, __tsplusTrace?: stri
  * operator has "short circuiting" behavior so if the value returned by this
  * effect is true the specified effect will not be evaluated.
  *
- * @tsplus pipeable fncts.io.IO or
- * @tsplus pipeable-operator fncts.io.IO ||
+ * @@ pipeable fncts.io.IO or
+ * @@ pipeable-operator fncts.io.IO ||
  */
 export function or<R1, E1>(or: IO<R1, E1, boolean>, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, boolean>): IO<R | R1, E | E1, boolean> => {
@@ -1379,7 +1379,7 @@ export function or<R1, E1>(or: IO<R1, E1, boolean>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.IO orElse
+ * @@ pipeable fncts.io.IO orElse
  */
 export function orElse<R1, E1, A1>(that: Lazy<IO<R1, E1, A1>>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R | R1, E1, A | A1> => {
@@ -1388,7 +1388,7 @@ export function orElse<R1, E1, A1>(that: Lazy<IO<R1, E1, A1>>, __tsplusTrace?: s
 }
 
 /**
- * @tsplus pipeable fncts.io.IO orElseEither
+ * @@ pipeable fncts.io.IO orElseEither
  */
 export function orElseEither<R1, E1, A1>(that: Lazy<IO<R1, E1, A1>>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R | R1, E1, Either<A, A1>> => {
@@ -1397,7 +1397,7 @@ export function orElseEither<R1, E1, A1>(that: Lazy<IO<R1, E1, A1>>, __tsplusTra
 }
 
 /**
- * @tsplus pipeable fncts.io.IO orElseFail
+ * @@ pipeable fncts.io.IO orElseFail
  */
 export function orElseFail<E1>(e: Lazy<E1>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R, E1, A> => {
@@ -1406,7 +1406,7 @@ export function orElseFail<E1>(e: Lazy<E1>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.IO orElseMaybe
+ * @@ pipeable fncts.io.IO orElseMaybe
  */
 export function orElseMaybe<R1, E1, A1>(that: Lazy<IO<R1, Maybe<E1>, A1>>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, Maybe<E>, A>): IO<R | R1, Maybe<E | E1>, A | A1> => {
@@ -1415,7 +1415,7 @@ export function orElseMaybe<R1, E1, A1>(that: Lazy<IO<R1, Maybe<E1>, A1>>, __tsp
 }
 
 /**
- * @tsplus pipeable fncts.io.IO orElseSucceed
+ * @@ pipeable fncts.io.IO orElseSucceed
  */
 export function orElseSucceed<A1>(a: Lazy<A1>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R, E, A | A1> => {
@@ -1424,21 +1424,21 @@ export function orElseSucceed<A1>(a: Lazy<A1>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus getter fncts.io.IO orHalt
+ * @@ getter fncts.io.IO orHalt
  */
 export function orHalt<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, never, A> {
   return self.orHaltWith(identity);
 }
 
 /**
- * @tsplus getter fncts.io.IO orHaltKeep
+ * @@ getter fncts.io.IO orHaltKeep
  */
 export function orHaltKeep<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, never, A> {
   return self.matchCauseIO((cause) => IO.failCauseNow(cause.flatMap(Cause.halt)), IO.succeedNow);
 }
 
 /**
- * @tsplus pipeable fncts.io.IO orHaltWith
+ * @@ pipeable fncts.io.IO orHaltWith
  */
 export function orHaltWith<E>(f: (e: E) => unknown, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R, never, A> => {
@@ -1450,7 +1450,7 @@ export function orHaltWith<E>(f: (e: E) => unknown, __tsplusTrace?: string) {
  * Feeds elements of type `A` to a function `f` that returns an IO.
  * Collects all successes and failures in a separated fashion.
  *
- * @tsplus static fncts.io.IOOps partition
+ * @@ static fncts.io.IOOps partition
  */
 export function partition<R, E, A, B>(
   as: Iterable<A>,
@@ -1463,7 +1463,7 @@ export function partition<R, E, A, B>(
 /**
  * Keeps some of the errors, and terminates the fiber with the rest
  *
- * @tsplus pipeable fncts.io.IO refineOrHalt
+ * @@ pipeable fncts.io.IO refineOrHalt
  */
 export function refineOrHalt<E, E1>(pf: (e: E) => Maybe<E1>, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R, E1, A> => {
@@ -1475,7 +1475,7 @@ export function refineOrHalt<E, E1>(pf: (e: E) => Maybe<E1>, __tsplusTrace?: str
  * Keeps some of the errors, and terminates the fiber with the rest, using
  * the specified function to convert the `E` into a `Throwable`.
  *
- * @tsplus pipeable fncts.io.IO refineOrHaltWith
+ * @@ pipeable fncts.io.IO refineOrHaltWith
  */
 export function refineOrHaltWith<E, E1>(pf: (e: E) => Maybe<E1>, f: (e: E) => unknown, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R, E1, A> => {
@@ -1489,7 +1489,7 @@ export function refineOrHaltWith<E, E1>(pf: (e: E) => Maybe<E1>, f: (e: E) => un
  * Fail with the returned value if the partial function `pf` matches, otherwise
  * continue with the held value.
  *
- * @tsplus pipeable fncts.io.IO reject
+ * @@ pipeable fncts.io.IO reject
  */
 export function reject<A, E1>(pf: (a: A) => Maybe<E1>, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, A>): IO<R, E | E1, A> => {
@@ -1502,7 +1502,7 @@ export function reject<A, E1>(pf: (a: A) => Maybe<E1>, __tsplusTrace?: string) {
  * translating the successful match into a failure, otherwise continue with
  * the held value.
  *
- * @tsplus pipeable fncts.io.IO rejectIO
+ * @@ pipeable fncts.io.IO rejectIO
  */
 export function rejectIO<A, R1, E1>(pf: (a: A) => Maybe<IO<R1, E1, E1>>, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, A>): IO<R | R1, E | E1, A> => {
@@ -1518,7 +1518,7 @@ export function rejectIO<A, R1, E1>(pf: (a: A) => Maybe<IO<R1, E1, E1>>, __tsplu
 /**
  * Repeats this effect the specified number of times.
  *
- * @tsplus pipeable fncts.io.IO repeatN
+ * @@ pipeable fncts.io.IO repeatN
  */
 export function repeatN_(n: number, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R, E, A> => {
@@ -1542,7 +1542,7 @@ export function repeatN_(n: number, __tsplusTrace?: string) {
 /**
  * Repeats this effect until its result satisfies the specified predicate.
  *
- * @tsplus pipeable fncts.io.IO repeatUntil
+ * @@ pipeable fncts.io.IO repeatUntil
  */
 export function repeatUntil<A>(f: (a: A) => boolean, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, A>): IO<R, E, A> => {
@@ -1553,7 +1553,7 @@ export function repeatUntil<A>(f: (a: A) => boolean, __tsplusTrace?: string) {
 /**
  * Repeats this effect until its error satisfies the specified effectful predicate.
  *
- * @tsplus pipeable fncts.io.IO repeatUntilIO
+ * @@ pipeable fncts.io.IO repeatUntilIO
  */
 export function repeatUntilIO<A, R1, E1>(f: (a: A) => IO<R1, E1, boolean>, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, A>): IO<R | R1, E | E1, A> => {
@@ -1564,7 +1564,7 @@ export function repeatUntilIO<A, R1, E1>(f: (a: A) => IO<R1, E1, boolean>, __tsp
 /**
  * Repeats this effect while its error satisfies the specified predicate.
  *
- * @tsplus pipeable fncts.io.IO repeatWhile
+ * @@ pipeable fncts.io.IO repeatWhile
  */
 export function repeatWhile<A>(f: (a: A) => boolean, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, A>): IO<R, E, A> => {
@@ -1575,7 +1575,7 @@ export function repeatWhile<A>(f: (a: A) => boolean, __tsplusTrace?: string) {
 /**
  * Repeats this effect while its error satisfies the specified effectful predicate.
  *
- * @tsplus pipeable fncts.io.IO repeatWhileIO
+ * @@ pipeable fncts.io.IO repeatWhileIO
  */
 export function repeatWhileIO<A, R1, E1>(f: (a: A) => IO<R1, E1, boolean>, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, A>): IO<R | R1, E | E1, A> => {
@@ -1584,7 +1584,7 @@ export function repeatWhileIO<A, R1, E1>(f: (a: A) => IO<R1, E1, boolean>, __tsp
 }
 
 /**
- * @tsplus pipeable fncts.io.IO replicate
+ * @@ pipeable fncts.io.IO replicate
  */
 export function replicate(n: number, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): ReadonlyArray<IO<R, E, A>> => {
@@ -1593,7 +1593,7 @@ export function replicate(n: number, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.IO require
+ * @@ pipeable fncts.io.IO require
  */
 export function require<E>(error: Lazy<E>, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, Maybe<A>>): IO<R, E, A> => {
@@ -1605,7 +1605,7 @@ export function require<E>(error: Lazy<E>, __tsplusTrace?: string) {
  * Returns an IO that semantically runs the IO on a fiber,
  * producing an `Exit` for the completion value of the fiber.
  *
- * @tsplus getter fncts.io.IO result
+ * @@ getter fncts.io.IO result
  */
 export function result<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, never, Exit<E, A>> {
   return self.matchCauseIO(
@@ -1617,7 +1617,7 @@ export function result<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R
 /**
  * Recover from the unchecked failure of the `IO`. (opposite of `orHalt`)
  *
- * @tsplus getter fncts.io.IO resurrect
+ * @@ getter fncts.io.IO resurrect
  */
 export function resurrect<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, unknown, A> {
   return self.unrefineWith(Maybe.just, identity);
@@ -1626,7 +1626,7 @@ export function resurrect<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): I
 /**
  * Retries this effect until its error satisfies the specified predicate.
  *
- * @tsplus pipeable fncts.io.IO retryUntil
+ * @@ pipeable fncts.io.IO retryUntil
  */
 export function retryUntil<E>(f: (e: E) => boolean, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R, E, A> => {
@@ -1637,7 +1637,7 @@ export function retryUntil<E>(f: (e: E) => boolean, __tsplusTrace?: string) {
 /**
  * Retries this effect until its error satisfies the specified effectful predicate.
  *
- * @tsplus pipeable fncts.io.IO retryUntilIO
+ * @@ pipeable fncts.io.IO retryUntilIO
  */
 export function retryUntilIO<E, R1, E1>(f: (e: E) => IO<R1, E1, boolean>, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R | R1, E | E1, A> => {
@@ -1648,7 +1648,7 @@ export function retryUntilIO<E, R1, E1>(f: (e: E) => IO<R1, E1, boolean>, __tspl
 /**
  * Retries this effect while its error satisfies the specified predicate.
  *
- * @tsplus pipeable fncts.io.IO retryWhile
+ * @@ pipeable fncts.io.IO retryWhile
  */
 export function retryWhile<E>(f: (e: E) => boolean, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R, E, A> => {
@@ -1659,7 +1659,7 @@ export function retryWhile<E>(f: (e: E) => boolean, __tsplusTrace?: string) {
 /**
  * Retries this effect while its error satisfies the specified effectful predicate.
  *
- * @tsplus pipeable fncts.io.IO retryWhileIO
+ * @@ pipeable fncts.io.IO retryWhileIO
  */
 export function retryWhileIO<E, R1, E1>(f: (e: E) => IO<R1, E1, boolean>, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R | R1, E | E1, A> => {
@@ -1670,14 +1670,14 @@ export function retryWhileIO<E, R1, E1>(f: (e: E) => IO<R1, E1, boolean>, __tspl
 /**
  * Exposes the full cause of failure of this effect.
  *
- * @tsplus getter fncts.io.IO sandbox
+ * @@ getter fncts.io.IO sandbox
  */
 export function sandbox<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, Cause<E>, A> {
   return self.matchCauseIO(IO.failNow, IO.succeedNow);
 }
 
 /**
- * @tsplus pipeable fncts.io.IO sandboxWith
+ * @@ pipeable fncts.io.IO sandboxWith
  */
 export function sandboxWith<R, E, A, E1>(f: (_: IO<R, Cause<E>, A>) => IO<R, Cause<E1>, A>, __tsplusTrace?: string) {
   return (self: IO<R, E, A>): IO<R, E1, A> => {
@@ -1686,14 +1686,14 @@ export function sandboxWith<R, E, A, E1>(f: (_: IO<R, Cause<E>, A>) => IO<R, Cau
 }
 
 /**
- * @tsplus static fncts.io.IOOps sequenceIterable
+ * @@ static fncts.io.IOOps sequenceIterable
  */
 export function sequenceIterable<R, E, A>(as: Iterable<IO<R, E, A>>, __tsplusTrace?: string): IO<R, E, Conc<A>> {
   return IO.foreach(as, identity);
 }
 
 /**
- * @tsplus static fncts.io.IOOps sequenceIterableDiscard
+ * @@ static fncts.io.IOOps sequenceIterableDiscard
  */
 export function sequenceIterableDiscard<R, E, A>(as: Iterable<IO<R, E, A>>, __tsplusTrace?: string): IO<R, E, void> {
   return IO.foreachDiscard(as, identity);
@@ -1704,8 +1704,8 @@ export function sequenceIterableDiscard<R, E, A>(as: Iterable<IO<R, E, A>>, __ts
  * The effect must not throw any exceptions. If you wonder if the effect
  * throws exceptions, then do not use this method, use `IO.tryCatch`
  *
- * @tsplus static fncts.io.IOOps succeed
- * @tsplus static fncts.io.IOOps __call
+ * @@ static fncts.io.IOOps succeed
+ * @@ static fncts.io.IOOps __call
  */
 export function succeed<A>(effect: Lazy<A>, __tsplusTrace?: string): UIO<A> {
   const io = new IOPrimitive(IOTag.Sync) as any;
@@ -1717,7 +1717,7 @@ export function succeed<A>(effect: Lazy<A>, __tsplusTrace?: string): UIO<A> {
 /**
  * Creates a `IO` that has succeeded with a pure value
  *
- * @tsplus static fncts.io.IOOps succeedNow
+ * @@ static fncts.io.IOOps succeedNow
  */
 export function succeedNow<A>(value: A, __tsplusTrace?: string): IO<never, never, A> {
   const io = new IOPrimitive(IOTag.SucceedNow) as any;
@@ -1727,7 +1727,7 @@ export function succeedNow<A>(value: A, __tsplusTrace?: string): IO<never, never
 }
 
 /**
- * @tsplus pipeable fncts.io.IO summarized
+ * @@ pipeable fncts.io.IO summarized
  */
 export function summarized<R1, E1, B, C>(summary: IO<R1, E1, B>, f: (start: B, end: B) => C, __tsplusTrace?: string) {
   return <R, E, A>(ma: IO<R, E, A>): IO<R | R1, E | E1, readonly [C, A]> => {
@@ -1743,7 +1743,7 @@ export function summarized<R1, E1, B, C>(summary: IO<R1, E1, B>, f: (start: B, e
 /**
  * Swaps the positions of a Bifunctor's arguments
  *
- * @tsplus getter fncts.io.IO swap
+ * @@ getter fncts.io.IO swap
  */
 export function swap<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, A, E> {
   return self.matchIO(IO.succeedNow, IO.failNow);
@@ -1752,7 +1752,7 @@ export function swap<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, 
 /**
  * Swaps the error/value parameters, applies the function `f` and flips the parameters back
  *
- * @tsplus pipeable fncts.io.IO swapWith
+ * @@ pipeable fncts.io.IO swapWith
  */
 export function swapWith<R, E, A, R1, E1, A1>(f: (ma: IO<R, A, E>) => IO<R1, A1, E1>, __tsplusTrace?: string) {
   return (self: IO<R, E, A>): IO<R1, E1, A1> => f(self.swap).swap;
@@ -1764,7 +1764,7 @@ export function swapWith<R, E, A, R1, E1, A1>(f: (ma: IO<R, A, E>) => IO<R1, A1,
  *
  * Returns an IO that effectfully "peeks" at the success of this effect.
  *
- * @tsplus pipeable fncts.io.IO tap
+ * @@ pipeable fncts.io.IO tap
  */
 export function tap<A, R1, E1, B>(f: (a: A) => IO<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, A>): IO<R1 | R, E1 | E, A> => {
@@ -1776,7 +1776,7 @@ export function tap<A, R1, E1, B>(f: (a: A) => IO<R1, E1, B>, __tsplusTrace?: st
  * Returns an IO that effectually "peeks" at the cause of the failure of
  * this IO.
  *
- * @tsplus pipeable fncts.io.IO tapCause
+ * @@ pipeable fncts.io.IO tapCause
  */
 export function tapCause<R, E, E2>(f: (e: Cause<E2>) => IO<R, E, any>, __tsplusTrace?: string) {
   return <R2, A2>(self: IO<R2, E2, A2>): IO<R2 | R, E | E2, A2> => {
@@ -1787,7 +1787,7 @@ export function tapCause<R, E, E2>(f: (e: Cause<E2>) => IO<R, E, any>, __tsplusT
 /**
  * Returns an IO that effectfully "peeks" at the failure of this effect.
  *
- * @tsplus pipeable fncts.io.IO tapError
+ * @@ pipeable fncts.io.IO tapError
  */
 export function tapError<E, R1, E1>(f: (e: E) => IO<R1, E1, any>, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>) =>
@@ -1805,7 +1805,7 @@ export function tapError<E, R1, E1>(f: (e: E) => IO<R1, E1, any>, __tsplusTrace?
  * Returns an effect that effectually "peeks" at the cause of the failure of
  * this effect.
  *
- * @tsplus pipeable fncts.io.IO tapErrorCause
+ * @@ pipeable fncts.io.IO tapErrorCause
  */
 export function tapErrorCause<E, R1, E1>(f: (e: Cause<E>) => IO<R1, E1, any>, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R | R1, E | E1, A> => {
@@ -1816,7 +1816,7 @@ export function tapErrorCause<E, R1, E1>(f: (e: Cause<E>) => IO<R1, E1, any>, __
 /**
  * A more powerful variation of `timed` that allows specifying the clock.
  *
- * @tsplus pipeable fncts.io.IO timedWith
+ * @@ pipeable fncts.io.IO timedWith
  */
 export function timedWith<R1, E1>(msTime: IO<R1, E1, number>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R1 | R, E1 | E, readonly [number, A]> =>
@@ -1826,7 +1826,7 @@ export function timedWith<R1, E1>(msTime: IO<R1, E1, number>, __tsplusTrace?: st
 /**
  * Creates a `IO` that has succeeded with a pure value
  *
- * @tsplus static fncts.io.IOOps tryCatch
+ * @@ static fncts.io.IOOps tryCatch
  */
 export function tryCatch<E, A>(effect: Lazy<A>, onThrow: (error: unknown) => E, __tsplusTrace?: string): FIO<E, A> {
   return IO.defer(() => {
@@ -1845,7 +1845,7 @@ export function tryCatch<E, A>(effect: Lazy<A>, onThrow: (error: unknown) => E, 
 }
 
 /**
- * @tsplus pipeable fncts.io.IO tryOrElse
+ * @@ pipeable fncts.io.IO tryOrElse
  */
 export function tryOrElse<A, R1, E1, A1, R2, E2, A2>(
   that: Lazy<IO<R1, E1, A1>>,
@@ -1858,14 +1858,14 @@ export function tryOrElse<A, R1, E1, A1, R2, E2, A2>(
 }
 
 /**
- * @tsplus static fncts.io.IOOps unit
+ * @@ static fncts.io.IOOps unit
  */
 export const unit: UIO<void> = IO.succeedNow(undefined);
 
 /**
  * Converts an option on errors into an option on values.
  *
- * @tsplus getter fncts.io.IO unjust
+ * @@ getter fncts.io.IO unjust
  */
 export function unjust<R, E, A>(self: IO<R, Maybe<E>, A>, __tsplusTrace?: string): IO<R, E, Maybe<A>> {
   return self.matchIO(
@@ -1878,7 +1878,7 @@ export function unjust<R, E, A>(self: IO<R, Maybe<E>, A>, __tsplusTrace?: string
  * Takes some fiber failures and converts them into errors, using the
  * specified function to convert the `E` into an `E1 | E2`.
  *
- * @tsplus pipeable fncts.io.IO unrefineWith
+ * @@ pipeable fncts.io.IO unrefineWith
  */
 export function unrefineWith<E, E1, E2>(pf: (u: unknown) => Maybe<E1>, f: (e: E) => E2, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R, E1 | E2, A> => {
@@ -1891,7 +1891,7 @@ export function unrefineWith<E, E1, E2>(pf: (u: unknown) => Maybe<E1>, f: (e: E)
 /**
  * The inverse operation `sandbox`
  *
- * @tsplus getter fncts.io.IO unsandbox
+ * @@ getter fncts.io.IO unsandbox
  */
 export function unsandbox<R, E, A>(self: IO<R, Cause<E>, A>, __tsplusTrace?: string): IO<R, E, A> {
   return self.mapErrorCause((cause) => cause.flatten);
@@ -1901,7 +1901,7 @@ export function unsandbox<R, E, A>(self: IO<R, Cause<E>, A>, __tsplusTrace?: str
  * Updates the `FiberRef` values for the fiber running this effect using the
  * specified function
  *
- * @tsplus static fncts.io.IOOps updateFiberRefs
+ * @@ static fncts.io.IOOps updateFiberRefs
  */
 export function updateFiberRefs(
   f: (fiberId: FiberId.Runtime, fiberRefs: FiberRefs) => FiberRefs,
@@ -1914,19 +1914,19 @@ export function updateFiberRefs(
 }
 
 /**
- * @tsplus fluent fncts.io.IO __call
+ * @@ fluent fncts.io.IO __call
  */
 export const via: typeof pipe = pipe;
 
 /**
- * @tsplus static fncts.io.IOOps stackTrace
+ * @@ static fncts.io.IOOps stackTrace
  */
 export function stackTrace(__tsplusTrace?: string): UIO<Trace> {
   return IO.withFiberRuntime((state) => IO.succeedNow(state.generateStackTrace()));
 }
 
 /**
- * @tsplus static fncts.io.IOOps updateRuntimeFlags
+ * @@ static fncts.io.IOOps updateRuntimeFlags
  */
 export function updateRuntimeFlags(patch: RuntimeFlags.Patch, __tsplusTrace?: string): IO<never, never, void> {
   const io = new IOPrimitive(IOTag.UpdateRuntimeFlags) as any;
@@ -1936,7 +1936,7 @@ export function updateRuntimeFlags(patch: RuntimeFlags.Patch, __tsplusTrace?: st
 }
 
 /**
- * @tsplus pipeable fncts.io.IO when
+ * @@ pipeable fncts.io.IO when
  */
 export function when(b: Lazy<boolean>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R, E, void> => {
@@ -1947,8 +1947,8 @@ export function when(b: Lazy<boolean>, __tsplusTrace?: string) {
 /**
  * The moral equivalent of `if (p) exp` when `p` has side-effects
  *
- * @tsplus pipeable fncts.io.IO whenIO
- * @tsplus static fncts.io.IOOps whenIO
+ * @@ pipeable fncts.io.IO whenIO
+ * @@ static fncts.io.IOOps whenIO
  */
 export function whenIO<R1, E1>(mb: IO<R1, E1, boolean>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R1 | R, E | E1, Maybe<A>> => {
@@ -1957,7 +1957,7 @@ export function whenIO<R1, E1>(mb: IO<R1, E1, boolean>, __tsplusTrace?: string) 
 }
 
 /**
- * @tsplus static fncts.io.IOOps whileLoop
+ * @@ static fncts.io.IOOps whileLoop
  */
 export function whileLoop<R, E, A>(
   check: Lazy<boolean>,
@@ -1973,7 +1973,7 @@ export function whileLoop<R, E, A>(
 }
 
 /**
- * @tsplus static fncts.io.IOOps withFiberRuntime
+ * @@ static fncts.io.IOOps withFiberRuntime
  */
 export function withFiberRuntime<R, E, A>(
   onState: (fiber: FiberRuntime<E, A>, status: Running) => IO<R, E, A>,
@@ -1990,12 +1990,12 @@ export function withFiberRuntime<R, E, A>(
  * stack. Manual use of this method can improve fairness, at the cost of
  * overhead.
  *
- * @tsplus static fncts.io.IOOps yieldNow
+ * @@ static fncts.io.IOOps yieldNow
  */
 export const yieldNow: UIO<void> = new IOPrimitive(IOTag.YieldNow) as any;
 
 /**
- * @tsplus pipeable fncts.io.IO zip
+ * @@ pipeable fncts.io.IO zip
  */
 export function zip<R1, E1, B>(that: IO<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R | R1, E | E1, readonly [A, B]> => {
@@ -2004,8 +2004,8 @@ export function zip<R1, E1, B>(that: IO<R1, E1, B>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.IO zipLeft
- * @tsplus pipeable-operator fncts.io.IO <
+ * @@ pipeable fncts.io.IO zipLeft
+ * @@ pipeable-operator fncts.io.IO <
  */
 export function zipLeft<R1, E1, B>(fb: IO<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R1 | R, E1 | E, A> => {
@@ -2016,8 +2016,8 @@ export function zipLeft<R1, E1, B>(fb: IO<R1, E1, B>, __tsplusTrace?: string) {
 /**
  * Combine two effectful actions, keeping only the result of the second
  *
- * @tsplus pipeable fncts.io.IO zipRight
- * @tsplus pipeable-operator fncts.io.IO >
+ * @@ pipeable fncts.io.IO zipRight
+ * @@ pipeable-operator fncts.io.IO >
  */
 export function zipRight<R1, E1, B>(fb: IO<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R1 | R, E1 | E, B> => {
@@ -2026,7 +2026,7 @@ export function zipRight<R1, E1, B>(fb: IO<R1, E1, B>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.IO zipWith
+ * @@ pipeable fncts.io.IO zipWith
  */
 export function zipWith<A, R1, E1, B, C>(that: IO<R1, E1, B>, f: (a: A, b: B) => C, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, A>): IO<R | R1, E | E1, C> => {
@@ -2061,7 +2061,7 @@ const adapter = (_: any, __tsplusTrace?: string) => {
 };
 
 /**
- * @tsplus static fncts.io.IOOps gen
+ * @@ static fncts.io.IOOps gen
  * @gen
  */
 export function gen<T extends GenIO<any, any, any>, A>(

@@ -1,10 +1,10 @@
 /**
- * @tsplus static fncts.builtin.SymbolOps hash
+ * @@ static fncts.builtin.SymbolOps hash
  */
 export const hashSymbol: unique symbol = Symbol.for("fncts.Hashable");
 
 /**
- * @tsplus type fncts.Hashable
+ * @@ type fncts.Hashable
  */
 export interface Hashable {
   [hashSymbol]: number;
@@ -15,7 +15,7 @@ export function isHashable(u: unknown): u is Hashable {
 }
 
 /**
- * @tsplus type fncts.HashableOps
+ * @@ type fncts.HashableOps
  */
 export interface HashableOps {}
 

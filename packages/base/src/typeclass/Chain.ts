@@ -34,12 +34,12 @@ export interface FlatMap<F extends HKT, FC = HKT.None> extends Functor<F, FC> {
   >;
 }
 /**
- * @tsplus type fncts.FlatMapOps
+ * @@ type fncts.FlatMapOps
  */
 export interface FlatMapOps {}
 export const FlatMap: FlatMapOps = {};
 /**
- * @tsplus pipeable fncts.Kind flatten
+ * @@ pipeable fncts.Kind flatten
  */
 export function flatten<F extends HKT, FC = HKT.None>(
   F: FlatMap<F, FC>,
@@ -85,7 +85,7 @@ export function flatten<F extends HKT, FC = HKT.None>(
   return F.flatMap(identity);
 }
 /**
- * @tsplus pipeable fncts.Kind tap
+ * @@ pipeable fncts.Kind tap
  */
 export function tap<F extends HKT, FC = HKT.None>(
   F: FlatMap<F, FC>,

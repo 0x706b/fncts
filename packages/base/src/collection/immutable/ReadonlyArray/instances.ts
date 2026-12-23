@@ -31,7 +31,7 @@ import {
 import { empty } from "@fncts/base/collection/immutable/ReadonlyArray/constructors";
 
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const Align = HKT.instance<P.Align<ReadonlyArrayF>>({
   map,
@@ -39,20 +39,20 @@ export const Align = HKT.instance<P.Align<ReadonlyArrayF>>({
   nil: empty,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const Functor = HKT.instance<P.Functor<ReadonlyArrayF>>({
   map,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const FunctorWithIndex = HKT.instance<P.FunctorWithIndex<ReadonlyArrayF>>({
   map,
   mapWithIndex,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const Apply = HKT.instance<P.Apply<ReadonlyArrayF>>({
   map,
@@ -60,7 +60,7 @@ export const Apply = HKT.instance<P.Apply<ReadonlyArrayF>>({
   zipWith: crossWith,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const Applicative = HKT.instance<P.Applicative<ReadonlyArrayF>>({
   map,
@@ -69,14 +69,14 @@ export const Applicative = HKT.instance<P.Applicative<ReadonlyArrayF>>({
   pure: (a) => [a],
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const Alt = HKT.instance<P.Alt<ReadonlyArrayF>>({
   map,
   alt,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const Alternative = HKT.instance<P.Alternative<ReadonlyArrayF>>({
   map,
@@ -87,7 +87,7 @@ export const Alternative = HKT.instance<P.Alternative<ReadonlyArrayF>>({
   nil: empty,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const Filterable = HKT.instance<P.Filterable<ReadonlyArrayF>>({
   map,
@@ -97,7 +97,7 @@ export const Filterable = HKT.instance<P.Filterable<ReadonlyArrayF>>({
   partitionMap: partitionMap,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const FilterableWithIndex = HKT.instance<P.FilterableWithIndex<ReadonlyArrayF>>({
   ...FunctorWithIndex,
@@ -108,14 +108,14 @@ export const FilterableWithIndex = HKT.instance<P.FilterableWithIndex<ReadonlyAr
   partitionMapWithIndex: partitionMapWithIndex,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const Foldable = HKT.instance<P.Foldable<ReadonlyArrayF>>({
   foldLeft,
   foldRight,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const FoldableWithIndex = HKT.instance<P.FoldableWithIndex<ReadonlyArrayF>>({
   ...Foldable,
@@ -123,21 +123,21 @@ export const FoldableWithIndex = HKT.instance<P.FoldableWithIndex<ReadonlyArrayF
   foldRightWithIndex,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const FlatMap = HKT.instance<P.FlatMap<ReadonlyArrayF>>({
   ...Functor,
   flatMap,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const Monad = HKT.instance<P.Monad<ReadonlyArrayF>>({
   ...Applicative,
   ...FlatMap,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const Traversable = HKT.instance<P.Traversable<ReadonlyArrayF>>({
   ...Functor,
@@ -145,7 +145,7 @@ export const Traversable = HKT.instance<P.Traversable<ReadonlyArrayF>>({
   traverse,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const TraversableWithIndex = HKT.instance<P.TraversableWithIndex<ReadonlyArrayF>>({
   ...Traversable,
@@ -154,7 +154,7 @@ export const TraversableWithIndex = HKT.instance<P.TraversableWithIndex<Readonly
   traverseWithIndex,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const Witherable = HKT.instance<P.Witherable<ReadonlyArrayF>>({
   ...Traversable,
@@ -163,7 +163,7 @@ export const Witherable = HKT.instance<P.Witherable<ReadonlyArrayF>>({
   wilt,
 });
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const WitherableWithIndex = HKT.instance<P.WitherableWithIndex<ReadonlyArrayF>>({
   ...TraversableWithIndex,

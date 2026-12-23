@@ -1,5 +1,5 @@
 /**
- * @tsplus getter fncts.List unsafeTail
+ * @@ getter fncts.List unsafeTail
  */
 export function unsafeTail<A>(self: List<A>): List<A> {
   if (self.isEmpty()) {

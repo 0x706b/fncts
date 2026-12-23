@@ -22,8 +22,8 @@ export type PureTypeId = typeof PureTypeId;
  * of its polymorphism `Z` can be used to model a variety of effects
  * including context, state, failure, and logging.
  *
- * @tsplus type fncts.control.Pure
- * @tsplus companion fncts.control.PureOps
+ * @@ type fncts.control.Pure
+ * @@ companion fncts.control.PureOps
  */
 export abstract class Pure<W, S1, S2, R, E, A> {
   readonly [PureTypeId]: PureTypeId = PureTypeId;
@@ -38,7 +38,7 @@ export abstract class Pure<W, S1, S2, R, E, A> {
 }
 
 /**
- * @tsplus unify fncts.control.Pure
+ * @@ unify fncts.control.Pure
  */
 export function unifyPure<X extends Pure<any, any, any, any, any, any>>(
   _: X,
@@ -70,7 +70,7 @@ export class PurePrimitive {
 }
 
 /**
- * @tsplus static fncts.control.PureOps isPure
+ * @@ static fncts.control.PureOps isPure
  */
 export function isPure(u: unknown): u is Pure<unknown, unknown, unknown, unknown, unknown, unknown> {
   return isObject(u) && PureTypeId in u;
@@ -182,7 +182,7 @@ export type Primitive =
   SucceedNow | Fail | Modify | FlatMap | Match | Access | Provide | Defer | Succeed | Tell | MapLog;
 
 /**
- * @tsplus static fncts.control.PureOps concrete
+ * @@ static fncts.control.PureOps concrete
  */
 export function concrete(_: Pure<any, any, any, any, any, any>): asserts _ is Primitive {
   //

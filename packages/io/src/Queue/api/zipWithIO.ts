@@ -80,7 +80,7 @@ class ZipWithIO<RA, RB, EA, EB, A, B, RA1, RB1, EA1, EB1, A1 extends A, B1, R3, 
  * For example, a dropping queue and a bounded queue composed together may apply `f`
  * to different elements.
  *
- * @tsplus pipeable fncts.io.Queue zipWithIO
+ * @@ pipeable fncts.io.Queue zipWithIO
  */
 export function zipWithIO<A, B, RA1, RB1, EA1, EB1, A1 extends A, B1, R3, E3, D>(
   fb: PQueue<RA1, RB1, EA1, EB1, A1, B1>,
@@ -99,7 +99,7 @@ export function zipWithIO<A, B, RA1, RB1, EA1, EB1, A1 extends A, B1, R3, E3, D>
 /**
  * Like `zipWithIO`, but uses a pure function.
  *
- * @tsplus pipeable fncts.io.Queue zipWith
+ * @@ pipeable fncts.io.Queue zipWith
  */
 export function zipWith<A, B, RA1, RB1, EA1, EB1, A1 extends A, B1, C>(
   that: PQueue<RA1, RB1, EA1, EB1, A1, B1>,
@@ -116,7 +116,7 @@ export function zipWith<A, B, RA1, RB1, EA1, EB1, A1 extends A, B1, C>(
 /**
  * Like `zipWith`, but tuples the elements instead of applying a function.
  *
- * @tsplus pipeable fncts.io.Queue zip
+ * @@ pipeable fncts.io.Queue zip
  */
 export function zip<A, B, RA1, RB1, EA1, EB1, A1 extends A, B1>(
   that: PQueue<RA1, RB1, EA1, EB1, A1, B1>,

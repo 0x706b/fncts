@@ -3,12 +3,12 @@ export interface IdentityN extends HKT {
 }
 
 /**
- * @tsplus type fncts.Identity
+ * @@ type fncts.Identity
  */
 export interface Identity<A> extends Newtype<"Identity", A> {}
 
 /**
- * @tsplus type fncts.IdentityOps
+ * @@ type fncts.IdentityOps
  */
 export interface IdentityOps extends NewtypeIso<IdentityN> {}
 

@@ -1,21 +1,21 @@
 /**
- * @tsplus type fncts.Intervals
- * @tsplus companion fncts.IntervalsOps
+ * @@ type fncts.Intervals
+ * @@ companion fncts.IntervalsOps
  */
 export class Intervals {
   constructor(readonly intervals: List<Interval>) {}
 }
 
 /**
- * @tsplus static fncts.IntervalsOps __call
+ * @@ static fncts.IntervalsOps __call
  */
 export function make(intervals: List<Interval>): Intervals {
   return new Intervals(intervals);
 }
 
 /**
- * @tsplus pipeable fncts.Intervals union
- * @tsplus pipeable-operator fncts.Intervals ||
+ * @@ pipeable fncts.Intervals union
+ * @@ pipeable-operator fncts.Intervals ||
  */
 export function union(that: Intervals) {
   return (self: Intervals): Intervals => {
@@ -32,7 +32,7 @@ export function union(that: Intervals) {
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function unionLoop(left: List<Interval>, right: List<Interval>, interval: Interval, acc: List<Interval>): Intervals {
   if (left.isEmpty() && right.isEmpty()) {
@@ -66,8 +66,8 @@ function unionLoop(left: List<Interval>, right: List<Interval>, interval: Interv
 }
 
 /**
- * @tsplus pipeable fncts.Intervals intersect
- * @tsplus pipeable-operator fncts.Intervals &&
+ * @@ pipeable fncts.Intervals intersect
+ * @@ pipeable-operator fncts.Intervals &&
  */
 export function intersect(that: Intervals) {
   return (self: Intervals): Intervals => {
@@ -76,7 +76,7 @@ export function intersect(that: Intervals) {
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function intersectLoop(left: List<Interval>, right: List<Interval>, acc: List<Interval>): Intervals {
   if (left.isEmpty() || right.isEmpty()) {
@@ -94,22 +94,22 @@ function intersectLoop(left: List<Interval>, right: List<Interval>, acc: List<In
 }
 
 /**
- * @tsplus getter fncts.Intervals start
+ * @@ getter fncts.Intervals start
  */
 export function start(self: Intervals): number {
   return self.intervals.head.getOrElse(Interval.empty).startMilliseconds;
 }
 
 /**
- * @tsplus getter fncts.Intervals end
+ * @@ getter fncts.Intervals end
  */
 export function end(self: Intervals): number {
   return self.intervals.head.getOrElse(Interval.empty).endMilliseconds;
 }
 
 /**
- * @tsplus pipeable fncts.Intervals lt
- * @tsplus pipeable-operator fncts.Intervals <
+ * @@ pipeable fncts.Intervals lt
+ * @@ pipeable-operator fncts.Intervals <
  */
 export function lt(that: Intervals) {
   return (self: Intervals): boolean => {
@@ -118,7 +118,7 @@ export function lt(that: Intervals) {
 }
 
 /**
- * @tsplus pipeable fncts.Intervals max
+ * @@ pipeable fncts.Intervals max
  */
 export function max(that: Intervals) {
   return (self: Intervals): Intervals => {
@@ -127,7 +127,7 @@ export function max(that: Intervals) {
 }
 
 /**
- * @tsplus getter fncts.Intervals isNonEmpty
+ * @@ getter fncts.Intervals isNonEmpty
  */
 export function isNonEmpty(self: Intervals): boolean {
   return self.intervals.isNonEmpty();

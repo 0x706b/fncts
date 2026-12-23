@@ -1,8 +1,8 @@
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/io/global";
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/test";

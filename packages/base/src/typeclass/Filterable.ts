@@ -1,7 +1,7 @@
 import type { Functor } from "@fncts/base/typeclass/Functor";
 
 /**
- * @tsplus type fncts.Filterable
+ * @@ type fncts.Filterable
  */
 export interface Filterable<F extends HKT, FC = HKT.None> extends Functor<F, FC> {
   filter<A, B extends A>(
@@ -37,7 +37,7 @@ export interface Filterable<F extends HKT, FC = HKT.None> extends Functor<F, FC>
 }
 
 /**
- * @tsplus type fncts.FilterableOps
+ * @@ type fncts.FilterableOps
  */
 export interface FilterableOps {}
 

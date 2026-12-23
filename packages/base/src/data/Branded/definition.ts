@@ -5,7 +5,7 @@ export declare namespace Brand {
   export type valid = typeof validSym;
 
   /**
-   * @tsplus derive nominal
+   * @@ derive nominal
    */
   export interface Valid<in out A, in out K extends string> {
     [validSym]: {
@@ -39,9 +39,9 @@ export declare namespace Brand {
 }
 
 /**
- * @tsplus type fncts.Validation
- * @tsplus companion fncts.ValidationOps
- * @tsplus derive nominal
+ * @@ type fncts.Validation
+ * @@ companion fncts.ValidationOps
+ * @@ derive nominal
  */
 export class Validation<in out A, in out K extends string> implements Equatable {
   constructor(
@@ -55,7 +55,7 @@ export class Validation<in out A, in out K extends string> implements Equatable 
 }
 
 /**
- * @tsplus static fncts.ValidationOps __call
+ * @@ static fncts.ValidationOps __call
  */
 export function makeValidation<A, K extends string>(p: Predicate<A>, name: K): Validation<A, K> {
   return new Validation(p as Refinement<A, A & Brand.Valid<A, K>>, name);

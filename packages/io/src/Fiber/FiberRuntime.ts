@@ -30,7 +30,7 @@ const STACK_IDX_GC_THRESHOLD      = 128;
 export type Continuation = OnSuccess | OnSuccessAndFailure | WhileLoop | UpdateRuntimeFlags;
 
 /**
- * @tsplus type fncts.io.Fiber
+ * @@ type fncts.io.Fiber
  */
 export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
   readonly _tag = "RuntimeFiber";

@@ -15,7 +15,7 @@ import { Spec } from "./definition.js";
 import { ExecCase, LabeledCase, MultipleCase, PSpec, ScopedCase, TestCase } from "./definition.js";
 
 /**
- * @tsplus getter fncts.test.PSpec annotated
+ * @@ getter fncts.test.PSpec annotated
  */
 export function annotated<R, E, T>(spec: PSpec<R, E, T>): PSpec<R | Annotations, Annotated<E>, Annotated<T>> {
   return spec.transform(
@@ -30,7 +30,7 @@ export function annotated<R, E, T>(spec: PSpec<R, E, T>): PSpec<R | Annotations,
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec combine
+ * @@ pipeable fncts.test.PSpec combine
  */
 export function combine<R1, E1, T1>(that: PSpec<R1, E1, T1>) {
   return <R, E, T>(self: PSpec<R, E, T>): PSpec<R | R1, E | E1, T | T1> => {
@@ -48,7 +48,7 @@ export function combine<R1, E1, T1>(that: PSpec<R1, E1, T1>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec contramapEnvironment
+ * @@ pipeable fncts.test.PSpec contramapEnvironment
  */
 export function contramapEnvironment<R, R0>(f: (r0: Environment<R0>) => Environment<R>) {
   return <E, T>(self: PSpec<R, E, T>): PSpec<R0, E, T> => {
@@ -70,7 +70,7 @@ export function contramapEnvironment<R, R0>(f: (r0: Environment<R0>) => Environm
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec countTests
+ * @@ pipeable fncts.test.PSpec countTests
  */
 export function countTests<T>(f: (t: T) => boolean) {
   return <R, E>(spec: PSpec<R, E, T>): IO<R | Scope, E, number> => {
@@ -87,20 +87,20 @@ export function countTests<T>(f: (t: T) => boolean) {
 }
 
 /**
- * @tsplus static fncts.test.PSpecOps empty
+ * @@ static fncts.test.PSpecOps empty
  */
 export const empty: PSpec<never, never, never> = multipleCase(Conc.empty());
 
 /**
- * @tsplus static fncts.test.PSpecOps exec
- * @tsplus static fncts.test.PSpec.ExecCaseOps __call
+ * @@ static fncts.test.PSpecOps exec
+ * @@ static fncts.test.PSpec.ExecCaseOps __call
  */
 export function exec<R, E, T>(spec: PSpec<R, E, T>, exec: ExecutionStrategy): PSpec<R, E, T> {
   return new PSpec(new ExecCase(exec, spec));
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec execute
+ * @@ pipeable fncts.test.PSpec execute
  */
 export function execute(defExec: ExecutionStrategy) {
   return <R, E, T>(self: PSpec<R, E, T>): IO<R | Scope, never, PSpec<never, E, T>> => {
@@ -111,7 +111,7 @@ export function execute(defExec: ExecutionStrategy) {
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec filterAnnotations
+ * @@ pipeable fncts.test.PSpec filterAnnotations
  */
 export function filterAnnotations<V>(key: TestAnnotation<V>, f: (v: V) => boolean) {
   return <R, E, T>(spec: PSpec<R, E, T>): Maybe<PSpec<R, E, T>> => {
@@ -130,7 +130,7 @@ export function filterAnnotations<V>(key: TestAnnotation<V>, f: (v: V) => boolea
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec filterLabels
+ * @@ pipeable fncts.test.PSpec filterLabels
  */
 export function filterLabels(f: (label: string) => boolean) {
   return <R, E, T>(spec: PSpec<R, E, T>): Maybe<PSpec<R, E, T>> => {
@@ -149,7 +149,7 @@ export function filterLabels(f: (label: string) => boolean) {
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec filterTags
+ * @@ pipeable fncts.test.PSpec filterTags
  */
 export function filterTags(f: (tag: string) => boolean) {
   return <R, E, T>(spec: PSpec<R, E, T>): Maybe<PSpec<R, E, T>> => {
@@ -158,7 +158,7 @@ export function filterTags(f: (tag: string) => boolean) {
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec filterByArgs
+ * @@ pipeable fncts.test.PSpec filterByArgs
  */
 export function filterByArgs(args: TestArgs) {
   return <R, E>(spec: Spec<R, E>): Spec<R, E> => {
@@ -172,7 +172,7 @@ export function filterByArgs(args: TestArgs) {
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec fold
+ * @@ pipeable fncts.test.PSpec fold
  */
 export function fold<R, E, T, Z>(f: (_: SpecCase<R, E, T, Z>) => Z) {
   return (spec: PSpec<R, E, T>): Z => {
@@ -187,7 +187,7 @@ export function fold<R, E, T, Z>(f: (_: SpecCase<R, E, T, Z>) => Z) {
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec foldScoped
+ * @@ pipeable fncts.test.PSpec foldScoped
  */
 export function foldScoped<R, E, T, R1, E1, Z>(
   f: (_: SpecCase<R, E, T, Z>) => IO<R1 | Scope, E1, Z>,
@@ -212,7 +212,7 @@ export function foldScoped<R, E, T, R1, E1, Z>(
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec foreachExec
+ * @@ pipeable fncts.test.PSpec foreachExec
  */
 export function foreachExec<E, T, R1, E1, A, R2, E2, B>(
   failure: (c: Cause<E>) => IO<R1, E1, A>,
@@ -242,24 +242,24 @@ export function foreachExec<E, T, R1, E1, A, R2, E2, B>(
 }
 
 /**
- * @tsplus fluent fncts.test.PSpec labeled
- * @tsplus static fncts.test.PSpecOps labeled
- * @tsplus static fncts.test.PSpec.LabeledCaseOps __call
+ * @@ fluent fncts.test.PSpec labeled
+ * @@ static fncts.test.PSpecOps labeled
+ * @@ static fncts.test.PSpec.LabeledCaseOps __call
  */
 export function labeledCase<R, E, T>(spec: PSpec<R, E, T>, label: string): PSpec<R, E, T> {
   return new PSpec(new LabeledCase(label, spec));
 }
 
 /**
- * @tsplus static fncts.test.PSpecOps scoped
- * @tsplus static fncts.test.PSpec.ScopedCaseOps __call
+ * @@ static fncts.test.PSpecOps scoped
+ * @@ static fncts.test.PSpec.ScopedCaseOps __call
  */
 export function scoped<R, E, T>(managed: IO<R | Scope, E, PSpec<R, E, T>>): PSpec<R, E, T> {
   return new PSpec(new ScopedCase(managed));
 }
 
 /**
- * @tsplus pipeable fncts.test.SpecCase mapError
+ * @@ pipeable fncts.test.SpecCase mapError
  */
 export function mapError<E, E1>(f: (e: E) => E1) {
   return <R, T>(self: PSpec<R, E, T>): PSpec<R, E1, T> => {
@@ -276,7 +276,7 @@ export function mapError<E, E1>(f: (e: E) => E1) {
 }
 
 /**
- * @tsplus pipeable fncts.test.SpecCase map
+ * @@ pipeable fncts.test.SpecCase map
  */
 export function mapSpecCase<A, B>(f: (a: A) => B) {
   return <R, E, T>(fa: SpecCase<R, E, T, A>): SpecCase<R, E, T, B> => {
@@ -291,15 +291,15 @@ export function mapSpecCase<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus static fncts.test.PSpecOps multiple
- * @tsplus static fncts.test.PSpec.MultipleCaseOps __call
+ * @@ static fncts.test.PSpecOps multiple
+ * @@ static fncts.test.PSpec.MultipleCaseOps __call
  */
 export function multipleCase<R, E, T>(specs: Conc<PSpec<R, E, T>>): PSpec<R, E, T> {
   return new PSpec(new MultipleCase(specs));
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec provideEnvironment
+ * @@ pipeable fncts.test.PSpec provideEnvironment
  */
 export function provideEnvironment<R>(r: Environment<R>) {
   return <E, T>(self: PSpec<R, E, T>): PSpec<never, E, T> => {
@@ -308,7 +308,7 @@ export function provideEnvironment<R>(r: Environment<R>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec provideLayer
+ * @@ pipeable fncts.test.PSpec provideLayer
  */
 export function provideLayer<RIn, E, ROut>(layer: Layer<RIn, E, ROut>) {
   return <E1, T>(self: PSpec<ROut, E1, T>): PSpec<RIn, E | E1, T> => {
@@ -325,15 +325,15 @@ export function provideLayer<RIn, E, ROut>(layer: Layer<RIn, E, ROut>) {
 }
 
 /**
- * @tsplus static fncts.test.PSpecOps test
- * @tsplus static fncts.test.PSpec.TestCaseOps __call
+ * @@ static fncts.test.PSpecOps test
+ * @@ static fncts.test.PSpec.TestCaseOps __call
  */
 export function testCase<R, E, T>(test: IO<R, E, T>, annotations: TestAnnotationMap): PSpec<R, E, T> {
   return new PSpec(new TestCase(test, annotations));
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec transform
+ * @@ pipeable fncts.test.PSpec transform
  */
 export function transform<R, E, T, R1, E1, T1>(
   f: (_: SpecCase<R, E, T, PSpec<R1, E1, T1>>) => SpecCase<R1, E1, T1, PSpec<R1, E1, T1>>,
@@ -350,7 +350,7 @@ export function transform<R, E, T, R1, E1, T1>(
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec annotate
+ * @@ pipeable fncts.test.PSpec annotate
  */
 export function annotate<V>(key: TestAnnotation<V>, value: V) {
   return <R, E, T>(self: PSpec<R, E, T>): PSpec<R, E, T> => {
@@ -366,7 +366,7 @@ export function annotate<V>(key: TestAnnotation<V>, value: V) {
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec whenIO
+ * @@ pipeable fncts.test.PSpec whenIO
  */
 export function whenIO<R1, E1>(b: IO<R1, E1, boolean>) {
   return <R, E>(self: PSpec<R, E, TestSuccess>): PSpec<R | R1 | Annotations, E | E1, TestSuccess> => {
@@ -385,7 +385,7 @@ export function whenIO<R1, E1>(b: IO<R1, E1, boolean>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.PSpec when
+ * @@ pipeable fncts.test.PSpec when
  */
 export function when(b: Lazy<boolean>) {
   return <R, E>(self: PSpec<R, E, TestSuccess>): PSpec<R | Annotations, E, TestSuccess> => {

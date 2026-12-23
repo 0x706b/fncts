@@ -11,7 +11,7 @@
  *
  * See timeout and race for other applications.
  *
- * @tsplus getter fncts.io.IO disconnect
+ * @@ getter fncts.io.IO disconnect
  */
 export function disconnect<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, E, A> {
   return IO.uninterruptibleMask((restore) =>

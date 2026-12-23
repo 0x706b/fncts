@@ -19,7 +19,7 @@ import { Take } from "./internal/Take.js";
 /**
  * Submerges the error case of an `Either` into the `Stream`.
  *
- * @tsplus getter fncts.io.Stream absolve
+ * @@ getter fncts.io.Stream absolve
  */
 export function absolve<R, E, E2, A>(self: Stream<R, E, Either<E2, A>>, __tsplusTrace?: string): Stream<R, E | E2, A> {
   return self.mapIO((either) => IO.fromEither(either));
@@ -29,7 +29,7 @@ export function absolve<R, E, E2, A>(self: Stream<R, E, Either<E2, A>>, __tsplus
  * Creates a stream from a single value that will get cleaned up after the
  * stream is consumed
  *
- * @tsplus static fncts.io.StreamOps acquireRelease
+ * @@ static fncts.io.StreamOps acquireRelease
  */
 export function acquireRelease<R, E, A, R1>(
   acquire: IO<R, E, A>,
@@ -43,7 +43,7 @@ export function acquireRelease<R, E, A, R1>(
  * Creates a stream from a single value that will get cleaned up after the
  * stream is consumed
  *
- * @tsplus static fncts.io.StreamOps acquireReleaseExit
+ * @@ static fncts.io.StreamOps acquireReleaseExit
  */
 export function acquireReleaseExit<R, E, A, R1>(
   acquire: IO<R, E, A>,
@@ -65,7 +65,7 @@ export function acquireReleaseExit<R, E, A, R1>(
  * Any sink can be used here, but see `Sink.foldWeightedM` and `Sink.foldUntilM` for
  * sinks that cover the common usecases.
  *
- * @tsplus pipeable fncts.io.Stream aggregateAsync
+ * @@ pipeable fncts.io.Stream aggregateAsync
  */
 export function aggregateAsync<R1, E1, A1, B>(sink: Sink<R1, E1, A1, A1, B>, __tsplusTrace?: string) {
   return <R, E, A extends A1>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
@@ -76,7 +76,7 @@ export function aggregateAsync<R1, E1, A1, B>(sink: Sink<R1, E1, A1, A1, B>, __t
 /**
  * Like `aggregateAsyncWithinEither`, but only returns the `Right` results.
  *
- * @tsplus pipeable fncts.io.Stream aggregateAsyncWithin
+ * @@ pipeable fncts.io.Stream aggregateAsyncWithin
  */
 export function aggregateAsyncWithin<R1, E1, A1, B, R2, C>(
   sink: Sink<R1, E1, A1, A1, B>,
@@ -100,7 +100,7 @@ export function aggregateAsyncWithin<R1, E1, A1, B, R2, C>(
  * Aggregated elements will be fed into the schedule to determine the delays between
  * pulls.
  *
- * @tsplus pipeable fncts.io.Stream aggregateAsyncWithinEither
+ * @@ pipeable fncts.io.Stream aggregateAsyncWithinEither
  */
 export function aggregateAsyncWithinEither<R1, E1, A1, B, R2, C>(
   sink: Sink<R1, E1, A1, A1, B>,
@@ -223,7 +223,7 @@ export function aggregateAsyncWithinEither<R1, E1, A1, B, R2, C>(
 /**
  * Maps the success values of this stream to the specified constant value.
  *
- * @tsplus pipeable fncts.io.Stream as
+ * @@ pipeable fncts.io.Stream as
  */
 export function as<B>(b: Lazy<B>, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, B> => {
@@ -232,7 +232,7 @@ export function as<B>(b: Lazy<B>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus static fncts.io.StreamOps async
+ * @@ static fncts.io.StreamOps async
  */
 export function async<R, E, A>(
   register: (resolve: (next: IO<R, Maybe<E>, Conc<A>>, offerCb?: (e: Exit<never, boolean>) => void) => void) => void,
@@ -246,7 +246,7 @@ export function async<R, E, A>(
 }
 
 /**
- * @tsplus static fncts.io.StreamOps asyncInterrupt
+ * @@ static fncts.io.StreamOps asyncInterrupt
  */
 export function asyncInterrupt<R, E, A>(
   register: (
@@ -290,7 +290,7 @@ export function asyncInterrupt<R, E, A>(
 }
 
 /**
- * @tsplus static fncts.io.StreamOps asyncIO
+ * @@ static fncts.io.StreamOps asyncIO
  */
 export function asyncIO<R, E, A, R1 = R, E1 = E>(
   register: (
@@ -340,7 +340,7 @@ export function asyncIO<R, E, A, R1 = R, E1 = E>(
  * The optionality of the error type `E` can be used to signal the end of the stream,
  * by setting it to `None`.
  *
- * @tsplus static fncts.io.StreamOps asyncMaybe
+ * @@ static fncts.io.StreamOps asyncMaybe
  */
 export function asyncMaybe<R, E, A>(
   register: (
@@ -356,7 +356,7 @@ export function asyncMaybe<R, E, A>(
  * Returns a stream whose failure and success channels have been mapped by
  * the specified pair of functions, `f` and `g`.
  *
- * @tsplus pipeable fncts.io.Stream bimap
+ * @@ pipeable fncts.io.Stream bimap
  */
 export function bimap<E, E1, A, A1>(f: (e: E) => E1, g: (a: A) => A1, __tsplusTrace?: string) {
   return <R>(stream: Stream<R, E, A>): Stream<R, E1, A1> => stream.mapError(f).map(g);
@@ -367,7 +367,7 @@ export function bimap<E, E1, A, A1>(f: (e: E) => E1, g: (a: A) => A1, __tsplusTr
  * The driver stream will only ever advance of the `maximumLag` chunks before the
  * slowest downstream stream.
  *
- * @tsplus pipeable fncts.io.Stream broadcast
+ * @@ pipeable fncts.io.Stream broadcast
  */
 export function broadcast(n: number, maximumLag: number, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Conc<Stream<unknown, E, A>>> => {
@@ -382,7 +382,7 @@ export function broadcast(n: number, maximumLag: number, __tsplusTrace?: string)
  * The driver stream will only ever advance of the `maximumLag` chunks before the
  * slowest downstream stream.
  *
- * @tsplus pipeable fncts.io.Stream broadcastDynamic
+ * @@ pipeable fncts.io.Stream broadcastDynamic
  */
 export function broadcastDynamic(maximumLag: number, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Stream<unknown, E, A>> => {
@@ -398,7 +398,7 @@ export function broadcastDynamic(maximumLag: number, __tsplusTrace?: string) {
  *
  * Queues can unsubscribe from upstream by shutting down.
  *
- * @tsplus pipeable fncts.io.Stream broadcastedQueues
+ * @@ pipeable fncts.io.Stream broadcastedQueues
  */
 export function broadcastedQueues(n: number, maximumLag: number, __tsplusTrace?: string) {
   return <R, E, A>(self: Stream<R, E, A>): IO<R | Scope, never, Conc<Queue.Dequeue<Take<E, A>>>> => {
@@ -417,7 +417,7 @@ export function broadcastedQueues(n: number, maximumLag: number, __tsplusTrace?:
  *
  * Queues can unsubscribe from upstream by shutting down.
  *
- * @tsplus pipeable fncts.io.Stream broadcastedQueuesDynamic
+ * @@ pipeable fncts.io.Stream broadcastedQueuesDynamic
  */
 export function broadcastedQueuesDynamic(maximumLag: number, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, IO<Scope, never, Queue.Dequeue<Take<E, A>>>> => {
@@ -429,7 +429,7 @@ export function broadcastedQueuesDynamic(maximumLag: number, __tsplusTrace?: str
  * Allows a faster producer to progress independently of a slower consumer by buffering
  * up to `capacity` elements in a queue.
  *
- * @tsplus pipeable fncts.io.Stream buffer
+ * @@ pipeable fncts.io.Stream buffer
  */
 export function buffer(capacity: number, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, A> => {
@@ -453,7 +453,7 @@ export function buffer(capacity: number, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream bufferChunks
+ * @@ pipeable fncts.io.Stream bufferChunks
  */
 export function bufferChunks(capacity: number, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, A> => {
@@ -524,7 +524,7 @@ function bufferSignalProducer<E, A>(
  * Allows a faster producer to progress independently of a slower consumer by buffering
  * elements into an unbounded queue.
  *
- * @tsplus getter fncts.io.Stream bufferUnbounded
+ * @@ getter fncts.io.Stream bufferUnbounded
  */
 export function bufferUnbounded<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?: string): Stream<R, E, A> {
   const queue = stream.toQueueUnbounded;
@@ -547,7 +547,7 @@ export function bufferUnbounded<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?
  * Switches over to the stream produced by the provided function in case this one
  * fails with a typed error.
  *
- * @tsplus pipeable fncts.io.Stream catchAll
+ * @@ pipeable fncts.io.Stream catchAll
  */
 export function catchAll<R1, E, E1, A1>(f: (e: E) => Stream<R1, E1, A1>, __tsplusTrace?: string) {
   return <R, A>(stream: Stream<R, E, A>): Stream<R | R1, E1, A | A1> => {
@@ -560,7 +560,7 @@ export function catchAll<R1, E, E1, A1>(f: (e: E) => Stream<R1, E1, A1>, __tsplu
  * fails. Allows recovery from all causes of failure, including interruption if the
  * stream is uninterruptible.
  *
- * @tsplus pipeable fncts.io.Stream catchAllCause
+ * @@ pipeable fncts.io.Stream catchAllCause
  */
 export function catchAllCause<R1, E, E1, A1>(f: (cause: Cause<E>) => Stream<R1, E1, A1>, __tsplusTrace?: string) {
   return <R, A>(stream: Stream<R, E, A>): Stream<R | R1, E1, A | A1> => {
@@ -575,7 +575,7 @@ export function catchAllCause<R1, E, E1, A1>(f: (cause: Cause<E>) => Stream<R1, 
  * Switches over to the stream produced by the provided function in case this one
  * fails with some typed error.
  *
- * @tsplus pipeable fncts.io.Stream catchJust
+ * @@ pipeable fncts.io.Stream catchJust
  */
 export function catchJust<R1, E, E1, A1>(pf: (e: E) => Maybe<Stream<R1, E1, A1>>, __tsplusTrace?: string) {
   return <R, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A | A1> => {
@@ -588,7 +588,7 @@ export function catchJust<R1, E, E1, A1>(pf: (e: E) => Maybe<Stream<R1, E1, A1>>
  * fails with some errors. Allows recovery from all causes of failure, including interruption if the
  * stream is uninterruptible.
  *
- * @tsplus pipeable fncts.io.Stream catchJustCause
+ * @@ pipeable fncts.io.Stream catchJustCause
  */
 export function catchJustCause<R1, E, E1, A1>(pf: (e: Cause<E>) => Maybe<Stream<R1, E1, A1>>, __tsplusTrace?: string) {
   return <R, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A | A1> => {
@@ -601,7 +601,7 @@ export function catchJustCause<R1, E, E1, A1>(pf: (e: Cause<E>) => Maybe<Stream<
  * previous element emitted, using the specified function to determine
  * whether two elements are equal.
  *
- * @tsplus pipeable fncts.io.Stream changesWith
+ * @@ pipeable fncts.io.Stream changesWith
  */
 export function changesWith<A>(f: (x: A, y: A) => boolean, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R, E, A> => {
@@ -632,7 +632,7 @@ function changesWithWriter<R, E, A>(
 /**
  * Exposes the underlying chunks of the stream as a stream of chunks of elements
  *
- * @tsplus getter fncts.io.Stream chunks
+ * @@ getter fncts.io.Stream chunks
  */
 export function chunks<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?: string): Stream<R, E, Conc<A>> {
   return stream.mapChunks(Conc.single);
@@ -642,7 +642,7 @@ export function chunks<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?: string)
  * Performs the specified stream transformation with the chunk structure of
  * the stream exposed.
  *
- * @tsplus pipeable fncts.io.Stream chunksWith
+ * @@ pipeable fncts.io.Stream chunksWith
  */
 export function chunksWith<R, E, A, R1, E1, B>(
   f: (_: Stream<R, E, Conc<A>>) => Stream<R1, E1, Conc<B>>,
@@ -656,7 +656,7 @@ export function chunksWith<R, E, A, R1, E1, B>(
 /**
  * Transforms all elements of the stream for as long as the specified partial function is defined.
  *
- * @tsplus pipeable fncts.io.Stream collectWhile
+ * @@ pipeable fncts.io.Stream collectWhile
  */
 export function collectWhile<A, A1>(pf: (a: A) => Maybe<A1>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R, E, A1> => {
@@ -717,7 +717,7 @@ function collectWhileIOLoop<R, E, A, R1, E1, B>(
  *
  * Where possible, prefer `Stream#combineChunks` for a more efficient implementation.
  *
- * @tsplus pipeable fncts.io.Stream combine
+ * @@ pipeable fncts.io.Stream combine
  */
 export function combine<R, E, A, R1, E1, A1, S, R2, A2>(
   that: Stream<R1, E1, A1>,
@@ -757,7 +757,7 @@ export function combine<R, E, A, R1, E1, A1, S, R2, A2>(
  * it to the destination stream. `f` can maintain some internal state to control
  * the combining process, with the initial state being specified by `s`.
  *
- * @tsplus pipeable fncts.io.Stream combineChunks
+ * @@ pipeable fncts.io.Stream combineChunks
  */
 export function combineChunks<R, E, A, R1, E1, A1, S, R2, A2>(
   that: Stream<R1, E1, A1>,
@@ -830,7 +830,7 @@ function combineProducer<Err, Elem>(
  * Concatenates the specified stream with this stream, resulting in a stream
  * that emits the elements from this stream and then the elements from the specified stream.
  *
- * @tsplus pipeable fncts.io.Stream concat
+ * @@ pipeable fncts.io.Stream concat
  */
 export function concat<R1, E1, A1>(that: Stream<R1, E1, A1>, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A | A1> => {
@@ -842,7 +842,7 @@ export function concat<R1, E1, A1>(that: Stream<R1, E1, A1>, __tsplusTrace?: str
  * Provides some of the environment required to run this effect,
  * leaving the remainder `R0`.
  *
- * @tsplus pipeable fncts.io.Stream contramapEnvironment
+ * @@ pipeable fncts.io.Stream contramapEnvironment
  */
 export function contramapEnvironment<R, R0>(f: (r0: Environment<R0>) => Environment<R>, __tsplusTrace?: string) {
   return <E, A>(ra: Stream<R, E, A>): Stream<R0, E, A> => {
@@ -854,7 +854,7 @@ export function contramapEnvironment<R, R0>(f: (r0: Environment<R0>) => Environm
  * Composes this stream with the specified stream to create a cartesian product of elements.
  * The `that` stream would be run multiple times, for every element in the `this` stream.
  *
- * @tsplus pipeable fncts.io.Stream cross
+ * @@ pipeable fncts.io.Stream cross
  */
 export function cross<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, readonly [A, B]> => {
@@ -869,7 +869,7 @@ export function cross<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string
  * with a specified function.
  * The `fb` stream would be run multiple times, for every element in the `fa` stream.
  *
- * @tsplus pipeable fncts.io.Stream crossWith
+ * @@ pipeable fncts.io.Stream crossWith
  */
 export function crossWith<A, R1, E1, B, C>(fb: Stream<R1, E1, B>, f: (a: A, b: B) => C, __tsplusTrace?: string) {
   return <R, E>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, C> => {
@@ -878,7 +878,7 @@ export function crossWith<A, R1, E1, B, C>(fb: Stream<R1, E1, B>, f: (a: A, b: B
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream debounce
+ * @@ pipeable fncts.io.Stream debounce
  */
 export function debounce(duration: Lazy<Duration>, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, A> => {
@@ -956,7 +956,7 @@ export function debounce(duration: Lazy<Duration>, __tsplusTrace?: string) {
 /**
  * Switches to the provided stream in case this one is empty.
  *
- * @tsplus pipeable fncts.io.Stream defaultIfEmpty
+ * @@ pipeable fncts.io.Stream defaultIfEmpty
  */
 export function defaultIfEmpty<R1, E1, B>(fb: Stream<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E, A>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, A | B> => {
@@ -977,7 +977,7 @@ function defaultIfEmptyWriter<R, E, A, R1, E1, B>(
 }
 
 /**
- * @tsplus static fncts.io.StreamOps defer
+ * @@ static fncts.io.StreamOps defer
  */
 export function defer<R, E, A>(self: Lazy<Stream<R, E, A>>): Stream<R, E, A> {
   return new Stream(Channel.defer(self().channel));
@@ -988,7 +988,7 @@ export function defer<R, E, A>(self: Lazy<Stream<R, E, A>>): Stream<R, E, A> {
  * queues should receive which elements. The decide function will receive the indices of the queues
  * in the resulting list.
  *
- * @tsplus pipeable fncts.io.Stream distributedWith
+ * @@ pipeable fncts.io.Stream distributedWith
  */
 export function distributedWith<A>(
   n: number,
@@ -1027,7 +1027,7 @@ export function distributedWith<A>(
  * Downstream users can also shutdown queues manually. In this case the driver will
  * continue but no longer backpressure on them.
  *
- * @tsplus pipeable fncts.io.Stream distributedWithDynamic
+ * @@ pipeable fncts.io.Stream distributedWithDynamic
  */
 export function distributedWithDynamic<E, A>(
   maximumLag: number,
@@ -1116,7 +1116,7 @@ export function distributedWithDynamic<E, A>(
  * Converts this stream to a stream that executes its effects but emits no
  * elements. Useful for sequencing effects using streams.
  *
- * @tsplus getter fncts.io.Stream drain
+ * @@ getter fncts.io.Stream drain
  */
 export function drain<R, E, A>(fa: Stream<R, E, A>, __tsplusTrace?: string): Stream<R, E, never> {
   return new Stream(fa.channel.drain);
@@ -1125,7 +1125,7 @@ export function drain<R, E, A>(fa: Stream<R, E, A>, __tsplusTrace?: string): Str
 /**
  * Drops the specified number of elements from this stream.
  *
- * @tsplus pipeable fncts.io.Stream drop
+ * @@ pipeable fncts.io.Stream drop
  */
 export function drop(n: number, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, A> => {
@@ -1150,7 +1150,7 @@ function dropLoop<R, E, A>(r: number, __tsplusTrace?: string): Channel<R, E, Con
  * Drops all elements of the stream until the specified predicate evaluates
  * to `true`.
  *
- * @tsplus pipeable fncts.io.Stream dropUntil
+ * @@ pipeable fncts.io.Stream dropUntil
  */
 export function dropUntil<A>(p: Predicate<A>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R, E, A> => {
@@ -1162,7 +1162,7 @@ export function dropUntil<A>(p: Predicate<A>, __tsplusTrace?: string) {
  * Drops all elements of the stream for as long as the specified predicate
  * evaluates to `true`.
  *
- * @tsplus pipeable fncts.io.Stream dropWhile
+ * @@ pipeable fncts.io.Stream dropWhile
  */
 export function dropWhile<A>(p: Predicate<A>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R, E, A> => {
@@ -1177,7 +1177,7 @@ export function dropWhile<A>(p: Predicate<A>, __tsplusTrace?: string) {
  *
  * @note the stream will end as soon as the first error occurs.
  *
- * @tsplus getter fncts.io.Stream either
+ * @@ getter fncts.io.Stream either
  */
 export function either<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?: string): Stream<R, never, Either<E, A>> {
   return stream.map(Either.right).catchAll((e) => Stream.succeedNow(Either.left(e)));
@@ -1187,7 +1187,7 @@ export function either<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?: string)
  * Returns a stream made of the concatenation in strict order of all the streams
  * produced by passing each element of this stream to `f`
  *
- * @tsplus pipeable fncts.io.Stream flatMap
+ * @@ pipeable fncts.io.Stream flatMap
  */
 export function flatMap<A, R1, E1, B>(f: (a: A) => Stream<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
@@ -1208,7 +1208,7 @@ export function flatMap<A, R1, E1, B>(f: (a: A) => Stream<R1, E1, B>, __tsplusTr
  * but keeps only elements from this stream.
  * The `that` stream would be run multiple times, for every element in the `this` stream.
  *
- * @tsplus pipeable fncts.io.Stream zipLeft
+ * @@ pipeable fncts.io.Stream zipLeft
  */
 export function zipLeft<R1, E1, A1>(that: Stream<R1, E1, A1>, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
@@ -1221,7 +1221,7 @@ export function zipLeft<R1, E1, A1>(that: Stream<R1, E1, A1>, __tsplusTrace?: st
  * but keeps only elements from the other stream.
  * The `that` stream would be run multiple times, for every element in the `this` stream.
  *
- * @tsplus pipeable fncts.io.Stream zipRight
+ * @@ pipeable fncts.io.Stream zipRight
  */
 export function zipRight<R1, E1, A1>(that: Stream<R1, E1, A1>, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A1> => {
@@ -1230,7 +1230,7 @@ export function zipRight<R1, E1, A1>(that: Stream<R1, E1, A1>, __tsplusTrace?: s
 }
 
 /**
- * @tsplus static fncts.io.StreamOps empty
+ * @@ static fncts.io.StreamOps empty
  */
 export const empty: Stream<never, never, never> = Stream.fromChunkNow(Conc.empty<never>());
 
@@ -1245,7 +1245,7 @@ export type TerminationStrategy = "Left" | "Right" | "Both" | "Either";
  *
  * If the IO completes with a failure, the stream will emit that failure.
  *
- * @tsplus pipeable fncts.io.Stream endWhen
+ * @@ pipeable fncts.io.Stream endWhen
  */
 export function endWhen<R1, E1>(io: IO<R1, E1, any>, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
@@ -1273,7 +1273,7 @@ function endWhenWriter<E, A, E1>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream ensuring
+ * @@ pipeable fncts.io.Stream ensuring
  */
 export function ensuring<R1>(finalizer: IO<R1, never, any>, __tsplusTrace?: string) {
   return <R, E, A>(self: Stream<R, E, A>): Stream<R | R1, E, A> => {
@@ -1282,7 +1282,7 @@ export function ensuring<R1>(finalizer: IO<R1, never, any>, __tsplusTrace?: stri
 }
 
 /**
- * @tsplus static fncts.io.StreamOps environment
+ * @@ static fncts.io.StreamOps environment
  */
 export function environment<R>(__tsplusTrace?: string): Stream<R, never, Environment<R>> {
   return Stream.fromIO(IO.environment<R>());
@@ -1291,7 +1291,7 @@ export function environment<R>(__tsplusTrace?: string): Stream<R, never, Environ
 /**
  * Accesses the environment of the stream.
  *
- * @tsplus static fncts.io.StreamOps environmentWith
+ * @@ static fncts.io.StreamOps environmentWith
  */
 export function environmentWith<R, A>(f: (r: Environment<R>) => A, __tsplusTrace?: string): Stream<R, never, A> {
   return Stream.environment<R>().map(f);
@@ -1300,7 +1300,7 @@ export function environmentWith<R, A>(f: (r: Environment<R>) => A, __tsplusTrace
 /**
  * Accesses the environment of the stream in the context of an effect.
  *
- * @tsplus static fncts.io.StreamOps environmentWithIO
+ * @@ static fncts.io.StreamOps environmentWithIO
  */
 export function environmentWithIO<R0, R, E, A>(
   f: (r0: Environment<R0>) => IO<R, E, A>,
@@ -1312,7 +1312,7 @@ export function environmentWithIO<R0, R, E, A>(
 /**
  * Accesses the environment of the stream in the context of a stream.
  *
- * @tsplus static fncts.io.StreamOps environmentWithStream
+ * @@ static fncts.io.StreamOps environmentWithStream
  */
 export function environmentWithStream<R0, R, E, A>(
   f: (r0: Environment<R0>) => Stream<R, E, A>,
@@ -1324,7 +1324,7 @@ export function environmentWithStream<R0, R, E, A>(
 /**
  * Creates a stream that executes the specified effect but emits no elements.
  *
- * @tsplus static fncts.io.StreamOps execute
+ * @@ static fncts.io.StreamOps execute
  */
 export function execute<R, E>(io: IO<R, E, any>, __tsplusTrace?: string): Stream<R, E, never> {
   return Stream.fromIO(io).drain;
@@ -1333,7 +1333,7 @@ export function execute<R, E>(io: IO<R, E, any>, __tsplusTrace?: string): Stream
 /**
  * Halt a stream with the specified error
  *
- * @tsplus static fncts.io.StreamOps fail
+ * @@ static fncts.io.StreamOps fail
  */
 export function fail<E>(error: Lazy<E>, __tsplusTrace?: string): Stream<never, E, never> {
   return new Stream(Channel.fail(error));
@@ -1342,7 +1342,7 @@ export function fail<E>(error: Lazy<E>, __tsplusTrace?: string): Stream<never, E
 /**
  * The stream that always halts with `cause`.
  *
- * @tsplus static fncts.io.StreamOps failCause
+ * @@ static fncts.io.StreamOps failCause
  */
 export function failCause<E>(cause: Lazy<Cause<E>>, __tsplusTrace?: string): Stream<never, E, never> {
   return Stream.fromIO(IO.failCause(cause));
@@ -1351,7 +1351,7 @@ export function failCause<E>(cause: Lazy<Cause<E>>, __tsplusTrace?: string): Str
 /**
  * The stream that always halts with `cause`.
  *
- * @tsplus static fncts.io.StreamOps failCauseNow
+ * @@ static fncts.io.StreamOps failCauseNow
  */
 export function failCauseNow<E>(cause: Cause<E>, __tsplusTrace?: string): Stream<never, E, never> {
   return Stream.fromIO(IO.failCauseNow(cause));
@@ -1359,13 +1359,13 @@ export function failCauseNow<E>(cause: Cause<E>, __tsplusTrace?: string): Stream
 /**
  * Halt a stream with the specified error
  *
- * @tsplus static fncts.io.StreamOps failNow
+ * @@ static fncts.io.StreamOps failNow
  */
 export function failNow<E>(error: E, __tsplusTrace?: string): Stream<never, E, never> {
   return new Stream(Channel.failNow(error));
 }
 /**
- * @tsplus pipeable fncts.io.Stream filter
+ * @@ pipeable fncts.io.Stream filter
  */
 export function filter<A, B extends A>(refinement: Refinement<A, B>): <R, E>(fa: Stream<R, E, A>) => Stream<R, E, B>;
 export function filter<A>(predicate: Predicate<A>): <R, E>(fa: Stream<R, E, A>) => Stream<R, E, A>;
@@ -1376,7 +1376,7 @@ export function filter<A>(predicate: Predicate<A>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream filterIO
+ * @@ pipeable fncts.io.Stream filterIO
  */
 export function filterIO<A, R1, E1>(f: (a: A) => IO<R1, E1, boolean>, __tsplusTrace?: string) {
   return <R, E>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
@@ -1408,7 +1408,7 @@ function filterIOLoop<R, E, A, R1, E1>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream filterMap
+ * @@ pipeable fncts.io.Stream filterMap
  */
 export function filterMap<A, B>(f: (a: A) => Maybe<B>, __tsplusTrace?: string) {
   return <R, E>(fa: Stream<R, E, A>): Stream<R, E, B> => {
@@ -1417,7 +1417,7 @@ export function filterMap<A, B>(f: (a: A) => Maybe<B>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream filterMapIO
+ * @@ pipeable fncts.io.Stream filterMapIO
  */
 export function filterMapIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, Maybe<B>>, __tsplusTrace?: string) {
   return <R, E>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
@@ -1454,7 +1454,7 @@ function filterMapIOLoop<R, E, A, R1, E1, B>(
 /**
  * Finds the first element emitted by this stream that satisfies the provided predicate.
  *
- * @tsplus pipeable fncts.io.Stream find
+ * @@ pipeable fncts.io.Stream find
  */
 export function find<A>(p: Predicate<A>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R, E, A> => {
@@ -1474,7 +1474,7 @@ export function find<A>(p: Predicate<A>, __tsplusTrace?: string) {
 /**
  * Finds the first element emitted by this stream that satisfies the provided effectful predicate.
  *
- * @tsplus pipeable fncts.io.Stream findIO
+ * @@ pipeable fncts.io.Stream findIO
  */
 export function findIO<A, R1, E1>(f: (a: A) => IO<R1, E1, boolean>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
@@ -1499,7 +1499,7 @@ export function findIO<A, R1, E1>(f: (a: A) => IO<R1, E1, boolean>, __tsplusTrac
  * Flattens this stream-of-streams into a stream made of the concatenation in
  * strict order of all the streams.
  *
- * @tsplus getter fncts.io.Stream flatten
+ * @@ getter fncts.io.Stream flatten
  */
 export function flatten<R, E, R1, E1, A>(
   self: Stream<R, E, Stream<R1, E1, A>>,
@@ -1512,7 +1512,7 @@ export function flatten<R, E, R1, E1, A>(
  * Submerges the chunks carried by this stream into the stream's structure, while
  * still preserving them.
  *
- * @tsplus getter fncts.io.Stream flattenChunks
+ * @@ getter fncts.io.Stream flattenChunks
  */
 export function flattenChunks<R, E, A>(stream: Stream<R, E, Conc<A>>, __tsplusTrace?: string): Stream<R, E, A> {
   return new Stream(stream.channel.mapOut((c) => c.flatten));
@@ -1523,7 +1523,7 @@ export function flattenChunks<R, E, A>(stream: Stream<R, E, Conc<A>>, __tsplusTr
  *
  * For `Exit<E, A>` values that do not signal end-of-stream, prefer:
  *
- * @tsplus getter fncts.io.Stream flattenExitOption
+ * @@ getter fncts.io.Stream flattenExitOption
  */
 export function flattenExitOption<R, E, E1, A>(
   stream: Stream<R, E, Exit<Maybe<E1>, A>>,
@@ -1555,7 +1555,7 @@ export function flattenExitOption<R, E, E1, A>(
 /**
  * Unwraps `Exit` values and flatten chunks that also signify end-of-stream by failing with `None`.
  *
- * @tsplus getter fncts.io.Stream flattenTake
+ * @@ getter fncts.io.Stream flattenTake
  */
 export function flattenTake<R, E, E1, A>(
   stream: Stream<R, E, Take<E1, A>>,
@@ -1567,14 +1567,14 @@ export function flattenTake<R, E, E1, A>(
 /**
  * Repeats this stream forever.
  *
- * @tsplus getter fncts.io.Stream forever
+ * @@ getter fncts.io.Stream forever
  */
 export function forever<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?: string): Stream<R, E, A> {
   return new Stream(stream.channel.repeated);
 }
 
 /**
- * @tsplus static fncts.io.StreamOps fromAsyncIterable
+ * @@ static fncts.io.StreamOps fromAsyncIterable
  */
 export function fromAsyncIterable<A>(iterable: AsyncIterable<A>, __tsplusTrace?: string): Stream<unknown, never, A> {
   return new Stream(fromAsyncIterableLoop(iterable[Symbol.asyncIterator]()));
@@ -1600,7 +1600,7 @@ function fromAsyncIterableLoop<A>(
 /**
  * Creates a stream from a `Chunk` of values
  *
- * @tsplus static fncts.io.StreamOps fromChunk
+ * @@ static fncts.io.StreamOps fromChunk
  */
 export function fromChunk<O>(c: Lazy<Conc<O>>, __tsplusTrace?: string): Stream<never, never, O> {
   return new Stream(Channel.unwrap(IO.succeedNow(Channel.write(c))));
@@ -1609,14 +1609,14 @@ export function fromChunk<O>(c: Lazy<Conc<O>>, __tsplusTrace?: string): Stream<n
 /**
  * Creates a stream from a `Chunk` of values
  *
- * @tsplus static fncts.io.StreamOps fromChunkNow
+ * @@ static fncts.io.StreamOps fromChunkNow
  */
 export function fromChunkNow<O>(c: Conc<O>, __tsplusTrace?: string): Stream<never, never, O> {
   return new Stream(Channel.defer(() => (c.isEmpty ? Channel.unit : Channel.writeNow(c))));
 }
 
 /**
- * @tsplus static fncts.io.StreamOps fromHub
+ * @@ static fncts.io.StreamOps fromHub
  */
 export function fromHub<A>(
   hub: Lazy<Hub<A>>,
@@ -1627,7 +1627,7 @@ export function fromHub<A>(
 }
 
 /**
- * @tsplus static fncts.io.StreamOps fromHubScoped
+ * @@ static fncts.io.StreamOps fromHubScoped
  */
 export function fromHubScoped<A>(
   hub: Lazy<Hub<A>>,
@@ -1640,7 +1640,7 @@ export function fromHubScoped<A>(
 /**
  * Creates a stream from an effect producing a value of type `A`
  *
- * @tsplus static fncts.io.StreamOps fromIO
+ * @@ static fncts.io.StreamOps fromIO
  */
 export function fromIO<R, E, A>(fa: IO<R, E, A>, __tsplusTrace?: string): Stream<R, E, A> {
   return Stream.fromIOMaybe(fa.mapError(Maybe.just));
@@ -1649,7 +1649,7 @@ export function fromIO<R, E, A>(fa: IO<R, E, A>, __tsplusTrace?: string): Stream
 /**
  * Creates a stream from an effect producing a value of type `A` or an empty Stream
  *
- * @tsplus static fncts.io.StreamOps fromIOMaybe
+ * @@ static fncts.io.StreamOps fromIOMaybe
  */
 export function fromIOMaybe<R, E, A>(fa: IO<R, Maybe<E>, A>, __tsplusTrace?: string): Stream<R, E, A> {
   return new Stream(
@@ -1663,7 +1663,7 @@ export function fromIOMaybe<R, E, A>(fa: IO<R, Maybe<E>, A>, __tsplusTrace?: str
 }
 
 /**
- * @tsplus static fncts.io.StreamOps fromIterable
+ * @@ static fncts.io.StreamOps fromIterable
  */
 export function fromIterable<A>(
   iterable: Iterable<A>,
@@ -1699,7 +1699,7 @@ export function fromIterable<A>(
 }
 
 /**
- * @tsplus static fncts.io.StreamOps fromIterableSingle
+ * @@ static fncts.io.StreamOps fromIterableSingle
  */
 export function fromIterableSingle<A>(iterable: Iterable<A>, __tsplusTrace?: string): Stream<unknown, never, A> {
   return Stream.fromIO(IO.succeed(iterable[Symbol.iterator]())).flatMap((iterator) =>
@@ -1717,7 +1717,7 @@ export function fromIterableSingle<A>(iterable: Iterable<A>, __tsplusTrace?: str
 }
 
 /**
- * @tsplus static fncts.io.StreamOps fromPull
+ * @@ static fncts.io.StreamOps fromPull
  */
 export function fromPull<R, E, A>(
   scopedPull: IO<R, never, IO<R, Maybe<E>, Conc<A>>>,
@@ -1733,7 +1733,7 @@ export function fromPull<R, E, A>(
 /**
  * Creates a stream from a `Queue` of values
  *
- * @tsplus static fncts.io.StreamOps fromQueue
+ * @@ static fncts.io.StreamOps fromQueue
  */
 export function fromQueue<RA, RB, EA, EB, A, B>(
   queue: PDequeue<RA, RB, EA, EB, A, B>,
@@ -1757,7 +1757,7 @@ export function fromQueue<RA, RB, EA, EB, A, B>(
 }
 
 /**
- * @tsplus static fncts.io.StreamOps fromQueueWithShutdown
+ * @@ static fncts.io.StreamOps fromQueueWithShutdown
  */
 export function fromQueueWithShutdown<RA, RB, EA, EB, A, B>(
   queue: PDequeue<RA, RB, EA, EB, A, B>,
@@ -1768,7 +1768,7 @@ export function fromQueueWithShutdown<RA, RB, EA, EB, A, B>(
 }
 
 /**
- * @tsplus static fncts.io.StreamOps fromReadableStream
+ * @@ static fncts.io.StreamOps fromReadableStream
  */
 export function fromReadableStream<A, E>(
   evaluate: Lazy<ReadableStream<A>>,
@@ -1790,7 +1790,7 @@ export function fromReadableStream<A, E>(
 /**
  * Halt a stream with the specified exception
  *
- * @tsplus static fncts.io.StreamOps halt
+ * @@ static fncts.io.StreamOps halt
  */
 export function halt(u: Lazy<unknown>, __tsplusTrace?: string): Stream<never, never, never> {
   return new Stream(Channel.halt(u));
@@ -1799,7 +1799,7 @@ export function halt(u: Lazy<unknown>, __tsplusTrace?: string): Stream<never, ne
 /**
  * Halt a stream with the specified exception
  *
- * @tsplus static fncts.io.StreamOps haltNow
+ * @@ static fncts.io.StreamOps haltNow
  */
 export function haltNow(u: unknown, __tsplusTrace?: string): Stream<never, never, never> {
   return new Stream(Channel.halt(u));
@@ -1815,7 +1815,7 @@ export function haltNow(u: unknown, __tsplusTrace?: string): Stream<never, never
  *
  * If the IO completes with a failure, the stream will emit that failure.
  *
- * @tsplus pipeable fncts.io.Stream haltWhen
+ * @@ pipeable fncts.io.Stream haltWhen
  */
 export function haltWhen<R1, E1>(io: IO<R1, E1, any>, __tsplusTrace?: string) {
   return <R, E, A>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
@@ -1828,7 +1828,7 @@ export function haltWhen<R1, E1>(io: IO<R1, E1, any>, __tsplusTrace?: string) {
  *
  * If the promise completes with a failure, the stream will emit that failure.
  *
- * @tsplus pipeable fncts.io.Stream haltWhen
+ * @@ pipeable fncts.io.Stream haltWhen
  */
 export function haltWhenFuture<E1>(future: Future<E1, any>, __tsplusTrace?: string) {
   return <R, E, A>(fa: Stream<R, E, A>): Stream<R, E | E1, A> => {
@@ -1875,7 +1875,7 @@ function haltWhenWriter<E, A, E1>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream interleave
+ * @@ pipeable fncts.io.Stream interleave
  */
 export function interleave<R1, E1, B>(sb: Stream<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E, A>(sa: Stream<R, E, A>): Stream<R | R1, E | E1, A | B> => {
@@ -1891,7 +1891,7 @@ export function interleave<R1, E1, B>(sb: Stream<R1, E1, B>, __tsplusTrace?: str
  * `b`. If either this stream or the specified stream are exhausted further
  * requests for values from that stream will be ignored.
  *
- * @tsplus pipeable fncts.io.Stream interleaveWith
+ * @@ pipeable fncts.io.Stream interleaveWith
  */
 export function interleaveWith<R1, E1, B, R2, E2>(
   sb: Stream<R1, E1, B>,
@@ -1959,7 +1959,7 @@ function interleaveWithProducer<E, A>(
  * If the IO completes with a failure before the stream completes, the returned stream
  * will emit that failure.
  *
- * @tsplus pipeable fncts.io.Stream interruptWhen
+ * @@ pipeable fncts.io.Stream interruptWhen
  */
 export function interruptWhen<R1, E1>(io: IO<R1, E1, any>, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
@@ -1968,7 +1968,7 @@ export function interruptWhen<R1, E1>(io: IO<R1, E1, any>, __tsplusTrace?: strin
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream interruptWhen
+ * @@ pipeable fncts.io.Stream interruptWhen
  */
 export function interruptWhenFuture<E1>(future: Future<E1, unknown>, __tsplusTrace?: string) {
   return <R, E, A>(fa: Stream<R, E, A>): Stream<R, E | E1, A> => {
@@ -2015,7 +2015,7 @@ function intersperseWriter<R, E, A, A1>(
 /**
  * Transforms the elements of this stream using the supplied function.
  *
- * @tsplus pipeable fncts.io.Stream map
+ * @@ pipeable fncts.io.Stream map
  */
 export function map<A, B>(f: (o: A) => B, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R, E, B> => {
@@ -2026,7 +2026,7 @@ export function map<A, B>(f: (o: A) => B, __tsplusTrace?: string) {
 /**
  * Statefully maps over the elements of this stream to produce new elements.
  *
- * @tsplus pipeable fncts.io.Stream mapAccum
+ * @@ pipeable fncts.io.Stream mapAccum
  */
 export function mapAccum<A, S, B>(s: S, f: (s: S, a: A) => readonly [S, B], __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R, E, B> => {
@@ -2053,7 +2053,7 @@ function mapAccumAccumulator<S, E = never, A = never, B = never>(
  * Statefully and effectfully maps over the elements of this stream to produce
  * new elements.
  *
- * @tsplus pipeable fncts.io.Stream mapAccumIO
+ * @@ pipeable fncts.io.Stream mapAccumIO
  */
 export function mapAccumIO<A, R1, E1, S, B>(
   s: S,
@@ -2098,7 +2098,7 @@ function mapAccumIOAccumulator<R, E, A, R1, E1, S, B>(
 /**
  * Transforms the chunks emitted by this stream.
  *
- * @tsplus pipeable fncts.io.Stream mapChunks
+ * @@ pipeable fncts.io.Stream mapChunks
  */
 export function mapChunks<A, A1>(f: (chunk: Conc<A>) => Conc<A1>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R, E, A1> => {
@@ -2109,7 +2109,7 @@ export function mapChunks<A, A1>(f: (chunk: Conc<A>) => Conc<A1>, __tsplusTrace?
 /**
  * Effectfully transforms the chunks emitted by this stream.
  *
- * @tsplus pipeable fncts.io.Stream mapChunksIO
+ * @@ pipeable fncts.io.Stream mapChunksIO
  */
 export function mapChunksIO<A, R1, E1, B>(f: (chunk: Conc<A>) => IO<R1, E1, Conc<B>>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
@@ -2121,7 +2121,7 @@ export function mapChunksIO<A, R1, E1, B>(f: (chunk: Conc<A>) => IO<R1, E1, Conc
  * Maps each element to an iterable, and flattens the iterables into the
  * output of this stream.
  *
- * @tsplus pipeable fncts.io.Stream mapConcat
+ * @@ pipeable fncts.io.Stream mapConcat
  */
 export function mapConcat<A, B>(f: (a: A) => Iterable<B>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R, E, B> => {
@@ -2133,7 +2133,7 @@ export function mapConcat<A, B>(f: (a: A) => Iterable<B>, __tsplusTrace?: string
  * Maps each element to a chunk, and flattens the chunks into the output of
  * this stream.
  *
- * @tsplus pipeable fncts.io.Stream mapConcatChunk
+ * @@ pipeable fncts.io.Stream mapConcatChunk
  */
 export function mapConcatChunk<A, B>(f: (a: A) => Conc<B>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R, E, B> => {
@@ -2145,7 +2145,7 @@ export function mapConcatChunk<A, B>(f: (a: A) => Conc<B>, __tsplusTrace?: strin
  * Effectfully maps each element to a chunk, and flattens the chunks into
  * the output of this stream.
  *
- * @tsplus pipeable fncts.io.Stream mapConcatChunkIO
+ * @@ pipeable fncts.io.Stream mapConcatChunkIO
  */
 export function mapConcatChunkIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, Conc<B>>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
@@ -2157,7 +2157,7 @@ export function mapConcatChunkIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, Conc<B>>,
  * Effectfully maps each element to an iterable, and flattens the iterables into
  * the output of this stream.
  *
- * @tsplus pipeable fncts.io.Stream mapConcatIO
+ * @@ pipeable fncts.io.Stream mapConcatIO
  */
 export function mapConcatIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, Iterable<B>>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
@@ -2168,7 +2168,7 @@ export function mapConcatIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, Iterable<B>>, 
 /**
  * Transforms the errors emitted by this stream using `f`.
  *
- * @tsplus pipeable fncts.io.Stream mapError
+ * @@ pipeable fncts.io.Stream mapError
  */
 export function mapError<E, E1>(f: (e: E) => E1, __tsplusTrace?: string) {
   return <R, A>(stream: Stream<R, E, A>): Stream<R, E1, A> => {
@@ -2179,7 +2179,7 @@ export function mapError<E, E1>(f: (e: E) => E1, __tsplusTrace?: string) {
 /**
  * Transforms the full causes of failures emitted by this stream.
  *
- * @tsplus pipeable fncts.io.Stream mapErrorCause
+ * @@ pipeable fncts.io.Stream mapErrorCause
  */
 export function mapErrorCause<E, E1>(f: (e: Cause<E>) => Cause<E1>, __tsplusTrace?: string) {
   return <R, A>(fa: Stream<R, E, A>): Stream<R, E1, A> => {
@@ -2190,7 +2190,7 @@ export function mapErrorCause<E, E1>(f: (e: Cause<E>) => Cause<E1>, __tsplusTrac
 /**
  * Maps over elements of the stream with the specified effectful function.
  *
- * @tsplus pipeable fncts.io.Stream mapIO
+ * @@ pipeable fncts.io.Stream mapIO
  */
 export function mapIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
@@ -2205,7 +2205,7 @@ export function mapIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, B>, __tsplusTrace?: 
  *
  * @note This combinator destroys the chunking structure. It's recommended to use chunkN afterwards.
  *
- * @tsplus pipeable fncts.io.Stream mapIOConcurrently
+ * @@ pipeable fncts.io.Stream mapIOConcurrently
  */
 export function mapIOConcurrently<A, R1, E1, B>(n: number, f: (a: A) => IO<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
@@ -2214,7 +2214,7 @@ export function mapIOConcurrently<A, R1, E1, B>(n: number, f: (a: A) => IO<R1, E
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream mapIOConcurrentlyUnordered
+ * @@ pipeable fncts.io.Stream mapIOConcurrentlyUnordered
  */
 export function mapIOConcurrentlyUnordered<A, R1, E1, B>(n: number, f: (a: A) => IO<R1, E1, B>) {
   return <R, E>(self: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
@@ -2251,7 +2251,7 @@ function mapIOLoop<R, E, A, R1, E1, B>(
  * New produced stream will terminate when both specified stream terminate if
  * no termination strategy is specified.
  *
- * @tsplus pipeable fncts.io.Stream merge
+ * @@ pipeable fncts.io.Stream merge
  */
 export function merge<R1, E1, B>(
   that: Stream<R1, E1, B>,
@@ -2264,7 +2264,7 @@ export function merge<R1, E1, B>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream mergeEither
+ * @@ pipeable fncts.io.Stream mergeEither
  */
 export function mergeEither<R1, E1, B>(fb: Stream<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E, A>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, Either<A, B>> => {
@@ -2276,7 +2276,7 @@ export function mergeEither<R1, E1, B>(fb: Stream<R1, E1, B>, __tsplusTrace?: st
  * Merges this stream and the specified stream together. New produced stream
  * will terminate when either stream terminates.
  *
- * @tsplus pipeable fncts.io.Stream mergeHaltEither
+ * @@ pipeable fncts.io.Stream mergeHaltEither
  */
 export function mergeHaltEither<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A | B> => {
@@ -2288,7 +2288,7 @@ export function mergeHaltEither<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrac
  * Merges this stream and the specified stream together. New produced stream
  * will terminate when this stream terminates.
  *
- * @tsplus pipeable fncts.io.Stream mergeHaltLeft
+ * @@ pipeable fncts.io.Stream mergeHaltLeft
  */
 export function mergeHaltLeft<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A | B> => {
@@ -2300,7 +2300,7 @@ export function mergeHaltLeft<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?
  * Merges this stream and the specified stream together. New produced stream
  * will terminate when the specified stream terminates.
  *
- * @tsplus pipeable fncts.io.Stream mergeHaltRight
+ * @@ pipeable fncts.io.Stream mergeHaltRight
  */
 export function mergeHaltRight<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A | B> => {
@@ -2312,7 +2312,7 @@ export function mergeHaltRight<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace
  * Merges this stream and the specified stream together, discarding the values
  * from the right stream.
  *
- * @tsplus pipeable fncts.io.Stream mergeLeft
+ * @@ pipeable fncts.io.Stream mergeLeft
  */
 export function mergeLeft<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
@@ -2326,7 +2326,7 @@ export function mergeLeft<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: st
  * concurrently. Up to `bufferSize` elements of the produced streams may be
  * buffered in memory by this operator.
  *
- * @tsplus pipeable fncts.io.Stream mergeMap
+ * @@ pipeable fncts.io.Stream mergeMap
  */
 export function mergeMap<A, R1, E1, B>(
   f: (a: A) => Stream<R1, E1, B>,
@@ -2344,7 +2344,7 @@ export function mergeMap<A, R1, E1, B>(
  * executing up to `n` invocations of `f` concurrently. The element order
  * is not enforced by this combinator, and elements may be reordered.
  *
- * @tsplus pipeable fncts.io.Stream mergeMapIO
+ * @@ pipeable fncts.io.Stream mergeMapIO
  */
 export function mergeMapIO<A, R1, E1, B>(
   f: (a: A) => IO<R1, E1, B>,
@@ -2361,7 +2361,7 @@ export function mergeMapIO<A, R1, E1, B>(
  * Merges this stream and the specified stream together, discarding the values
  * from the left stream.
  *
- * @tsplus pipeable fncts.io.Stream mergeRight
+ * @@ pipeable fncts.io.Stream mergeRight
  */
 export function mergeRight<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
@@ -2370,7 +2370,7 @@ export function mergeRight<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: s
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream mergeWith
+ * @@ pipeable fncts.io.Stream mergeWith
  */
 export function mergeWith<A, R1, E1, A1, B, C>(
   sb: Stream<R1, E1, A1>,
@@ -2405,7 +2405,7 @@ function mergeWithHandler<R, E>(
  *
  * Note: Unlike `IO.onError`, there is no guarantee that the provided effect will not be interrupted.
  *
- * @tsplus pipeable fncts.io.Stream onError
+ * @@ pipeable fncts.io.Stream onError
  */
 export function onError<E, R1>(cleanup: (e: Cause<E>) => IO<R1, never, any>, __tsplusTrace?: string) {
   return <R, A>(stream: Stream<R, E, A>): Stream<R | R1, E, A> => {
@@ -2418,7 +2418,7 @@ export function onError<E, R1>(cleanup: (e: Cause<E>) => IO<R1, never, any>, __t
  *
  * See also Stream#catchAll
  *
- * @tsplus pipeable fncts.io.Stream orElse
+ * @@ pipeable fncts.io.Stream orElse
  */
 export function orElse<R1, E1, A1>(that: Lazy<Stream<R1, E1, A1>>, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E1, A | A1> => {
@@ -2431,7 +2431,7 @@ export function orElse<R1, E1, A1>(that: Lazy<Stream<R1, E1, A1>>, __tsplusTrace
  *
  * See also ZStream#catchAll
  *
- * @tsplus pipeable fncts.io.Stream orElseEither
+ * @@ pipeable fncts.io.Stream orElseEither
  */
 export function orElseEither<R1, E1, A1>(that: Lazy<Stream<R1, E1, A1>>, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E1, Either<A, A1>> => {
@@ -2444,7 +2444,7 @@ export function orElseEither<R1, E1, A1>(that: Lazy<Stream<R1, E1, A1>>, __tsplu
  *
  * See also Stream#catchAll
  *
- * @tsplus pipeable fncts.io.Stream orElseFail
+ * @@ pipeable fncts.io.Stream orElseFail
  */
 export function orElseFail<E1>(e: Lazy<E1>, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E1, A> => {
@@ -2473,7 +2473,7 @@ export function orElseOptional<R, E, A, R1, E1, A1>(
 /**
  * Succeeds with the specified value if this one fails with a typed error.
  *
- * @tsplus pipeable fncts.io.Stream orElseSucceed
+ * @@ pipeable fncts.io.Stream orElseSucceed
  */
 export function orElseSucceed<A1>(a: Lazy<A1>, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R, never, A | A1> => {
@@ -2482,7 +2482,7 @@ export function orElseSucceed<A1>(a: Lazy<A1>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream pipeThrough
+ * @@ pipeable fncts.io.Stream pipeThrough
  */
 export function pipeThrough<A, R1, E1, L, Z>(sa: Sink<R1, E1, A, L, Z>, __tsplusTrace?: string) {
   return <R, E>(ma: Stream<R, E, A>): Stream<R | R1, E | E1, L> => {
@@ -2491,7 +2491,7 @@ export function pipeThrough<A, R1, E1, L, Z>(sa: Sink<R1, E1, A, L, Z>, __tsplus
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream pipeThroughChannelOrFail
+ * @@ pipeable fncts.io.Stream pipeThroughChannelOrFail
  */
 export function pipeThroughChannelOrFail<A, R1, E1, B>(channel: Channel<R1, never, Conc<A>, any, E1, Conc<B>, any>) {
   return <R, E>(self: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
@@ -2503,7 +2503,7 @@ export function pipeThroughChannelOrFail<A, R1, E1, B>(channel: Channel<R1, neve
  * Provides the stream with its required environment, which eliminates
  * its dependency on `R`.
  *
- * @tsplus pipeable fncts.io.Stream provideEnvironment
+ * @@ pipeable fncts.io.Stream provideEnvironment
  */
 export function provideEnvironment<R>(r: Environment<R>, __tsplusTrace?: string) {
   return <E, A>(ra: Stream<R, E, A>): Stream<never, E, A> => {
@@ -2512,7 +2512,7 @@ export function provideEnvironment<R>(r: Environment<R>, __tsplusTrace?: string)
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream provideLayer
+ * @@ pipeable fncts.io.Stream provideLayer
  */
 export function provideLayer<RIn, ROut, E1>(layer: Layer<RIn, E1, ROut>, __tsplusTrace?: string) {
   return <E, A>(self: Stream<ROut, E, A>): Stream<RIn, E | E1, A> => {
@@ -2521,7 +2521,7 @@ export function provideLayer<RIn, ROut, E1>(layer: Layer<RIn, E1, ROut>, __tsplu
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream provideSomeLayer
+ * @@ pipeable fncts.io.Stream provideSomeLayer
  */
 export function provideSomeLayer<RIn, E1, ROut>(layer: Layer<RIn, E1, ROut>, __tsplusTrace?: string) {
   return <R, E, A>(self: Stream<R, E, A>): Stream<RIn | Exclude<R, ROut>, E | E1, A> => {
@@ -2535,7 +2535,7 @@ export function provideSomeLayer<RIn, E1, ROut>(layer: Layer<RIn, E1, ROut>, __t
  * `n` elements each.
  * The last chunk might contain less than `n` elements
  *
- * @tsplus pipeable fncts.io.Stream rechunk
+ * @@ pipeable fncts.io.Stream rechunk
  */
 export function rechunk(n: number, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, A> => {
@@ -2606,7 +2606,7 @@ function rechunkProcess<E, In>(
 /**
  * Creates a stream from an effect producing a value of type `A` which repeats forever.
  *
- * @tsplus static fncts.io.StreamOps repeatIO
+ * @@ static fncts.io.StreamOps repeatIO
  */
 export function repeatIO<R, E, A>(fa: IO<R, E, A>, __tsplusTrace?: string): Stream<R, E, A> {
   return Stream.repeatIOMaybe(fa.mapError(Maybe.just));
@@ -2615,7 +2615,7 @@ export function repeatIO<R, E, A>(fa: IO<R, E, A>, __tsplusTrace?: string): Stre
 /**
  * Creates a stream from an effect producing chunks of `A` values which repeats forever.
  *
- * @tsplus static fncts.io.StreamOps repeatIOChunk
+ * @@ static fncts.io.StreamOps repeatIOChunk
  */
 export function repeatIOChunk<R, E, A>(fa: IO<R, E, Conc<A>>, __tsplusTrace?: string): Stream<R, E, A> {
   return repeatIOChunkMaybe(fa.mapError(Maybe.just));
@@ -2624,7 +2624,7 @@ export function repeatIOChunk<R, E, A>(fa: IO<R, E, Conc<A>>, __tsplusTrace?: st
 /**
  * Creates a stream from an effect producing chunks of `A` values until it fails with None.
  *
- * @tsplus static fncts.io.StreamOps repeatIOChunkMaybe
+ * @@ static fncts.io.StreamOps repeatIOChunkMaybe
  */
 export function repeatIOChunkMaybe<R, E, A>(fa: IO<R, Maybe<E>, Conc<A>>, __tsplusTrace?: string): Stream<R, E, A> {
   return Stream.unfoldChunkIO(undefined, (_) =>
@@ -2637,7 +2637,7 @@ export function repeatIOChunkMaybe<R, E, A>(fa: IO<R, Maybe<E>, Conc<A>>, __tspl
 /**
  * Creates a stream from an effect producing values of type `A` until it fails with None.
  *
- * @tsplus static fncts.io.StreamOps repeatIOMaybe
+ * @@ static fncts.io.StreamOps repeatIOMaybe
  */
 export function repeatIOMaybe<R, E, A>(fa: IO<R, Maybe<E>, A>, __tsplusTrace?: string): Stream<R, E, A> {
   return repeatIOChunkMaybe(fa.map(Conc.single));
@@ -2646,7 +2646,7 @@ export function repeatIOMaybe<R, E, A>(fa: IO<R, Maybe<E>, A>, __tsplusTrace?: s
 /**
  * Repeats the provided value infinitely.
  *
- * @tsplus static fncts.io.StreamOps repeatValue
+ * @@ static fncts.io.StreamOps repeatValue
  */
 export function repeatValue<A>(a: A, __tsplusTrace?: string): Stream<unknown, never, A> {
   return new Stream(Channel.writeNow(Conc.single(a)).repeated);
@@ -2655,7 +2655,7 @@ export function repeatValue<A>(a: A, __tsplusTrace?: string): Stream<unknown, ne
 /**
  * Runs the sink on the stream to produce either the sink's result or an error.
  *
- * @tsplus pipeable fncts.io.Stream run
+ * @@ pipeable fncts.io.Stream run
  */
 export function run<A, R2, E2, Z>(sink: Sink<R2, E2, A, unknown, Z>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): IO<R | R2, E | E2, Z> => {
@@ -2666,7 +2666,7 @@ export function run<A, R2, E2, Z>(sink: Sink<R2, E2, A, unknown, Z>, __tsplusTra
 /**
  * Runs the stream and collects all of its elements to a chunk.
  *
- * @tsplus getter fncts.io.Stream runCollect
+ * @@ getter fncts.io.Stream runCollect
  */
 export function runCollect<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?: string): IO<R, E, Conc<A>> {
   return stream.run(Sink.collectAll());
@@ -2675,14 +2675,14 @@ export function runCollect<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?: str
 /**
  * Runs the stream and collects ignore its elements.
  *
- * @tsplus getter fncts.io.Stream runDrain
+ * @@ getter fncts.io.Stream runDrain
  */
 export function runDrain<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?: string): IO<R, E, void> {
   return stream.run(Sink.drain);
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream runForeachScoped
+ * @@ pipeable fncts.io.Stream runForeachScoped
  */
 export function runForeachScoped<A, R2, E2>(f: (a: A) => IO<R2, E2, any>, __tsplusTrace?: string) {
   return <R, E>(self: Stream<R, E, A>): IO<R | R2 | Scope, E | E2, void> => {
@@ -2694,7 +2694,7 @@ export function runForeachScoped<A, R2, E2>(f: (a: A) => IO<R2, E2, any>, __tspl
  * Like `into`, but provides the result as a `Managed` to allow for scope
  * composition.
  *
- * @tsplus pipeable fncts.io.Stream runIntoElementsScoped
+ * @@ pipeable fncts.io.Stream runIntoElementsScoped
  */
 export function runIntoElementsScoped_<E, A, R1, E1>(
   queue: PQueue<R1, unknown, never, never, Exit<Maybe<E | E1>, A>, unknown>,
@@ -2720,7 +2720,7 @@ export function runIntoElementsScoped_<E, A, R1, E1>(
  * Like `Stream#runIntoHub`, but provides the result as a `Managed` to allow for scope
  * composition.
  *
- * @tsplus pipeable fncts.io.Stream runIntoHubScoped
+ * @@ pipeable fncts.io.Stream runIntoHubScoped
  */
 export function runIntoHubScoped<RA, RB, EA, EB, E1, A, B>(
   hub: PHub<RA, RB, EA, EB, Take<E1, A>, B>,
@@ -2735,7 +2735,7 @@ export function runIntoHubScoped<RA, RB, EA, EB, E1, A, B>(
  * Like runIntoQueue, but provides the result as a scoped IO
  * to allow for scope composition.
  *
- * @tsplus pipeable fncts.io.Stream runIntoQueueElementsScoped
+ * @@ pipeable fncts.io.Stream runIntoQueueElementsScoped
  */
 export function runIntoQueueElementsScoped<E, A>(queue: Lazy<Queue.Enqueue<Exit<Maybe<E>, A>>>) {
   return <R>(self: Stream<R, E, A>): IO<R | Scope, never, void> => {
@@ -2756,7 +2756,7 @@ export function runIntoQueueElementsScoped<E, A>(queue: Lazy<Queue.Enqueue<Exit<
  * Like `Stream#into`, but provides the result as a `Managed` to allow for scope
  * composition.
  *
- * @tsplus pipeable fncts.io.Stream runIntoQueueScoped
+ * @@ pipeable fncts.io.Stream runIntoQueueScoped
  */
 export function runIntoQueueScoped<RA, RB, EA, EB, E1, A, B>(
   queue: PEnqueue<RA, RB, EA, EB, Take<E1, A>, B>,
@@ -2775,7 +2775,7 @@ export function runIntoQueueScoped<RA, RB, EA, EB, E1, A, B>(
 /**
  * Runs the sink on the stream to produce either the sink's result or an error.
  *
- * @tsplus pipeable fncts.io.Stream runScoped
+ * @@ pipeable fncts.io.Stream runScoped
  */
 export function runScoped<A, R2, E2, Z>(sink: Sink<R2, E2, A, unknown, Z>, __tsplusTrace?: string) {
   return <R, E>(stream: Stream<R, E, A>): IO<R | R2 | Scope, E | E2, Z> => {
@@ -2787,7 +2787,7 @@ export function runScoped<A, R2, E2, Z>(sink: Sink<R2, E2, A, unknown, Z>, __tsp
  * Statefully maps over the elements of this stream to produce all intermediate results
  * of type `B` given an initial B.
  *
- * @tsplus pipeable fncts.io.Stream scan
+ * @@ pipeable fncts.io.Stream scan
  */
 export function scan<A, B>(b: B, f: (b: B, a: A) => B, __tsplusTrace?: string) {
   return <R, E>(sa: Stream<R, E, A>): Stream<R, E, B> => {
@@ -2799,7 +2799,7 @@ export function scan<A, B>(b: B, f: (b: B, a: A) => B, __tsplusTrace?: string) {
  * Statefully and effectfully maps over the elements of this stream to produce all
  * intermediate results of type `B` given an initial B.
  *
- * @tsplus pipeable fncts.io.Stream scanIO
+ * @@ pipeable fncts.io.Stream scanIO
  */
 export function scanIO<A, R1, E1, B>(b: B, f: (b: B, a: A) => IO<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E>(sa: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
@@ -2811,7 +2811,7 @@ export function scanIO<A, R1, E1, B>(b: B, f: (b: B, a: A) => IO<R1, E1, B>, __t
  * Statefully maps over the elements of this stream to produce all
  * intermediate results.
  *
- * @tsplus pipeable fncts.io.Stream scanReduce
+ * @@ pipeable fncts.io.Stream scanReduce
  */
 export function scanReduce<A extends B, B>(f: (b: B, a: A) => B, __tsplusTrace?: string) {
   return <R, E>(fa: Stream<R, E, A>): Stream<R, E, B> => {
@@ -2823,7 +2823,7 @@ export function scanReduce<A extends B, B>(f: (b: B, a: A) => B, __tsplusTrace?:
  * Statefully and effectfully maps over the elements of this stream to produce
  * all intermediate results.
  *
- * @tsplus pipeable fncts.io.Stream scanReduceIO
+ * @@ pipeable fncts.io.Stream scanReduceIO
  */
 export function scanReduceIO<A extends B, R1, E1, B>(f: (b: B, a: A) => IO<R1, E1, B>, __tsplusTrace?: string) {
   return <R, E>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
@@ -2839,7 +2839,7 @@ export function scanReduceIO<A extends B, R1, E1, B>(f: (b: B, a: A) => IO<R1, E
 /**
  * Creates a single-valued stream from a managed resource
  *
- * @tsplus static fncts.io.StreamOps scoped
+ * @@ static fncts.io.StreamOps scoped
  */
 export function scoped<R, E, A>(stream: Lazy<IO<R, E, A>>, __tsplusTrace?: string): Stream<Exclude<R, Scope>, E, A> {
   return new Stream(Channel.scoped(stream().map(Conc.single)));
@@ -2848,7 +2848,7 @@ export function scoped<R, E, A>(stream: Lazy<IO<R, E, A>>, __tsplusTrace?: strin
 /**
  * Emits a sliding window of n elements.
  *
- * @tsplus pipeable fncts.io.Stream sliding
+ * @@ pipeable fncts.io.Stream sliding
  */
 export function sliding(chunkSize: number, stepSize: number, __tsplusTrace?: string) {
   return <R, E, A>(self: Stream<R, E, A>): Stream<R, E, Conc<A>> => {
@@ -2905,7 +2905,7 @@ export function sliding(chunkSize: number, stepSize: number, __tsplusTrace?: str
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream split
+ * @@ pipeable fncts.io.Stream split
  */
 export function split<A>(predicate: Predicate<A>, __tsplusTrace?: string) {
   return <R, E>(self: Stream<R, E, A>): Stream<R, E, Conc<A>> => {
@@ -2941,7 +2941,7 @@ export function split<A>(predicate: Predicate<A>, __tsplusTrace?: string) {
 /**
  * Creates a single-valued pure stream
  *
- * @tsplus static fncts.io.StreamOps succeed
+ * @@ static fncts.io.StreamOps succeed
  */
 export function succeed<A>(a: Lazy<A>, __tsplusTrace?: string): Stream<never, never, A> {
   return fromChunk(Conc.single(a()));
@@ -2950,7 +2950,7 @@ export function succeed<A>(a: Lazy<A>, __tsplusTrace?: string): Stream<never, ne
 /**
  * Creates a single-valued pure stream
  *
- * @tsplus static fncts.io.StreamOps succeedNow
+ * @@ static fncts.io.StreamOps succeedNow
  */
 export function succeedNow<O>(o: O, __tsplusTrace?: string): Stream<never, never, O> {
   return fromChunkNow(Conc.single(o));
@@ -2959,7 +2959,7 @@ export function succeedNow<O>(o: O, __tsplusTrace?: string): Stream<never, never
 /**
  * Takes the specified number of elements from this stream.
  *
- * @tsplus pipeable fncts.io.Stream take
+ * @@ pipeable fncts.io.Stream take
  */
 export function take(n: number, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, A> => {
@@ -2993,7 +2993,7 @@ function takeLoop<E, A>(n: number, __tsplusTrace?: string): Channel<never, E, Co
  * Takes all elements of the stream until the specified predicate evaluates
  * to `true`.
  *
- * @tsplus pipeable fncts.io.Stream takeUntil
+ * @@ pipeable fncts.io.Stream takeUntil
  */
 export function takeUntil<A>(p: Predicate<A>, __tsplusTrace?: string) {
   return <R, E>(fa: Stream<R, E, A>): Stream<R, E, A> => {
@@ -3002,7 +3002,7 @@ export function takeUntil<A>(p: Predicate<A>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream takeUntilIO
+ * @@ pipeable fncts.io.Stream takeUntilIO
  */
 export function takeUntilIO<A, R1, E1>(f: (a: A) => IO<R1, E1, boolean>, __tsplusTrace?: string) {
   return <R, E>(ma: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
@@ -3053,7 +3053,7 @@ function takeUntilLoop<R, E, A>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream tap
+ * @@ pipeable fncts.io.Stream tap
  */
 export function tap<A, R1, E1>(f: (a: A) => IO<R1, E1, any>, __tsplusTrace?: string) {
   return <R, E>(ma: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
@@ -3065,7 +3065,7 @@ export function tap<A, R1, E1>(f: (a: A) => IO<R1, E1, any>, __tsplusTrace?: str
  * Returns a stream that effectfully "peeks" at the failure and adds an effect
  * to consumption of every element of the stream
  *
- * @tsplus pipeable fncts.io.Stream tapBoth
+ * @@ pipeable fncts.io.Stream tapBoth
  */
 export function tapBoth<E, A, R1, E1, R2, E2>(
   f: (e: E) => IO<R1, E1, any>,
@@ -3080,7 +3080,7 @@ export function tapBoth<E, A, R1, E1, R2, E2>(
 /**
  * Returns a stream that effectfully "peeks" at the failure of the stream.
  *
- * @tsplus pipeable fncts.io.Stream tapError
+ * @@ pipeable fncts.io.Stream tapError
  */
 export function tapError<E, R1, E1>(f: (e: E) => IO<R1, E1, any>, __tsplusTrace?: string) {
   return <R, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
@@ -3092,7 +3092,7 @@ export function tapError<E, R1, E1>(f: (e: E) => IO<R1, E1, any>, __tsplusTrace?
  * Returns a stream that effectfully "peeks" at the cause of failure of the
  * stream.
  *
- * @tsplus pipeable fncts.io.Stream tapErrorCause
+ * @@ pipeable fncts.io.Stream tapErrorCause
  */
 export function tapErrorCause<E, R1, E1>(f: (cause: Cause<E>) => IO<R1, E1, any>, __tsplusTrace?: string) {
   return <R, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
@@ -3104,7 +3104,7 @@ export function tapErrorCause<E, R1, E1>(f: (cause: Cause<E>) => IO<R1, E1, any>
  * Sends all elements emitted by this stream to the specified sink in addition
  * to emitting them.
  *
- * @tsplus pipeable fncts.io.Stream tapSink
+ * @@ pipeable fncts.io.Stream tapSink
  */
 export function tapSink<A, R1, E1>(sink: Sink<R1, E1, A, any, any>, __tsplusTrace?: string) {
   return <R, E>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
@@ -3131,7 +3131,7 @@ export function tapSink<A, R1, E1>(sink: Sink<R1, E1, A, any, any>, __tsplusTrac
  * tokens up to a `units + burst` threshold. Chunks that do not meet the bandwidth constraints are dropped.
  * The weight of each chunk is determined by the `costFn` function.
  *
- * @tsplus pipeable fncts.io.Stream throttleEnforce
+ * @@ pipeable fncts.io.Stream throttleEnforce
  */
 export function throttleEnforce<A>(
   costFn: (chunk: Conc<A>) => number,
@@ -3151,7 +3151,7 @@ export function throttleEnforce<A>(
  * tokens up to a `units + burst` threshold. Chunks that do not meet the bandwidth constraints are dropped.
  * The weight of each chunk is determined by the `costFn` effectful function.
  *
- * @tsplus pipeable fncts.io.Stream throttleEnforceIO
+ * @@ pipeable fncts.io.Stream throttleEnforceIO
  */
 export function throttleEnforceIO<A, R1, E1>(
   costFn: (chunk: Conc<A>) => IO<R1, E1, number>,
@@ -3205,7 +3205,7 @@ function throttleEnforceIOLoop<E, A, R1, E1>(
  * Converts the stream to a managed hub of chunks. After the managed hub is used,
  * the hub will never again produce values and should be discarded.
  *
- * @tsplus pipeable fncts.io.Stream toHub
+ * @@ pipeable fncts.io.Stream toHub
  */
 export function toHub(capacity: number, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Hub<Take<E, A>>> => {
@@ -3220,7 +3220,7 @@ export function toHub(capacity: number, __tsplusTrace?: string) {
 /**
  * Interpret the stream as a managed pull
  *
- * @tsplus getter fncts.io.Stream toPull
+ * @@ getter fncts.io.Stream toPull
  */
 export function toPull<R, E, A>(
   stream: Stream<R, E, A>,
@@ -3235,7 +3235,7 @@ export function toPull<R, E, A>(
  * Converts the stream to a managed queue of chunks. After the managed queue is used,
  * the queue will never again produce values and should be discarded.
  *
- * @tsplus pipeable fncts.io.Stream toQueue
+ * @@ pipeable fncts.io.Stream toQueue
  */
 export function toQueue(capacity = 2, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Queue.Dequeue<Take<E, A>>> => {
@@ -3248,7 +3248,7 @@ export function toQueue(capacity = 2, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream toQueueDropping
+ * @@ pipeable fncts.io.Stream toQueueDropping
  */
 export function toQueueDropping(capacity = 2, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Queue.Dequeue<Take<E, A>>> => {
@@ -3261,7 +3261,7 @@ export function toQueueDropping(capacity = 2, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream toQueueOfElements
+ * @@ pipeable fncts.io.Stream toQueueOfElements
  */
 export function toQueueOfElements(capacity = 2, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Queue.Dequeue<Exit<Maybe<E>, A>>> => {
@@ -3274,7 +3274,7 @@ export function toQueueOfElements(capacity = 2, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream toQueueSliding
+ * @@ pipeable fncts.io.Stream toQueueSliding
  */
 export function toQueueSliding(capacity = 2, __tsplusTrace?: string) {
   return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Queue.Dequeue<Take<E, A>>> => {
@@ -3290,7 +3290,7 @@ export function toQueueSliding(capacity = 2, __tsplusTrace?: string) {
  * Converts the stream into an unbounded managed queue. After the managed queue
  * is used, the queue will never again produce values and should be discarded.
  *
- * @tsplus getter fncts.io.Stream toQueueUnbounded
+ * @@ getter fncts.io.Stream toQueueUnbounded
  */
 export function toQueueUnbounded<R, E, A>(
   stream: Stream<R, E, A>,
@@ -3304,7 +3304,7 @@ export function toQueueUnbounded<R, E, A>(
 }
 
 /**
- * @tsplus getter fncts.io.Stream toReadableStream
+ * @@ getter fncts.io.Stream toReadableStream
  */
 export function toReadableStream<E, A>(self: Stream<never, E, A>, __tsplusTrace?: string): ReadableStream<A> {
   let pull: UIO<void>;
@@ -3339,7 +3339,7 @@ export function toReadableStream<E, A>(self: Stream<never, E, A>, __tsplusTrace?
 }
 
 /**
- * @tsplus static fncts.io.StreamOps unfold
+ * @@ static fncts.io.StreamOps unfold
  */
 export function unfold<S, A>(
   s: S,
@@ -3350,7 +3350,7 @@ export function unfold<S, A>(
 }
 
 /**
- * @tsplus static fncts.io.StreamOps unfoldChunk
+ * @@ static fncts.io.StreamOps unfoldChunk
  */
 export function unfoldChunk<S, A>(
   s: S,
@@ -3363,7 +3363,7 @@ export function unfoldChunk<S, A>(
 /**
  * Creates a stream by effectfully peeling off the "layers" of a value of type `S`
  *
- * @tsplus static fncts.io.StreamOps unfoldChunkIO
+ * @@ static fncts.io.StreamOps unfoldChunkIO
  */
 export function unfoldChunkIO<R, E, A, S>(
   s: S,
@@ -3402,7 +3402,7 @@ function unfoldChunkLoop<S, A>(
 /**
  * Creates a stream by effectfully peeling off the "layers" of a value of type `S`
  *
- * @tsplus static fncts.io.StreamOps unfoldIO
+ * @@ static fncts.io.StreamOps unfoldIO
  */
 export function unfoldIO<S, R, E, A>(
   s: S,
@@ -3415,7 +3415,7 @@ export function unfoldIO<S, R, E, A>(
 /**
  * Creates a stream produced from an IO
  *
- * @tsplus static fncts.io.StreamOps unwrap
+ * @@ static fncts.io.StreamOps unwrap
  */
 export function unwrap<R, E, R1, E1, A>(
   stream: IO<R, E, Stream<R1, E1, A>>,
@@ -3427,7 +3427,7 @@ export function unwrap<R, E, R1, E1, A>(
 /**
  * Creates a stream produced from a managed
  *
- * @tsplus static fncts.io.StreamOps unwrapScoped
+ * @@ static fncts.io.StreamOps unwrapScoped
  */
 export function unwrapScoped<R0, E0, R, E, A>(
   stream: IO<R0, E0, Stream<R, E, A>>,
@@ -3437,7 +3437,7 @@ export function unwrapScoped<R0, E0, R, E, A>(
 }
 
 /**
- * @tsplus getter fncts.io.Stream zipWithIndex
+ * @@ getter fncts.io.Stream zipWithIndex
  */
 export function zipWithIndex_<R, E, A>(
   self: Stream<R, E, A>,
@@ -3455,7 +3455,7 @@ export function zipWithIndex_<R, E, A>(
  * that emitted elements that are not the last value in chunks will never be
  * used for zipping.
  *
- * @tsplus pipeable fncts.io.Stream zipWithLatest
+ * @@ pipeable fncts.io.Stream zipWithLatest
  */
 export function zipWithLatest<A, R1, E1, B, C>(fb: Stream<R1, E1, B>, f: (a: A, b: B) => C, __tsplusTrace?: string) {
   return <R, E>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, C> => {

@@ -18,7 +18,7 @@ export interface CommonObservableRef {
 }
 
 /**
- * @tsplus type fncts.observable.ObservableRef.Readable
+ * @@ type fncts.observable.ObservableRef.Readable
  */
 export interface Readable<out A> extends CommonObservableRef {
   readonly _Out: (_: never) => A;
@@ -28,7 +28,7 @@ export interface Readable<out A> extends CommonObservableRef {
 }
 
 /**
- * @tsplus type fncts.observable.ObservableRef.Writable
+ * @@ type fncts.observable.ObservableRef.Writable
  */
 export interface Writable<in A> extends CommonObservableRef {
   readonly _In: (_: A) => void;
@@ -37,8 +37,8 @@ export interface Writable<in A> extends CommonObservableRef {
 }
 
 /**
- * @tsplus type fncts.observable.ObservableRef
- * @tsplus companion fncts.observable.ObservableRefOps
+ * @@ type fncts.observable.ObservableRef
+ * @@ companion fncts.observable.ObservableRefOps
  */
 export abstract class ObservableRef<in A, out B> implements Readable<B>, Writable<A> {
   declare _In: (_: A) => void;

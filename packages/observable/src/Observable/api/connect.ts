@@ -7,7 +7,7 @@ const DEFAULT_CONNECT_CONFIG: ConnectConfig<any, any> = {
 };
 
 /**
- * @tsplus pipeable fncts.observable.Observable connect
+ * @@ pipeable fncts.observable.Observable connect
  */
 export function connect<R, E, A, R1, E1, B>(
   selector: (shared: Observable<R, E, A>) => ObservableInput<R1, E1, B>,

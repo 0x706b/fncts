@@ -4,8 +4,8 @@ export const LoggerVariance = Symbol.for("fncts.io.Logger");
 export type LoggerVariance = typeof LoggerVariance;
 
 /**
- * @tsplus type fncts.io.Logger
- * @tsplus companion fncts.io.LoggerOps
+ * @@ type fncts.io.Logger
+ * @@ companion fncts.io.LoggerOps
  */
 export class Logger<in Message, out Output> {
   declare LoggerVariance: {

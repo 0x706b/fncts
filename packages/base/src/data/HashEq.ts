@@ -3,19 +3,19 @@ import type { Hash } from "./Hash.js";
 import { Eq } from "@fncts/base/data/Eq";
 
 /**
- * @tsplus type fncts.HashEq
+ * @@ type fncts.HashEq
  */
 export interface HashEq<A> extends Hash<A>, Eq<A> {}
 
 /**
- * @tsplus type fncts.HashEqOps
+ * @@ type fncts.HashEqOps
  */
 export interface HashEqOps {}
 
 export const HashEq: HashEqOps = {};
 
 /**
- * @tsplus static fncts.HashEqOps __call
+ * @@ static fncts.HashEqOps __call
  */
 export function makeHashEq<A>(F: HashEq<A>): HashEq<A> {
   return {
@@ -25,7 +25,7 @@ export function makeHashEq<A>(F: HashEq<A>): HashEq<A> {
 }
 
 /**
- * @tsplus static fncts.HashEqOps StructuralStrict
+ * @@ static fncts.HashEqOps StructuralStrict
  */
 export const StructuralStrict = HashEq({
   hash: Hashable.unknown,
@@ -33,7 +33,7 @@ export const StructuralStrict = HashEq({
 });
 
 /**
- * @tsplus static fncts.HashEqOps StructuralDeep
+ * @@ static fncts.HashEqOps StructuralDeep
  */
 export const StructuralDeep = HashEq({
   hash: Hashable.unknown,

@@ -20,8 +20,8 @@ export const HashMapTypeId = Symbol.for("fncts.HashMap");
 export type HashMapTypeId = typeof HashMapTypeId;
 
 /**
- * @tsplus type fncts.HashMap
- * @tsplus companion fncts.HashMapOps
+ * @@ type fncts.HashMap
+ * @@ companion fncts.HashMapOps
  */
 export class HashMap<in out K, in out V> implements Iterable<readonly [K, V]>, Hashable, Equatable {
   readonly [HashMapTypeId]: HashMapTypeId = HashMapTypeId;
@@ -62,7 +62,7 @@ export class HashMap<in out K, in out V> implements Iterable<readonly [K, V]>, H
 }
 
 /**
- * @tsplus static fncts.HashMapOps is
+ * @@ static fncts.HashMapOps is
  */
 export function isHashMap<K, V>(u: Iterable<readonly [K, V]>): u is HashMap<K, V>;
 export function isHashMap(u: unknown): u is HashMap<unknown, unknown>;

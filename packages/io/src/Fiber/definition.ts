@@ -12,7 +12,7 @@ export const FiberTypeId = Symbol.for("fncts.io.Fiber");
 export type FiberTypeId = typeof FiberTypeId;
 
 /**
- * @tsplus type fncts.io.Fiber
+ * @@ type fncts.io.Fiber
  */
 export interface Fiber<E, A> {
   readonly [FiberTypeId]: FiberTypeId;
@@ -23,7 +23,7 @@ export interface Fiber<E, A> {
 }
 
 /**
- * @tsplus type fncts.io.FiberOps
+ * @@ type fncts.io.FiberOps
  */
 export interface FiberOps {}
 
@@ -123,8 +123,8 @@ export class SyntheticFiber<E, A> implements FiberCommon<E, A> {
 export type ConcreteFiber<E, A> = Fiber.Runtime<E, A> | Fiber.Synthetic<E, A>;
 
 /**
- * @tsplus fluent fncts.io.Fiber concrete
- * @tsplus macro remove
+ * @@ fluent fncts.io.Fiber concrete
+ * @@ macro remove
  */
 export function concrete<E, A>(_fiber: Fiber<E, A>): asserts _fiber is ConcreteFiber<E, A> {
   //
@@ -135,6 +135,6 @@ export function isFiber(u: unknown): u is Fiber<unknown, unknown> {
 }
 
 /**
- * @tsplus static fncts.io.FiberOps _roots
+ * @@ static fncts.io.FiberOps _roots
  */
 export const _roots: IterableWeakSet<FiberRuntime<any, any>> = new IterableWeakSet();

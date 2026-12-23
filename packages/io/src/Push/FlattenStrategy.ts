@@ -5,8 +5,8 @@ type ScopedFork = <R, E, A>(io: IO<R, E, A>) => IO<R | Scope, never, Fiber.Runti
 type Fork = <R>(io: IO<R, never, void>) => IO<R | Scope, never, void>;
 
 /**
- * @tsplus type fncts.io.Push.FlattenStrategy
- * @tsplus companion fncts.io.Push.FlattenStrategyOps
+ * @@ type fncts.io.Push.FlattenStrategy
+ * @@ companion fncts.io.Push.FlattenStrategyOps
  */
 export abstract class FlattenStrategy {
   abstract withFork<R>(
@@ -23,7 +23,7 @@ function withScopedFork<R, E, A>(
 }
 
 /**
- * @tsplus static fncts.io.Push.FlattenStrategyOps Switch
+ * @@ static fncts.io.Push.FlattenStrategyOps Switch
  */
 export const SwitchStrategy = new (class SwitchStrategy extends FlattenStrategy {
   withFork<R>(
@@ -43,7 +43,7 @@ export const SwitchStrategy = new (class SwitchStrategy extends FlattenStrategy 
 })();
 
 /**
- * @tsplus static fncts.io.Push.FlattenStrategyOps Exhaust
+ * @@ static fncts.io.Push.FlattenStrategyOps Exhaust
  */
 export const ExhaustStrategy = new (class ExhaustStrategy extends FlattenStrategy {
   withFork<R>(
@@ -79,7 +79,7 @@ export const ExhaustStrategy = new (class ExhaustStrategy extends FlattenStrateg
 })();
 
 /**
- * @tsplus static fncts.io.Push.FlattenStrategyOps Unbounded
+ * @@ static fncts.io.Push.FlattenStrategyOps Unbounded
  */
 export const UnboundedStrategy = new (class UnboundedStrategy extends FlattenStrategy {
   withFork<R>(f: (fork: Fork, scope: Scope) => IO<R, never, void>): IO<R | Scope, never, void> {
@@ -90,7 +90,7 @@ export const UnboundedStrategy = new (class UnboundedStrategy extends FlattenStr
 })();
 
 /**
- * @tsplus static fncts.io.Push.FlattenStrategyOps Bounded
+ * @@ static fncts.io.Push.FlattenStrategyOps Bounded
  */
 export function makeBounded(capacity: number): BoundedStrategy {
   return new BoundedStrategy(capacity);

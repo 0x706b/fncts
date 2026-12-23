@@ -4,7 +4,7 @@ import { ASTTag, concrete } from "./AST.js";
 import { getKeysForIndexSignature, memoize } from "./utils.js";
 
 /**
- * @tsplus getter fncts.schema.Schema equals
+ * @@ getter fncts.schema.Schema equals
  */
 export function equals<A>(self: Schema<A>): (a: A, b: A) => boolean {
   const eq = self.eq;
@@ -12,7 +12,7 @@ export function equals<A>(self: Schema<A>): (a: A, b: A) => boolean {
 }
 
 /**
- * @tsplus getter fncts.schema.Schema eq
+ * @@ getter fncts.schema.Schema eq
  */
 export function eq<A>(self: Schema<A>): Eq<A> {
   return goMemo(self.ast);

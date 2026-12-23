@@ -43,11 +43,11 @@ When compiled, the call will be transformed to:
 f(() => 1)
 ```
 
-### `@tsplus type`
+### `@@ type`
 
 ```ts
 /**
- * @tsplus type [identifier]
+ * @@ type [identifier]
  */
 ```
 
@@ -58,14 +58,14 @@ Extension methods and static values can be attached to instances of the type by 
 
 ```ts
 /**
- * @tsplus type A
+ * @@ type A
  */
 export interface A {
   x: number
 }
 
 /**
- * @tsplus pipeable A add
+ * @@ pipeable A add
  */
 export function add(n: number) {
     return (self: A): A => ({ x: self.x + n })
@@ -77,11 +77,11 @@ const a0: A = { x: 1 }
 const a1 = a.add(1) // { x: 2 }
 ```
 
-### `@tsplus companion`
+### `@@ companion`
 
 ```ts
 /**
- * @tsplus companion [identifier]
+ * @@ companion [identifier]
  */
 ```
 
@@ -92,14 +92,14 @@ and `class`. Extension methods and static values can be attached to the symbol i
 
 ```ts
 /**
- * @tsplus companion AOps
+ * @@ companion AOps
  */
 export interface A {
   x: number
 }
 
 /**
- * @tsplus static AOps make
+ * @@ static AOps make
  */
 export function make(n: number) {
     return { x: n }
@@ -109,11 +109,11 @@ export function make(n: number) {
 const a = A.make(1) // { x: 1 }
 ```
 
-### `@tsplus fluent`
+### `@@ fluent`
 
 ```ts
 /**
- * @tsplus fluent [identifier] [name]
+ * @@ fluent [identifier] [name]
  */
 ```
 
@@ -124,14 +124,14 @@ one that takes the reciever as the first argument.
 
 ```ts
 /**
- * @tsplus type A
+ * @@ type A
  */
 export interface A {
   x: number
 }
 
 /**
- * @tsplus fluent A add
+ * @@ fluent A add
  */
 export function add(self: A, n: number) {
   return { x: self.x + n }
@@ -149,11 +149,11 @@ When compiled, the call will be transformed into:
 const a1 = add(a, 1)
 ```
 
-### `@tsplus pipeable`
+### `@@ pipeable`
 
 ```ts
 /**
- * @tsplus fluent [identifier] [name]
+ * @@ fluent [identifier] [name]
  */
 ```
 
@@ -164,14 +164,14 @@ A pipeable fluent-style function is one that takes the reciever as a final curri
 
 ```ts
 /**
- * @tsplus type A
+ * @@ type A
  */
 export interface A {
   x: number
 }
 
 /**
- * @tsplus pipeable A add
+ * @@ pipeable A add
  */
 export function add(n: number) {
     return (self: A): A => ({ x: self.x + n })
@@ -189,11 +189,11 @@ When compiled, the call will be transformed into:
 const a1 = add(1)(a)
 ```
 
-### `@tsplus static`
+### `@@ static`
 
 ```ts
 /**
- * @tsplus static [identifier] [name]
+ * @@ static [identifier] [name]
  */
 ```
 
@@ -203,12 +203,12 @@ Attaches a function or value to a registered `[identifier]` using the name `[nam
 
 ```ts
 /**
- * @tsplus companion ListOps
+ * @@ companion ListOps
  */
 export class List {}
 
 /**
- * @tsplus static ListOps empty
+ * @@ static ListOps empty
  */
 export function empty(): List {
   return new List()
@@ -232,12 +232,12 @@ const a = empty()
 
 ```ts
 /**
- * @tsplus companion ListOps
+ * @@ companion ListOps
  */
 export class List {}
 
 /**
- * @tsplus static ListOps __call
+ * @@ static ListOps __call
  */
 export function empty(): List {
   return new List()
@@ -253,11 +253,11 @@ When compiled, the call will be transformed into:
 const a = empty()
 ```
 
-### `@tsplus getter`
+### `@@ getter`
 
 ```ts
 /**
- * @tsplus getter [identifier] [name]
+ * @@ getter [identifier] [name]
  */
 ```
 
@@ -269,12 +269,12 @@ Getter-style functions are ones that take only the reciever as input.
 
 ```ts
 /**
- * @tsplus type Array
+ * @@ type Array
  */
 export class Array<A> {}
 
 /**
- * @tsplus getter Array head
+ * @@ getter Array head
  */
 export function head<A>(self: List<A>): A | undefined {
   return self.head
@@ -292,11 +292,11 @@ When compiled, the call will be transformed into:
 const a = head(array)
 ```
 
-### `@tsplus global`
+### `@@ global`
 
 ```ts
 /**
- * @tsplus global
+ * @@ global
  */
  import { x } from "@org/module"
 ```

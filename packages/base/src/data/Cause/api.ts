@@ -16,7 +16,7 @@ import {
 } from "./definition.js";
 
 /**
- * @tsplus pipeable fncts.Cause as
+ * @@ pipeable fncts.Cause as
  */
 export function as<B>(b: Lazy<B>) {
   return <A>(self: Cause<A>): Cause<B> => {
@@ -29,8 +29,8 @@ export function as<B>(b: Lazy<B>) {
  *
  * @note If one of the `Cause`s is `Empty`, the non-empty `Cause` is returned
  *
- * @tsplus static fncts.CauseOps parallel
- * @tsplus static fncts.Cause.ParallelOps __call
+ * @@ static fncts.CauseOps parallel
+ * @@ static fncts.Cause.ParallelOps __call
  */
 export function parallel<E, E1>(left: Cause<E>, right: Cause<E1>): Cause<E | E1> {
   return left.isEmpty ? right : right.isEmpty ? left : new Parallel<E | E1>(left, right);
@@ -39,7 +39,7 @@ export function parallel<E, E1>(left: Cause<E>, right: Cause<E1>): Cause<E | E1>
 /**
  * Composes computations in sequence, using the return value of one computation as input for the next
  *
- * @tsplus pipeable fncts.Cause flatMap
+ * @@ pipeable fncts.Cause flatMap
  */
 export function flatMap<E, D>(f: (e: E) => Cause<D>) {
   return (self: Cause<E>): Cause<D> => {
@@ -78,7 +78,7 @@ function flatMapEval<E, D>(self: Cause<E>, f: (e: E) => Cause<D>): Eval<Cause<D>
 /**
  * Determines whether a `Cause` contains or is equal to the specified cause.
  *
- * @tsplus pipeable fncts.Cause contains
+ * @@ pipeable fncts.Cause contains
  */
 export function contains<E, E1 extends E = E>(that: Cause<E1>) {
   return (self: Cause<E>): boolean => {
@@ -98,7 +98,7 @@ function containsEval<E, E1 extends E = E>(self: Cause<E>, that: Cause<E1>): Eva
 /**
  * Extracts a list of non-recoverable errors from the `Cause`.
  *
- * @tsplus getter fncts.Cause defects
+ * @@ getter fncts.Cause defects
  */
 export function defects<E>(self: Cause<E>): List<unknown> {
   return self.foldLeft(List.empty(), (z, c) => (c.isHalt() ? Just(c.value + z) : Nothing())).reverse;
@@ -107,8 +107,8 @@ export function defects<E>(self: Cause<E>): List<unknown> {
 /**
  * The empty `Cause`
  *
- * @tsplus static fncts.CauseOps empty
- * @tsplus static fncts.Cause.EmptyOps __call
+ * @@ static fncts.CauseOps empty
+ * @@ static fncts.Cause.EmptyOps __call
  */
 export function empty<A>(): Cause<A> {
   return _Empty;
@@ -117,8 +117,8 @@ export function empty<A>(): Cause<A> {
 /**
  * Constructs a `Cause` from a single value, representing a typed failure
  *
- * @tsplus static fncts.CauseOps fail
- * @tsplus static fncts.Cause.FailOps __call
+ * @@ static fncts.CauseOps fail
+ * @@ static fncts.Cause.FailOps __call
  */
 export function fail<E = never>(value: E, trace: Trace = Trace.none): Cause<E> {
   return new Fail(value, trace);
@@ -127,7 +127,7 @@ export function fail<E = never>(value: E, trace: Trace = Trace.none): Cause<E> {
 /**
  * Determines whether a `Cause` contains a failure
  *
- * @tsplus getter Cause failed
+ * @@ getter Cause failed
  */
 export function failed<E>(self: Cause<E>): boolean {
   return self.failureMaybe.match(
@@ -139,7 +139,7 @@ export function failed<E>(self: Cause<E>): boolean {
 /**
  * Produces a list of all recoverable errors `E` in the `Cause`.
  *
- * @tsplus getter fncts.Cause failures
+ * @@ getter fncts.Cause failures
  */
 export function failures<E>(self: Cause<E>): List<E> {
   return self.foldLeft(List.empty<E>(), (z, c) => (c.isFail() ? Just(c.value + z) : Nothing())).reverse;
@@ -150,7 +150,7 @@ export function failures<E>(self: Cause<E>): List<E> {
  * if there are no checked errors return the rest of the `Cause`
  * that is known to contain only `Halt` or `Interrupt` causes.
  *
- * @tsplus getter fncts.Cause failureOrCause
+ * @@ getter fncts.Cause failureOrCause
  */
 export function failureOrCause<E>(self: Cause<E>): Either<E, Cause<never>> {
   return self.failureMaybe.match(() => Either.right(self as Cause<never>), Either.left);
@@ -160,7 +160,7 @@ export function failureOrCause<E>(self: Cause<E>): Either<E, Cause<never>> {
  * Returns the `E` associated with the first `Fail` in this `Cause` if one
  * exists, along with its (optional) trace.
  *
- * @tsplus getter fncts.Cause failureTraceMaybe
+ * @@ getter fncts.Cause failureTraceMaybe
  */
 export function failureTraceMaybe<E>(self: Cause<E>): Maybe<readonly [E, Trace]> {
   return self.find((c) => (isFail(c) ? Maybe.just([c.value, c.trace]) : Maybe.nothing()));
@@ -171,7 +171,7 @@ export function failureTraceMaybe<E>(self: Cause<E>): Maybe<readonly [E, Trace]>
  * if there are no checked errors return the rest of the `Cause`
  * that is known to contain only `Halt` or `Interrupt` causes.
  *
- * @tsplus getter fncts.Cause failureTraceOrCause
+ * @@ getter fncts.Cause failureTraceOrCause
  */
 export function failureTraceOrCause<E>(self: Cause<E>): Either<readonly [E, Trace], Cause<never>> {
   return self.failureTraceMaybe.match(() => Either.right(self as Cause<never>), Either.left);
@@ -180,7 +180,7 @@ export function failureTraceOrCause<E>(self: Cause<E>): Either<readonly [E, Trac
 /**
  * Returns the `E` associated with the first `Fail` in this `Cause` if one exists.
  *
- * @tsplus getter fncts.Cause failureMaybe
+ * @@ getter fncts.Cause failureMaybe
  */
 export function failureMaybe<E>(self: Cause<E>): Maybe<E> {
   return self.find((c) => (c._tag === CauseTag.Fail ? Maybe.just(c.value) : Maybe.nothing()));
@@ -191,7 +191,7 @@ export function failureMaybe<E>(self: Cause<E>): Maybe<E> {
  * returning `Just` with the remaining causes or `Nothing` if there are no
  * remaining causes.
  *
- * @tsplus pipeable fncts.Cause filterDefects
+ * @@ pipeable fncts.Cause filterDefects
  */
 export function filterDefects(p: Predicate<unknown>) {
   return <E>(self: Cause<E>): Maybe<Cause<E>> => {
@@ -228,7 +228,7 @@ export function filterDefects(p: Predicate<unknown>) {
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function findLoop<A, B>(self: Cause<A>, f: (cause: Cause<A>) => Maybe<B>, stack: List<Cause<A>>): Maybe<B> {
   const r = f(self);
@@ -257,7 +257,7 @@ function findLoop<A, B>(self: Cause<A>, f: (cause: Cause<A>) => Maybe<B>, stack:
 /**
  * Finds the first result matching `f`
  *
- * @tsplus pipeable fncts.Cause find
+ * @@ pipeable fncts.Cause find
  */
 export function find<E, A>(f: (cause: Cause<E>) => Maybe<A>) {
   return (self: Cause<E>): Maybe<A> => {
@@ -266,7 +266,7 @@ export function find<E, A>(f: (cause: Cause<E>) => Maybe<A>) {
 }
 
 /**
- * @tsplus getter fncts.Cause flatten
+ * @@ getter fncts.Cause flatten
  */
 export function flatten<A>(self: Cause<Cause<A>>): Cause<A> {
   return self.flatMap(identity);
@@ -317,7 +317,7 @@ type FCEStackFrame<E, A> =
  * Converts the specified `Cause<Either<E, A>>` to an `Either<Cause<E>, A>` by
  * recursively stripping out any failures with the error `Nothing`.
  *
- * @tsplus getter fncts.Cause flipCauseEither
+ * @@ getter fncts.Cause flipCauseEither
  */
 export function flipCauseEither<E, A>(self: Cause<Either<E, A>>): Either<Cause<E>, A> {
   const stack: Stack<FCEStackFrame<E, A>> = Stack();
@@ -454,7 +454,7 @@ type FCOStackFrame<E> =
  * Converts the specified `Cause<Maybe<A>>` to an `Maybe<Cause<A>>` by
  * recursively stripping out any failures with the error `Nothing`.
  *
- * @tsplus getter fncts.Cause flipCauseMaybe
+ * @@ getter fncts.Cause flipCauseMaybe
  */
 export function flipCauseOption<E>(self: Cause<Maybe<E>>): Maybe<Cause<E>> {
   const stack: Stack<FCOStackFrame<E>> = Stack();
@@ -545,7 +545,7 @@ export function flipCauseOption<E>(self: Cause<Maybe<E>>): Maybe<Cause<E>> {
 /**
  * Accumulates a state over a `Cause`
  *
- * @tsplus pipeable fncts.Cause foldLeft
+ * @@ pipeable fncts.Cause foldLeft
  */
 export function foldLeft<A, B>(b: B, f: (b: B, cause: Cause<A>) => Maybe<B>) {
   return (self: Cause<A>): B => {
@@ -555,7 +555,7 @@ export function foldLeft<A, B>(b: B, f: (b: B, cause: Cause<A>) => Maybe<B>) {
 
 /**
  * @internal
- * @tsplus tailRec
+ * @@ tailRec
  */
 function foldLeftLoop<A, B>(self: Cause<A>, b: B, f: (b: B, a: Cause<A>) => Maybe<B>, stack: List<Cause<A>>): B {
   const z = f(b, self).getOrElse(b);
@@ -577,8 +577,8 @@ function foldLeftLoop<A, B>(self: Cause<A>, b: B, f: (b: B, a: Cause<A>) => Mayb
 /**
  * Constructs a `Cause` from a single `unknown`, representing an untyped failure
  *
- * @tsplus static fncts.CauseOps halt
- * @tsplus static fncts.Cause.HaltOps __call
+ * @@ static fncts.CauseOps halt
+ * @@ static fncts.Cause.HaltOps __call
  */
 export function halt(value: unknown, trace: Trace = Trace.none): Cause<never> {
   return new Halt(value, trace);
@@ -587,7 +587,7 @@ export function halt(value: unknown, trace: Trace = Trace.none): Cause<never> {
 /**
  * Determines whether a `Cause` contains a defect
  *
- * @tsplus getter fncts.Cause halted
+ * @@ getter fncts.Cause halted
  */
 export function halted<E>(self: Cause<E>): self is Halt {
   return self.haltMaybe.match(
@@ -599,7 +599,7 @@ export function halted<E>(self: Cause<E>): self is Halt {
 /**
  * Returns the `unknown` associated with the first `Halt` in this `Cause` if one exists.
  *
- * @tsplus getter fncts.Cause haltMaybe
+ * @@ getter fncts.Cause haltMaybe
  */
 export function haltMaybe<E>(self: Cause<E>): Maybe<unknown> {
   return self.find((c) => (c._tag === CauseTag.Halt ? Maybe.just(c.value) : Maybe.nothing()));
@@ -608,8 +608,8 @@ export function haltMaybe<E>(self: Cause<E>): Maybe<unknown> {
 /**
  * Constructs a `Cause` from an `Id`, representing an interruption of asynchronous computation
  *
- * @tsplus static fncts.CauseOps interrupt
- * @tsplus static fncts.Cause.InterruptOps __call
+ * @@ static fncts.CauseOps interrupt
+ * @@ static fncts.Cause.InterruptOps __call
  */
 export function interrupt(id: FiberId, trace: Trace = Trace.none): Cause<never> {
   return new Interrupt(id, trace);
@@ -618,7 +618,7 @@ export function interrupt(id: FiberId, trace: Trace = Trace.none): Cause<never> 
 /**
  * A type-guard matching `Both`
  *
- * @tsplus fluent fncts.Cause isBoth
+ * @@ fluent fncts.Cause isBoth
  */
 export function isBoth<E>(self: Cause<E>): self is Parallel<E> {
   return self._tag === CauseTag.Parallel;
@@ -627,14 +627,14 @@ export function isBoth<E>(self: Cause<E>): self is Parallel<E> {
 /**
  * A type-guard matching `Fail`
  *
- * @tsplus fluent fncts.Cause isFail
+ * @@ fluent fncts.Cause isFail
  */
 export function isFail<E>(self: Cause<E>): self is Fail<E> {
   return self._tag === CauseTag.Fail;
 }
 
 /**
- * @tsplus fluent fncts.Cause isHalt
+ * @@ fluent fncts.Cause isHalt
  */
 export function isHalt<E>(self: Cause<E>): self is Halt {
   return self._tag === CauseTag.Halt;
@@ -643,7 +643,7 @@ export function isHalt<E>(self: Cause<E>): self is Halt {
 /**
  * A type-guard matching `Then`
  *
- * @tsplus fluent fncts.Cause isThen
+ * @@ fluent fncts.Cause isThen
  */
 export function isThen<E>(self: Cause<E>): self is Sequential<E> {
   return self._tag === CauseTag.Sequential;
@@ -652,7 +652,7 @@ export function isThen<E>(self: Cause<E>): self is Sequential<E> {
 /**
  * A type-guard matching `Interrupt`
  *
- * @tsplus fluent fncts.Cause isInterrupt
+ * @@ fluent fncts.Cause isInterrupt
  */
 export function isInterrupt<E>(self: Cause<E>): self is Interrupt {
   return self._tag === CauseTag.Interrupt;
@@ -661,7 +661,7 @@ export function isInterrupt<E>(self: Cause<E>): self is Interrupt {
 /**
  * Determines if the `Cause` contains an interruption.
  *
- * @tsplus getter fncts.Cause isInterrupted
+ * @@ getter fncts.Cause isInterrupted
  */
 export function isInterrupted<E>(self: Cause<E>): boolean {
   return self.find((cause) => (cause.isInterrupt() ? Just(cause) : Nothing())).isJust();
@@ -670,7 +670,7 @@ export function isInterrupted<E>(self: Cause<E>): boolean {
 /**
  * Determines if the `Cause` contains only interruptions and not any `Die` or
  * `Fail` causes.
- * @tsplus getter fncts.Cause isInterruptedOnly
+ * @@ getter fncts.Cause isInterruptedOnly
  */
 export function isInterruptedOnly<E>(self: Cause<E>): boolean {
   return self.fold({
@@ -685,7 +685,7 @@ export function isInterruptedOnly<E>(self: Cause<E>): boolean {
 }
 
 /**
- * @tsplus getter fncts.Cause isFailure
+ * @@ getter fncts.Cause isFailure
  */
 export function isFailure<E>(self: Cause<E>): boolean {
   return self.failureMaybe.isJust();
@@ -694,7 +694,7 @@ export function isFailure<E>(self: Cause<E>): boolean {
 /**
  * A type-guard matching `Traced`
  *
- * @tsplus getter fncts.Cause isTraced
+ * @@ getter fncts.Cause isTraced
  */
 export function isTraced<E>(self: Cause<E>): boolean {
   return self
@@ -714,7 +714,7 @@ export function isTraced<E>(self: Cause<E>): boolean {
 /**
  * Determines whether the `Cause` contains an interruption
  *
- * @tsplus getter fncts.Cause interrupted
+ * @@ getter fncts.Cause interrupted
  */
 export function interrupted<E>(self: Cause<E>): boolean {
   return self.interruptOption.match(
@@ -726,7 +726,7 @@ export function interrupted<E>(self: Cause<E>): boolean {
 /**
  * Returns the `FiberId` associated with the first `Interrupt` in this `Cause` if one exists.
  *
- * @tsplus getter fncts.Cause interruptOption
+ * @@ getter fncts.Cause interruptOption
  */
 export function interruptOption<E>(self: Cause<E>): Maybe<FiberId> {
   return self.find((c) => (c._tag === CauseTag.Interrupt ? Just(c.id) : Nothing()));
@@ -736,7 +736,7 @@ export function interruptOption<E>(self: Cause<E>): Maybe<FiberId> {
  * Returns a set of interruptors, fibers that interrupted the fiber described
  * by this `Cause`.
  *
- * @tsplus getter fncts.Cause interruptors
+ * @@ getter fncts.Cause interruptors
  */
 export function interruptors<E>(self: Cause<E>): HashSet<FiberId> {
   return self.foldLeft(HashSet.empty(), (s, c) => (c._tag === CauseTag.Interrupt ? Just(s.add(c.id)) : Nothing()));
@@ -746,7 +746,7 @@ export function interruptors<E>(self: Cause<E>): HashSet<FiberId> {
  * Determines if the `Cause` contains only interruptions and not any `Halt` or
  * `Fail` causes.
  *
- * @tsplus getter fncts.Cause interruptedOnly
+ * @@ getter fncts.Cause interruptedOnly
  */
 export function interruptedOnly<E>(self: Cause<E>): boolean {
   return self.find((c) => (halted(c) || failed(c) ? Maybe.just(false) : Maybe.nothing())).getOrElse(true);
@@ -756,7 +756,7 @@ export function interruptedOnly<E>(self: Cause<E>): boolean {
  * Remove all `Fail` and `Interrupt` nodes from this `Cause`,
  * return only `Halt` cause/finalizer defects.
  *
- * @tsplus getter fncts.Cause keepDefects
+ * @@ getter fncts.Cause keepDefects
  */
 export function keepDefects<E>(self: Cause<E>): Maybe<Cause<never>> {
   return self.fold({
@@ -791,7 +791,7 @@ export function keepDefects<E>(self: Cause<E>): Maybe<Cause<never>> {
 }
 
 /**
- * @tsplus pipeable fncts.Cause map
+ * @@ pipeable fncts.Cause map
  */
 export function map<A, B>(f: (e: A) => B) {
   return (self: Cause<A>): Cause<B> => {
@@ -800,7 +800,7 @@ export function map<A, B>(f: (e: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Cause mapTrace
+ * @@ pipeable fncts.Cause mapTrace
  */
 export function mapTrace(f: (trace: Trace) => Trace) {
   return <E>(self: Cause<E>): Cause<E> => {
@@ -817,8 +817,8 @@ export function mapTrace(f: (trace: Trace) => Trace) {
 }
 
 /**
- * @tsplus static fncts.CauseOps stackless
- * @tsplus static fncts.Cause.StacklessOps __call
+ * @@ static fncts.CauseOps stackless
+ * @@ static fncts.Cause.StacklessOps __call
  */
 export function stackless<E>(cause: Cause<E>, stackless: boolean): Cause<E> {
   return new Stackless(cause, stackless);
@@ -827,7 +827,7 @@ export function stackless<E>(cause: Cause<E>, stackless: boolean): Cause<E> {
 /**
  * Discards all typed failures kept on this `Cause`.
  *
- * @tsplus getter fncts.Cause stripFailures
+ * @@ getter fncts.Cause stripFailures
  */
 export function stripFailures<A>(self: Cause<A>): Cause<never> {
   return self.fold({
@@ -846,7 +846,7 @@ export function stripFailures<A>(self: Cause<A>): Cause<never> {
  * returning `Just` with the remaining causes or `Nothing` if there are no
  * remaining causes.
  *
- * @tsplus pipeable fncts.Cause stripSomeDefects
+ * @@ pipeable fncts.Cause stripSomeDefects
  */
 export function stripSomeDefects(p: Predicate<unknown>) {
   return <E>(self: Cause<E>): Maybe<Cause<E>> => {
@@ -934,7 +934,7 @@ function sequenceCauseEitherEval<E, A>(self: Cause<Either<E, A>>): Eval<Either<C
 /**
  * Converts the specified `Cause<Either<E, A>>` to an `Either<Cause<E>, A>`.
  *
- * @tsplus getter fncts.Cause sequenceCauseEither
+ * @@ getter fncts.Cause sequenceCauseEither
  */
 export function sequenceCauseEither<E, A>(self: Cause<Either<E, A>>): Either<Cause<E>, A> {
   return Eval.run(sequenceCauseEitherEval(self));
@@ -997,7 +997,7 @@ function sequenceCauseMaybeEval<E>(self: Cause<Maybe<E>>): Eval<Maybe<Cause<E>>>
 /**
  * Converts the specified `Cause<Maybe<E>>` to an `Option<Cause<E>>`.
  *
- * @tsplus getter fncts.Cause sequenceCauseMaybe
+ * @@ getter fncts.Cause sequenceCauseMaybe
  */
 export function sequenceCauseMaybe<E>(self: Cause<Maybe<E>>): Maybe<Cause<E>> {
   return Eval.run(sequenceCauseMaybeEval(self));
@@ -1007,7 +1007,7 @@ export function sequenceCauseMaybe<E>(self: Cause<Maybe<E>>): Maybe<Cause<E>> {
  * Squashes a `Cause` down to a single `Error`, chosen to be the
  * "most important" `Error`.
  *
- * @tsplus pipeable fncts.Cause squashWith
+ * @@ pipeable fncts.Cause squashWith
  */
 export function squashWith<E>(f: (e: E) => unknown) {
   return (self: Cause<E>): unknown => {
@@ -1036,9 +1036,9 @@ export function squashWith<E>(f: (e: E) => unknown) {
  *
  * @note If one of the `Cause`s is `Empty`, the non-empty `Cause` is returned
  *
- * @tsplus static fncts.CauseOps sequential
- * @tsplus static fncts.Cause.SequentialOps __call
- * @tsplus operator fncts.Cause +
+ * @@ static fncts.CauseOps sequential
+ * @@ static fncts.Cause.SequentialOps __call
+ * @@ operator fncts.Cause +
  */
 export function sequential<E, E1>(left: Cause<E>, right: Cause<E1>): Cause<E | E1> {
   return left.isEmpty ? right : right.isEmpty ? left : new Sequential<E | E1>(left, right);
@@ -1049,8 +1049,8 @@ export function sequential<E, E1>(left: Cause<E>, right: Cause<E1>): Cause<E | E
  *
  * @note If the stack trace is empty, the original `Cause` is returned.
  *
- * @tsplus static fncts.CauseOps traced
- * @tsplus static fncts.Cause.TracedOps __call
+ * @@ static fncts.CauseOps traced
+ * @@ static fncts.Cause.TracedOps __call
  */
 export function traced<E>(cause: Cause<E>, trace: Trace): Cause<E> {
   return cause.mapTrace((t) => t.combine(trace));
@@ -1059,7 +1059,7 @@ export function traced<E>(cause: Cause<E>, trace: Trace): Cause<E> {
 /**
  * Returns a `Cause` that has been stripped of all tracing information.
  *
- * @tsplus getter fncts.Cause untraced
+ * @@ getter fncts.Cause untraced
  */
 export function untraced<E>(self: Cause<E>): Cause<E> {
   return self.mapTrace(() => Trace.none);

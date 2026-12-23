@@ -10,7 +10,7 @@ export interface ParseErrorFlat {
 }
 
 /**
- * @tsplus getter fncts.schema.ParseError flatten
+ * @@ getter fncts.schema.ParseError flatten
  */
 export function flatten(error: ParseError): Array<ParseErrorFlat> {
   return go(error, []);

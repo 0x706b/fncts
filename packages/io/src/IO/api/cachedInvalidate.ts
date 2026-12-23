@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.io.IO cached
+ * @@ pipeable fncts.io.IO cached
  */
 export function cached(timeToLive: Lazy<Duration>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R, never, FIO<E, A>> => {
@@ -7,7 +7,7 @@ export function cached(timeToLive: Lazy<Duration>, __tsplusTrace?: string) {
   };
 }
 /**
- * @tsplus pipeable fncts.io.IO cachedInvalidate
+ * @@ pipeable fncts.io.IO cachedInvalidate
  */
 export function cachedInvalidate(timeToLive: Lazy<Duration>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R, never, readonly [FIO<E, A>, UIO<void>]> => {

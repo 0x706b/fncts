@@ -12,8 +12,8 @@ export interface RoseTreeF extends HKT {
 }
 
 /**
- * @tsplus type fncts.RoseTree
- * @tsplus companion fncts.RoseTreeOps
+ * @@ type fncts.RoseTree
+ * @@ companion fncts.RoseTreeOps
  */
 export class RoseTree<A> implements Hashable, Equatable {
   readonly [RoseTreeTypeId]: RoseTreeTypeId = RoseTreeTypeId;
@@ -38,7 +38,7 @@ export class RoseTree<A> implements Hashable, Equatable {
 }
 
 /**
- * @tsplus static fncts.RoseTree is
+ * @@ static fncts.RoseTree is
  */
 export function isRoseTree(u: unknown): u is RoseTree<unknown> {
   return isObject(u) && RoseTreeTypeId in u;

@@ -10,8 +10,8 @@ import { RenderParam } from "../../data/RenderParam.js";
 import { Assertion } from "./definition.js";
 
 /**
- * @tsplus pipeable fncts.test.Assertion and
- * @tsplus pipeable-operator fncts.test.Assertion &&
+ * @@ pipeable fncts.test.Assertion and
+ * @@ pipeable-operator fncts.test.Assertion &&
  */
 export function and<A>(that: Assertion<A>) {
   return (self: Assertion<A>): Assertion<A> => {
@@ -23,12 +23,12 @@ export function and<A>(that: Assertion<A>) {
 }
 
 /**
- * @tsplus static fncts.test.AssertionOps anything
+ * @@ static fncts.test.AssertionOps anything
  */
 export const anything: Assertion<any> = Assertion.make("anything", [], () => true);
 
 /**
- * @tsplus static fncts.test.AssertionOps approximatelyEquals
+ * @@ static fncts.test.AssertionOps approximatelyEquals
  */
 export function approximatelyEquals(reference: number, tolerance: number): Assertion<number> {
   return Assertion.make("approximatelyEquals", [RenderParam(reference), RenderParam(tolerance)], (actual) => {
@@ -39,7 +39,7 @@ export function approximatelyEquals(reference: number, tolerance: number): Asser
 }
 
 /**
- * @tsplus static fncts.test.AssertionOps make
+ * @@ static fncts.test.AssertionOps make
  */
 export function assertion<A>(
   name: string,
@@ -62,7 +62,7 @@ export function assertion<A>(
 }
 
 /**
- * @tsplus static fncts.test.AssertionOps direct
+ * @@ static fncts.test.AssertionOps direct
  */
 export function assertionDirect<A>(
   name: string,
@@ -73,7 +73,7 @@ export function assertionDirect<A>(
 }
 
 /**
- * @tsplus static fncts.test.AssertionOps rec
+ * @@ static fncts.test.AssertionOps rec
  */
 export function assertionRec<A, B>(
   name: string,
@@ -131,7 +131,7 @@ export function fails<E>(assertion: Assertion<E>): Assertion<Exit<any, any>> {
 }
 
 /**
- * @tsplus getter fncts.test.Assertion every
+ * @@ getter fncts.test.Assertion every
  */
 export function every<A>(assertion: Assertion<A>): Assertion<Iterable<A>> {
   return Assertion.rec(
@@ -227,7 +227,7 @@ export function isGreaterThanOrEqualTo(n: number): Assertion<number> {
 }
 
 /**
- * @tsplus pipeable fncts.test.Assertion label
+ * @@ pipeable fncts.test.Assertion label
  */
 export function label(label: string) {
   return <A>(self: Assertion<A>): Assertion<A> => {
@@ -236,15 +236,15 @@ export function label(label: string) {
 }
 
 /**
- * @tsplus getter fncts.test.Assertion invert
+ * @@ getter fncts.test.Assertion invert
  */
 export function not<A>(assertion: Assertion<A>): Assertion<A> {
   return Assertion.direct("not", [RenderParam(assertion)], (actual) => assertion.run(actual).invert);
 }
 
 /**
- * @tsplus pipeable fncts.test.Assertion or
- * @tsplus pipeable-operator fncts.test.Assertion ||
+ * @@ pipeable fncts.test.Assertion or
+ * @@ pipeable-operator fncts.test.Assertion ||
  */
 export function or<A>(that: Assertion<A>) {
   return (self: Assertion<A>): Assertion<A> => {
@@ -256,7 +256,7 @@ export function or<A>(that: Assertion<A>) {
 }
 
 /**
- * @tsplus getter fncts.test.Assertion succeeds
+ * @@ getter fncts.test.Assertion succeeds
  */
 export function succeeds<A>(assertion: Assertion<A>): Assertion<Exit<any, A>> {
   return Assertion.rec("succeeds", [RenderParam(assertion)], assertion, (exit) =>
@@ -268,7 +268,7 @@ export function succeeds<A>(assertion: Assertion<A>): Assertion<Exit<any, A>> {
 }
 
 /**
- * @tsplus pipeable fncts.test.Assertion test
+ * @@ pipeable fncts.test.Assertion test
  */
 export function test<A>(actual: A) {
   return (self: Assertion<A>): boolean => {

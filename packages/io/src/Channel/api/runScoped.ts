@@ -36,7 +36,7 @@ function runScopedInterpret<Env, InErr, InDone, OutErr, OutDone>(
 /**
  * Runs a channel until the end is received
  *
- * @tsplus getter fncts.io.Channel runScoped
+ * @@ getter fncts.io.Channel runScoped
  */
 export function runScoped<Env, InErr, InDone, OutErr, OutDone>(
   self: Channel<Env, InErr, unknown, InDone, OutErr, never, OutDone>,

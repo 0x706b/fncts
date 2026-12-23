@@ -1,7 +1,7 @@
 import type { ChildExecutorDecision } from "@fncts/io/Channel/ChildExecutorDecision/definition";
 
 /**
- * @tsplus pipeable fncts.io.Channel.ChildExecutorDecision match
+ * @@ pipeable fncts.io.Channel.ChildExecutorDecision match
  */
 export function match<A, B, C>(onContinue: () => A, onClose: (value: any) => B, onYield: () => C) {
   return (d: ChildExecutorDecision): A | B | C => {

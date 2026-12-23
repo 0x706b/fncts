@@ -117,7 +117,7 @@ export const it = (() => {
 export const test = it;
 
 /**
- * @tsplus static fncts.test.AssertionOps calledTimes
+ * @@ static fncts.test.AssertionOps calledTimes
  */
 export function calledTimes(times: number): Assertion<V.Mock> {
   return Assertion.make("calledTimes", [RenderParam(times)], (mock) => mock.mock.calls.length === times);

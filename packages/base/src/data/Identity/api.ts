@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.Identity ap
+ * @@ pipeable fncts.Identity ap
  */
 export function ap<A>(fa: Identity<A>) {
   return <B>(fab: Identity<(a: A) => B>): Identity<B> => {
@@ -8,7 +8,7 @@ export function ap<A>(fa: Identity<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Identity map
+ * @@ pipeable fncts.Identity map
  */
 export function map<A, B>(f: (a: A) => B) {
   return (fa: Identity<A>): Identity<B> => {
@@ -17,15 +17,15 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus static fncts.IdentityOps pure
- * @tsplus static fncts.IdentityOps __call
+ * @@ static fncts.IdentityOps pure
+ * @@ static fncts.IdentityOps __call
  */
 export function pure<A>(a: A): Identity<A> {
   return Identity.get(a);
 }
 
 /**
- * @tsplus pipeable fncts.Identity zipWith
+ * @@ pipeable fncts.Identity zipWith
  */
 export function zipWith<A, B, C>(fb: Identity<B>, f: (a: A, b: B) => C) {
   return (fa: Identity<A>): Identity<C> => {
@@ -34,7 +34,7 @@ export function zipWith<A, B, C>(fb: Identity<B>, f: (a: A, b: B) => C) {
 }
 
 /**
- * @tsplus pipeable fncts.Identity zip
+ * @@ pipeable fncts.Identity zip
  */
 export function zip<B>(fb: Identity<B>) {
   return <A>(fa: Identity<A>): Identity<Zipped.Make<A, B>> => {
@@ -43,8 +43,8 @@ export function zip<B>(fb: Identity<B>) {
 }
 
 /**
- * @tsplus getter fncts.Identity getIdentity
- * @tsplus macro identity
+ * @@ getter fncts.Identity getIdentity
+ * @@ macro identity
  */
 export function getIdentity<A>(self: Identity<A>): A {
   return Identity.reverseGet(self);

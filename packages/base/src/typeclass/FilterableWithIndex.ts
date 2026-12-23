@@ -2,7 +2,7 @@ import type { Filterable } from "@fncts/base/typeclass/Filterable";
 import type { FunctorWithIndex } from "@fncts/base/typeclass/FunctorWithIndex";
 
 /**
- * @tsplus type fncts.FilterableWithIndex
+ * @@ type fncts.FilterableWithIndex
  */
 export interface FilterableWithIndex<F extends HKT, FC = HKT.None> extends FunctorWithIndex<F, FC>, Filterable<F, FC> {
   filterWithIndex<K, A, B extends A>(
@@ -38,7 +38,7 @@ export interface FilterableWithIndex<F extends HKT, FC = HKT.None> extends Funct
 }
 
 /**
- * @tsplus type fncts.FilterableWithIndexOps
+ * @@ type fncts.FilterableWithIndexOps
  */
 export interface FilterableWithIndexOps {}
 

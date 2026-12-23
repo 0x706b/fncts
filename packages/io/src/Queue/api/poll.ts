@@ -5,7 +5,7 @@ import { concrete } from "@fncts/io/Queue/definition";
 /**
  * Take the head option of values in the queue.
  *
- * @tsplus getter fncts.io.Queue poll
+ * @@ getter fncts.io.Queue poll
  */
 export function poll<RA, RB, EA, EB, A, B>(
   queue: PDequeue<RA, RB, EA, EB, A, B>,

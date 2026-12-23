@@ -1,12 +1,12 @@
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/base";
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/io";
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/react";

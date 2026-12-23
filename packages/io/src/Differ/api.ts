@@ -11,7 +11,7 @@ import { Differ } from "./definition.js";
  * multiple updates to the value compositionally and should only be used when
  * there is no compositional way to update them.
  *
- * @tsplus static fncts.io.DifferOps update
+ * @@ static fncts.io.DifferOps update
  */
 export function update<A>(): Differ<A, (_: A) => A> {
   return new (class extends Differ<A, (_: A) => A> {
@@ -34,7 +34,7 @@ export function update<A>(): Differ<A, (_: A) => A> {
 /**
  * Constructs a differ that knows how to diff `Environment` values.
  *
- * @tsplus static fncts.io.DifferOps environment
+ * @@ static fncts.io.DifferOps environment
  */
 export function environment<A>(): Differ<Environment<A>, Environment.Patch<A, A>> {
   return new (class extends Differ<Environment<A>, Environment.Patch<A, A>> {
@@ -54,7 +54,7 @@ export function environment<A>(): Differ<Environment<A>, Environment.Patch<A, A>
 /**
  * Constructs a differ that knows how to diff `Supervisor` values.
  *
- * @tsplus static fncts.io.DifferOps supervisor
+ * @@ static fncts.io.DifferOps supervisor
  */
 export function supervisor(): Differ<Supervisor<any>, Supervisor.Patch> {
   return new (class extends Differ<Supervisor<any>, Supervisor.Patch> {

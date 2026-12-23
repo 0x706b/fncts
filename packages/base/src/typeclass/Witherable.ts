@@ -4,7 +4,7 @@ import type { Traversable } from "@fncts/base/typeclass/Traversable";
 
 import { pipe } from "@fncts/base/data/function";
 /**
- * @tsplus type fncts.Witherable
+ * @@ type fncts.Witherable
  */
 export interface Witherable<F extends HKT, FC = HKT.None> extends Filterable<F, FC>, Traversable<F, FC> {
   wither: <G extends HKT, GC = HKT.None>(
@@ -37,14 +37,14 @@ export interface Witherable<F extends HKT, FC = HKT.None> extends Filterable<F, 
 }
 
 /**
- * @tsplus type fncts.WitherableOps
+ * @@ type fncts.WitherableOps
  */
 export interface WitherableOps {}
 
 export const Witherable: WitherableOps = {};
 
 /**
- * @tsplus static fncts.WitherableOps filterA
+ * @@ static fncts.WitherableOps filterA
  */
 export function filterA<F extends HKT, FC = HKT.None>(
   F: Witherable<F, FC>,

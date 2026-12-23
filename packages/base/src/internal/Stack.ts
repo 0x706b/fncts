@@ -1,6 +1,6 @@
 /**
- * @tsplus type fncts.Stack
- * @tsplus companion fncts.StackOps
+ * @@ type fncts.Stack
+ * @@ companion fncts.StackOps
  */
 export class Stack<A> {
   constructor(private node?: Node<A>) {}
@@ -40,14 +40,14 @@ interface Node<A> {
 }
 
 /**
- * @tsplus static fncts.StackOps __call
+ * @@ static fncts.StackOps __call
  */
 export function makeStack<A>(): Stack<A> {
   return new Stack();
 }
 
 /**
- * @tsplus static fncts.StackOps single
+ * @@ static fncts.StackOps single
  */
 export function single<A>(value: A): Stack<A> {
   return new Stack({ value, size: 1 });

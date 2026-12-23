@@ -6,7 +6,7 @@ import { MergeDecision } from "@fncts/io/Channel/internal/MergeDecision";
  * value. On the other hand, if the underlying channel finishes first, then the returned channel
  * will yield the success value of the underlying channel as its terminal value.
  *
- * @tsplus pipeable fncts.io.Channel interruptWhen
+ * @@ pipeable fncts.io.Channel interruptWhen
  */
 export function interruptWhen<Env1, OutErr1, OutDone1>(io: IO<Env1, OutErr1, OutDone1>) {
   return <Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
@@ -27,7 +27,7 @@ export function interruptWhen<Env1, OutErr1, OutDone1>(io: IO<Env1, OutErr1, Out
  * underlying channel finishes first, then the returned channel will yield the value of the
  * underlying channel.
  *
- * @tsplus pipeable fncts.io.Channel interruptWhen
+ * @@ pipeable fncts.io.Channel interruptWhen
  */
 export function interruptWhenFuture<OutErr1, OutDone1>(promise: Future<OutErr1, OutDone1>) {
   return <Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(

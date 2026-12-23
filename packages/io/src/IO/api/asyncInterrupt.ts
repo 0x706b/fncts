@@ -14,7 +14,7 @@
  * The list of fibers, that may complete the async callback, is used to
  * provide better diagnostics.
  *
- * @tsplus static fncts.io.IOOps asyncInterrupt
+ * @@ static fncts.io.IOOps asyncInterrupt
  */
 export function asyncInterrupt<R, E, A>(
   register: (cb: (resolve: IO<R, E, A>) => void) => Either<URIO<R, any>, IO<R, E, A>>,
@@ -43,7 +43,7 @@ export function asyncInterrupt<R, E, A>(
  * If the register function returns a value synchronously, then the callback
  * function must not be called. Otherwise the callback function must be called at most once.
  *
- * @tsplus static fncts.io.IOOps asyncMaybe
+ * @@ static fncts.io.IOOps asyncMaybe
  */
 export function asyncMaybe<R, E, A>(
   register: (resolve: (_: IO<R, E, A>) => void) => Maybe<IO<R, E, A>>,
@@ -61,7 +61,7 @@ export function asyncMaybe<R, E, A>(
  * Returns a `IO` that will never produce anything. The moral equivalent of
  * `while(true) {}`, only without the wasted CPU cycles.
  *
- * @tsplus static fncts.io.IOOps never
+ * @@ static fncts.io.IOOps never
  */
 export const never: UIO<never> = IO.defer(() =>
   asyncInterrupt<never, never, never>(() => {

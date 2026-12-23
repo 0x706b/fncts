@@ -1,7 +1,7 @@
 import { MergeDecision } from "@fncts/io/Channel/internal/MergeDecision";
 
 /**
- * @tsplus pipeable fncts.io.Channel zipConcurrent
+ * @@ pipeable fncts.io.Channel zipConcurrent
  */
 export function zipConcurrent<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>(
   that: Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>,
@@ -26,7 +26,7 @@ export function zipConcurrent<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1,
 }
 
 /**
- * @tsplus pipeable fncts.io.Channel zipLeftConcurrent
+ * @@ pipeable fncts.io.Channel zipLeftConcurrent
  */
 export function zipLeftConcurrent<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>(
   that: Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>,
@@ -47,7 +47,7 @@ export function zipLeftConcurrent<Env1, InErr1, InElem1, InDone1, OutErr1, OutEl
 }
 
 /**
- * @tsplus pipeable fncts.io.Channel zipRightConcurrent
+ * @@ pipeable fncts.io.Channel zipRightConcurrent
  */
 export function zipRightConcurrent<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>(
   that: Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>,

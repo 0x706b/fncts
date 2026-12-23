@@ -12,8 +12,8 @@ export const enum BodyTag {
 }
 
 /**
- * @tsplus type fncts.http.Body
- * @tsplus companion fncts.http.BodyOps
+ * @@ type fncts.http.Body
+ * @@ companion fncts.http.BodyOps
  */
 export abstract class Body {
   readonly [BodyTypeId]: BodyTypeId = BodyTypeId;
@@ -67,7 +67,7 @@ export class Stream extends Body {
 export type ConcreteBody = Empty | Raw | Uint8Array | FormData | Stream;
 
 /**
- * @tsplus fluent fncts.http.Body concrete
+ * @@ fluent fncts.http.Body concrete
  */
 export function concrete(self: Body): asserts self is ConcreteBody {
   //

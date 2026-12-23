@@ -18,7 +18,7 @@ import { _Nil } from "@fncts/base/collection/immutable/List/definition";
 import { ListBuffer } from "@fncts/base/collection/mutable/ListBuffer";
 
 /**
- * @tsplus pipeable fncts.List flatMap
+ * @@ pipeable fncts.List flatMap
  */
 export function flatMap<A, B>(f: (a: A) => List<B>) {
   return (self: List<A>): List<B> => {
@@ -45,7 +45,7 @@ export function flatMap<A, B>(f: (a: A) => List<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.List concat
+ * @@ pipeable fncts.List concat
  */
 export function concat<B>(that: List<B>) {
   return <A>(self: List<A>): List<A | B> => {
@@ -54,7 +54,7 @@ export function concat<B>(that: List<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.List some
+ * @@ pipeable fncts.List some
  */
 export function some<A>(p: Predicate<A>) {
   return (self: List<A>): boolean => {
@@ -70,7 +70,7 @@ export function some<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.List filter
+ * @@ pipeable fncts.List filter
  */
 export function filter<A, B extends A>(p: Refinement<A, B>): (self: List<A>) => List<B>;
 export function filter<A>(p: Predicate<A>): (self: List<A>) => List<A>;
@@ -148,7 +148,7 @@ function filterCommon<A>(list: List<A>, p: Predicate<A>, isFlipped: boolean): Li
 }
 
 /**
- * @tsplus pipeable fncts.List forEach
+ * @@ pipeable fncts.List forEach
  */
 export function forEach<A, U>(f: (a: A) => U) {
   return (self: List<A>): void => {
@@ -161,14 +161,14 @@ export function forEach<A, U>(f: (a: A) => U) {
 }
 
 /**
- * @tsplus getter fncts.List head
+ * @@ getter fncts.List head
  */
 export function head<A>(self: List<A>): Maybe<A> {
   return self.isEmpty() ? Nothing() : Just(self.head);
 }
 
 /**
- * @tsplus pipeable fncts.List join
+ * @@ pipeable fncts.List join
  */
 export function join(separator: string) {
   return (self: List<string>): string => {
@@ -180,7 +180,7 @@ export function join(separator: string) {
 }
 
 /**
- * @tsplus getter fncts.List length
+ * @@ getter fncts.List length
  */
 export function length<A>(list: List<A>): number {
   let these = list;
@@ -193,7 +193,7 @@ export function length<A>(list: List<A>): number {
 }
 
 /**
- * @tsplus pipeable fncts.List map
+ * @@ pipeable fncts.List map
  */
 export function map<A, B>(f: (a: A) => B) {
   return (self: List<A>): List<B> => {
@@ -215,7 +215,7 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.List prepend
+ * @@ pipeable fncts.List prepend
  */
 export function prepend<B>(elem: B) {
   return <A>(self: List<A>): List<A | B> => {
@@ -224,14 +224,14 @@ export function prepend<B>(elem: B) {
 }
 
 /**
- * @tsplus operator fncts.List +
+ * @@ operator fncts.List +
  */
 export function prependOperator<A, B>(elem: A, self: List<B>): List<A | B> {
   return new Cons<A | B>(elem, self);
 }
 
 /**
- * @tsplus pipeable fncts.List prependAll
+ * @@ pipeable fncts.List prependAll
  */
 export function prependAll<B>(prefix: List<B>) {
   return <A>(self: List<A>): List<A | B> => {
@@ -255,7 +255,7 @@ export function prependAll<B>(prefix: List<B>) {
 }
 
 /**
- * @tsplus getter fncts.List reverse
+ * @@ getter fncts.List reverse
  */
 export function reverse<A>(self: List<A>): List<A> {
   let result: List<A> = Nil();
@@ -268,16 +268,16 @@ export function reverse<A>(self: List<A>): List<A> {
 }
 
 /**
- * @tsplus pipeable fncts.List sort
+ * @@ pipeable fncts.List sort
  */
-export function sort<A>(/** @tsplus auto */ O: P.Ord<A>) {
+export function sort<A>(/** @@ auto */ O: P.Ord<A>) {
   return (self: List<A>): List<A> => {
     return self.sortWith((x, y) => O.compare(y)(x));
   };
 }
 
 /**
- * @tsplus pipeable fncts.List sortWith
+ * @@ pipeable fncts.List sortWith
  */
 export function sortWith<A>(compare: (x: A, y: A) => P.Ordering) {
   return (self: List<A>): List<A> => {
@@ -301,14 +301,14 @@ export function sortWith<A>(compare: (x: A, y: A) => P.Ordering) {
 }
 
 /**
- * @tsplus getter fncts.List tail
+ * @@ getter fncts.List tail
  */
 export function tail<A>(self: List<A>): Maybe<List<A>> {
   return self.isEmpty() ? Nothing() : Just(self.tail);
 }
 
 /**
- * @tsplus pipeable fncts.List take
+ * @@ pipeable fncts.List take
  */
 export function take(n: number) {
   return <A>(self: List<A>): List<A> => {
@@ -335,7 +335,7 @@ export function take(n: number) {
 }
 
 /**
- * @tsplus getter fncts.List unsafeHead
+ * @@ getter fncts.List unsafeHead
  */
 export function unsafeHead<A>(self: List<A>): A {
   if (self.isEmpty()) {
@@ -345,7 +345,7 @@ export function unsafeHead<A>(self: List<A>): A {
 }
 
 /**
- * @tsplus getter fncts.List unsafeLast
+ * @@ getter fncts.List unsafeLast
  */
 export function unsafeLast<A>(self: List<A>): A {
   if (self.isEmpty()) {

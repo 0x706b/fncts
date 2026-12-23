@@ -23,7 +23,7 @@ import { TestLogger } from "../TestLogger.js";
 export type TestReporter<E> = (duration: number, spec: ExecutedSpec<E>) => URIO<TestLogger, void>;
 
 /**
- * @tsplus static fncts.test.DefaultTestReporter report
+ * @@ static fncts.test.DefaultTestReporter report
  */
 export function report<E>(renderTest: TestRenderer, testAnnotationRenderer: TestAnnotationRenderer): TestReporter<E> {
   return (duration, executedSpec) => {
@@ -60,7 +60,7 @@ export function renderStats<E>(duration: number, executedSpec: ExecutedSpec<E>) 
 }
 
 /**
- * @tsplus static fncts.test.DefaultTestRenderer render
+ * @@ static fncts.test.DefaultTestRenderer render
  */
 export function render<E>(executedSpec: ExecutedSpec<E>): Vector<ExecutionResult> {
   return renderLoop(executedSpec, 0, Nil(), Nil());
@@ -171,7 +171,7 @@ function renderFailureLabel(label: string, offset: number): Line {
 
 export function renderAssertionFailureDetails(failureDetails: Cons<AssertionValue<any>>, offset: number): Message {
   /**
-   * @tsplus tailrec
+   * @@ tailrec
    */
   function loop(failureDetails: List<AssertionValue<any>>, rendered: Message): Message {
     const fragment = failureDetails.head;

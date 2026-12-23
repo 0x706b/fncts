@@ -24,7 +24,7 @@ import { FiberRuntime } from "@fncts/io/Fiber/FiberRuntime";
  * behavior is not desired, you may use the `forkDaemon` or `forkIn`
  * methods.
  *
- * @tsplus getter fncts.io.IO fork
+ * @@ getter fncts.io.IO fork
  */
 export function fork<R, E, A>(ma: IO<R, E, A>, __tsplusTrace?: string): URIO<R, FiberRuntime<E, A>> {
   return IO.withFiberRuntime((fiberState, status) =>
@@ -33,7 +33,7 @@ export function fork<R, E, A>(ma: IO<R, E, A>, __tsplusTrace?: string): URIO<R, 
 }
 
 /**
- * @tsplus pipeable fncts.io.IO forkWithScopeOverride
+ * @@ pipeable fncts.io.IO forkWithScopeOverride
  */
 export function forkWithScopeOverride(scopeOverride: FiberScope | null, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): URIO<R, FiberRuntime<E, A>> => {
@@ -56,7 +56,7 @@ export function unsafeFork<R, E, A, E1, B>(
 }
 
 /**
- * @tsplus static fncts.io.IOOps unsafeMakeChildFiber
+ * @@ static fncts.io.IOOps unsafeMakeChildFiber
  */
 export function unsafeMakeChildFiber<R, E, A, E1, B>(
   effect: IO<R, E, A>,

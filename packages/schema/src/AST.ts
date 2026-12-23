@@ -16,8 +16,8 @@ export abstract class Annotated {
 }
 
 /**
- * @tsplus type fncts.schema.AST
- * @tsplus companion fncts.schema.ASTOps
+ * @@ type fncts.schema.AST
+ * @@ companion fncts.schema.ASTOps
  */
 export abstract class AST extends Annotated implements Equatable {
   readonly [ASTTypeId]: ASTTypeId = ASTTypeId;
@@ -93,9 +93,9 @@ export type Concrete =
   | Validation;
 
 /**
- * @tsplus fluent fncts.schema.AST concrete
- * @tsplus static fncts.schema.ASTOps concrete
- * @tsplus macro remove
+ * @@ fluent fncts.schema.AST concrete
+ * @@ static fncts.schema.ASTOps concrete
+ * @@ macro remove
  */
 export function concrete(_: AST): asserts _ is Concrete {
   //
@@ -120,7 +120,7 @@ export function getAnnotations<V>(key: ASTAnnotation<V>) {
  */
 
 /**
- * @tsplus type fncts.schema.AST.Declaration
+ * @@ type fncts.schema.AST.Declaration
  */
 export class Declaration extends AST implements Equatable {
   readonly _tag = ASTTag.Declaration;
@@ -158,7 +158,7 @@ export class Declaration extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createDeclaration
+ * @@ static fncts.schema.ASTOps createDeclaration
  */
 export function createDeclaration(
   typeParameters: Vector<AST>,
@@ -170,7 +170,7 @@ export function createDeclaration(
 }
 
 /**
- * @tsplus fluent fncts.schema.AST isDeclaration
+ * @@ fluent fncts.schema.AST isDeclaration
  */
 export function isDeclaration(self: AST): self is Declaration {
   self.concrete();
@@ -206,14 +206,14 @@ export class Literal extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createLiteral
+ * @@ static fncts.schema.ASTOps createLiteral
  */
 export function createLiteral(literal: LiteralValue, annotations: ASTAnnotationMap = ASTAnnotationMap.empty): Literal {
   return new Literal(literal, annotations);
 }
 
 /**
- * @tsplus fluent fncts.schema.AST isLiteral
+ * @@ fluent fncts.schema.AST isLiteral
  */
 export function isLiteral(self: AST): self is Literal {
   self.concrete()
@@ -247,7 +247,7 @@ export class UniqueSymbol extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createUniqueSymbol
+ * @@ static fncts.schema.ASTOps createUniqueSymbol
  */
 export function createUniqueSymbol(
   symbol: symbol,
@@ -257,7 +257,7 @@ export function createUniqueSymbol(
 }
 
 /**
- * @tsplus fluent fncts.schema.AST isUniqueSymbol
+ * @@ fluent fncts.schema.AST isUniqueSymbol
  */
 export function isUniqueSymbol(self: AST): self is UniqueSymbol {
   self.concrete()
@@ -284,7 +284,7 @@ export class UndefinedKeyword extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps undefinedKeyword
+ * @@ static fncts.schema.ASTOps undefinedKeyword
  */
 export const undefinedKeyword: UndefinedKeyword = new UndefinedKeyword(
   ASTAnnotationMap.empty.annotate(ASTAnnotation.Title, "undefined"),
@@ -310,7 +310,7 @@ export class VoidKeyword extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps voidKeyword
+ * @@ static fncts.schema.ASTOps voidKeyword
  */
 export const voidKeyword: VoidKeyword = new VoidKeyword(ASTAnnotationMap.empty.annotate(ASTAnnotation.Title, "void"));
 
@@ -334,7 +334,7 @@ export class NeverKeyword extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps neverKeyword
+ * @@ static fncts.schema.ASTOps neverKeyword
  */
 export const neverKeyword: NeverKeyword = new NeverKeyword(
   ASTAnnotationMap.empty.annotate(ASTAnnotation.Title, "never"),
@@ -360,7 +360,7 @@ export class UnknownKeyword extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps unknownKeyword
+ * @@ static fncts.schema.ASTOps unknownKeyword
  */
 export const unknownKeyword: UnknownKeyword = new UnknownKeyword(
   ASTAnnotationMap.empty.annotate(ASTAnnotation.Title, "unknown"),
@@ -386,7 +386,7 @@ export class AnyKeyword extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps anyKeyword
+ * @@ static fncts.schema.ASTOps anyKeyword
  */
 export const anyKeyword: AnyKeyword = new AnyKeyword(ASTAnnotationMap.empty.annotate(ASTAnnotation.Title, "any"));
 
@@ -410,14 +410,14 @@ export class StringKeyword extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps stringKeyword
+ * @@ static fncts.schema.ASTOps stringKeyword
  */
 export const stringKeyword: StringKeyword = new StringKeyword(
   ASTAnnotationMap.empty.annotate(ASTAnnotation.Title, "string"),
 );
 
 /**
- * @tsplus fluent fncts.schema.AST isStringKeyword
+ * @@ fluent fncts.schema.AST isStringKeyword
  */
 export function isStringKeyword(self: AST): self is StringKeyword {
   self.concrete()
@@ -444,14 +444,14 @@ export class NumberKeyword extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps numberKeyword
+ * @@ static fncts.schema.ASTOps numberKeyword
  */
 export const numberKeyword: NumberKeyword = new NumberKeyword(
   ASTAnnotationMap.empty.annotate(ASTAnnotation.Title, "number"),
 );
 
 /**
- * @tsplus fluent fncts.schema.AST isNumberKeyword
+ * @@ fluent fncts.schema.AST isNumberKeyword
  */
 export function isNumberKeyword(self: AST): self is NumberKeyword {
   self.concrete()
@@ -478,14 +478,14 @@ export class BooleanKeyword extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps booleanKeyword
+ * @@ static fncts.schema.ASTOps booleanKeyword
  */
 export const booleanKeyword: BooleanKeyword = new BooleanKeyword(
   ASTAnnotationMap.empty.annotate(ASTAnnotation.Title, "boolean"),
 );
 
 /**
- * @tsplus fluent fncts.schema.AST isBooleanKeyword
+ * @@ fluent fncts.schema.AST isBooleanKeyword
  */
 export function isBooleanKeyword(self: AST): self is BooleanKeyword {
   self.concrete()
@@ -512,14 +512,14 @@ export class BigIntKeyword extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps bigIntKeyword
+ * @@ static fncts.schema.ASTOps bigIntKeyword
  */
 export const bigIntKeyword: BigIntKeyword = new BigIntKeyword(
   ASTAnnotationMap.empty.annotate(ASTAnnotation.Title, "bigint"),
 );
 
 /**
- * @tsplus fluent fncts.schema.AST isBigIntKeyword
+ * @@ fluent fncts.schema.AST isBigIntKeyword
  */
 export function isBigIntKeyword(self: AST): self is BigIntKeyword {
   self.concrete()
@@ -546,14 +546,14 @@ export class SymbolKeyword extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps symbolKeyword
+ * @@ static fncts.schema.ASTOps symbolKeyword
  */
 export const symbolKeyword: SymbolKeyword = new SymbolKeyword(
   ASTAnnotationMap.empty.annotate(ASTAnnotation.Title, "symbol"),
 );
 
 /**
- * @tsplus fluent fncts.schema.AST isSymbolKeyword
+ * @@ fluent fncts.schema.AST isSymbolKeyword
  */
 export function isSymbolKeyword(self: AST): self is SymbolKeyword {
   self.concrete()
@@ -580,7 +580,7 @@ export class ObjectKeyword extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps objectKeyword
+ * @@ static fncts.schema.ASTOps objectKeyword
  */
 export const objectKeyword: ObjectKeyword = new ObjectKeyword(
   ASTAnnotationMap.empty.annotate(ASTAnnotation.Title, "object"),
@@ -617,7 +617,7 @@ export class Enum extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createEnum
+ * @@ static fncts.schema.ASTOps createEnum
  */
 export function createEnum(
   enums: Vector<readonly [string, string | number]>,
@@ -683,7 +683,7 @@ export class TemplateLiteral extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createTemplateLiteral
+ * @@ static fncts.schema.ASTOps createTemplateLiteral
  */
 export function createTemplateLiteral(
   head: string,
@@ -721,7 +721,7 @@ export class Element implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createElement
+ * @@ static fncts.schema.ASTOps createElement
  */
 export function createElement(type: AST, isOptional: boolean): Element {
   return new Element(type, isOptional);
@@ -763,7 +763,7 @@ export class Tuple extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createTuple
+ * @@ static fncts.schema.ASTOps createTuple
  */
 export function createTuple(
   elements: Vector<Element>,
@@ -775,7 +775,7 @@ export function createTuple(
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps unknownArray
+ * @@ static fncts.schema.ASTOps unknownArray
  */
 export const unknownArray = AST.createTuple(Vector.empty(), Just(Vector(AST.unknownKeyword)), true);
 
@@ -815,7 +815,7 @@ export class PropertySignature implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createPropertySignature
+ * @@ static fncts.schema.ASTOps createPropertySignature
  */
 export function createPropertySignature(
   name: PropertyKey,
@@ -849,7 +849,7 @@ export class IndexSignature implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createIndexSignature
+ * @@ static fncts.schema.ASTOps createIndexSignature
  */
 export function createIndexSignature(
   parameter: StringKeyword | SymbolKeyword | TemplateLiteral | NumberKeyword | Refinement,
@@ -896,8 +896,8 @@ export class TypeLiteral extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps isTypeLiteral
- * @tsplus fluent fncts.schema.AST isTypeLiteral
+ * @@ static fncts.schema.ASTOps isTypeLiteral
+ * @@ fluent fncts.schema.AST isTypeLiteral
  */
 export function isTypeLiteral(self: AST): self is TypeLiteral {
   self.concrete()
@@ -905,7 +905,7 @@ export function isTypeLiteral(self: AST): self is TypeLiteral {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createTypeLiteral
+ * @@ static fncts.schema.ASTOps createTypeLiteral
  */
 export function createTypeLiteral(
   propertySignatures: Vector<PropertySignature>,
@@ -916,7 +916,7 @@ export function createTypeLiteral(
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps unknownRecord
+ * @@ static fncts.schema.ASTOps unknownRecord
  */
 export const unknownRecord = AST.createTypeLiteral(
   Vector.empty(),
@@ -953,7 +953,7 @@ export class Union extends AST implements Equatable {
 }
 
 /**
- * @tsplus fluent fncts.schema.AST isUnion
+ * @@ fluent fncts.schema.AST isUnion
  */
 export function isUnion(self: AST): self is Union {
   self.concrete()
@@ -961,7 +961,7 @@ export function isUnion(self: AST): self is Union {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createUnion
+ * @@ static fncts.schema.ASTOps createUnion
  */
 export function createUnion(candidates: Vector<AST>, annotations: ASTAnnotationMap = ASTAnnotationMap.empty) {
   const types = unify(candidates);
@@ -998,14 +998,14 @@ export class Lazy extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createLazy
+ * @@ static fncts.schema.ASTOps createLazy
  */
 export function createLazy(getAST: () => AST, annotations?: ASTAnnotationMap) {
   return new Lazy(getAST, annotations);
 }
 
 /**
- * @tsplus fluent fncts.schema.AST isLazy
+ * @@ fluent fncts.schema.AST isLazy
  */
 export function isLazy(self: AST): self is Lazy {
   self.concrete()
@@ -1049,7 +1049,7 @@ export class Refinement extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createRefinement
+ * @@ static fncts.schema.ASTOps createRefinement
  */
 export function createRefinement(
   from: AST,
@@ -1108,7 +1108,7 @@ export class Transform extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createTransform
+ * @@ static fncts.schema.ASTOps createTransform
  */
 export function createTransform(
   from: AST,
@@ -1153,7 +1153,7 @@ export class Validation extends AST implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createValidation
+ * @@ static fncts.schema.ASTOps createValidation
  */
 export function createValidation(
   from: AST,
@@ -1164,7 +1164,7 @@ export function createValidation(
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 export function getCardinality(ast: AST): number {
   ast.concrete()
@@ -1286,7 +1286,7 @@ function unify(candidates: Vector<AST>): Vector<AST> {
 }
 
 /**
- * @tsplus pipeable fncts.schema.AST combineAnnotations
+ * @@ pipeable fncts.schema.AST combineAnnotations
  */
 export function combineAnnotations(annotations: ASTAnnotationMap) {
   return (self: AST): AST => {
@@ -1295,7 +1295,7 @@ export function combineAnnotations(annotations: ASTAnnotationMap) {
 }
 
 /**
- * @tsplus pipeable fncts.schema.AST setAnnotation
+ * @@ pipeable fncts.schema.AST setAnnotation
  */
 export function setAnnotation<A>(annotation: ASTAnnotation<A>, value: A) {
   return (self: AST): AST => {
@@ -1304,7 +1304,7 @@ export function setAnnotation<A>(annotation: ASTAnnotation<A>, value: A) {
 }
 
 /**
- * @tsplus pipeable fncts.schema.AST appendRestElement
+ * @@ pipeable fncts.schema.AST appendRestElement
  */
 export function appendRestElement(restElement: AST) {
   return (self: Tuple): Tuple => {
@@ -1316,7 +1316,7 @@ export function appendRestElement(restElement: AST) {
 }
 
 /**
- * @tsplus pipeable fncts.schema.AST appendElement
+ * @@ pipeable fncts.schema.AST appendElement
  */
 export function appendElement(element: Element) {
   return (self: Tuple): Tuple => {
@@ -1342,7 +1342,7 @@ export function getParameter(
 }
 
 /**
- * @tsplus getter fncts.schema.AST getPropertySignatures
+ * @@ getter fncts.schema.AST getPropertySignatures
  */
 export function getPropertySignatures(self: AST): Vector<PropertySignature> {
   self.concrete()
@@ -1387,7 +1387,7 @@ export function getPropertySignatures(self: AST): Vector<PropertySignature> {
 }
 
 /**
- * @tsplus getter fncts.schema.AST keysof
+ * @@ getter fncts.schema.AST keysof
  */
 export function keysOf(ast: AST): Vector<AST> {
   ast.concrete()
@@ -1422,14 +1422,14 @@ export function keysOf(ast: AST): Vector<AST> {
 }
 
 /**
- * @tsplus getter fncts.schema.AST keyof
+ * @@ getter fncts.schema.AST keyof
  */
 export function keyof(self: AST): AST {
   return AST.createUnion(self.keysof);
 }
 
 /**
- * @tsplus static fncts.schema.ASTOps createRecord
+ * @@ static fncts.schema.ASTOps createRecord
  */
 export function createRecord(key: AST, value: AST, isReadonly: boolean): TypeLiteral {
   const propertySignatures: MutableVector<PropertySignature> = Vector.emptyPushable();
@@ -1466,7 +1466,7 @@ export function createRecord(key: AST, value: AST, isReadonly: boolean): TypeLit
 }
 
 /**
- * @tsplus pipeable fncts.schema.AST pick
+ * @@ pipeable fncts.schema.AST pick
  */
 export function pick(keys: Vector<PropertyKey>) {
   return (self: AST): TypeLiteral => {
@@ -1478,7 +1478,7 @@ export function pick(keys: Vector<PropertyKey>) {
 }
 
 /**
- * @tsplus pipeable fncts.schema.AST omit
+ * @@ pipeable fncts.schema.AST omit
  */
 export function omit(keys: Vector<PropertyKey>) {
   return (self: AST): TypeLiteral => {
@@ -1490,7 +1490,7 @@ export function omit(keys: Vector<PropertyKey>) {
 }
 
 /**
- * @tsplus getter fncts.schema.AST partial
+ * @@ getter fncts.schema.AST partial
  */
 export function partial(self: AST): AST {
   self.concrete()
@@ -1520,14 +1520,14 @@ export function partial(self: AST): AST {
 }
 
 /**
- * @tsplus static fncts.schema.AST createKey
+ * @@ static fncts.schema.AST createKey
  */
 export function createKey(key: PropertyKey): AST {
   return typeof key === "symbol" ? AST.createUniqueSymbol(key) : AST.createLiteral(key);
 }
 
 /**
- * @tsplus getter fncts.schema.AST getFrom
+ * @@ getter fncts.schema.AST getFrom
  */
 export function getFrom(ast: AST): AST {
   ast.concrete()
@@ -1566,7 +1566,7 @@ export function getFrom(ast: AST): AST {
 }
 
 /**
- * @tsplus getter fncts.schema.AST getTo
+ * @@ getter fncts.schema.AST getTo
  */
 export function getTo(ast: AST): AST {
   ast.concrete()
@@ -1606,7 +1606,7 @@ export function getTo(ast: AST): AST {
 }
 
 /**
- * @tsplus static fncts.schema.AST getCompiler
+ * @@ static fncts.schema.AST getCompiler
  */
 export function getCompiler<A>(match: AST.Match<A>): AST.Compiler<A> {
   const compile: AST.Compiler<A> = memoize((ast: AST) => {
@@ -1696,7 +1696,7 @@ export function getSearchTree(
 }
 
 /**
- * @tsplus pipeable fncts.schema.AST getFormattedExpected
+ * @@ pipeable fncts.schema.AST getFormattedExpected
  */
 export function getFormattedExpected(verbose: boolean = false) {
   return (self: AST): Maybe<string> => {

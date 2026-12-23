@@ -3,7 +3,7 @@ import type { Pointed } from "@fncts/base/typeclass/Pointed";
 export interface Applicative<F extends HKT, FC = HKT.None> extends Apply<F, FC>, Pointed<F, FC> {}
 
 /**
- * @tsplus type fncts.ApplicativeOps
+ * @@ type fncts.ApplicativeOps
  */
 export interface ApplicativeOps {}
 

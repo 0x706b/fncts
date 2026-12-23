@@ -1,6 +1,6 @@
 declare global {
-  /** @tsplus type fncts.Date */
+  /** @@ type fncts.Date */
   interface Date {}
-  /** @tsplus type fncts.DateOps */
+  /** @@ type fncts.DateOps */
   interface DateConstructor {}
 }

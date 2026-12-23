@@ -7,7 +7,7 @@ export const AssertionDataTypeId = Symbol.for("fncts.test.data.AssertionData");
 export type AssertionDataTypeId = typeof AssertionDataTypeId;
 
 /**
- * @tsplus type fncts.test.data.AssertionData
+ * @@ type fncts.test.data.AssertionData
  */
 export class AssertionData<A> {
   readonly [AssertionDataTypeId]: AssertionDataTypeId = AssertionDataTypeId;
@@ -18,7 +18,7 @@ export class AssertionData<A> {
 }
 
 /**
- * @tsplus getter fncts.test.data.AssertionData asSuccess
+ * @@ getter fncts.test.data.AssertionData asSuccess
  */
 export function asSuccess<A>(self: AssertionData<A>): FreeBooleanAlgebra<AssertionValue<A>> {
   return FreeBooleanAlgebra.success(
@@ -27,7 +27,7 @@ export function asSuccess<A>(self: AssertionData<A>): FreeBooleanAlgebra<Asserti
 }
 
 /**
- * @tsplus getter fncts.test.data.AssertionData asFailure
+ * @@ getter fncts.test.data.AssertionData asFailure
  */
 export function asFailure<A>(self: AssertionData<A>): FreeBooleanAlgebra<AssertionValue<A>> {
   return FreeBooleanAlgebra.failure(

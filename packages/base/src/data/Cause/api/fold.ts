@@ -20,7 +20,7 @@ class StacklessCase {
 type CauseCase = BothCase | ThenCase | StacklessCase;
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function foldLoop<E, Z>(
   cases: {
@@ -87,7 +87,7 @@ function foldLoop<E, Z>(
 /**
  * Folds over a cause
  *
- * @tsplus pipeable fncts.Cause fold
+ * @@ pipeable fncts.Cause fold
  */
 export function fold<E, Z>(cases: {
   Empty: () => Z;

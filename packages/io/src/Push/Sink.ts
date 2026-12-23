@@ -13,20 +13,20 @@ interface SinkN extends HKT {
 }
 
 /**
- * @tsplus type fncts.io.Push.Sink
+ * @@ type fncts.io.Push.Sink
  */
 export interface Sink<Env, R, E, A> extends Newtype<{ readonly Sink: unique symbol }, URIO<Env, UnsafeSink<R, E, A>>> {}
 
 /**
- * @tsplus type fncts.io.Push.SinkOps
+ * @@ type fncts.io.Push.SinkOps
  */
 export interface SinkOps extends NewtypeIso<SinkN> {}
 
 export const Sink: SinkOps = Newtype<SinkN>();
 
 /**
- * @tsplus type fncts.io.Push.Sink
- * @tsplus companion fncts.io.Push.SinkOps
+ * @@ type fncts.io.Push.Sink
+ * @@ companion fncts.io.Push.SinkOps
  */
 export abstract class UnsafeSink<R, in E, in A> {
   abstract onSuccess(value: A): IO<R, never, void>;
@@ -34,7 +34,7 @@ export abstract class UnsafeSink<R, in E, in A> {
 }
 
 /**
- * @tsplus static fncts.io.Push.SinkOps unsafeMake
+ * @@ static fncts.io.Push.SinkOps unsafeMake
  */
 export function unsafeMakeSink<R, E, A>(
   onSuccess: (value: A) => IO<R, never, unknown>,
@@ -47,7 +47,7 @@ export function unsafeMakeSink<R, E, A>(
 }
 
 /**
- * @tsplus static fncts.io.Push.SinkOps __call
+ * @@ static fncts.io.Push.SinkOps __call
  */
 export function makeSink<R, E, A>(
   onSuccess: (value: A) => IO<R, never, unknown>,
@@ -67,7 +67,7 @@ export class WithEarlyExit<R, E, A> extends UnsafeSink<R, E, A> {
 }
 
 /**
- * @tsplus static fncts.io.Push.SinkOps withEarlyExit
+ * @@ static fncts.io.Push.SinkOps withEarlyExit
  */
 export function withEarlyExit<R, E, A, R1, B>(
   sink: UnsafeSink<R, E, A>,
@@ -107,7 +107,7 @@ class ProvideSomeEnvironmentSink<R, E, A, R1> extends UnsafeSink<Exclude<R, R1>,
 }
 
 /**
- * @tsplus pipeable fncts.io.Push.Sink provideSomeEnvironment
+ * @@ pipeable fncts.io.Push.Sink provideSomeEnvironment
  */
 export function provideSomeEnvironment<R1>(environment: Environment<R1>) {
   return <Env, R, E, A>(self: Sink<Env, R, E, A>): Sink<Env, Exclude<R, R1>, E, A> => {

@@ -10,26 +10,26 @@ export interface SourceLocation {
 }
 
 /**
- * @tsplus type fncts.TraceElement
+ * @@ type fncts.TraceElement
  */
 export type TraceElement = NoLocation | SourceLocation;
 
 /**
- * @tsplus type fncts.TraceElementOps
+ * @@ type fncts.TraceElementOps
  */
 export interface TraceElementOps {}
 
 export const TraceElement: TraceElementOps = {};
 
 /**
- * @tsplus static fncts.TraceElementOps NoLocation
+ * @@ static fncts.TraceElementOps NoLocation
  */
 export const NoLocation: TraceElement = {
   _tag: "NoLocation",
 };
 
 /**
- * @tsplus static fncts.TraceElementOps SourceLocation
+ * @@ static fncts.TraceElementOps SourceLocation
  */
 export function SourceLocation(fileName: string, lineNumber: number, columnNumber: number): TraceElement {
   return { _tag: "SourceLocation", fileName, lineNumber, columnNumber };
@@ -38,7 +38,7 @@ export function SourceLocation(fileName: string, lineNumber: number, columnNumbe
 const LOCATION_REGEX = /^(.*?):(\d*?):(\d*?)$/;
 
 /**
- * @tsplus static fncts.TraceElementOps parse
+ * @@ static fncts.TraceElementOps parse
  */
 export function parse(trace?: string): TraceElement {
   if (trace) {
@@ -55,7 +55,7 @@ export function parse(trace?: string): TraceElement {
 }
 
 /**
- * @tsplus getter fncts.TraceElement show
+ * @@ getter fncts.TraceElement show
  */
 export function show(self: TraceElement): string {
   switch (self._tag) {

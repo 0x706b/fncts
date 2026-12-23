@@ -25,8 +25,8 @@ export interface ConcF extends HKT {
 }
 
 /**
- * @tsplus type fncts.Conc
- * @tsplus companion fncts.ConcOps
+ * @@ type fncts.Conc
+ * @@ companion fncts.ConcOps
  */
 export abstract class Conc<A> implements Iterable<A>, Hashable, Equatable {
   declare _A: () => A;
@@ -723,7 +723,7 @@ export class ByteChunk<A> extends ConcImplementation<A> {
 }
 
 /**
- * @tsplus macro remove
+ * @@ macro remove
  */
 export function concrete<A>(
   _: Conc<A>,
@@ -745,7 +745,7 @@ function copyArray<A>(
 }
 
 /**
- * @tsplus static fncts.ConcOps fromArray
+ * @@ static fncts.ConcOps fromArray
  */
 export function fromArray<A>(array: ArrayLike<A>): ConcImplementation<A> {
   if (array.length === 0) {
@@ -756,7 +756,7 @@ export function fromArray<A>(array: ArrayLike<A>): ConcImplementation<A> {
 }
 
 /**
- * @tsplus static fncts.ConcOps is
+ * @@ static fncts.ConcOps is
  */
 export function isConc<A>(u: Iterable<A>): u is Conc<A>;
 export function isConc(u: unknown): u is Conc<unknown>;
@@ -765,7 +765,7 @@ export function isConc(u: unknown): u is Conc<unknown> {
 }
 
 /**
- * @tsplus pipeable fncts.Conc corresponds
+ * @@ pipeable fncts.Conc corresponds
  */
 export function corresponds<A, B>(bs: Conc<B>, f: (a: A, b: B) => boolean) {
   return (self: Conc<A>): boolean => {
@@ -814,7 +814,7 @@ export function corresponds<A, B>(bs: Conc<B>, f: (a: A, b: B) => boolean) {
 }
 
 /**
- * @tsplus getter fncts.Conc toArray
+ * @@ getter fncts.Conc toArray
  */
 export function toArray<A>(conc: Conc<A>): ReadonlyArray<A> {
   concrete(conc);

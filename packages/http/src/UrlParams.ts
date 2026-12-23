@@ -1,6 +1,6 @@
 /**
- * @tsplus type fncts.http.UrlParams
- * @tsplus type fncts.http.UrlParamsOps
+ * @@ type fncts.http.UrlParams
+ * @@ type fncts.http.UrlParamsOps
  */
 export class UrlParams {
   constructor(readonly backing: ReadonlyArray<readonly [string, string]>) {}
@@ -11,7 +11,7 @@ export declare namespace UrlParams {
 }
 
 /**
- * @tsplus static fncts.http.UrlParamsOps __call
+ * @@ static fncts.http.UrlParamsOps __call
  */
 export function make(input: UrlParams.Input): UrlParams {
   if (Symbol.iterator in input) {
@@ -21,7 +21,7 @@ export function make(input: UrlParams.Input): UrlParams {
 }
 
 /**
- * @tsplus fluent fncts.http.UrlParams toString
+ * @@ fluent fncts.http.UrlParams toString
  */
 export function toString(self: UrlParams): string {
   return new URLSearchParams(self.backing as Array<[string, string]>).toString();

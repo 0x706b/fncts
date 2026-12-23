@@ -1,5 +1,5 @@
 /**
- * @tsplus static fncts.io.IOOps asyncIO
+ * @@ static fncts.io.IOOps asyncIO
  */
 export function asyncIO<R, E, A>(
   register: (k: (_: IO<R, E, A>) => void) => IO<R, E, void>,

@@ -19,15 +19,15 @@ export type EnsureLiteralTuple<A extends ReadonlyArray<unknown>> = unknown exten
   : A;
 
 /**
- * @tsplus static fncts.StructOps __call
- * @tsplus macro identity
+ * @@ static fncts.StructOps __call
+ * @@ macro identity
  */
 export function makeStruct<A>(a: A): Struct<A> {
   return Struct.get(a);
 }
 
 /**
- * @tsplus pipeable fncts.Struct set
+ * @@ pipeable fncts.Struct set
  */
 export function set<N extends string, B>(key: EnsureLiteral<N>, value: B) {
   return <A>(
@@ -40,7 +40,7 @@ export function set<N extends string, B>(key: EnsureLiteral<N>, value: B) {
 }
 
 /**
- * @tsplus pipeable fncts.Struct hmap
+ * @@ pipeable fncts.Struct hmap
  */
 export function hmap<
   A extends {},
@@ -63,7 +63,7 @@ export function hmap<
 }
 
 /**
- * @tsplus pipeable fncts.Struct modify
+ * @@ pipeable fncts.Struct modify
  */
 export function modify<A, N extends keyof A, B>(key: N, f: (a: A[N]) => B) {
   return (
@@ -76,7 +76,7 @@ export function modify<A, N extends keyof A, B>(key: N, f: (a: A[N]) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Struct pick
+ * @@ pipeable fncts.Struct pick
  */
 export function pick<A, N extends ReadonlyArray<keyof A>>(keys: [...N]) {
   return (
@@ -93,7 +93,7 @@ export function pick<A, N extends ReadonlyArray<keyof A>>(keys: [...N]) {
 }
 
 /**
- * @tsplus pipeable fncts.Struct omit
+ * @@ pipeable fncts.Struct omit
  */
 export function omit<A extends {}, N extends ReadonlyArray<keyof A>>(keys: [...N]) {
   return (
@@ -111,7 +111,7 @@ export function omit<A extends {}, N extends ReadonlyArray<keyof A>>(keys: [...N
 }
 
 /**
- * @tsplus pipeable fncts.Struct map
+ * @@ pipeable fncts.Struct map
  */
 export function map<A, B>(f: (a: A[keyof A]) => B) {
   return (self: Struct<A>): Struct<Record<keyof A, B>> => {
@@ -126,15 +126,15 @@ export function map<A, B>(f: (a: A[keyof A]) => B) {
 }
 
 /**
- * @tsplus getter fncts.Struct keys
+ * @@ getter fncts.Struct keys
  */
 export function keys<A extends {}>(self: Struct<A>): ReadonlyArray<keyof A> {
   return unsafeCoerce(Object.keys(self.getStruct));
 }
 
 /**
- * @tsplus getter fncts.Struct getStruct
- * @tsplus macro identity
+ * @@ getter fncts.Struct getStruct
+ * @@ macro identity
  */
 export function getStruct<A>(self: Struct<A>): A {
   return Struct.reverseGet(self);

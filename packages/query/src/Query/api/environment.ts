@@ -1,21 +1,21 @@
 import { Described } from "@fncts/query/Described";
 
 /**
- * @tsplus static fncts.query.QueryOps environment
+ * @@ static fncts.query.QueryOps environment
  */
 export function environment<R>(): Query<R, never, Environment<R>> {
   return Query.fromIO(IO.environment<R>());
 }
 
 /**
- * @tsplus static fncts.query.QueryOps environmentWith
+ * @@ static fncts.query.QueryOps environmentWith
  */
 export function environmentWith<R, A>(f: (environment: Environment<R>) => A): Query<R, never, A> {
   return Query.environment<R>().map(f);
 }
 
 /**
- * @tsplus static fncts.query.QueryOps environmentWithQuery
+ * @@ static fncts.query.QueryOps environmentWithQuery
  */
 export function environmentWithQuery<R0, R, E, A>(
   f: (environment: Environment<R0>) => Query<R, E, A>,
@@ -24,14 +24,14 @@ export function environmentWithQuery<R0, R, E, A>(
 }
 
 /**
- * @tsplus static fncts.query.QueryOps environmentWithIO
+ * @@ static fncts.query.QueryOps environmentWithIO
  */
 export function environmentWithIO<R0, R, E, A>(f: (environment: Environment<R0>) => IO<R, E, A>): Query<R0 | R, E, A> {
   return Query.environment<R0>().mapIO(f);
 }
 
 /**
- * @tsplus pipeable fncts.query.Query contramapEnvironment
+ * @@ pipeable fncts.query.Query contramapEnvironment
  */
 export function contramapEnvironment<R0, R>(
   f: Described<(_: Environment<R0>) => Environment<R>>,
@@ -43,7 +43,7 @@ export function contramapEnvironment<R0, R>(
 }
 
 /**
- * @tsplus pipeable fncts.query.Query provideEnvironment
+ * @@ pipeable fncts.query.Query provideEnvironment
  */
 export function provideEnvironment<R>(environment: Described<Environment<R>>, __tsplusTrace?: string) {
   return <E, A>(self: Query<R, E, A>): Query<never, E, A> => {
@@ -52,7 +52,7 @@ export function provideEnvironment<R>(environment: Described<Environment<R>>, __
 }
 
 /**
- * @tsplus pipeable fncts.query.Query provideSomeEnvironment
+ * @@ pipeable fncts.query.Query provideSomeEnvironment
  */
 export function provideSomeEnvironment<R0>(environment: Described<Environment<R0>>, __tsplusTrace?: string) {
   return <R, E, A>(self: Query<R, E, A>): Query<Exclude<R, R0>, E, A> => {
@@ -63,7 +63,7 @@ export function provideSomeEnvironment<R0>(environment: Described<Environment<R0
 }
 
 /**
- * @tsplus pipeable fncts.query.Query provideLayer
+ * @@ pipeable fncts.query.Query provideLayer
  */
 export function provideLayer<RIn, E1, ROut>(layer: Lazy<Described<Layer<RIn, E1, ROut>>>, __tsplusTrace?: string) {
   return <R, E, A>(self: Query<R, E, A>): Query<RIn | Exclude<R, ROut>, E | E1, A> => {

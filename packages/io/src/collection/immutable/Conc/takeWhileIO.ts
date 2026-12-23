@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.Conc takeWhileIO
+ * @@ pipeable fncts.Conc takeWhileIO
  */
 export function takeWhileIO<A, R, E>(p: (a: A) => IO<R, E, boolean>, __tsplusTrace?: string) {
   return (self: Conc<A>): IO<R, E, Conc<A>> => {

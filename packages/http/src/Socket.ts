@@ -7,8 +7,8 @@ export const SocketTypeId = Symbol.for("fncts.http.Socket");
 export type SocketTypeId = typeof SocketTypeId;
 
 /**
- * @tsplus type fncts.http.Socket
- * @tsplus companion fncts.http.SocketOps
+ * @@ type fncts.http.Socket
+ * @@ companion fncts.http.SocketOps
  */
 export abstract class Socket {
   readonly [SocketTypeId]: SocketTypeId = SocketTypeId;
@@ -17,7 +17,7 @@ export abstract class Socket {
 }
 
 /**
- * @tsplus static fncts.http.SocketOps Tag
+ * @@ static fncts.http.SocketOps Tag
  */
 export const SocketTag = Tag<Socket>();
 
@@ -77,7 +77,7 @@ export function isCloseEvent(u: unknown): u is CloseEvent {
 }
 
 /**
- * @tsplus fluent fncts.http.Socket toChannel
+ * @@ fluent fncts.http.Socket toChannel
  */
 export function toChannel<IE>(
   self: Socket,
@@ -123,7 +123,7 @@ export function toChannel<IE>(
 }
 
 /**
- * @tsplus fluent fncts.http.Socket toChannelWith
+ * @@ fluent fncts.http.Socket toChannelWith
  */
 export function toChannelWith<IE = never>(
   self: Socket,
@@ -132,20 +132,20 @@ export function toChannelWith<IE = never>(
 }
 
 /**
- * @tsplus companion fncts.http.WebSocketOps
+ * @@ companion fncts.http.WebSocketOps
  */
 export interface WebSocket {
   readonly _: unique symbol;
 }
 
 /**
- * @tsplus static fncts.http.WebSocketOps Tag
+ * @@ static fncts.http.WebSocketOps Tag
  */
 export const WebSocketTag = Tag<WebSocket>();
 
 /**
- * @tsplus static fncts.http.SocketOps makeWebSocket
- * @tsplus static fncts.http.WebSocketOps __call
+ * @@ static fncts.http.SocketOps makeWebSocket
+ * @@ static fncts.http.WebSocketOps __call
  */
 export function makeWebSocket(
   url: string,
@@ -169,7 +169,7 @@ export function makeWebSocket(
 }
 
 /**
- * @tsplus static fncts.http.SocketOps fromWebSocket
+ * @@ static fncts.http.SocketOps fromWebSocket
  */
 export function fromWebSocket(
   acquire: IO<Scope, SocketError, globalThis.WebSocket>,
@@ -269,8 +269,8 @@ export function fromWebSocket(
 }
 
 /**
- * @tsplus static fncts.http.SocketOps makeWebSocketChannel
- * @tsplus static fncts.http.WebSocketOps makeChannel
+ * @@ static fncts.http.SocketOps makeWebSocketChannel
+ * @@ static fncts.http.WebSocketOps makeChannel
  */
 export function makeWebSocketChannel<IE = never>(
   url: string,
@@ -282,8 +282,8 @@ export function makeWebSocketChannel<IE = never>(
 }
 
 /**
- * @tsplus static fncts.http.SocketOps liveWebSocket
- * @tsplus static fncts.http.WebSocketOps live
+ * @@ static fncts.http.SocketOps liveWebSocket
+ * @@ static fncts.http.WebSocketOps live
  */
 export function live(
   url: string,

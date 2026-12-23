@@ -1,73 +1,73 @@
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/base/global";
 /**
- * @tsplus global
+ * @@ global
  */
 import type { HKT } from "@fncts/typelevel/HKT";
 
 /**
- * @tsplus global
+ * @@ global
  */
 import { Brand, Validation } from "@fncts/base/data/Branded";
 /**
- * @tsplus global
+ * @@ global
  */
 import { FIO, IO, UIO } from "@fncts/io/IO";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Layer } from "@fncts/io/Layer";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Stream } from "@fncts/io/Stream";
 /**
- * @tsplus global
+ * @@ global
  */
 import { AST, LiteralValue } from "@fncts/schema/AST";
 /**
- * @tsplus global
+ * @@ global
  */
 import { ASTAnnotation } from "@fncts/schema/ASTAnnotation";
 /**
- * @tsplus global
+ * @@ global
  */
 import { ASTAnnotationMap } from "@fncts/schema/ASTAnnotationMap";
 /**
- * @tsplus global
+ * @@ global
  */
 import {} from "@fncts/schema/Eq";
 /**
- * @tsplus global
+ * @@ global
  */
 import { ParseError } from "@fncts/schema/ParseError";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Parser } from "@fncts/schema/Parser/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { ParseResult } from "@fncts/schema/ParseResult";
 /**
- * @tsplus global
+ * @@ global
  */
 import {} from "@fncts/schema/Schema";
 /**
- * @tsplus global
+ * @@ global
  */
 import { OptionalSchema, Schema } from "@fncts/schema/Schema/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import {} from "@fncts/schema/Show";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Gen } from "@fncts/test/control/Gen";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Check } from "@fncts/typelevel";

@@ -7,12 +7,12 @@ export const ExitTypeId = Symbol.for("fncts.Exit");
 export type ExitTypeId = typeof ExitTypeId;
 
 /**
- * @tsplus type fncts.Exit
+ * @@ type fncts.Exit
  */
 export type Exit<E, A> = Success<A> | Failure<E>;
 
 /**
- * @tsplus type fncts.ExitOps
+ * @@ type fncts.ExitOps
  */
 export interface ExitOps {}
 
@@ -30,8 +30,8 @@ const _failureHash = Hashable.string("fncts.Exit.Failure");
 const _successHash = Hashable.string("fncts.Exit.Success");
 
 /**
- * @tsplus type fncts.Exit.Failure
- * @tsplus companion fncts.Exit.FailureOps
+ * @@ type fncts.Exit.Failure
+ * @@ companion fncts.Exit.FailureOps
  */
 export class Failure<E> {
   readonly [ExitTypeId]: ExitTypeId = ExitTypeId;
@@ -56,8 +56,8 @@ export class Failure<E> {
 }
 
 /**
- * @tsplus type fncts.Exit.Success
- * @tsplus companion fncts.Exit.SuccessOps
+ * @@ type fncts.Exit.Success
+ * @@ companion fncts.Exit.SuccessOps
  */
 export class Success<A> implements P.Hashable, P.Equatable {
   readonly [ExitTypeId]: ExitTypeId = ExitTypeId;
@@ -82,35 +82,35 @@ export class Success<A> implements P.Hashable, P.Equatable {
 }
 
 /**
- * @tsplus static fncts.ExitOps isExit
+ * @@ static fncts.ExitOps isExit
  */
 export function isExit(u: unknown): u is Exit<unknown, unknown> {
   return isObject(u) && ExitTypeId in u;
 }
 
 /**
- * @tsplus fluent fncts.Exit isFailure
+ * @@ fluent fncts.Exit isFailure
  */
 export function isFailure<E, A>(exit: Exit<E, A>): exit is Failure<E> {
   return exit._tag === ExitTag.Failure;
 }
 
 /**
- * @tsplus fluent fncts.Exit isInterrupt
+ * @@ fluent fncts.Exit isInterrupt
  */
 export function isInterrupt<E, A>(exit: Exit<E, A>): exit is Failure<E> {
   return exit.isFailure() ? exit.cause.interrupted : false;
 }
 
 /**
- * @tsplus fluent fncts.Exit isSuccess
+ * @@ fluent fncts.Exit isSuccess
  */
 export function isSuccess<E, A>(exit: Exit<E, A>): exit is Success<A> {
   return exit._tag === ExitTag.Success;
 }
 
 /**
- * @tsplus unify fncts.Exit
+ * @@ unify fncts.Exit
  */
 export function unifyExit<X extends Exit<any, any>>(
   _: X,

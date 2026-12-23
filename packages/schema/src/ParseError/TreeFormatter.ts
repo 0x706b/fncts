@@ -13,8 +13,8 @@ import { showWithOptions } from "@fncts/base/data/Showable";
 import { ParseErrorTag } from "./ParseError.js";
 
 /**
- * @tsplus static fncts.schema.ParseErrorOps drawTree
- * @tsplus getter fncts.schema.ParseError drawTree
+ * @@ static fncts.schema.ParseErrorOps drawTree
+ * @@ getter fncts.schema.ParseError drawTree
  */
 export function format(error: ParseError): string {
   return go(error).draw;

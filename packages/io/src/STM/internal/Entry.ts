@@ -6,8 +6,8 @@ export const EntryTypeId = Symbol.for("fncts.io.Entry");
 export type EntryTypeId = typeof EntryTypeId;
 
 /**
- * @tsplus type fncts.io.Entry
- * @tsplus companion fncts.io.EntryOps
+ * @@ type fncts.io.Entry
+ * @@ companion fncts.io.EntryOps
  */
 export class Entry {
   readonly [EntryTypeId]: EntryTypeId = EntryTypeId;
@@ -15,7 +15,7 @@ export class Entry {
 }
 
 /**
- * @tsplus static fncts.io.EntryOps make
+ * @@ static fncts.io.EntryOps make
  */
 export function make<A0>(tref0: Atomic<A0>, isNew0: boolean): Entry {
   const versioned = tref0.versioned;

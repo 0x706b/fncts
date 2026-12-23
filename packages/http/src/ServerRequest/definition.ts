@@ -9,8 +9,8 @@ export const ServerRequestTypeId = Symbol.for("fncts.http.ServerRequest");
 export type ServerRequestTypeId = typeof ServerRequestTypeId;
 
 /**
- * @tsplus type fncts.http.ServerRequest
- * @tsplus companion fncts.http.ServerRequestOps
+ * @@ type fncts.http.ServerRequest
+ * @@ companion fncts.http.ServerRequestOps
  */
 export abstract class ServerRequest extends IncomingMessage<RequestError> {
   readonly [ServerRequestTypeId]: ServerRequestTypeId = ServerRequestTypeId;
@@ -28,6 +28,6 @@ export abstract class ServerRequest extends IncomingMessage<RequestError> {
 }
 
 /**
- * @tsplus static fncts.http.ServerRequestOps Tag
+ * @@ static fncts.http.ServerRequestOps Tag
  */
 export const ServerRequestTag = Tag<ServerRequest>();

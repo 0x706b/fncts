@@ -4,7 +4,7 @@ import { FiberRefsPatch } from "@fncts/io/FiberRefs";
 import { defaultRuntime } from "@fncts/io/IO";
 
 /**
- * @tsplus pipeable fncts.io.IO provideSomeRuntime
+ * @@ pipeable fncts.io.IO provideSomeRuntime
  */
 export function provideSomeRuntime<R>(runtime: Runtime<R>) {
   return <R1, E, A>(self: IO<R1, E, A>): IO<Exclude<R1, R>, E, A> => {

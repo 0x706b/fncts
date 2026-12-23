@@ -1,7 +1,7 @@
 import { Exited, ReleaseMap } from "../definition.js";
 
 /**
- * @tsplus pipeable fncts.io.Scope.ReleaseMap releaseAll
+ * @@ pipeable fncts.io.Scope.ReleaseMap releaseAll
  */
 export function releaseAll(exit: Exit<any, any>, execStrategy: ExecutionStrategy, __tsplusTrace?: string) {
   return (releaseMap: ReleaseMap): UIO<any> => {

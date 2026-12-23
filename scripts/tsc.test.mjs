@@ -141,7 +141,7 @@ test("successful builds patch only compiler-listed JavaScript and leave source a
     fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(
     factoryOutput,
-    '/** @tsplus static fncts.TagOps __call */\nexport function makeTag(/** @fncts id */ id = "runtime") { return {id}; }',
+    '/** @@ static fncts.TagOps __call */\nexport function makeTag(/** @fncts id */ id = "runtime") { return {id}; }',
   );
   const raw = `import { makeTag } from ${JSON.stringify(factoryOutput)}; export const tag = makeTag();`;
   fs.writeFileSync(output, raw);

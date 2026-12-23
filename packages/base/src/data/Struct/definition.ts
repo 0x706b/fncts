@@ -3,7 +3,7 @@ interface StructN extends HKT {
 }
 
 /**
- * @tsplus type fncts.Struct
+ * @@ type fncts.Struct
  */
 export interface Struct<A> extends Newtype<
   {
@@ -13,7 +13,7 @@ export interface Struct<A> extends Newtype<
 > {}
 
 /**
- * @tsplus type fncts.StructOps
+ * @@ type fncts.StructOps
  */
 export interface StructOps extends NewtypeIso<StructN> {}
 

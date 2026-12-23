@@ -3,14 +3,14 @@ import { assert } from "@fncts/base/util/assert";
 import { Effect, RetryException } from "../STM/definition.js";
 
 /**
- * @tsplus getter fncts.io.TSemaphore acquire
+ * @@ getter fncts.io.TSemaphore acquire
  */
 export function acquire(self: TSemaphore, __tsplusTrace?: string): USTM<void> {
   return self.acquireN(1);
 }
 
 /**
- * @tsplus pipeable fncts.io.TSemaphore acquireN
+ * @@ pipeable fncts.io.TSemaphore acquireN
  */
 export function acquireN(n: number, __tsplusTrace?: string) {
   return (self: TSemaphore): USTM<void> => {
@@ -24,21 +24,21 @@ export function acquireN(n: number, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus getter fncts.io.TSemaphore available
+ * @@ getter fncts.io.TSemaphore available
  */
 export function available(self: TSemaphore, __tsplusTrace?: string): USTM<number> {
   return TSemaphore.reverseGet(self).get;
 }
 
 /**
- * @tsplus getter fncts.io.TSemaphore release
+ * @@ getter fncts.io.TSemaphore release
  */
 export function release(self: TSemaphore, __tsplusTrace?: string): USTM<void> {
   return self.releaseN(1);
 }
 
 /**
- * @tsplus pipeable fncts.io.TSemaphore releaseN
+ * @@ pipeable fncts.io.TSemaphore releaseN
  */
 export function releaseN(n: number, __tsplusTrace?: string) {
   return (self: TSemaphore): USTM<void> => {
@@ -51,7 +51,7 @@ export function releaseN(n: number, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus getter fncts.io.TSemaphore withPermits
+ * @@ getter fncts.io.TSemaphore withPermits
  */
 export function withPermits(self: TSemaphore, __tsplusTrace?: string) {
   return (n: number) =>
@@ -62,7 +62,7 @@ export function withPermits(self: TSemaphore, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus getter fncts.io.TSemaphore withPermit
+ * @@ getter fncts.io.TSemaphore withPermit
  */
 export function withPermit(self: TSemaphore, __tsplusTrace?: string) {
   return <R, E, A>(io: IO<R, E, A>) => self.withPermits(1)(io);

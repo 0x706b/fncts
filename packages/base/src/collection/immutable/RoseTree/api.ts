@@ -1,14 +1,14 @@
 import { RoseTree } from "./definition.js";
 
 /**
- * @tsplus static fncts.RoseTreeOps __call
+ * @@ static fncts.RoseTreeOps __call
  */
 export function make<A>(value: A, forest: Vector<RoseTree<A>> = Vector.empty()): RoseTree<A> {
   return new RoseTree(value, forest);
 }
 
 /**
- * @tsplus pipeable fncts.RoseTree foldLeft
+ * @@ pipeable fncts.RoseTree foldLeft
  */
 export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
   return (self: RoseTree<A>): B => {
@@ -17,7 +17,7 @@ export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.RoseTree foldRight
+ * @@ pipeable fncts.RoseTree foldRight
  */
 export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
   return (self: RoseTree<A>): B => {
@@ -26,7 +26,7 @@ export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function foldLeftLoop<A, B>(
   f: (b: B, a: A) => B,
@@ -51,7 +51,7 @@ function foldLeftLoop<A, B>(
 }
 
 /**
- * @tsplus pipeable fncts.RoseTree map
+ * @@ pipeable fncts.RoseTree map
  */
 export function map<A, B>(f: (a: A) => B) {
   return (self: RoseTree<A>): RoseTree<B> => {
@@ -60,7 +60,7 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.RoseTree mapAccum
+ * @@ pipeable fncts.RoseTree mapAccum
  */
 export function mapAccum<A, S, B>(s: S, f: (s: S, a: A) => readonly [S, B]) {
   return (self: RoseTree<A>): readonly [S, RoseTree<B>] => {
@@ -70,7 +70,7 @@ export function mapAccum<A, S, B>(s: S, f: (s: S, a: A) => readonly [S, B]) {
 }
 
 /**
- * @tsplus pipeable fncts.RoseTree mapWithIndex
+ * @@ pipeable fncts.RoseTree mapWithIndex
  */
 export function mapWithIndex<A, B>(f: (i: number, a: A) => B) {
   return (self: RoseTree<A>): RoseTree<B> => {
@@ -85,7 +85,7 @@ interface MapAcc<A, B> {
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function mapAccumLoop<S, A, B>(
   f: (s: S, a: A) => readonly [S, B],
@@ -121,7 +121,7 @@ function mapAccumLoop<S, A, B>(
 }
 
 /**
- * @tsplus static fncts.RoseTreeOps unfold
+ * @@ static fncts.RoseTreeOps unfold
  */
 export function unfold<A, B>(b: B, f: (b: B) => readonly [A, Vector<B>]): RoseTree<A> {
   const [label, todo] = f(b);
@@ -135,7 +135,7 @@ interface UnfoldAcc<A, B> {
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function unfoldLoop<A, B>(
   f: (b: B) => readonly [A, Vector<B>],
@@ -163,7 +163,7 @@ function unfoldLoop<A, B>(
 }
 
 /**
- * @tsplus pipeable fncts.RoseTree zipWith
+ * @@ pipeable fncts.RoseTree zipWith
  */
 export function zipWith<A, B, C>(that: RoseTree<B>, f: (a: A, b: B) => C) {
   return (self: RoseTree<A>): RoseTree<C> => {
@@ -172,7 +172,7 @@ export function zipWith<A, B, C>(that: RoseTree<B>, f: (a: A, b: B) => C) {
 }
 
 /**
- * @tsplus pipeable fncts.RoseTree zipWithAccum
+ * @@ pipeable fncts.RoseTree zipWithAccum
  */
 export function zipWithAccum<A, S, B, C>(that: RoseTree<B>, s: S, f: (s: S, a: A, b: B) => readonly [S, C]) {
   return (self: RoseTree<A>): readonly [S, RoseTree<C>] => {
@@ -189,7 +189,7 @@ export interface ZipWithAcc<A, B, C> {
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 export function zipWithAccumLoop<S, A, B, C>(
   f: (s: S, a: A, b: B) => readonly [S, C],
@@ -239,7 +239,7 @@ export function zipWithAccumLoop<S, A, B, C>(
 }
 
 /**
- * @tsplus getter fncts.RoseTree draw
+ * @@ getter fncts.RoseTree draw
  */
 export function draw(tree: RoseTree<string>): string {
   return tree.value + drawLoop(Vector("\n"), { todo: tree.forest, len: tree.forest.length, done: Vector() }, List());
@@ -252,7 +252,7 @@ interface DrawAcc {
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function drawLoop(indentation: Vector<string>, acc: DrawAcc, stack: List<DrawAcc>): string {
   if (acc.todo.isEmpty()) {

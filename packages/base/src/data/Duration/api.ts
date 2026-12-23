@@ -1,45 +1,45 @@
 /**
- * @tsplus getter fncts.Number milliseconds
- * @tsplus static fncts.DurationOps milliseconds
+ * @@ getter fncts.Number milliseconds
+ * @@ static fncts.DurationOps milliseconds
  */
 export function milliseconds(self: number): Duration {
   return new Duration(Math.round(self));
 }
 
 /**
- * @tsplus getter fncts.Number seconds
- * @tsplus static fncts.DurationOps seconds
+ * @@ getter fncts.Number seconds
+ * @@ static fncts.DurationOps seconds
  */
 export function seconds(self: number): Duration {
   return new Duration(Math.round(self * 1000));
 }
 
 /**
- * @tsplus getter fncts.Number minutes
- * @tsplus static fncts.DurationOps minutes
+ * @@ getter fncts.Number minutes
+ * @@ static fncts.DurationOps minutes
  */
 export function minutes(self: number): Duration {
   return new Duration(Math.round(self * 60000));
 }
 
 /**
- * @tsplus getter fncts.Number hours
- * @tsplus static fncts.DurationOps hours
+ * @@ getter fncts.Number hours
+ * @@ static fncts.DurationOps hours
  */
 export function hours(self: number): Duration {
   return new Duration(Math.round(self * 3600000));
 }
 
 /**
- * @tsplus getter fncts.Number days
- * @tsplus static fncts.DurationOps days
+ * @@ getter fncts.Number days
+ * @@ static fncts.DurationOps days
  */
 export function days(self: number): Duration {
   return new Duration(Math.round(self * 86400000));
 }
 
 /**
- * @tsplus pipeable-operator fncts.Duration *
+ * @@ pipeable-operator fncts.Duration *
  */
 export function product(multiplicand: number) {
   return (self: Duration): Duration => {
@@ -48,7 +48,7 @@ export function product(multiplicand: number) {
 }
 
 /**
- * @tsplus pipeable-operator fncts.Duration +
+ * @@ pipeable-operator fncts.Duration +
  */
 export function sum(that: Duration) {
   return (self: Duration): Duration => {
@@ -57,7 +57,7 @@ export function sum(that: Duration) {
 }
 
 /**
- * @tsplus pipeable-operator fncts.Duration -
+ * @@ pipeable-operator fncts.Duration -
  */
 export function difference(that: Duration) {
   return (self: Duration): Duration => {
@@ -66,20 +66,20 @@ export function difference(that: Duration) {
 }
 
 /**
- * @tsplus static fncts.DurationOps fromInterval
+ * @@ static fncts.DurationOps fromInterval
  */
 export function fromInterval(start: number, end: number): Duration {
   return Duration.milliseconds(Math.round(end) - Math.round(start));
 }
 
 /**
- * @tsplus static fncts.DurationOps zero
+ * @@ static fncts.DurationOps zero
  */
 export const zero: Duration = (0).milliseconds;
 
 /**
- * @tsplus fluent fncts.Duration lessThanOrEqualTo
- * @tsplus pipeable-operator fncts.Duration <=
+ * @@ fluent fncts.Duration lessThanOrEqualTo
+ * @@ pipeable-operator fncts.Duration <=
  */
 export function lessThanOrEqualTo(that: Duration) {
   return (self: Duration): boolean => {
@@ -88,8 +88,8 @@ export function lessThanOrEqualTo(that: Duration) {
 }
 
 /**
- * @tsplus fluent fncts.Duration greaterThanOrEqualTo
- * @tsplus pipeable-operator fncts.Duration >=
+ * @@ fluent fncts.Duration greaterThanOrEqualTo
+ * @@ pipeable-operator fncts.Duration >=
  */
 export function greaterThanOrEqualTo(that: Duration) {
   return (self: Duration): boolean => {
@@ -98,8 +98,8 @@ export function greaterThanOrEqualTo(that: Duration) {
 }
 
 /**
- * @tsplus fluent fncts.Duration lessThan
- * @tsplus pipeable-operator fncts.Duration <
+ * @@ fluent fncts.Duration lessThan
+ * @@ pipeable-operator fncts.Duration <
  */
 export function lessThan(that: Duration) {
   return (self: Duration): boolean => {
@@ -108,8 +108,8 @@ export function lessThan(that: Duration) {
 }
 
 /**
- * @tsplus fluent fncts.Duration greaterThan
- * @tsplus pipeable-operator fncts.Duration >
+ * @@ fluent fncts.Duration greaterThan
+ * @@ pipeable-operator fncts.Duration >
  */
 export function greaterThan(that: Duration) {
   return (self: Duration): boolean => {

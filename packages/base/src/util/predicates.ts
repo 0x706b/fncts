@@ -87,7 +87,7 @@ export function isPlain(value: unknown): value is object {
 }
 
 /**
- * @tsplus pipeable global hasProperty
+ * @@ pipeable global hasProperty
  */
 export function hasProperty<P extends PropertyKey>(property: P) {
   return (self: unknown): self is { [K in P]: unknown } => {

@@ -22,7 +22,7 @@ function findIOLoop<R, E, A>(
 }
 
 /**
- * @tsplus pipeable fncts.Conc findIO
+ * @@ pipeable fncts.Conc findIO
  */
 export function findIO<R, E, A>(f: (a: A) => IO<R, E, boolean>, __tsplusTrace?: string) {
   return (as: Conc<A>): IO<R, E, Maybe<A>> => {

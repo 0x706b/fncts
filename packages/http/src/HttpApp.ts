@@ -10,12 +10,12 @@ import { ServerRequest } from "./ServerRequest.js";
 import { isServerResponse } from "./ServerResponse.js";
 
 /**
- * @tsplus type fncts.http.HttpApp
+ * @@ type fncts.http.HttpApp
  */
 export interface HttpApp<R, E, A> extends IO<R | ServerRequest, E, A> {}
 
 /**
- * @tsplus type fncts.http.HttpAppOps
+ * @@ type fncts.http.HttpAppOps
  */
 export interface HttpAppOps {}
 
@@ -26,7 +26,7 @@ export declare namespace HttpApp {
 }
 
 /**
- * @tsplus pipeable fncts.http.HttpApp toHandled
+ * @@ pipeable fncts.http.HttpApp toHandled
  */
 export function toHandled<E, RH>(
   handleResponse: (request: ServerRequest, exit: Exit<E | ResponseError, ServerResponse>) => IO<RH, never, any>,
@@ -61,14 +61,14 @@ export type PreResponseHandler = (
 ) => FIO<ResponseError, ServerResponse>;
 
 /**
- * @tsplus static fncts.http.HttpAppOps currentPreResponseHandlers
+ * @@ static fncts.http.HttpAppOps currentPreResponseHandlers
  */
 export const currentPreResponseHandlers = globalValue(Symbol.for("fncts.http.HttpApp.currentPreResponseHandlers"), () =>
   FiberRef.unsafeMake<Maybe<PreResponseHandler>>(Nothing()),
 );
 
 /**
- * @tsplus static fncts.http.HttpAppOps appendPreResponseHandler
+ * @@ static fncts.http.HttpAppOps appendPreResponseHandler
  */
 export function appendPreResponseHandler(handler: PreResponseHandler): UIO<void> {
   return HttpApp.currentPreResponseHandlers.update((handlers) =>
@@ -80,7 +80,7 @@ export function appendPreResponseHandler(handler: PreResponseHandler): UIO<void>
 }
 
 /**
- * @tsplus pipeable fncts.http.HttpApp withPreResponseHandler
+ * @@ pipeable fncts.http.HttpApp withPreResponseHandler
  */
 export function withPreResponseHandler(handler: PreResponseHandler) {
   return <R, E, A>(self: HttpApp<R, E, A>): HttpApp<R, E, A> =>

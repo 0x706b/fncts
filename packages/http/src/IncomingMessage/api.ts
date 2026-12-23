@@ -1,7 +1,7 @@
 import type { IncomingMessage } from "./definition.js";
 
 /**
- * @tsplus pipeable fncts.http.IncomingMessage schemaBodyJson
+ * @@ pipeable fncts.http.IncomingMessage schemaBodyJson
  */
 export function schemaBodyJson<A>(schema: Schema<A>) {
   const decode = schema.decode;
@@ -9,7 +9,7 @@ export function schemaBodyJson<A>(schema: Schema<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.http.IncomingMessage schemaBodyUrlParams
+ * @@ pipeable fncts.http.IncomingMessage schemaBodyUrlParams
  */
 export function schemaBodyUrlParams<A>(schema: Schema<A>) {
   const decode = schema.decode;
@@ -17,7 +17,7 @@ export function schemaBodyUrlParams<A>(schema: Schema<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.http.IncomingMessage schemaHeaders
+ * @@ pipeable fncts.http.IncomingMessage schemaHeaders
  */
 export function schemaHeaders<A>(schema: Schema<A>) {
   const decode = schema.decode;

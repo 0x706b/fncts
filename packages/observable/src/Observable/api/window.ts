@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.observable.Observable window
+ * @@ pipeable fncts.observable.Observable window
  */
 export function window(windowBoundaries: Observable<never, never, any>) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, Observable<never, E, A>> => {

@@ -35,12 +35,12 @@ export class CompositeRenderer {
 }
 
 /**
- * @tsplus type fncts.test.TestAnnotationRenderer
+ * @@ type fncts.test.TestAnnotationRenderer
  */
 export type TestAnnotationRenderer = LeafRenderer | CompositeRenderer;
 
 /**
- * @tsplus type fncts.test.TestAnnotationRendererOps
+ * @@ type fncts.test.TestAnnotationRendererOps
  */
 export interface TestAnnotationRendererOps {}
 

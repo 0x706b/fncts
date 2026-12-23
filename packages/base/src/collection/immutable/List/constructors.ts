@@ -15,22 +15,22 @@
 import { _Nil } from "./definition.js";
 
 /**
- * @tsplus static fncts.ConsOps __call
+ * @@ static fncts.ConsOps __call
  */
 export function cons<A>(head: A, tail: List<A> = _Nil): Cons<A> {
   return new Cons(head, tail);
 }
 
 /**
- * @tsplus static fncts.ListOps empty
+ * @@ static fncts.ListOps empty
  */
 export function empty<A>(): List<A> {
   return _Nil;
 }
 
 /**
- * @tsplus static fncts.ListOps from
- * @tsplus getter fncts.Iterable toList
+ * @@ static fncts.ListOps from
+ * @@ getter fncts.Iterable toList
  */
 export function from<A>(prefix: Iterable<A>): List<A> {
   const iter = prefix[Symbol.iterator]();
@@ -50,14 +50,14 @@ export function from<A>(prefix: Iterable<A>): List<A> {
 }
 
 /**
- * @tsplus static fncts.ListOps __call
+ * @@ static fncts.ListOps __call
  */
 export function make<A>(...as: ReadonlyArray<A>): List<A> {
   return List.from(as);
 }
 
 /**
- * @tsplus static fncts.NilOps __call
+ * @@ static fncts.NilOps __call
  */
 export function nil<A>(): Nil<A> {
   return _Nil;

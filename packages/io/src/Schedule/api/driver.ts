@@ -1,7 +1,7 @@
 import { Driver } from "@fncts/io/Schedule/Driver";
 
 /**
- * @tsplus getter fncts.io.Schedule driver
+ * @@ getter fncts.io.Schedule driver
  */
 export function driver<State, Env, In, Out>(
   schedule: Schedule.WithState<State, Env, In, Out>,

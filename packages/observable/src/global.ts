@@ -1,62 +1,62 @@
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/io/global";
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/observable";
 
 /**
- * @tsplus global
+ * @@ global
  */
 import { Eq } from "@fncts/base/typeclass";
 /**
- * @tsplus global
+ * @@ global
  */
 import { isDate, isFunction, isIterable, isObject, isPlain } from "@fncts/base/util/predicates";
 /**
- * @tsplus global
+ * @@ global
  */
 import { FiberRuntime } from "@fncts/io/Fiber";
 /**
- * @tsplus global
+ * @@ global
  */
 import { isIO } from "@fncts/io/IO";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Action } from "@fncts/observable/Action";
 /**
- * @tsplus global
+ * @@ global
  */
 import { AnimationFrameAction } from "@fncts/observable/AnimationFrameAction";
 /**
- * @tsplus global
+ * @@ global
  */
 import { AnimationFrameScheduler } from "@fncts/observable/AnimationFrameScheduler";
 /**
- * @tsplus global
+ * @@ global
  */
 import { AsyncAction } from "@fncts/observable/AsyncAction";
 /**
- * @tsplus global
+ * @@ global
  */
 import { AsyncScheduler, asyncScheduler } from "@fncts/observable/AsyncScheduler";
 /**
- * @tsplus global
+ * @@ global
  */
 import { animationFrameProvider } from "@fncts/observable/internal/animationFrameProvider";
 /**
- * @tsplus global
+ * @@ global
  */
 import { timeoutProvider } from "@fncts/observable/internal/timeoutProvider";
 /**
- * @tsplus global
+ * @@ global
  */
 import { TimestampProvider } from "@fncts/observable/internal/timestampProvider";
 /**
- * @tsplus global
+ * @@ global
  */
 import {
   isArrayLike,
@@ -69,43 +69,43 @@ import {
   reportUnhandledError,
 } from "@fncts/observable/internal/util";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Notification } from "@fncts/observable/Notification";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Observable, ObservableInput, Subscribable } from "@fncts/observable/Observable";
 /**
- * @tsplus global
+ * @@ global
  */
 import { ObservableRef } from "@fncts/observable/ObservableRef/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Observer } from "@fncts/observable/Observer";
 /**
- * @tsplus global
+ * @@ global
  */
 import { operate_, Operator, OperatorSubscriber, operatorSubscriber } from "@fncts/observable/Operator";
 /**
- * @tsplus global
+ * @@ global
  */
 import { isScheduler, Scheduler, SchedulerAction, SchedulerLike } from "@fncts/observable/Scheduler";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Subject, SubjectLike } from "@fncts/observable/Subject";
 /**
- * @tsplus global
+ * @@ global
  */
 import { AsyncSubject } from "@fncts/observable/Subject";
 /**
- * @tsplus global
+ * @@ global
  */
 import { isSubscriber, Subscriber } from "@fncts/observable/Subscriber";
 /**
- * @tsplus global
+ * @@ global
  */
 import {
   Finalizer,

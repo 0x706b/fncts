@@ -1,7 +1,7 @@
 import { Fail, Halt, Interrupt, Sequential, Stackless } from "../definition.js";
 
 /**
- * @tsplus getter fncts.Cause linearize
+ * @@ getter fncts.Cause linearize
  */
 export function linearize<E>(self: Cause<E>): HashSet<Cause<E>> {
   return self.fold({

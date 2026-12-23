@@ -1,6 +1,6 @@
 /**
- * @tsplus type fncts.test.Sized
- * @tsplus companion fncts.test.SizedOps
+ * @@ type fncts.test.Sized
+ * @@ companion fncts.test.SizedOps
  */
 export abstract class Sized {
   abstract readonly size: UIO<number>;
@@ -8,6 +8,6 @@ export abstract class Sized {
 }
 
 /**
- * @tsplus static fncts.test.SizedOps Tag
+ * @@ static fncts.test.SizedOps Tag
  */
 export const SizedTag = Tag<Sized>("fncts.test.Sized");

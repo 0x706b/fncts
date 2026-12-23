@@ -32,12 +32,12 @@ export class Not<A> {
 }
 
 /**
- * @tsplus type fncts.test.FreeBooleanAlgebra
+ * @@ type fncts.test.FreeBooleanAlgebra
  */
 export type FreeBooleanAlgebra<A> = Value<A> | And<A> | Or<A> | Not<A>;
 
 /**
- * @tsplus type fncts.test.FreeBooleanAlgebraOps
+ * @@ type fncts.test.FreeBooleanAlgebraOps
  */
 export interface FreeBooleanAlgebraOps {}
 

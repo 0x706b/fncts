@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.io.IO timeoutTo
+ * @@ pipeable fncts.io.IO timeoutTo
  */
 export function timeoutTo<A, B, B1>(duration: Lazy<Duration>, b: Lazy<B>, f: (a: A) => B1, __tsplusTrace?: string) {
   return <R, E>(self: IO<R, E, A>): IO<R, E, B | B1> => {
@@ -28,7 +28,7 @@ export function timeoutTo<A, B, B1>(duration: Lazy<Duration>, b: Lazy<B>, f: (a:
 }
 
 /**
- * @tsplus pipeable fncts.io.IO timeoutFail
+ * @@ pipeable fncts.io.IO timeoutFail
  */
 export function timeoutFail<E1>(duration: Lazy<Duration>, b: Lazy<E1>) {
   return <R, E, A>(self: IO<R, E, A>): IO<R, E | E1, A> =>
@@ -36,7 +36,7 @@ export function timeoutFail<E1>(duration: Lazy<Duration>, b: Lazy<E1>) {
 }
 
 /**
- * @tsplus pipeable fncts.io.IO timeout
+ * @@ pipeable fncts.io.IO timeout
  */
 export function timeout(duration: Lazy<Duration>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R, E, Maybe<A>> => {

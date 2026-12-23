@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.observable.Observable repeatWhen
+ * @@ pipeable fncts.observable.Observable repeatWhen
  */
 export function repeatWhen<R1, E1>(
   notifier: (notifications: Observable<never, never, void>) => Observable<R1, E1, any>,

@@ -2,7 +2,7 @@ import { Monoid } from "@fncts/base/typeclass/Monoid";
 import { Semigroup } from "@fncts/base/typeclass/Semigroup";
 
 /**
- * @tsplus static fncts.OrdOps getSemigroup
+ * @@ static fncts.OrdOps getSemigroup
  */
 export function getSemigroup<A = never>(): Semigroup<Ord<A>> {
   return Semigroup({
@@ -18,7 +18,7 @@ export function getSemigroup<A = never>(): Semigroup<Ord<A>> {
 }
 
 /**
- * @tsplus static fncts.OrdOps getMonoid
+ * @@ static fncts.OrdOps getMonoid
  */
 export function getMonoid<A = never>(): Monoid<Ord<A>> {
   return Monoid({

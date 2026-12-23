@@ -3,7 +3,7 @@ import { identity } from "@fncts/base/data/function";
 export type MergeStrategy = "BackPressure" | "BufferSliding";
 
 /**
- * @tsplus pipeable fncts.io.Channel mergeAllWith
+ * @@ pipeable fncts.io.Channel mergeAllWith
  */
 export function mergeAllWith<OutDone>(
   n: number,

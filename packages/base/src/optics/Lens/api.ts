@@ -7,7 +7,7 @@ import { Lens, PLens } from "@fncts/base/optics/Lens/definition";
 import { Prism } from "@fncts/base/optics/Prism";
 
 /**
- * @tsplus fluent global focus
+ * @@ fluent global focus
  */
 export function focus<S, T, A, B>(self: S, lens: PLens<S, T, A, B>): PLensPartiallyApplied<T, A, B> {
   return {
@@ -17,7 +17,7 @@ export function focus<S, T, A, B>(self: S, lens: PLens<S, T, A, B>): PLensPartia
 }
 
 /**
- * @tsplus pipeable fncts.optics.PLens component
+ * @@ pipeable fncts.optics.PLens component
  */
 export function component<A extends ReadonlyArray<unknown>, P extends keyof A>(component: P) {
   return <S>(self: Lens<S, A>): Lens<S, A[P]> => {
@@ -26,7 +26,7 @@ export function component<A extends ReadonlyArray<unknown>, P extends keyof A>(c
 }
 
 /**
- * @tsplus pipeable fncts.optics.PLens compose
+ * @@ pipeable fncts.optics.PLens compose
  */
 export function compose<A, B, C, D>(that: PLens<A, B, C, D>) {
   return <S, T>(self: PLens<S, T, A, B>): PLens<S, T, C, D> => {
@@ -38,14 +38,14 @@ export function compose<A, B, C, D>(that: PLens<A, B, C, D>) {
 }
 
 /**
- * @tsplus static fncts.optics.PLensOps fromNullable
+ * @@ static fncts.optics.PLensOps fromNullable
  */
 export function fromNullable<S, A>(self: Lens<S, A>): Optional<S, NonNullable<A>> {
   return self.compose(Prism.fromNullable<A>());
 }
 
 /**
- * @tsplus static fncts.optics.PLensOps getComponent
+ * @@ static fncts.optics.PLensOps getComponent
  */
 export function getComponent<A extends ReadonlyArray<unknown>>() {
   return <P extends keyof A>(component: P): Lens<A, A[P]> =>
@@ -63,7 +63,7 @@ export function getComponent<A extends ReadonlyArray<unknown>>() {
 }
 
 /**
- * @tsplus static fncts.optics.PLensOps getProp
+ * @@ static fncts.optics.PLensOps getProp
  */
 export function getProp<A extends Record<string, any>>() {
   return <P extends keyof A>(prop: P): Lens<A, A[P]> =>
@@ -79,7 +79,7 @@ export function getProp<A extends Record<string, any>>() {
 }
 
 /**
- * @tsplus static fncts.optics.PLensOps id
+ * @@ static fncts.optics.PLensOps id
  */
 export function id<A>(): Lens<A, A> {
   return PLens({
@@ -89,7 +89,7 @@ export function id<A>(): Lens<A, A> {
 }
 
 /**
- * @tsplus pipeable fncts.optics.PLensOps invmap
+ * @@ pipeable fncts.optics.PLensOps invmap
  */
 export function invmap_<A, B>(f: (a: A) => B, g: (b: B) => A) {
   return <S>(self: Lens<S, A>): Lens<S, B> => {
@@ -101,7 +101,7 @@ export function invmap_<A, B>(f: (a: A) => B, g: (b: B) => A) {
 }
 
 /**
- * @tsplus pipeable fncts.optics.Lens prop
+ * @@ pipeable fncts.optics.Lens prop
  */
 export function prop<A extends Record<string, any>, P extends keyof A>(prop: P) {
   return <S>(self: Lens<S, A>): Lens<S, A[P]> => {
@@ -143,7 +143,7 @@ function anyPath(path: ReadonlyArray<string>) {
 }
 
 /**
- * @tsplus pipeable fncts.optics.Lens path
+ * @@ pipeable fncts.optics.Lens path
  */
 export function path<A extends object, P extends Array<string>>(path: readonly [...AutoPath<A, P>]) {
   return <S>(self: Lens<S, A>): Lens<S, Path<A, P>> => {
@@ -152,7 +152,7 @@ export function path<A extends object, P extends Array<string>>(path: readonly [
 }
 
 /**
- * @tsplus static fncts.optics.LensOps fromPath
+ * @@ static fncts.optics.LensOps fromPath
  */
 export function fromPath<S, P extends Array<string>>(path: readonly [...AutoPath<S, P>]): Lens<S, Path<S, P>> {
   return anyPath(path)(Lens.id());

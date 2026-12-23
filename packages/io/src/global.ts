@@ -1,177 +1,177 @@
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/base/global";
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/io";
 
 /**
- * @tsplus global
+ * @@ global
  */
 import { hasTypeId, isByte, isObject } from "@fncts/base/util/predicates";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Cached } from "@fncts/io/Cached/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Channel } from "@fncts/io/Channel";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Clock } from "@fncts/io/Clock/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Console } from "@fncts/io/Console/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { CountdownLatch } from "@fncts/io/CountdownLatch";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Fiber } from "@fncts/io/Fiber/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { FiberDescriptor } from "@fncts/io/FiberDescriptor";
 /**
- * @tsplus global
+ * @@ global
  */
 import { FiberRef } from "@fncts/io/FiberRef/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { FiberRefs } from "@fncts/io/FiberRefs";
 /**
- * @tsplus global
+ * @@ global
  */
 import { FiberScope } from "@fncts/io/FiberScope";
 /**
- * @tsplus global
+ * @@ global
  */
 import { FiberSet } from "@fncts/io/FiberSet";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Future } from "@fncts/io/Future";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Hub, PHub } from "@fncts/io/Hub/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { InterruptStatus } from "@fncts/io/InterruptStatus";
 /**
- * @tsplus global
+ * @@ global
  */
 import { FIO, IO, UIO, URIO } from "@fncts/io/IO/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { IOEnv } from "@fncts/io/IOEnv";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Layer } from "@fncts/io/Layer";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Logger } from "@fncts/io/Logger/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { LogLevel } from "@fncts/io/LogLevel";
 /**
- * @tsplus global
+ * @@ global
  */
 import { MVar } from "@fncts/io/MVar/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { PQueue, Queue } from "@fncts/io/Queue/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Random } from "@fncts/io/Random/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { PRef, Ref } from "@fncts/io/Ref/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Schedule } from "@fncts/io/Schedule/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Scope } from "@fncts/io/Scope/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Finalizer } from "@fncts/io/Scope/Finalizer";
 /**
- * @tsplus global
+ * @@ global
  */
 import { ScopedRef } from "@fncts/io/ScopedRef/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Semaphore } from "@fncts/io/Semaphore";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Sink } from "@fncts/io/Sink/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { STM, USTM } from "@fncts/io/STM/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Stream } from "@fncts/io/Stream/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Subject } from "@fncts/io/Subject";
 /**
- * @tsplus global
+ * @@ global
  */
 import { PRefSubject, RefSubject } from "@fncts/io/Subject/RefSubject/RefSubject";
 /**
- * @tsplus global
+ * @@ global
  */
 import { SubscriptionRef } from "@fncts/io/SubscriptionRef";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Supervisor } from "@fncts/io/Supervisor/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { SupervisorPatch } from "@fncts/io/SupervisorPatch";
 /**
- * @tsplus global
+ * @@ global
  */
 import { TExit } from "@fncts/io/TExit/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { TFuture } from "@fncts/io/TFuture/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { PTRef, TRef } from "@fncts/io/TRef/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { TSemaphore } from "@fncts/io/TSemaphore/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { HKT } from "@fncts/typelevel/HKT";

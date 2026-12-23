@@ -9,8 +9,8 @@ export const TypeId = Symbol.for("fncts.SortedMap");
 export type TypeId = typeof TypeId;
 
 /**
- * @tsplus type fncts.SortedMap
- * @tsplus companion fncts.SortedMapOps
+ * @@ type fncts.SortedMap
+ * @@ companion fncts.SortedMapOps
  */
 export class SortedMap<K, V> implements SortedMapIterable<K, V>, Equatable {
   readonly [TypeId]: TypeId = TypeId;
@@ -34,7 +34,7 @@ export class SortedMap<K, V> implements SortedMapIterable<K, V>, Equatable {
 }
 
 /**
- * @tsplus static fncts.SortedMapOps is
+ * @@ static fncts.SortedMapOps is
  */
 export function isSortedMap(u: unknown): u is SortedMap<unknown, unknown> {
   return isObject(u) && TypeId in u;

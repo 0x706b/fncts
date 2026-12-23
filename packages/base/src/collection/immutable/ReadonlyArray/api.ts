@@ -6,8 +6,8 @@ import { identity, pipe, tuple } from "@fncts/base/data/function";
 import * as P from "@fncts/base/typeclass";
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray align
- * @tsplus pipeable fncts.Array align
+ * @@ pipeable fncts.ReadonlyArray align
+ * @@ pipeable fncts.Array align
  */
 export function align<B>(fb: ReadonlyArray<B>) {
   return <A>(self: ReadonlyArray<A>): ReadonlyArray<These<A, B>> => {
@@ -16,8 +16,8 @@ export function align<B>(fb: ReadonlyArray<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray alignWith
- * @tsplus pipeable fncts.Array alignWith
+ * @@ pipeable fncts.ReadonlyArray alignWith
+ * @@ pipeable fncts.Array alignWith
  */
 export function alignWith<A, B, C>(fb: ReadonlyArray<B>, f: (_: These<A, B>) => C) {
   return (self: ReadonlyArray<A>): ReadonlyArray<C> => {
@@ -45,8 +45,8 @@ export function alignWith<A, B, C>(fb: ReadonlyArray<B>, f: (_: These<A, B>) => 
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray alt
- * @tsplus pipeable fncts.Array alt
+ * @@ pipeable fncts.ReadonlyArray alt
+ * @@ pipeable fncts.Array alt
  */
 export function alt<B>(that: Lazy<ReadonlyArray<B>>) {
   return <A>(self: ReadonlyArray<A>): ReadonlyArray<A | B> => {
@@ -55,8 +55,8 @@ export function alt<B>(that: Lazy<ReadonlyArray<B>>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray ap
- * @tsplus pipeable fncts.Array ap
+ * @@ pipeable fncts.ReadonlyArray ap
+ * @@ pipeable fncts.Array ap
  */
 export function ap<A>(fa: ReadonlyArray<A>) {
   return <B>(self: ReadonlyArray<(a: A) => B>): ReadonlyArray<B> => {
@@ -65,8 +65,8 @@ export function ap<A>(fa: ReadonlyArray<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray append
- * @tsplus pipeable fncts.Array append
+ * @@ pipeable fncts.ReadonlyArray append
+ * @@ pipeable fncts.Array append
  */
 export function append<B>(last: B) {
   return <A>(self: ReadonlyArray<A>): ReadonlyArray<A | B> => {
@@ -82,8 +82,8 @@ export function append<B>(last: B) {
 }
 
 /**
- * @tsplus static fncts.ReadonlyArrayOps chainRecBreadthFirst
- * @tsplus static fncts.ArrayOps chainRecBreadthFirst
+ * @@ static fncts.ReadonlyArrayOps chainRecBreadthFirst
+ * @@ static fncts.ArrayOps chainRecBreadthFirst
  */
 export function chainRecBreadthFirst<A, B>(a: A, f: (a: A) => ReadonlyArray<Either<A, B>>): ReadonlyArray<B> {
   const initial                     = f(a);
@@ -111,8 +111,8 @@ export function chainRecBreadthFirst<A, B>(a: A, f: (a: A) => ReadonlyArray<Eith
 }
 
 /**
- * @tsplus static fncts.ReadonlyArrayOps chainRecDepthFirst
- * @tsplus static fncts.ArrayOps chainRecDepthFirst
+ * @@ static fncts.ReadonlyArrayOps chainRecDepthFirst
+ * @@ static fncts.ArrayOps chainRecDepthFirst
  */
 export function chainRecDepthFirst<A, B>(a: A, f: (a: A) => ReadonlyArray<Either<A, B>>): ReadonlyArray<B> {
   const buffer   = f(a).slice();
@@ -136,8 +136,8 @@ export function chainRecDepthFirst<A, B>(a: A, f: (a: A) => ReadonlyArray<Either
  * often used for "chopping" up the input `Array`. Typically chop is called with some function
  * that will consume an initial prefix of the `Array` and produce a value and the rest of the `Array`.
  *
- * @tsplus pipeable fncts.ReadonlyArray chop
- * @tsplus pipeable fncts.Array chop
+ * @@ pipeable fncts.ReadonlyArray chop
+ * @@ pipeable fncts.Array chop
  */
 export function chop<A, B>(f: (as: ReadonlyNonEmptyArray<A>) => readonly [B, ReadonlyArray<A>]) {
   return (as: ReadonlyArray<A>): ReadonlyArray<B> => {
@@ -153,8 +153,8 @@ export function chop<A, B>(f: (as: ReadonlyNonEmptyArray<A>) => readonly [B, Rea
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray collectWhile
- * @tsplus pipeable fncts.Array collectWhile
+ * @@ pipeable fncts.ReadonlyArray collectWhile
+ * @@ pipeable fncts.Array collectWhile
  */
 export function collectWhile<A, B>(f: (a: A) => Maybe<B>) {
   return (as: ReadonlyArray<A>): ReadonlyArray<B> => {
@@ -172,8 +172,8 @@ export function collectWhile<A, B>(f: (a: A) => Maybe<B>) {
 }
 
 /**
- * @tsplus static fncts.ReadonlyArrayOps comprehension
- * @tsplus static fncts.ArrayOps comprehension
+ * @@ static fncts.ReadonlyArrayOps comprehension
+ * @@ static fncts.ArrayOps comprehension
  */
 export function comprehension<A, B, C, D, R>(
   input: [ReadonlyArray<A>, ReadonlyArray<B>, ReadonlyArray<C>, ReadonlyArray<D>],
@@ -215,10 +215,10 @@ function comprehensionLoop<A, R>(
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray concat
- * @tsplus pipeable fncts.Array concat
- * @tsplus pipeable-operator fncts.ReadonlyArray +
- * @tsplus pipeable-operator fncts.Array +
+ * @@ pipeable fncts.ReadonlyArray concat
+ * @@ pipeable fncts.Array concat
+ * @@ pipeable-operator fncts.ReadonlyArray +
+ * @@ pipeable-operator fncts.Array +
  */
 export function concat<B>(that: ReadonlyArray<B>) {
   return <A>(self: ReadonlyArray<A>): ReadonlyArray<A | B> => {
@@ -242,8 +242,8 @@ export function concat<B>(that: ReadonlyArray<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray cross
- * @tsplus pipeable fncts.Array cross
+ * @@ pipeable fncts.ReadonlyArray cross
+ * @@ pipeable fncts.Array cross
  */
 export function cross<B>(fb: ReadonlyArray<B>) {
   return <A>(self: ReadonlyArray<A>): ReadonlyArray<Zipped.Make<A, B>> => {
@@ -252,8 +252,8 @@ export function cross<B>(fb: ReadonlyArray<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray crossWith
- * @tsplus pipeable fncts.Array crossWith
+ * @@ pipeable fncts.ReadonlyArray crossWith
+ * @@ pipeable fncts.Array crossWith
  */
 export function crossWith<A, B, C>(fb: ReadonlyArray<B>, f: (a: A, b: B) => C) {
   return (self: ReadonlyArray<A>): ReadonlyArray<C> => {
@@ -262,8 +262,8 @@ export function crossWith<A, B, C>(fb: ReadonlyArray<B>, f: (a: A, b: B) => C) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray deleteAt
- * @tsplus pipeable fncts.Array deleteAt
+ * @@ pipeable fncts.ReadonlyArray deleteAt
+ * @@ pipeable fncts.Array deleteAt
  */
 export function deleteAt(i: number) {
   return <A>(as: ReadonlyArray<A>): Maybe<ReadonlyArray<A>> => {
@@ -272,17 +272,17 @@ export function deleteAt(i: number) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray difference
- * @tsplus pipeable fncts.Array difference
+ * @@ pipeable fncts.ReadonlyArray difference
+ * @@ pipeable fncts.Array difference
  */
-export function difference<A>(ys: ReadonlyArray<A>, /** @tsplus auto */ E: P.Eq<A>) {
+export function difference<A>(ys: ReadonlyArray<A>, /** @@ auto */ E: P.Eq<A>) {
   return (self: ReadonlyArray<A>): ReadonlyArray<A> => {
     return self.filter((a) => !ys.elem(a, E));
   };
 }
 /**
- * @tsplus pipeable fncts.ReadonlyArray drop
- * @tsplus pipeable fncts.Array drop
+ * @@ pipeable fncts.ReadonlyArray drop
+ * @@ pipeable fncts.Array drop
  */
 export function drop(n: number) {
   return <A>(self: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -291,8 +291,8 @@ export function drop(n: number) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray dropLast
- * @tsplus pipeable fncts.Array dropLast
+ * @@ pipeable fncts.ReadonlyArray dropLast
+ * @@ pipeable fncts.Array dropLast
  */
 export function dropLast(n: number) {
   return <A>(self: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -301,8 +301,8 @@ export function dropLast(n: number) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray dropLastWhile
- * @tsplus pipeable fncts.Array dropLastWhile
+ * @@ pipeable fncts.ReadonlyArray dropLastWhile
+ * @@ pipeable fncts.Array dropLastWhile
  */
 export function dropLastWhile<A>(p: Predicate<A>) {
   return (as: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -311,8 +311,8 @@ export function dropLastWhile<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray dropWhile
- * @tsplus pipeable fncts.Array dropWhile
+ * @@ pipeable fncts.ReadonlyArray dropWhile
+ * @@ pipeable fncts.Array dropWhile
  */
 export function dropWhile<A>(p: Predicate<A>) {
   return (self: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -325,10 +325,10 @@ export function dropWhile<A>(p: Predicate<A>) {
  * argument which returns the function to use to search for a value of type `A` in
  * an array of type `ReadonlyArray<A>`.
  *
- * @tsplus pipeable fncts.ReadonlyArray elem
- * @tsplus pipeable fncts.Array elem
+ * @@ pipeable fncts.ReadonlyArray elem
+ * @@ pipeable fncts.Array elem
  */
-export function elem<A>(a: A, /** @tsplus auto */ E: P.Eq<A>) {
+export function elem<A>(a: A, /** @@ auto */ E: P.Eq<A>) {
   return (as: ReadonlyArray<A>): boolean => {
     const predicate = (element: A) => E.equals(a)(element);
     const len       = as.length;
@@ -342,8 +342,8 @@ export function elem<A>(a: A, /** @tsplus auto */ E: P.Eq<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray every
- * @tsplus pipeable fncts.Array every
+ * @@ pipeable fncts.ReadonlyArray every
+ * @@ pipeable fncts.Array every
  */
 export function every<A, B extends A>(p: Refinement<A, B>): (self: ReadonlyArray<A>) => self is ReadonlyArray<B>;
 export function every<A>(p: Predicate<A>): (self: ReadonlyArray<A>) => boolean;
@@ -354,8 +354,8 @@ export function every<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray everyWithIndex
- * @tsplus pipeable fncts.Array everyWithIndex
+ * @@ pipeable fncts.ReadonlyArray everyWithIndex
+ * @@ pipeable fncts.Array everyWithIndex
  */
 export function everyWithIndex<A, B extends A>(
   p: RefinementWithIndex<number, A, B>,
@@ -374,8 +374,8 @@ export function everyWithIndex<A>(p: PredicateWithIndex<number, A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray filter
- * @tsplus pipeable fncts.Array filter
+ * @@ pipeable fncts.ReadonlyArray filter
+ * @@ pipeable fncts.Array filter
  */
 export function filter<A, B extends A>(p: Refinement<A, B>): (self: ReadonlyArray<A>) => ReadonlyArray<B>;
 export function filter<A>(p: Predicate<A>): (self: ReadonlyArray<A>) => ReadonlyArray<A>;
@@ -386,8 +386,8 @@ export function filter<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray filterMap
- * @tsplus pipeable fncts.Array filterMap
+ * @@ pipeable fncts.ReadonlyArray filterMap
+ * @@ pipeable fncts.Array filterMap
  */
 export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
   return (self: ReadonlyArray<A>): ReadonlyArray<B> => {
@@ -396,9 +396,9 @@ export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Array filterMap
- * @tsplus pipeable fncts.ReadonlyArray filterMap
- * @tsplus pipeable fncts.Array filterMap
+ * @@ pipeable fncts.Array filterMap
+ * @@ pipeable fncts.ReadonlyArray filterMap
+ * @@ pipeable fncts.Array filterMap
  */
 export function filterMapUndefined<A, B>(f: (a: A) => B | undefined) {
   return (self: ReadonlyArray<A>): ReadonlyArray<B> => {
@@ -414,8 +414,8 @@ export function filterMapUndefined<A, B>(f: (a: A) => B | undefined) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray filterMapWithIndex
- * @tsplus pipeable fncts.Array filterMapWithIndex
+ * @@ pipeable fncts.ReadonlyArray filterMapWithIndex
+ * @@ pipeable fncts.Array filterMapWithIndex
  */
 export function filterMapWithIndex<A, B>(f: (i: number, a: A) => Maybe<B>) {
   return (fa: ReadonlyArray<A>): ReadonlyArray<B> => {
@@ -431,8 +431,8 @@ export function filterMapWithIndex<A, B>(f: (i: number, a: A) => Maybe<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray filterWithIndex
- * @tsplus pipeable fncts.Array filterWithIndex
+ * @@ pipeable fncts.ReadonlyArray filterWithIndex
+ * @@ pipeable fncts.Array filterWithIndex
  */
 export function filterWithIndex<A, B extends A>(
   p: RefinementWithIndex<number, A, B>,
@@ -452,8 +452,8 @@ export function filterWithIndex<A>(p: PredicateWithIndex<number, A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray find
- * @tsplus pipeable fncts.Array find
+ * @@ pipeable fncts.ReadonlyArray find
+ * @@ pipeable fncts.Array find
  */
 export function find<A, B extends A>(p: Refinement<A, B>): (self: ReadonlyArray<A>) => Maybe<B>;
 export function find<A>(p: Predicate<A>): (self: ReadonlyArray<A>) => Maybe<A>;
@@ -464,8 +464,8 @@ export function find<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray findIndex
- * @tsplus pipeable fncts.Array findIndex
+ * @@ pipeable fncts.ReadonlyArray findIndex
+ * @@ pipeable fncts.Array findIndex
  */
 export function findIndex<A>(predicate: Predicate<A>) {
   return (as: ReadonlyArray<A>): Maybe<number> => {
@@ -474,8 +474,8 @@ export function findIndex<A>(predicate: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray findLast
- * @tsplus pipeable fncts.Array findLast
+ * @@ pipeable fncts.ReadonlyArray findLast
+ * @@ pipeable fncts.Array findLast
  */
 export function findLast<A, B extends A>(p: Refinement<A, B>): (as: ReadonlyArray<A>) => Maybe<B>;
 export function findLast<A>(p: Predicate<A>): (as: ReadonlyArray<A>) => Maybe<A>;
@@ -491,8 +491,8 @@ export function findLast<A>(p: Predicate<A>) {
   };
 }
 /**
- * @tsplus pipeable fncts.ReadonlyArray findLastIndex
- * @tsplus pipeable fncts.Array findLastIndex
+ * @@ pipeable fncts.ReadonlyArray findLastIndex
+ * @@ pipeable fncts.Array findLastIndex
  */
 export function findLastIndex<A>(p: Predicate<A>) {
   return (self: ReadonlyArray<A>): Maybe<number> => {
@@ -501,8 +501,8 @@ export function findLastIndex<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray findLastMap
- * @tsplus pipeable fncts.Array findLastMap
+ * @@ pipeable fncts.ReadonlyArray findLastMap
+ * @@ pipeable fncts.Array findLastMap
  */
 export function findLastMap<A, B>(f: (a: A) => Maybe<B>) {
   return (as: ReadonlyArray<A>): Maybe<B> => {
@@ -511,8 +511,8 @@ export function findLastMap<A, B>(f: (a: A) => Maybe<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray findLastMapWithIndex
- * @tsplus pipeable fncts.Array findLastMapWithIndex
+ * @@ pipeable fncts.ReadonlyArray findLastMapWithIndex
+ * @@ pipeable fncts.Array findLastMapWithIndex
  */
 export function findLastMapWithIndex<A, B>(f: (i: number, a: A) => Maybe<B>) {
   return (as: ReadonlyArray<A>): Maybe<B> => {
@@ -527,8 +527,8 @@ export function findLastMapWithIndex<A, B>(f: (i: number, a: A) => Maybe<B>) {
   };
 }
 /**
- * @tsplus pipeable fncts.ReadonlyArray findMap
- * @tsplus pipeable fncts.Array findMap
+ * @@ pipeable fncts.ReadonlyArray findMap
+ * @@ pipeable fncts.Array findMap
  */
 export function findMap<A, B>(f: (a: A) => Maybe<B>) {
   return (as: ReadonlyArray<A>): Maybe<B> => {
@@ -536,8 +536,8 @@ export function findMap<A, B>(f: (a: A) => Maybe<B>) {
   };
 }
 /**
- * @tsplus pipeable fncts.ReadonlyArray findMapWithIndex
- * @tsplus pipeable fncts.Array findMapWithIndex
+ * @@ pipeable fncts.ReadonlyArray findMapWithIndex
+ * @@ pipeable fncts.Array findMapWithIndex
  */
 export function findMapWithIndex<A, B>(f: (index: number, a: A) => Maybe<B>) {
   return (as: ReadonlyArray<A>): Maybe<B> => {
@@ -553,8 +553,8 @@ export function findMapWithIndex<A, B>(f: (index: number, a: A) => Maybe<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray findWithIndex
- * @tsplus pipeable fncts.Array findWithIndex
+ * @@ pipeable fncts.ReadonlyArray findWithIndex
+ * @@ pipeable fncts.Array findWithIndex
  */
 export function findWithIndex<A, B extends A>(p: RefinementWithIndex<number, A, B>): (as: ReadonlyArray<A>) => Maybe<B>;
 export function findWithIndex<A>(p: PredicateWithIndex<number, A>): (as: ReadonlyArray<A>) => Maybe<A>;
@@ -570,8 +570,8 @@ export function findWithIndex<A>(p: PredicateWithIndex<number, A>) {
   };
 }
 /**
- * @tsplus pipeable fncts.ReadonlyArray flatMap
- * @tsplus pipeable fncts.Array flatMap
+ * @@ pipeable fncts.ReadonlyArray flatMap
+ * @@ pipeable fncts.Array flatMap
  */
 export function flatMap<A, B>(f: (a: A) => ReadonlyArray<B>) {
   return (self: ReadonlyArray<A>): ReadonlyArray<B> => {
@@ -579,8 +579,8 @@ export function flatMap<A, B>(f: (a: A) => ReadonlyArray<B>) {
   };
 }
 /**
- * @tsplus pipeable fncts.ReadonlyArray flatMapWithIndex
- * @tsplus pipeable fncts.Array flatMapWithIndex
+ * @@ pipeable fncts.ReadonlyArray flatMapWithIndex
+ * @@ pipeable fncts.Array flatMapWithIndex
  */
 export function flatMapWithIndex<A, B>(f: (i: number, a: A) => ReadonlyArray<B>) {
   return (self: ReadonlyArray<A>): ReadonlyArray<B> => {
@@ -608,26 +608,26 @@ export function flatMapWithIndex<A, B>(f: (i: number, a: A) => ReadonlyArray<B>)
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray flatten
- * @tsplus getter fncts.Array flatten
+ * @@ getter fncts.ReadonlyArray flatten
+ * @@ getter fncts.Array flatten
  */
 export function flatten<A>(self: ReadonlyArray<ReadonlyArray<A>>): ReadonlyArray<A> {
   return self.flatMap(identity);
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray fold
- * @tsplus pipeable fncts.Array fold
+ * @@ pipeable fncts.ReadonlyArray fold
+ * @@ pipeable fncts.Array fold
  */
-export function fold<M>(/** @tsplus auto */ M: Monoid<M>) {
+export function fold<M>(/** @@ auto */ M: Monoid<M>) {
   return (self: ReadonlyArray<M>): M => {
     return self.foldLeft(M.nat, (b, a) => M.combine(a)(b));
   };
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray foldLeft
- * @tsplus pipeable fncts.Array foldLeft
+ * @@ pipeable fncts.ReadonlyArray foldLeft
+ * @@ pipeable fncts.Array foldLeft
  */
 export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
   return (self: ReadonlyArray<A>): B => {
@@ -636,8 +636,8 @@ export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray foldLeftWhile
- * @tsplus pipeable fncts.Array foldLeftWhile
+ * @@ pipeable fncts.ReadonlyArray foldLeftWhile
+ * @@ pipeable fncts.Array foldLeftWhile
  */
 export function foldLeftWhile<A, B>(b: B, p: Predicate<B>, f: (b: B, a: A) => B) {
   return (self: ReadonlyArray<A>): B => {
@@ -646,8 +646,8 @@ export function foldLeftWhile<A, B>(b: B, p: Predicate<B>, f: (b: B, a: A) => B)
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray foldLeftWithIndex
- * @tsplus pipeable fncts.Array foldLeftWithIndex
+ * @@ pipeable fncts.ReadonlyArray foldLeftWithIndex
+ * @@ pipeable fncts.Array foldLeftWithIndex
  */
 export function foldLeftWithIndex<A, B>(b: B, f: (i: number, b: B, a: A) => B) {
   return (self: ReadonlyArray<A>): B => {
@@ -661,8 +661,8 @@ export function foldLeftWithIndex<A, B>(b: B, f: (i: number, b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray foldLeftWithIndexWhile
- * @tsplus pipeable fncts.Array foldLeftWithIndexWhile
+ * @@ pipeable fncts.ReadonlyArray foldLeftWithIndexWhile
+ * @@ pipeable fncts.Array foldLeftWithIndexWhile
  */
 export function foldLeftWithIndexWhile<A, B>(b: B, p: Predicate<B>, f: (i: number, b: B, a: A) => B) {
   return (self: ReadonlyArray<A>): B => {
@@ -675,28 +675,28 @@ export function foldLeftWithIndexWhile<A, B>(b: B, p: Predicate<B>, f: (i: numbe
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray foldMap
- * @tsplus pipeable fncts.Array foldMap
+ * @@ pipeable fncts.ReadonlyArray foldMap
+ * @@ pipeable fncts.Array foldMap
  */
-export function foldMap<A, M>(f: (a: A) => M, /** @tsplus auto */ M: Monoid<M>) {
+export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: Monoid<M>) {
   return (self: ReadonlyArray<A>): M => {
     return self.foldMapWithIndex((_, a) => f(a), M);
   };
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray foldMapWithIndex
- * @tsplus pipeable fncts.Array foldMapWithIndex
+ * @@ pipeable fncts.ReadonlyArray foldMapWithIndex
+ * @@ pipeable fncts.Array foldMapWithIndex
  */
-export function foldMapWithIndex<A, M>(f: (i: number, a: A) => M, /** @tsplus auto */ M: Monoid<M>) {
+export function foldMapWithIndex<A, M>(f: (i: number, a: A) => M, /** @@ auto */ M: Monoid<M>) {
   return (self: ReadonlyArray<A>): M => {
     return self.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(f(i, a))(b));
   };
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray foldRight
- * @tsplus pipeable fncts.Array foldRight
+ * @@ pipeable fncts.ReadonlyArray foldRight
+ * @@ pipeable fncts.Array foldRight
  */
 export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
   return (self: ReadonlyArray<A>): B => {
@@ -705,8 +705,8 @@ export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray foldRighWhile
- * @tsplus pipeable fncts.Array foldRighWhile
+ * @@ pipeable fncts.ReadonlyArray foldRighWhile
+ * @@ pipeable fncts.Array foldRighWhile
  */
 export function foldRightWhile<A, B>(b: B, p: Predicate<B>, f: (a: A, b: B) => B) {
   return (self: ReadonlyArray<A>): B => {
@@ -715,8 +715,8 @@ export function foldRightWhile<A, B>(b: B, p: Predicate<B>, f: (a: A, b: B) => B
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray foldRightWithIndex
- * @tsplus pipeable fncts.Array foldRightWithIndex
+ * @@ pipeable fncts.ReadonlyArray foldRightWithIndex
+ * @@ pipeable fncts.Array foldRightWithIndex
  */
 export function foldRightWithIndex<A, B>(b: B, f: (i: number, a: A, b: B) => B) {
   return (self: ReadonlyArray<A>): B => {
@@ -729,8 +729,8 @@ export function foldRightWithIndex<A, B>(b: B, f: (i: number, a: A, b: B) => B) 
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray foldRightWithIndexWhile
- * @tsplus pipeable fncts.Array foldRightWithIndexWhile
+ * @@ pipeable fncts.ReadonlyArray foldRightWithIndexWhile
+ * @@ pipeable fncts.Array foldRightWithIndexWhile
  */
 export function foldRightWithIndexWhile<A, B>(b: B, predicate: Predicate<B>, f: (i: number, a: A, b: B) => B) {
   return (self: ReadonlyArray<A>): B => {
@@ -745,8 +745,8 @@ export function foldRightWithIndexWhile<A, B>(b: B, predicate: Predicate<B>, f: 
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray forEach
- * @tsplus pipeable fncts.Array forEach
+ * @@ pipeable fncts.ReadonlyArray forEach
+ * @@ pipeable fncts.Array forEach
  */
 export function forEach<A, B>(f: (a: A) => B) {
   return (self: ReadonlyArray<A>): void => {
@@ -755,7 +755,7 @@ export function forEach<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus static fncts.ArrayOps fromValue
+ * @@ static fncts.ArrayOps fromValue
  */
 export function fromValue<A>(value: A): A extends Array<any> ? A : A extends ReadonlyArray<any> ? A : ReadonlyArray<A> {
   if (Array.isArray(value)) {
@@ -766,9 +766,9 @@ export function fromValue<A>(value: A): A extends Array<any> ? A : A extends Rea
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray get
- * @tsplus pipeable fncts.Array get
- * @tsplus pipeable fncts.MutableArray get
+ * @@ pipeable fncts.ReadonlyArray get
+ * @@ pipeable fncts.Array get
+ * @@ pipeable fncts.MutableArray get
  */
 export function get(i: number) {
   return <A>(self: ReadonlyArray<A>): Maybe<A> => {
@@ -777,8 +777,8 @@ export function get(i: number) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray group
- * @tsplus pipeable fncts.Array group
+ * @@ pipeable fncts.ReadonlyArray group
+ * @@ pipeable fncts.Array group
  */
 export function group<A>(E: P.Eq<A>): (self: ReadonlyArray<A>) => ReadonlyArray<ReadonlyNonEmptyArray<A>> {
   return chop((self) => {
@@ -798,8 +798,8 @@ export function group<A>(E: P.Eq<A>): (self: ReadonlyArray<A>) => ReadonlyArray<
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray groupBy
- * @tsplus pipeable fncts.Array groupBy
+ * @@ pipeable fncts.ReadonlyArray groupBy
+ * @@ pipeable fncts.Array groupBy
  */
 export function groupBy<A>(f: (a: A) => string) {
   return (self: ReadonlyArray<A>): Readonly<Record<string, ReadonlyNonEmptyArray<A>>> => {
@@ -818,16 +818,16 @@ export function groupBy<A>(f: (a: A) => string) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray head
- * @tsplus getter fncts.Array head
+ * @@ getter fncts.ReadonlyArray head
+ * @@ getter fncts.Array head
  */
 export function head<A>(self: ReadonlyArray<A>): Maybe<A> {
   return self.isNonEmpty() ? Just(self[0]) : Nothing();
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray init
- * @tsplus getter fncts.Array init
+ * @@ getter fncts.ReadonlyArray init
+ * @@ getter fncts.Array init
  */
 export function init<A>(self: ReadonlyArray<A>): Maybe<ReadonlyArray<A>> {
   const len = self.length;
@@ -835,8 +835,8 @@ export function init<A>(self: ReadonlyArray<A>): Maybe<ReadonlyArray<A>> {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray insertAt
- * @tsplus pipeable fncts.Array insertAt
+ * @@ pipeable fncts.ReadonlyArray insertAt
+ * @@ pipeable fncts.Array insertAt
  */
 export function insertAt<A>(i: number, a: A) {
   return (self: ReadonlyArray<A>): Maybe<ReadonlyNonEmptyArray<A>> => {
@@ -845,18 +845,18 @@ export function insertAt<A>(i: number, a: A) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray intersection
- * @tsplus pipeable fncts.Array intersection
+ * @@ pipeable fncts.ReadonlyArray intersection
+ * @@ pipeable fncts.Array intersection
  */
-export function intersection<A>(that: ReadonlyArray<A>, /** @tsplus auto */ E: P.Eq<A>) {
+export function intersection<A>(that: ReadonlyArray<A>, /** @@ auto */ E: P.Eq<A>) {
   return (self: ReadonlyArray<A>): ReadonlyArray<A> => {
     return self.filter((a) => that.elem(a, E));
   };
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray intersperse
- * @tsplus pipeable fncts.Array intersperse
+ * @@ pipeable fncts.ReadonlyArray intersperse
+ * @@ pipeable fncts.Array intersperse
  */
 export function intersperse<A>(a: A) {
   return (self: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -866,26 +866,26 @@ export function intersperse<A>(a: A) {
 }
 
 /**
- * @tsplus fluent fncts.Array isEmpty
- * @tsplus fluent fncts.ReadonlyArray isEmpty
- * @tsplus fluent fncts.Array isEmpty
+ * @@ fluent fncts.Array isEmpty
+ * @@ fluent fncts.ReadonlyArray isEmpty
+ * @@ fluent fncts.Array isEmpty
  */
 export function isEmpty<A>(self: ReadonlyArray<A>): boolean {
   return self.length === 0;
 }
 
 /**
- * @tsplus fluent fncts.Array isNonEmpty
- * @tsplus fluent fncts.ReadonlyArray isNonEmpty
- * @tsplus fluent fncts.Array isNonEmpty
+ * @@ fluent fncts.Array isNonEmpty
+ * @@ fluent fncts.ReadonlyArray isNonEmpty
+ * @@ fluent fncts.Array isNonEmpty
  */
 export function isNonEmpty<A>(self: ReadonlyArray<A>): self is ReadonlyNonEmptyArray<A> {
   return self.length > 0;
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray isOutOfBound
- * @tsplus pipeable fncts.Array isOutOfBound
+ * @@ pipeable fncts.ReadonlyArray isOutOfBound
+ * @@ pipeable fncts.Array isOutOfBound
  */
 export function isOutOfBound(i: number) {
   return <A>(self: ReadonlyArray<A>): boolean => {
@@ -894,8 +894,8 @@ export function isOutOfBound(i: number) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray join
- * @tsplus pipeable fncts.Array join
+ * @@ pipeable fncts.ReadonlyArray join
+ * @@ pipeable fncts.Array join
  */
 export function join(separator: string) {
   return (self: ReadonlyArray<string>): string => {
@@ -904,16 +904,16 @@ export function join(separator: string) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray last
- * @tsplus getter fncts.Array last
+ * @@ getter fncts.ReadonlyArray last
+ * @@ getter fncts.Array last
  */
 export function last<A>(self: ReadonlyArray<A>): Maybe<A> {
   return self.get(self.length - 1);
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray lefts
- * @tsplus getter fncts.Array lefts
+ * @@ getter fncts.ReadonlyArray lefts
+ * @@ getter fncts.Array lefts
  */
 export function lefts<E, A>(self: ReadonlyArray<Either<E, A>>): ReadonlyArray<E> {
   const ls: Array<E> = [];
@@ -928,16 +928,16 @@ export function lefts<E, A>(self: ReadonlyArray<Either<E, A>>): ReadonlyArray<E>
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray length
- * @tsplus getter fncts.Array length
+ * @@ getter fncts.ReadonlyArray length
+ * @@ getter fncts.Array length
  */
 export function length<A>(self: ReadonlyArray<A>): number {
   return self.length;
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray map
- * @tsplus pipeable fncts.Array map
+ * @@ pipeable fncts.ReadonlyArray map
+ * @@ pipeable fncts.Array map
  */
 export function map<A, B>(f: (a: A) => B) {
   return (self: ReadonlyArray<A>): ReadonlyArray<B> => {
@@ -946,8 +946,8 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray mapAccum
- * @tsplus pipeable fncts.Array mapAccum
+ * @@ pipeable fncts.ReadonlyArray mapAccum
+ * @@ pipeable fncts.Array mapAccum
  */
 export function mapAccum<A, S, B>(s: S, f: (s: S, a: A) => readonly [B, S]) {
   return (self: ReadonlyArray<A>): readonly [ReadonlyArray<B>, S] => {
@@ -963,8 +963,8 @@ export function mapAccum<A, S, B>(s: S, f: (s: S, a: A) => readonly [B, S]) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray mapWithIndex
- * @tsplus pipeable fncts.Array mapWithIndex
+ * @@ pipeable fncts.ReadonlyArray mapWithIndex
+ * @@ pipeable fncts.Array mapWithIndex
  */
 export function mapWithIndex<A, B>(f: (i: number, a: A) => B) {
   return (self: ReadonlyArray<A>): ReadonlyArray<B> => {
@@ -978,8 +978,8 @@ export function mapWithIndex<A, B>(f: (i: number, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray modifyAt
- * @tsplus pipeable fncts.Array modifyAt
+ * @@ pipeable fncts.ReadonlyArray modifyAt
+ * @@ pipeable fncts.Array modifyAt
  */
 export function modifyAt<A>(i: number, f: (a: A) => A) {
   return (self: ReadonlyArray<A>): Maybe<ReadonlyArray<A>> => {
@@ -988,16 +988,16 @@ export function modifyAt<A>(i: number, f: (a: A) => A) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray mutableClone
- * @tsplus getter fncts.Array mutableClone
+ * @@ getter fncts.ReadonlyArray mutableClone
+ * @@ getter fncts.Array mutableClone
  */
 export function mutableClone<A>(self: ReadonlyArray<A>): Array<A> {
   return self.slice(0);
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray mutate
- * @tsplus pipeable fncts.Array mutate
+ * @@ pipeable fncts.ReadonlyArray mutate
+ * @@ pipeable fncts.Array mutate
  */
 export function mutate<A>(f: (self: Array<A>) => void) {
   return (self: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -1008,8 +1008,8 @@ export function mutate<A>(f: (self: Array<A>) => void) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray partition
- * @tsplus pipeable fncts.Array partition
+ * @@ pipeable fncts.ReadonlyArray partition
+ * @@ pipeable fncts.Array partition
  */
 export function partition<A, B extends A>(
   p: Refinement<A, B>,
@@ -1024,8 +1024,8 @@ export function partition<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray partitionMap
- * @tsplus pipeable fncts.Array partitionMap
+ * @@ pipeable fncts.ReadonlyArray partitionMap
+ * @@ pipeable fncts.Array partitionMap
  */
 export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
   return (self: ReadonlyArray<A>): readonly [ReadonlyArray<B>, ReadonlyArray<C>] => {
@@ -1034,8 +1034,8 @@ export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray partitionMapWithIndex
- * @tsplus pipeable fncts.Array partitionMapWithIndex
+ * @@ pipeable fncts.ReadonlyArray partitionMapWithIndex
+ * @@ pipeable fncts.Array partitionMapWithIndex
  */
 export function partitionMapWithIndex<A, B, C>(f: (i: number, a: A) => Either<B, C>) {
   return (self: ReadonlyArray<A>): readonly [ReadonlyArray<B>, ReadonlyArray<C>] => {
@@ -1058,8 +1058,8 @@ export function partitionMapWithIndex<A, B, C>(f: (i: number, a: A) => Either<B,
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray partitionWithIndex
- * @tsplus pipeable fncts.Array partitionWithIndex
+ * @@ pipeable fncts.ReadonlyArray partitionWithIndex
+ * @@ pipeable fncts.Array partitionWithIndex
  */
 export function partitionWithIndex<A, B extends A>(
   p: RefinementWithIndex<number, A, B>,
@@ -1084,8 +1084,8 @@ export function partitionWithIndex<A>(p: PredicateWithIndex<number, A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray prepend
- * @tsplus pipeable fncts.Array prepend
+ * @@ pipeable fncts.ReadonlyArray prepend
+ * @@ pipeable fncts.Array prepend
  */
 export function prepend<B>(head: B) {
   return <A>(self: ReadonlyArray<A>): ReadonlyArray<A | B> => {
@@ -1100,8 +1100,8 @@ export function prepend<B>(head: B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray prependAll
- * @tsplus pipeable fncts.Array prependAll
+ * @@ pipeable fncts.ReadonlyArray prependAll
+ * @@ pipeable fncts.Array prependAll
  */
 export function prependAll<A>(a: A) {
   return (self: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -1114,8 +1114,8 @@ export function prependAll<A>(a: A) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray reverse
- * @tsplus getter fncts.Array reverse
+ * @@ getter fncts.ReadonlyArray reverse
+ * @@ getter fncts.Array reverse
  */
 export function reverse<A>(self: ReadonlyArray<A>): ReadonlyArray<A> {
   if (self.isEmpty()) {
@@ -1132,8 +1132,8 @@ export function reverse<A>(self: ReadonlyArray<A>): ReadonlyArray<A> {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray rights
- * @tsplus getter fncts.Array rights
+ * @@ getter fncts.ReadonlyArray rights
+ * @@ getter fncts.Array rights
  */
 export function rights<E, A>(self: ReadonlyArray<Either<E, A>>): ReadonlyArray<A> {
   const rs: Array<A> = [];
@@ -1148,8 +1148,8 @@ export function rights<E, A>(self: ReadonlyArray<Either<E, A>>): ReadonlyArray<A
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray rotate
- * @tsplus pipeable fncts.Array rotate
+ * @@ pipeable fncts.ReadonlyArray rotate
+ * @@ pipeable fncts.Array rotate
  */
 export function rotate(n: number) {
   return <A>(self: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -1165,8 +1165,8 @@ export function rotate(n: number) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray scanLeft
- * @tsplus pipeable fncts.Array scanLeft
+ * @@ pipeable fncts.ReadonlyArray scanLeft
+ * @@ pipeable fncts.Array scanLeft
  */
 export function scanLeft<A, B>(b: B, f: (b: B, a: A) => B) {
   return (self: ReadonlyArray<A>): ReadonlyArray<B> => {
@@ -1181,8 +1181,8 @@ export function scanLeft<A, B>(b: B, f: (b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray scanRight
- * @tsplus pipeable fncts.Array scanRight
+ * @@ pipeable fncts.ReadonlyArray scanRight
+ * @@ pipeable fncts.Array scanRight
  */
 export function scanRight<A, B>(b: B, f: (a: A, b: B) => B) {
   return (self: ReadonlyArray<A>): ReadonlyArray<B> => {
@@ -1197,8 +1197,8 @@ export function scanRight<A, B>(b: B, f: (a: A, b: B) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray some
- * @tsplus pipeable fncts.Array some
+ * @@ pipeable fncts.ReadonlyArray some
+ * @@ pipeable fncts.Array some
  */
 export function some<A>(p: Predicate<A>) {
   return (self: ReadonlyArray<A>): self is ReadonlyNonEmptyArray<A> => {
@@ -1213,16 +1213,16 @@ export function some<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray sort
+ * @@ pipeable fncts.ReadonlyArray sort
  */
-export function sort<A>(/** @tsplus auto */ O: P.Ord<A>) {
+export function sort<A>(/** @@ auto */ O: P.Ord<A>) {
   return (self: ReadonlyArray<A>): ReadonlyArray<A> => {
     return self.isEmpty() || self.length === 1 ? self : self.slice().sort((a, b) => O.compare(b)(a));
   };
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray sortBy
+ * @@ pipeable fncts.ReadonlyArray sortBy
  */
 export function sortBy<A>(Os: ReadonlyArray<P.Ord<A>>) {
   return (self: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -1231,8 +1231,8 @@ export function sortBy<A>(Os: ReadonlyArray<P.Ord<A>>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray spanIndexLeft
- * @tsplus pipeable fncts.Array spanIndexLeft
+ * @@ pipeable fncts.ReadonlyArray spanIndexLeft
+ * @@ pipeable fncts.Array spanIndexLeft
  */
 export function spanIndexLeft<A>(p: Predicate<A>) {
   return (self: ReadonlyArray<A>): number => {
@@ -1247,8 +1247,8 @@ export function spanIndexLeft<A>(p: Predicate<A>) {
   };
 }
 /**
- * @tsplus pipeable fncts.ReadonlyArray spanIndexRight
- * @tsplus pipeable fncts.Array spanIndexRight
+ * @@ pipeable fncts.ReadonlyArray spanIndexRight
+ * @@ pipeable fncts.Array spanIndexRight
  */
 export function spanIndexRight<A>(predicate: Predicate<A>) {
   return (as: ReadonlyArray<A>): number => {
@@ -1262,8 +1262,8 @@ export function spanIndexRight<A>(predicate: Predicate<A>) {
   };
 }
 /**
- * @tsplus pipeable fncts.ReadonlyArray spanLeft
- * @tsplus pipeable fncts.Array spanLeft
+ * @@ pipeable fncts.ReadonlyArray spanLeft
+ * @@ pipeable fncts.Array spanLeft
  */
 export function spanLeft<A, B extends A>(
   p: Refinement<A, B>,
@@ -1285,8 +1285,8 @@ export function spanLeft<A>(p: Predicate<A>) {
   };
 }
 /**
- * @tsplus pipeable fncts.ReadonlyArray spanRight
- * @tsplus pipeable fncts.Array spanRight
+ * @@ pipeable fncts.ReadonlyArray spanRight
+ * @@ pipeable fncts.Array spanRight
  */
 export function spanRight<A, B extends A>(
   p: Refinement<A, B>,
@@ -1311,16 +1311,16 @@ export function spanRight<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray tail
- * @tsplus getter fncts.Array tail
+ * @@ getter fncts.ReadonlyArray tail
+ * @@ getter fncts.Array tail
  */
 export function tail<A>(self: ReadonlyArray<A>): Maybe<ReadonlyArray<A>> {
   return self.isNonEmpty() ? Just(self.slice(1)) : Nothing();
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray take
- * @tsplus pipeable fncts.Array take
+ * @@ pipeable fncts.ReadonlyArray take
+ * @@ pipeable fncts.Array take
  */
 export function take(n: number) {
   return <A>(self: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -1329,8 +1329,8 @@ export function take(n: number) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray takeLast
- * @tsplus pipeable fncts.Array takeLast
+ * @@ pipeable fncts.ReadonlyArray takeLast
+ * @@ pipeable fncts.Array takeLast
  */
 export function takeLast(n: number) {
   return <A>(as: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -1339,8 +1339,8 @@ export function takeLast(n: number) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray takeWhile
- * @tsplus pipeable fncts.Array takeWhile
+ * @@ pipeable fncts.ReadonlyArray takeWhile
+ * @@ pipeable fncts.Array takeWhile
  */
 export function takeWhile<A, B extends A>(p: Refinement<A, B>): (self: ReadonlyArray<A>) => ReadonlyArray<B>;
 export function takeWhile<A>(p: Predicate<A>): (self: ReadonlyArray<A>) => ReadonlyArray<A>;
@@ -1356,8 +1356,8 @@ export function takeWhile<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray traverse
- * @tsplus getter fncts.Array traverse
+ * @@ getter fncts.ReadonlyArray traverse
+ * @@ getter fncts.Array traverse
  */
 export function traverse_<A>(
   self: ReadonlyArray<A>,
@@ -1370,8 +1370,8 @@ export function traverse_<A>(
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray traverseWithIndex
- * @tsplus getter fncts.Array traverseWithIndex
+ * @@ getter fncts.ReadonlyArray traverseWithIndex
+ * @@ getter fncts.Array traverseWithIndex
  */
 export function traverseWithIndex_<A>(
   self: ReadonlyArray<A>,
@@ -1399,20 +1399,20 @@ export const traverse: P.Traversable<ReadonlyArrayF>["traverse"] = (G) => (f) =>
   self.traverseWithIndex(G)((_, a) => f(a));
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray union
- * @tsplus pipeable fncts.Array union
+ * @@ pipeable fncts.ReadonlyArray union
+ * @@ pipeable fncts.Array union
  */
-export function union<A>(that: ReadonlyArray<A>, /** @tsplus auto */ E: P.Eq<A>) {
+export function union<A>(that: ReadonlyArray<A>, /** @@ auto */ E: P.Eq<A>) {
   return (self: ReadonlyArray<A>): ReadonlyArray<A> => {
     return self.concat(that.filter((a) => !self.elem(a, E)));
   };
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray uniq
- * @tsplus pipeable fncts.Array uniq
+ * @@ pipeable fncts.ReadonlyArray uniq
+ * @@ pipeable fncts.Array uniq
  */
-export function uniq<A>(/** @tsplus auto */ E: P.Eq<A>) {
+export function uniq<A>(/** @@ auto */ E: P.Eq<A>) {
   return (self: ReadonlyArray<A>): ReadonlyArray<A> => {
     if (self.length === 1) {
       return self;
@@ -1430,24 +1430,24 @@ export function uniq<A>(/** @tsplus auto */ E: P.Eq<A>) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray unprepend
- * @tsplus getter fncts.Array unprepend
+ * @@ getter fncts.ReadonlyArray unprepend
+ * @@ getter fncts.Array unprepend
  */
 export function unprepend<A>(self: ReadonlyArray<A>): Maybe<readonly [A, ReadonlyArray<A>]> {
   return self.isNonEmpty() ? Just([self[0]!, self.slice(1)]) : Nothing();
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray unsafeAsMutable
- * @tsplus getter fncts.Array unsafeAsMutable
+ * @@ getter fncts.ReadonlyArray unsafeAsMutable
+ * @@ getter fncts.Array unsafeAsMutable
  */
 export function unsafeAsMutable<A>(self: ReadonlyArray<A>): Array<A> {
   return self as Array<A>;
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray unsafeDeleteAt
- * @tsplus pipeable fncts.Array unsafeDeleteAt
+ * @@ pipeable fncts.ReadonlyArray unsafeDeleteAt
+ * @@ pipeable fncts.Array unsafeDeleteAt
  */
 export function unsafeDeleteAt(i: number) {
   return <A>(self: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -1458,8 +1458,8 @@ export function unsafeDeleteAt(i: number) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray unsafeInsertAt
- * @tsplus pipeable fncts.Array unsafeInsertAt
+ * @@ pipeable fncts.ReadonlyArray unsafeInsertAt
+ * @@ pipeable fncts.Array unsafeInsertAt
  */
 export function unsafeInsertAt<A>(i: number, a: A) {
   return (as: ReadonlyArray<A>): ReadonlyNonEmptyArray<A> => {
@@ -1470,8 +1470,8 @@ export function unsafeInsertAt<A>(i: number, a: A) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray unsafeModifyAt
- * @tsplus pipeable fncts.Array unsafeModifyAt
+ * @@ pipeable fncts.ReadonlyArray unsafeModifyAt
+ * @@ pipeable fncts.Array unsafeModifyAt
  */
 export function unsafeModifyAt<A>(i: number, f: (a: A) => A) {
   return (as: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -1486,8 +1486,8 @@ export function unsafeModifyAt<A>(i: number, f: (a: A) => A) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray unsafeUpdateAt
- * @tsplus pipeable fncts.Array unsafeUpdateAt
+ * @@ pipeable fncts.ReadonlyArray unsafeUpdateAt
+ * @@ pipeable fncts.Array unsafeUpdateAt
  */
 export function unsafeUpdateAt<A>(i: number, a: A) {
   return (as: ReadonlyArray<A>): ReadonlyArray<A> => {
@@ -1502,8 +1502,8 @@ export function unsafeUpdateAt<A>(i: number, a: A) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray unzip
- * @tsplus getter fncts.Array unzip
+ * @@ getter fncts.ReadonlyArray unzip
+ * @@ getter fncts.Array unzip
  */
 export function unzip<A, B>(self: ReadonlyArray<readonly [A, B]>): readonly [ReadonlyArray<A>, ReadonlyArray<B>] {
   const fa = Array<A>(self.length);
@@ -1518,8 +1518,8 @@ export function unzip<A, B>(self: ReadonlyArray<readonly [A, B]>): readonly [Rea
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray updateAt
- * @tsplus pipeable fncts.Array updateAt
+ * @@ pipeable fncts.ReadonlyArray updateAt
+ * @@ pipeable fncts.Array updateAt
  */
 export function updateAt<A>(i: number, a: A) {
   return (as: ReadonlyArray<A>): Maybe<ReadonlyArray<A>> => {
@@ -1528,8 +1528,8 @@ export function updateAt<A>(i: number, a: A) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray wilt
- * @tsplus getter fncts.Array wilt
+ * @@ getter fncts.ReadonlyArray wilt
+ * @@ getter fncts.Array wilt
  */
 export function wilt_<A>(self: ReadonlyArray<A>) {
   return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
@@ -1540,8 +1540,8 @@ export function wilt_<A>(self: ReadonlyArray<A>) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray wiltWithIndex
- * @tsplus getter fncts.Array wiltWithIndex
+ * @@ getter fncts.ReadonlyArray wiltWithIndex
+ * @@ getter fncts.Array wiltWithIndex
  */
 export function wiltWithIndex_<A>(self: ReadonlyArray<A>) {
   return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
@@ -1569,8 +1569,8 @@ export function wiltWithIndex_<A>(self: ReadonlyArray<A>) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray wither
- * @tsplus getter fncts.Array wither
+ * @@ getter fncts.ReadonlyArray wither
+ * @@ getter fncts.Array wither
  */
 export function wither_<A>(self: ReadonlyArray<A>) {
   return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
@@ -1581,8 +1581,8 @@ export function wither_<A>(self: ReadonlyArray<A>) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray witherWithIndex
- * @tsplus getter fncts.Array witherWithIndex
+ * @@ getter fncts.ReadonlyArray witherWithIndex
+ * @@ getter fncts.Array witherWithIndex
  */
 export function witherWithIndex_<A>(self: ReadonlyArray<A>) {
   return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
@@ -1616,17 +1616,17 @@ export const wither: P.Witherable<ReadonlyArrayF>["wither"] = (G) => (f) => (sel
   self.witherWithIndex(G)((_, a) => f(a));
 
 /**
- * @tsplus getter fncts.Array toIterable
- * @tsplus getter fncts.ReadonlyArray toIterable
- * @tsplus getter fncts.Array toIterable
+ * @@ getter fncts.Array toIterable
+ * @@ getter fncts.ReadonlyArray toIterable
+ * @@ getter fncts.Array toIterable
  */
 export function toIterable<A>(self: ReadonlyArray<A>): Iterable<A> {
   return self;
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray zip
- * @tsplus pipeable fncts.Array zip
+ * @@ pipeable fncts.ReadonlyArray zip
+ * @@ pipeable fncts.Array zip
  */
 export function zip<B>(that: ReadonlyArray<B>) {
   return <A>(self: ReadonlyArray<A>): ReadonlyArray<readonly [A, B]> => {
@@ -1635,8 +1635,8 @@ export function zip<B>(that: ReadonlyArray<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyArray zipWith
- * @tsplus pipeable fncts.Array zipWith
+ * @@ pipeable fncts.ReadonlyArray zipWith
+ * @@ pipeable fncts.Array zipWith
  */
 export function zipWith<A, B, C>(fb: ReadonlyArray<B>, f: (a: A, b: B) => C) {
   return (self: ReadonlyArray<A>): ReadonlyArray<C> => {

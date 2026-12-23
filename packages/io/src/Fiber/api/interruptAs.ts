@@ -1,5 +1,5 @@
 /**
- * @tsplus fluent fncts.io.Fiber interruptAsFork
+ * @@ fluent fncts.io.Fiber interruptAsFork
  */
 export function interruptAsFork<E, A>(self: Fiber<E, A>, fiberId: FiberId, __tsplusTrace?: string): UIO<void> {
   self.concrete();
@@ -7,7 +7,7 @@ export function interruptAsFork<E, A>(self: Fiber<E, A>, fiberId: FiberId, __tsp
 }
 
 /**
- * @tsplus fluent fncts.io.Fiber interruptAs
+ * @@ fluent fncts.io.Fiber interruptAs
  */
 export function interruptAs<E, A>(self: Fiber<E, A>, fiberId: FiberId, __tsplusTrace?: string): UIO<Exit<E, A>> {
   self.concrete();

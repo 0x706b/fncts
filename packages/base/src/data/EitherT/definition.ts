@@ -1,5 +1,5 @@
 /**
- * @tsplus type fncts.EitherT
+ * @@ type fncts.EitherT
  */
 export type EitherT<F extends HKT, FC, K, Q, W, X, I, S, R, EF, E, A> = HKT.Kind<
   F,
@@ -16,7 +16,7 @@ export type EitherT<F extends HKT, FC, K, Q, W, X, I, S, R, EF, E, A> = HKT.Kind
 >;
 
 /**
- * @tsplus type fncts.EitherTOps
+ * @@ type fncts.EitherTOps
  */
 export interface EitherTOps {}
 

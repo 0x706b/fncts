@@ -7,14 +7,14 @@ import { InvalidInterpretationError } from "@fncts/schema/InvalidInterpretationE
 import { memoize } from "@fncts/schema/utils";
 
 /**
- * @tsplus getter fncts.schema.Schema genFrom
+ * @@ getter fncts.schema.Schema genFrom
  */
 export function genFrom<A>(self: Schema<A>): Gen<Sized, unknown> {
   return go(self.ast.getFrom);
 }
 
 /**
- * @tsplus getter fncts.schema.Schema genTo
+ * @@ getter fncts.schema.Schema genTo
  */
 export function genTo<A>(self: Schema<A>): Gen<Sized, A> {
   return go(self.ast);

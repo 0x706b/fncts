@@ -4,7 +4,7 @@ import { EvalPrimitive, EvalTag } from "@fncts/base/control/Eval/definition";
 import { identity } from "@fncts/base/data/function";
 
 /**
- * @tsplus pipeable fncts.control.Eval ap
+ * @@ pipeable fncts.control.Eval ap
  */
 export function ap<A>(fa: Eval<A>) {
   return <B>(self: Eval<(a: A) => B>): Eval<B> => {
@@ -13,7 +13,7 @@ export function ap<A>(fa: Eval<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Eval and
+ * @@ pipeable fncts.control.Eval and
  */
 export function and(that: Eval<boolean>) {
   return (self: Eval<boolean>): Eval<boolean> => {
@@ -22,7 +22,7 @@ export function and(that: Eval<boolean>) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Eval flatMap
+ * @@ pipeable fncts.control.Eval flatMap
  */
 export function flatMap<A, B>(f: (a: A) => Eval<B>) {
   return (self: Eval<A>): Eval<B> => {
@@ -34,7 +34,7 @@ export function flatMap<A, B>(f: (a: A) => Eval<B>) {
 }
 
 /**
- * @tsplus static fncts.control.EvalOps whileLoop
+ * @@ static fncts.control.EvalOps whileLoop
  */
 export function whileLoop<A>(check: Lazy<boolean>, body: Lazy<Eval<A>>, process: (a: A) => void): Eval<void> {
   return Eval.defer(() => {
@@ -50,7 +50,7 @@ export function whileLoop<A>(check: Lazy<boolean>, body: Lazy<Eval<A>>, process:
 }
 
 /**
- * @tsplus static fncts.control.EvalOps forEach
+ * @@ static fncts.control.EvalOps forEach
  */
 export function forEach<A, B>(as: Iterable<A>, f: (a: A) => Eval<B>): Eval<Conc<B>> {
   return Eval.defer(() => {
@@ -71,14 +71,14 @@ export function forEach<A, B>(as: Iterable<A>, f: (a: A) => Eval<B>): Eval<Conc<
 }
 
 /**
- * @tsplus getter fncts.control.Eval flatten
+ * @@ getter fncts.control.Eval flatten
  */
 export function flatten<A>(self: Eval<Eval<A>>): Eval<A> {
   return self.flatMap(identity);
 }
 
 /**
- * @tsplus pipeable fncts.control.Eval map
+ * @@ pipeable fncts.control.Eval map
  */
 export function map<A, B>(f: (a: A) => B) {
   return (self: Eval<A>): Eval<B> => {
@@ -87,7 +87,7 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Eval zipWith
+ * @@ pipeable fncts.control.Eval zipWith
  */
 export function zipWith<A, B, C>(fb: Eval<B>, f: (a: A, b: B) => C) {
   return (self: Eval<A>): Eval<C> => {
@@ -96,7 +96,7 @@ export function zipWith<A, B, C>(fb: Eval<B>, f: (a: A, b: B) => C) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Eval zip
+ * @@ pipeable fncts.control.Eval zip
  */
 export function zip<B>(fb: Eval<B>) {
   return <A>(self: Eval<A>): Eval<Zipped.Make<A, B>> => {
@@ -125,7 +125,7 @@ export function foreachWithIndex<A, B>(as: Iterable<A>, f: (index: number, a: A)
 }
 
 /**
- * @tsplus static fncts.control.EvalOps foreach
+ * @@ static fncts.control.EvalOps foreach
  */
 export function foreach<A, B>(as: Iterable<A>, f: (a: A) => Eval<B>): Eval<ReadonlyArray<B>> {
   return Eval.defer(() => {
@@ -144,7 +144,7 @@ export function foreach<A, B>(as: Iterable<A>, f: (a: A) => Eval<B>): Eval<Reado
 }
 
 /**
- * @tsplus static fncts.control.EvalOps all
+ * @@ static fncts.control.EvalOps all
  */
 export function all<A extends ReadonlyArray<Eval<any>>>(...computations: A): Eval<{ [K in keyof A]: _A<A[K]> }>;
 export function all<A extends Iterable<Eval<any>>>(
@@ -199,7 +199,7 @@ function runGenEval<T extends GenEval<A>, A>(
 }
 
 /**
- * @tsplus static fncts.control.EvalOps gen
+ * @@ static fncts.control.EvalOps gen
  */
 export function gen<T extends GenEval<any>, A>(
   f: (i: { <A>(_: Eval<A>): GenEval<A> }) => Generator<T, A, any>,

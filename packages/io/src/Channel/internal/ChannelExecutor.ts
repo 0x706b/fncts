@@ -501,7 +501,7 @@ export class ChannelExecutor<Env, InErr, InElem, InDone, OutErr, OutElem, OutDon
 
   private popAllFinalizers(exit: Exit<unknown, unknown>): URIO<Env, any> {
     /**
-     * @tsplus tailRec
+     * @@ tailRec
      */
     const unwind = (acc: List<Finalizer>): List<Finalizer> => {
       if (this.doneStack.isEmpty()) {
@@ -526,7 +526,7 @@ export class ChannelExecutor<Env, InErr, InElem, InDone, OutErr, OutElem, OutDon
   private popNextFinalizers(): List<ContinuationFinalizer> {
     const builder = new ListBuffer<ContinuationFinalizer>();
     /**
-     * @tsplus tailrec
+     * @@ tailrec
      */
     const go = (stack: List<ErasedContinuation<Env>>): List<ErasedContinuation<Env>> => {
       if (stack.isEmpty()) {

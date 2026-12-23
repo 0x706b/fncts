@@ -7,7 +7,7 @@ import { CompletedRequestMap } from "@fncts/query/CompletedRequestMap";
 import { Batched, DataSource } from "@fncts/query/DataSource/definition";
 
 /**
- * @tsplus pipeable fncts.query.DataSource contramap
+ * @@ pipeable fncts.query.DataSource contramap
  */
 export function contamap<A, B>(f: Described<(b: B) => A>) {
   return <R>(self: DataSource<R, A>): DataSource<R, B> => {
@@ -21,7 +21,7 @@ export function contamap<A, B>(f: Described<(b: B) => A>) {
 }
 
 /**
- * @tsplus pipeable fncts.query.DataSource contramapEnvironment
+ * @@ pipeable fncts.query.DataSource contramapEnvironment
  */
 export function contramapEnvironment<R0, R>(
   f: Described<(_: Environment<R0>) => Environment<R>>,
@@ -38,8 +38,8 @@ export function contramapEnvironment<R0, R>(
 }
 
 /**
- * @tsplus static fncts.query.BatchedOps make
- * @tsplus static fncts.query.DataSourceOps makeBatched
+ * @@ static fncts.query.BatchedOps make
+ * @@ static fncts.query.DataSourceOps makeBatched
  */
 export function makeBatched<R, A>(
   name: string,
@@ -54,7 +54,7 @@ export function makeBatched<R, A>(
 }
 
 /**
- * @tsplus static fncts.query.DataSourceOps make
+ * @@ static fncts.query.DataSourceOps make
  */
 export function make<R, A>(
   name: string,
@@ -69,7 +69,7 @@ export function make<R, A>(
 }
 
 /**
- * @tsplus static fncts.query.DataSourceOps fromFunction
+ * @@ static fncts.query.DataSourceOps fromFunction
  */
 export function fromFunction<A extends Request<never, B>, B>(name: string, f: (a: A) => B): DataSource<never, A> {
   return new (class extends Batched<never, A> {
@@ -81,7 +81,7 @@ export function fromFunction<A extends Request<never, B>, B>(name: string, f: (a
 }
 
 /**
- * @tsplus static fncts.query.DataSourceOps fromFunctionIO
+ * @@ static fncts.query.DataSourceOps fromFunctionIO
  */
 export function fromFunctionIO<R, E, A extends Request<E, B>, B>(
   name: string,

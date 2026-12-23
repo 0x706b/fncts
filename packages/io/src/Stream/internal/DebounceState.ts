@@ -27,38 +27,38 @@ export class Current<E, A> {
 }
 
 /**
- * @tsplus type fncts.io.Stream.DebounceState
+ * @@ type fncts.io.Stream.DebounceState
  */
 export type DebounceState<E, A> = NotStarted | Previous<A> | Current<E, A>;
 
 /**
- * @tsplus type fncts.io.Stream.DebounceStateOps
+ * @@ type fncts.io.Stream.DebounceStateOps
  */
 export interface DebounceStateOps {}
 
 export const DebounceState: DebounceStateOps = {};
 
 /**
- * @tsplus static fncts.io.Stream.DebounceStateOps NotStarted
+ * @@ static fncts.io.Stream.DebounceStateOps NotStarted
  */
 export const notStarted: DebounceState<never, never> = new NotStarted();
 
 /**
- * @tsplus static fncts.io.Stream.DebounceStateOps Previous
+ * @@ static fncts.io.Stream.DebounceStateOps Previous
  */
 export function previous<A>(fiber: Fiber<never, Conc<A>>): DebounceState<never, A> {
   return new Previous(fiber);
 }
 
 /**
- * @tsplus static fncts.io.Stream.DebounceStateOps Current
+ * @@ static fncts.io.Stream.DebounceStateOps Current
  */
 export function current<E, A>(fiber: Fiber<E, HandoffSignal<E, A>>): DebounceState<E, A> {
   return new Current(fiber);
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream.DebounceState match
+ * @@ pipeable fncts.io.Stream.DebounceState match
  */
 export function match<E, A, B, C, D>(cases: {
   NotStarted: (_: NotStarted) => B;

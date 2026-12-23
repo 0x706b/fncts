@@ -4,8 +4,8 @@ export const QueryTypeId = Symbol.for("fncts.query.Query");
 export type QueryTypeId = typeof QueryTypeId;
 
 /**
- * @tsplus type fncts.query.Query
- * @tsplus companion fncts.query.QueryOps
+ * @@ type fncts.query.Query
+ * @@ companion fncts.query.QueryOps
  */
 export class Query<R, E, A> {
   readonly [QueryTypeId]: QueryTypeId = QueryTypeId;

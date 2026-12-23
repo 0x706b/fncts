@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.io.Logger filterLogLevel
+ * @@ pipeable fncts.io.Logger filterLogLevel
  */
 export function filterLogLevel(p: Predicate<LogLevel>) {
   return <Message, Output>(self: Logger<Message, Output>): Logger<Message, Maybe<Output>> => {
@@ -14,7 +14,7 @@ export function filterLogLevel(p: Predicate<LogLevel>) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Logger map
+ * @@ pipeable fncts.io.Logger map
  */
 export function map<Output, B>(f: (_: Output) => B) {
   return <Message>(self: Logger<Message, Output>): Logger<Message, B> => {

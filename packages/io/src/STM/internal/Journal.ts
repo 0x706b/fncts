@@ -12,12 +12,12 @@ import { CommitState } from "./CommitState.js";
 import { Done, Suspend } from "./TryCommit.js";
 
 /**
- * @tsplus type fncts.io.Journal
+ * @@ type fncts.io.Journal
  */
 export type Journal = Map<Atomic<any>, Entry>;
 
 /**
- * @tsplus type fncts.io.JournalOps
+ * @@ type fncts.io.JournalOps
  */
 export interface JournalOps {}
 
@@ -28,7 +28,7 @@ export type Todo = () => unknown;
 /**
  * Creates a function that can reset the journal.
  *
- * @tsplus fluent fncts.io.Journal prepareReset
+ * @@ fluent fncts.io.Journal prepareReset
  */
 export function prepareResetJournal(journal: Journal): () => unknown {
   const saved: Journal = new Map();
@@ -49,7 +49,7 @@ export function prepareResetJournal(journal: Journal): () => unknown {
 /**
  * Commits the journal.
  *
- * @tsplus fluent fncts.io.Journal commit
+ * @@ fluent fncts.io.Journal commit
  */
 export function commitJournal(journal: Journal) {
   for (const entry of journal.values()) {
@@ -72,7 +72,7 @@ type JournalAnalysis = Invalid | ReadOnly | ReadWrite;
  * journal is read only will only be accurate if the journal is valid, due
  * to short-circuiting that occurs on an invalid journal.
  *
- * @tsplus fluent fncts.io.Journal analyze
+ * @@ fluent fncts.io.Journal analyze
  */
 export function analyzeJournal(journal: Journal): JournalAnalysis {
   let result: JournalAnalysis = ReadOnly;
@@ -86,7 +86,7 @@ export function analyzeJournal(journal: Journal): JournalAnalysis {
 }
 
 /**
- * @tsplus static fncts.io.JournalOps emptyTodoMap
+ * @@ static fncts.io.JournalOps emptyTodoMap
  */
 export const emptyTodoMap = HashMap.empty<TxnId, Todo>();
 
@@ -94,7 +94,7 @@ export const emptyTodoMap = HashMap.empty<TxnId, Todo>();
  * Atomically collects and clears all the todos from any `TRef` that
  * participated in the transaction.
  *
- * @tsplus getter fncts.io.Journal collectTodos
+ * @@ getter fncts.io.Journal collectTodos
  */
 export function collectTodos(journal: Journal): Map<TxnId, Todo> {
   const allTodos: Map<TxnId, Todo> = new Map();
@@ -112,7 +112,7 @@ export function collectTodos(journal: Journal): Map<TxnId, Todo> {
 /**
  * Executes the todos in the current thread, sequentially.
  *
- * @tsplus fluent fncts.io.Journal execTodos
+ * @@ fluent fncts.io.Journal execTodos
  */
 export function execTodos(todos: Map<TxnId, Todo>) {
   for (const todo of todos.values()) {
@@ -123,7 +123,7 @@ export function execTodos(todos: Map<TxnId, Todo>) {
 /**
  * Runs all the todos.
  *
- * @tsplus pipeable fncts.io.Journal completeTodos
+ * @@ pipeable fncts.io.Journal completeTodos
  */
 export function completeTodos<E, A>(exit: Exit<E, A>, scheduler: Scheduler) {
   return (journal: Journal): Done<E, A> => {
@@ -139,7 +139,7 @@ export function completeTodos<E, A>(exit: Exit<E, A>, scheduler: Scheduler) {
  * For the given transaction id, adds the specified todo effect to all
  * `TRef` values.
  *
- * @tsplus pipeable fncts.io.Journal addTodo
+ * @@ pipeable fncts.io.Journal addTodo
  */
 export function addTodo(txnId: TxnId, todoEffect: Todo) {
   return (journal: Journal): boolean => {
@@ -324,7 +324,7 @@ export function tryCommitAsync<R, E, A>(
 /**
  * Determines if the journal is valid.
  *
- * @tsplus getter fncts.io.Journal isValid
+ * @@ getter fncts.io.Journal isValid
  */
 export function isValid(journal: Journal) {
   let valid = true;
@@ -340,7 +340,7 @@ export function isValid(journal: Journal) {
 /**
  * Determines if the journal is invalid.
  *
- * @tsplus getter fncts.io.Journal isInvalid
+ * @@ getter fncts.io.Journal isInvalid
  */
 export function isInvalid(journal: Journal) {
   return !journal.isValid;

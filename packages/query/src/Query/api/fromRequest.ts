@@ -4,7 +4,7 @@ import { BlockedRequest } from "@fncts/query/internal/BlockedRequest";
 import { BlockedRequests } from "@fncts/query/internal/BlockedRequests";
 
 /**
- * @tsplus static fncts.query.QueryOps fromRequest
+ * @@ static fncts.query.QueryOps fromRequest
  */
 export function fromRequest<R, A extends Request<any, any>>(
   request0: Lazy<A>,

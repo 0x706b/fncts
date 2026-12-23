@@ -214,7 +214,7 @@ export class TransformError {
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream transform
+ * @@ pipeable fncts.io.Stream transform
  */
 export function transform(transform: Lazy<stream.Transform>) {
   return <R, E>(self: Stream<R, E, Byte>): Stream<R, E | TransformError, Byte> => {

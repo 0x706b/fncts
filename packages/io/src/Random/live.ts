@@ -31,6 +31,6 @@ export class LiveRandom implements Random {
 }
 
 /**
- * @tsplus static fncts.io.RandomOps Live
+ * @@ static fncts.io.RandomOps Live
  */
 export const live: Random = new LiveRandom((Math.random() * 4294967296) >>> 0);

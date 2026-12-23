@@ -3,13 +3,13 @@ import type { ArrayInt } from "@fncts/base/util/rand";
 import { IllegalArgumentError } from "@fncts/base/data/exceptions";
 
 /**
- * @tsplus static fncts.test.TestRandomOps Tag
+ * @@ static fncts.test.TestRandomOps Tag
  */
 export const TestRandomTag = Tag<TestRandom>("fncts.test.TestRandom");
 
 /**
- * @tsplus type fncts.test.TestRandom
- * @tsplus companion fncts.test.TestRandomOps
+ * @@ type fncts.test.TestRandom
+ * @@ companion fncts.test.TestRandomOps
  */
 export class TestRandom implements Random {
   constructor(

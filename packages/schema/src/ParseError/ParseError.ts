@@ -18,8 +18,8 @@ export const enum ParseErrorTag {
 }
 
 /**
- * @tsplus type fncts.schema.ParseError
- * @tsplus companion fncts.schema.ParseErrorOps
+ * @@ type fncts.schema.ParseError
+ * @@ companion fncts.schema.ParseErrorOps
  */
 export type ParseError =
   | DeclarationError
@@ -38,7 +38,7 @@ function hasTag<K extends ParseErrorNode["_tag"]>(u: unknown, tag: K): u is Extr
 }
 
 /**
- * @tsplus companion fncts.schema.ParseError.DeclarationError
+ * @@ companion fncts.schema.ParseError.DeclarationError
  */
 export class DeclarationError implements Equatable {
   readonly _tag = ParseErrorTag.Declaration;
@@ -59,15 +59,15 @@ export class DeclarationError implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ParseError.DeclarationError __call
- * @tsplus static fncts.schema.ParseErrorOps DeclarationError
+ * @@ static fncts.schema.ParseError.DeclarationError __call
+ * @@ static fncts.schema.ParseErrorOps DeclarationError
  */
 export function declarationError(ast: Declaration, actual: unknown, error: ParseError): DeclarationError {
   return new DeclarationError(ast, actual, error);
 }
 
 /**
- * @tsplus companion fncts.schema.ParseError.TypeError
+ * @@ companion fncts.schema.ParseError.TypeError
  */
 export class TypeError implements Equatable {
   readonly _tag = ParseErrorTag.Type;
@@ -86,15 +86,15 @@ export class TypeError implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ParseError.TypeError __call
- * @tsplus static fncts.schema.ParseErrorOps TypeError
+ * @@ static fncts.schema.ParseError.TypeError __call
+ * @@ static fncts.schema.ParseErrorOps TypeError
  */
 export function typeError(expected: AST, actual: unknown): TypeError {
   return new TypeError(expected, actual);
 }
 
 /**
- * @tsplus companion fncts.schema.ParseError.TypeLiteralError
+ * @@ companion fncts.schema.ParseError.TypeLiteralError
  */
 export class TypeLiteralError implements Equatable {
   readonly _tag = ParseErrorTag.TypeLiteral;
@@ -117,8 +117,8 @@ export class TypeLiteralError implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ParseError.TypeLiteralError __call
- * @tsplus static fncts.schema.ParseErrorOps TypeLiteralError
+ * @@ static fncts.schema.ParseError.TypeLiteralError __call
+ * @@ static fncts.schema.ParseErrorOps TypeLiteralError
  */
 export function typeLiteralError(
   ast: TypeLiteral,
@@ -130,7 +130,7 @@ export function typeLiteralError(
 }
 
 /**
- * @tsplus companion fncts.schema.ParseError.TupleError
+ * @@ companion fncts.schema.ParseError.TupleError
  */
 export class TupleError implements Equatable {
   readonly _tag = ParseErrorTag.Tuple;
@@ -153,8 +153,8 @@ export class TupleError implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ParseError.TupleError __call
- * @tsplus static fncts.schema.ParseErrorOps TupleError
+ * @@ static fncts.schema.ParseError.TupleError __call
+ * @@ static fncts.schema.ParseErrorOps TupleError
  */
 export function tupleError(
   ast: Tuple,
@@ -166,7 +166,7 @@ export function tupleError(
 }
 
 /**
- * @tsplus companion fncts.schema.ParseError.IndexError
+ * @@ companion fncts.schema.ParseError.IndexError
  */
 export class IndexError implements Equatable {
   readonly _tag = ParseErrorTag.Index;
@@ -185,15 +185,15 @@ export class IndexError implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ParseError.IndexError __call
- * @tsplus static fncts.schema.ParseErrorOps IndexError
+ * @@ static fncts.schema.ParseError.IndexError __call
+ * @@ static fncts.schema.ParseErrorOps IndexError
  */
 export function indexError(index: number, error: ParseError | MissingError | UnexpectedError): IndexError {
   return new IndexError(index, error);
 }
 
 /**
- * @tsplus companion fncts.schema.ParseError.KeyError
+ * @@ companion fncts.schema.ParseError.KeyError
  */
 export class KeyError implements Equatable {
   readonly _tag = ParseErrorTag.Key;
@@ -214,15 +214,15 @@ export class KeyError implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ParseError.KeyError __call
- * @tsplus static fncts.schema.ParseErrorOps KeyError
+ * @@ static fncts.schema.ParseError.KeyError __call
+ * @@ static fncts.schema.ParseErrorOps KeyError
  */
 export function keyError(keyAST: AST, key: any, error: ParseError | MissingError | UnexpectedError): KeyError {
   return new KeyError(keyAST, key, error);
 }
 
 /**
- * @tsplus companion fncts.schema.ParseError.MissingError
+ * @@ companion fncts.schema.ParseError.MissingError
  */
 export class MissingError implements Equatable {
   readonly _tag = ParseErrorTag.Missing;
@@ -233,12 +233,12 @@ export class MissingError implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ParseErrorOps MissingError
+ * @@ static fncts.schema.ParseErrorOps MissingError
  */
 export const missingError = new MissingError();
 
 /**
- * @tsplus companion fncts.schema.ParseError.UnexpectedError
+ * @@ companion fncts.schema.ParseError.UnexpectedError
  */
 export class UnexpectedError implements Equatable {
   readonly _tag = ParseErrorTag.Unexpected;
@@ -250,15 +250,15 @@ export class UnexpectedError implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ParseError.UnexpectedError __call
- * @tsplus static fncts.schema.ParseErrorOps UnexpectedError
+ * @@ static fncts.schema.ParseError.UnexpectedError __call
+ * @@ static fncts.schema.ParseErrorOps UnexpectedError
  */
 export function unexpectedError(actual: unknown): UnexpectedError {
   return new UnexpectedError(actual);
 }
 
 /**
- * @tsplus companion fncts.schema.ParseError.UnionError
+ * @@ companion fncts.schema.ParseError.UnionError
  */
 export class UnionError implements Equatable {
   readonly _tag = ParseErrorTag.Union;
@@ -279,8 +279,8 @@ export class UnionError implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ParseError.UnionError __call
- * @tsplus static fncts.schema.ParseErrorOps UnionError
+ * @@ static fncts.schema.ParseError.UnionError __call
+ * @@ static fncts.schema.ParseErrorOps UnionError
  */
 export function unionError(
   ast: Union,
@@ -291,7 +291,7 @@ export function unionError(
 }
 
 /**
- * @tsplus companion fncts.schema.ParseError.UnionMemberError
+ * @@ companion fncts.schema.ParseError.UnionMemberError
  */
 export class UnionMemberError implements Equatable {
   readonly _tag = ParseErrorTag.UnionMember;
@@ -310,15 +310,15 @@ export class UnionMemberError implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ParseError.UnionMemberError __call
- * @tsplus static fncts.schema.ParseErrorOps UnionMemberError
+ * @@ static fncts.schema.ParseError.UnionMemberError __call
+ * @@ static fncts.schema.ParseErrorOps UnionMemberError
  */
 export function unionMemberError(ast: AST, error: ParseError): UnionMemberError {
   return new UnionMemberError(ast, error);
 }
 
 /**
- * @tsplus companion fncts.schema.ParseError.RefinementError
+ * @@ companion fncts.schema.ParseError.RefinementError
  */
 export class RefinementError implements Equatable {
   readonly _tag = ParseErrorTag.Refinement;
@@ -341,8 +341,8 @@ export class RefinementError implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ParseError.RefinementError __call
- * @tsplus static fncts.schema.ParseErrorOps RefinementError
+ * @@ static fncts.schema.ParseError.RefinementError __call
+ * @@ static fncts.schema.ParseErrorOps RefinementError
  */
 export function refinementError(
   ast: Refinement,
@@ -354,7 +354,7 @@ export function refinementError(
 }
 
 /**
- * @tsplus companion fncts.schema.ParseError.TransformationError
+ * @@ companion fncts.schema.ParseError.TransformationError
  */
 export class TransformationError implements Equatable {
   readonly _tag = ParseErrorTag.Transformation;
@@ -377,8 +377,8 @@ export class TransformationError implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ParseError.TransformationError __call
- * @tsplus static fncts.schema.ParseErrorOps TransformationError
+ * @@ static fncts.schema.ParseError.TransformationError __call
+ * @@ static fncts.schema.ParseErrorOps TransformationError
  */
 export function transformationError(
   ast: Transform,
@@ -390,7 +390,7 @@ export function transformationError(
 }
 
 /**
- * @tsplus companion fncts.schema.ParseError.IterableError
+ * @@ companion fncts.schema.ParseError.IterableError
  */
 export class IterableError implements Equatable {
   readonly _tag = ParseErrorTag.Iterable;
@@ -411,8 +411,8 @@ export class IterableError implements Equatable {
 }
 
 /**
- * @tsplus static fncts.schema.ParseError.IterableError __call
- * @tsplus static fncts.schema.ParseErrorOps IterableError
+ * @@ static fncts.schema.ParseError.IterableError __call
+ * @@ static fncts.schema.ParseErrorOps IterableError
  */
 export function iterableError(ast: AST, actual: unknown, errors: Vector<IndexError | KeyError>): IterableError {
   return new IterableError(ast, actual, errors);

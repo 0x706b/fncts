@@ -12,8 +12,8 @@ export const SubscriptionTypeId = Symbol.for("@fncts/observable/Subscription");
 export type SubscriptionTypeId = typeof SubscriptionTypeId;
 
 /**
- * @tsplus type fncts.observable.Subscription
- * @tsplus companion fncts.observable.SubscriptionOps
+ * @@ type fncts.observable.Subscription
+ * @@ companion fncts.observable.SubscriptionOps
  */
 export class Subscription implements SubscriptionLike {
   readonly [SubscriptionTypeId]: SubscriptionTypeId = SubscriptionTypeId;
@@ -122,7 +122,7 @@ function executeFinalizer(finalizer: Finalizer): void {
 }
 
 /**
- * @tsplus static fncts.observable.SubscriptionOps empty
+ * @@ static fncts.observable.SubscriptionOps empty
  */
 export const EMPTY_SUBSCRIPTION = (() => {
   const empty   = new Subscription();

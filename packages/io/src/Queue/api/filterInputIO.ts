@@ -69,7 +69,7 @@ class FilterInputIO<RA, RB, EA, EB, B, A, A1 extends A, R2, E2> extends QueueInt
 /**
  * Like `filterInput`, but uses an effectful function to filter the elements.
  *
- * @tsplus pipeable fncts.io.Queue filterInputIO
+ * @@ pipeable fncts.io.Queue filterInputIO
  */
 export function filterInputIO<A, A1 extends A, R2, E2>(f: (_: A1) => IO<R2, E2, boolean>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, B>(queue: PQueue<RA, RB, EA, EB, A, B>): PQueue<RA | R2, RB, EA | E2, EB, A1, B> => {
@@ -82,7 +82,7 @@ export function filterInputIO<A, A1 extends A, R2, E2>(f: (_: A1) => IO<R2, E2, 
  * Applies a filter to elements enqueued into this queue. Elements that do not
  * pass the filter will be immediately dropped.
  *
- * @tsplus pipeable fncts.io.Queue filterInput
+ * @@ pipeable fncts.io.Queue filterInput
  */
 export function filterInput<A, A1 extends A>(f: Predicate<A1>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, B>(queue: PQueue<RA, RB, EA, EB, A, B>): PQueue<RA, RB, EA, EB, A1, B> => {
@@ -160,7 +160,7 @@ class FilterInputEnqueueIO<RA, RB, EA, EB, B, A, A1 extends A, R2, E2> implement
 /**
  * Like `filterInput`, but uses an effectful function to filter the elements.
  *
- * @tsplus pipeable fncts.io.Queue.Enqueue filterInputIO
+ * @@ pipeable fncts.io.Queue.Enqueue filterInputIO
  */
 export function filterInputEnqueueIO<A, A1 extends A, R2, E2>(
   f: (_: A1) => IO<R2, E2, boolean>,

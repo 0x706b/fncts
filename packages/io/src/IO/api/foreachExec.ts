@@ -4,7 +4,7 @@
  *
  * For a sequential version of this method, see `foreach`.
  *
- * @tsplus static fncts.io.IOOps foreachWithIndexDiscardExec
+ * @@ static fncts.io.IOOps foreachWithIndexDiscardExec
  */
 export function foreachWithIndexDiscardExec<R, E, A, B>(
   as: Iterable<A>,
@@ -29,7 +29,7 @@ export function foreachWithIndexDiscardExec<R, E, A, B>(
  *
  * For a sequential version of this method, see `foreach`.
  *
- * @tsplus static fncts.io.IOOps foreachExec
+ * @@ static fncts.io.IOOps foreachExec
  */
 export function foreachExec<R, E, A, B>(
   as: Iterable<A>,
@@ -50,7 +50,7 @@ export function foreachExec<R, E, A, B>(
  *
  * For a sequential version of this method, see `foreach`.
  *
- * @tsplus static fncts.io.IOOps foreachExecDiscard
+ * @@ static fncts.io.IOOps foreachExecDiscard
  */
 export function foreachDiscardExec<R, E, A, B>(
   as: Iterable<A>,

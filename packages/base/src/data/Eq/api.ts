@@ -3,43 +3,43 @@ import type { Literal } from "@fncts/typelevel/Any";
 import { deriveStruct } from "./derivations.js";
 
 /**
- * @tsplus static fncts.EqOps never
- * @tsplus implicit
+ * @@ static fncts.EqOps never
+ * @@ implicit
  */
 export const never: Eq<never> = Eq({ equals: () => () => false });
 
 /**
- * @tsplus static fncts.EqOps strict
- * @tsplus implicit
+ * @@ static fncts.EqOps strict
+ * @@ implicit
  */
 export const strict: Eq<any> = Eq({ equals: (y) => (x) => x === y });
 
 /**
- * @tsplus static fncts.EqOps string
- * @tsplus implicit
+ * @@ static fncts.EqOps string
+ * @@ implicit
  */
 export const string: Eq<string> = Eq.strict;
 
 /**
- * @tsplus static fncts.EqOps number
- * @tsplus implicit
+ * @@ static fncts.EqOps number
+ * @@ implicit
  */
 export const number: Eq<number> = Eq.strict;
 
 /**
- * @tsplus static fncts.EqOps boolean
- * @tsplus implicit
+ * @@ static fncts.EqOps boolean
+ * @@ implicit
  */
 export const boolean: Eq<boolean> = Eq.strict;
 
 /**
- * @tsplus static fncts.EqOps symbol
- * @tsplus implicit
+ * @@ static fncts.EqOps symbol
+ * @@ implicit
  */
 export const symbol: Eq<symbol> = Eq.strict;
 
 /**
- * @tsplus getter fncts.Eq nullable
+ * @@ getter fncts.Eq nullable
  */
 export function nullable<A>(self: Eq<A>): Eq<A | null> {
   return Eq({
@@ -59,7 +59,7 @@ export function nullable<A>(self: Eq<A>): Eq<A | null> {
 }
 
 /**
- * @tsplus getter fncts.Eq undefinable
+ * @@ getter fncts.Eq undefinable
  */
 export function undefinable<A>(self: Eq<A>): Eq<A | undefined> {
   return Eq({
@@ -79,7 +79,7 @@ export function undefinable<A>(self: Eq<A>): Eq<A | undefined> {
 }
 
 /**
- * @tsplus static fncts.EqOps union
+ * @@ static fncts.EqOps union
  */
 export function union<A extends ReadonlyArray<any>>(eqs: { [K in keyof A]: Eq<A[K]> }): Eq<A[number]> {
   return Eq({
@@ -95,7 +95,7 @@ export function union<A extends ReadonlyArray<any>>(eqs: { [K in keyof A]: Eq<A[
 }
 
 /**
- * @tsplus static fncts.EqOps tuple
+ * @@ static fncts.EqOps tuple
  */
 export function tuple<A extends ReadonlyArray<any>>(eqs: { [K in keyof A]: Eq<A[K]> }): Eq<A> {
   return Eq({
@@ -114,7 +114,7 @@ export function tuple<A extends ReadonlyArray<any>>(eqs: { [K in keyof A]: Eq<A[
 }
 
 /**
- * @tsplus static fncts.EqOps record
+ * @@ static fncts.EqOps record
  */
 export function record<K extends PropertyKey, V>(_key: Eq<K>, value: Eq<V>): Eq<Record<K, V>> {
   return Eq({
@@ -140,7 +140,7 @@ export function record<K extends PropertyKey, V>(_key: Eq<K>, value: Eq<V>): Eq<
 }
 
 /**
- * @tsplus pipeable fncts.Eq intersection
+ * @@ pipeable fncts.Eq intersection
  */
 export function intersection<B>(that: Eq<B>) {
   return <A>(self: Eq<A>): Eq<A & B> => {
@@ -151,14 +151,14 @@ export function intersection<B>(that: Eq<B>) {
 }
 
 /**
- * @tsplus static fncts.EqOps literal
+ * @@ static fncts.EqOps literal
  */
 export function literal<A extends Literal | null>(_: A): Eq<A> {
   return Eq.strict;
 }
 
 /**
- * @tsplus static fncts.EqOps struct
+ * @@ static fncts.EqOps struct
  */
 export function struct<Required extends Record<PropertyKey, any>, Optional extends Record<PropertyKey, any>>(
   requiredFields: { [K in keyof Required]: Eq<Required[K]> },
@@ -188,7 +188,7 @@ export function struct<Required extends Record<PropertyKey, any>, Optional exten
 }
 
 /**
- * @tsplus static fncts.EqOps all
+ * @@ static fncts.EqOps all
  */
 export function all<A>(collection: Iterable<Eq<A>>): Eq<ReadonlyArray<A>> {
   return Eq({
@@ -211,7 +211,7 @@ export function all<A>(collection: Iterable<Eq<A>>): Eq<ReadonlyArray<A>> {
 }
 
 /**
- * @tsplus pipeable fncts.Eq contramap
+ * @@ pipeable fncts.Eq contramap
  */
 export function contramap<A, B>(f: (b: B) => A) {
   return (self: Eq<A>): Eq<B> => {

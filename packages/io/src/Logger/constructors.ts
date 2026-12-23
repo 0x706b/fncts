@@ -1,5 +1,5 @@
 /**
- * @tsplus static fncts.io.LoggerOps defaultString
+ * @@ static fncts.io.LoggerOps defaultString
  */
 export const defaultString: Logger<string, string> = new Logger(
   (trace, fiberId, logLevel, message, cause, context, spans, annotations) => {
@@ -36,7 +36,7 @@ export const defaultString: Logger<string, string> = new Logger(
 );
 
 /**
- * @tsplus fncts.io.Logger none
+ * @@ fncts.io.Logger none
  */
 export const none: Logger<unknown, void> = new Logger(() => undefined);
 

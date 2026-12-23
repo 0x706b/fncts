@@ -1,5 +1,5 @@
 /**
- * @tsplus static fncts.io.ScopedRefOps fromAcquire
+ * @@ static fncts.io.ScopedRefOps fromAcquire
  */
 export function fromAcquire<R, E, A>(acquire: IO<R, E, A>, __tsplusTrace?: string): IO<R | Scope, E, ScopedRef<A>> {
   return IO.uninterruptibleMask((restore) =>

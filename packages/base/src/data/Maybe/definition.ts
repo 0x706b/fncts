@@ -27,8 +27,8 @@ const _justHash    = Hashable.string("fncts.Just");
 const _nothingHash = Hashable.string("fncts.Nothing");
 
 /**
- * @tsplus type fncts.Maybe
- * @tsplus companion fncts.MaybeOps
+ * @@ type fncts.Maybe
+ * @@ companion fncts.MaybeOps
  */
 export abstract class Maybe<A> {
   declare [MaybeVariance]: {
@@ -41,8 +41,8 @@ export abstract class Maybe<A> {
 }
 
 /**
- * @tsplus type fncts.Just
- * @tsplus companion fncts.JustOps
+ * @@ type fncts.Just
+ * @@ companion fncts.JustOps
  */
 export class Just<A> extends Maybe<A> implements Equatable {
   readonly _tag = MaybeTag.Just;
@@ -61,8 +61,8 @@ export class Just<A> extends Maybe<A> implements Equatable {
 }
 
 /**
- * @tsplus type fncts.Nothing
- * @tsplus companion fncts.NothingOps
+ * @@ type fncts.Nothing
+ * @@ companion fncts.NothingOps
  */
 export class Nothing extends Maybe<never> implements Equatable {
   readonly _tag = MaybeTag.Nothing;
@@ -78,7 +78,7 @@ export class Nothing extends Maybe<never> implements Equatable {
 }
 
 /**
- * @tsplus unify fncts.Maybe
+ * @@ unify fncts.Maybe
  */
 export function unifyMaybe<X extends Maybe<any>>(
   self: X,
@@ -87,7 +87,7 @@ export function unifyMaybe<X extends Maybe<any>>(
 }
 
 /**
- * @tsplus static fncts.MaybeOps isMaybe
+ * @@ static fncts.MaybeOps isMaybe
  */
 export function isMaybe(u: unknown): u is Maybe<unknown> {
   return isObject(u) && MaybeTypeId in u;
@@ -96,7 +96,7 @@ export function isMaybe(u: unknown): u is Maybe<unknown> {
 /**
  * A type predicate determining if a `Maybe` is `Just`
  *
- * @tsplus fluent fncts.Maybe isJust
+ * @@ fluent fncts.Maybe isJust
  */
 export function isJust<A>(self: Maybe<A>): self is Just<A> {
   self.concrete();
@@ -106,7 +106,7 @@ export function isJust<A>(self: Maybe<A>): self is Just<A> {
 /**
  * A type predicate determining if a `Maybe` is `Nothing`
  *
- * @tsplus fluent fncts.Maybe isNothing
+ * @@ fluent fncts.Maybe isNothing
  */
 export function isNothing<A>(self: Maybe<A>): self is Nothing {
   self.concrete();
@@ -114,9 +114,9 @@ export function isNothing<A>(self: Maybe<A>): self is Nothing {
 }
 
 /**
- * @tsplus fluent fncts.Maybe concrete
- * @tsplus static fncts.MaybeOps concrete
- * @tsplus macro remove
+ * @@ fluent fncts.Maybe concrete
+ * @@ static fncts.MaybeOps concrete
+ * @@ macro remove
  */
 export function concrete<A>(self: Maybe<A>): asserts self is Just<A> | Nothing {
   //

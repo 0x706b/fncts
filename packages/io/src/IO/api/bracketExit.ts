@@ -5,8 +5,8 @@
  * succeeds. If `use` fails, then after release, the returned IO will fail
  * with the same error.
  *
- * @tsplus fluent fncts.io.IO bracketExit
- * @tsplus static fncts.io.IOOps bracketExit
+ * @@ fluent fncts.io.IO bracketExit
+ * @@ static fncts.io.IOOps bracketExit
  */
 export function bracketExit<R, E, A, E1, R1, A1, R2, E2>(
   acquire: Lazy<IO<R, E, A>>,

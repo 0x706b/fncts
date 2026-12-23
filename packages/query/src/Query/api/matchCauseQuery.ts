@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.query.Query matchCauseQuery
+ * @@ pipeable fncts.query.Query matchCauseQuery
  */
 export function matchCauseQuery<E, A, R1, E1, B, R2, E2, C>(
   failure: (cause: Cause<E>) => Query<R1, E1, B>,

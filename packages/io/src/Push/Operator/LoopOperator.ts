@@ -7,7 +7,7 @@ export const enum SyncLoopOperatorTag {
 }
 
 /**
- * @tsplus type fncts.io.Push.SyncLoopOperator
+ * @@ type fncts.io.Push.SyncLoopOperator
  */
 export type SyncLoopOperator<B = any, A = any, C = any> = LoopOperator<B, A, C> | FilterMapLoopOperator<B, A, C>;
 
@@ -77,7 +77,7 @@ export function FilterMapSliceOperator<const B, A, C>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Push.SyncLoopOperator match
+ * @@ pipeable fncts.io.Push.SyncLoopOperator match
  */
 export function matchSyncLoopOperator<A, B, C, D, E>(matchers: {
   Loop: (op: LoopOperator<A, B, C>) => D;

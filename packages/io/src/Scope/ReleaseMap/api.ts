@@ -1,7 +1,7 @@
 import { Exited, ReleaseMap, Running } from "./definition.js";
 
 /**
- * @tsplus pipeable fncts.io.Scope.ReleaseMap addIfOpen
+ * @@ pipeable fncts.io.Scope.ReleaseMap addIfOpen
  */
 export function addIfOpen(finalizer: Finalizer, __tsplusTrace?: string) {
   return (releaseMap: ReleaseMap): UIO<Maybe<number>> => {
@@ -23,7 +23,7 @@ export function addIfOpen(finalizer: Finalizer, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Scope.ReleaseMap release
+ * @@ pipeable fncts.io.Scope.ReleaseMap release
  */
 export function release(key: number, exit: Exit<any, any>, __tsplusTrace?: string) {
   return (releaseMap: ReleaseMap): IO<never, never, any> => {
@@ -47,7 +47,7 @@ export function release(key: number, exit: Exit<any, any>, __tsplusTrace?: strin
 }
 
 /**
- * @tsplus pipeable fncts.io.Scope.ReleaseMap add
+ * @@ pipeable fncts.io.Scope.ReleaseMap add
  */
 export function add(finalizer: Finalizer, __tsplusTrace?: string) {
   return (releaseMap: ReleaseMap): UIO<Finalizer> => {
@@ -61,7 +61,7 @@ export function add(finalizer: Finalizer, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Scope.ReleaseMap replace
+ * @@ pipeable fncts.io.Scope.ReleaseMap replace
  */
 export function replace(key: number, finalizer: Finalizer, __tsplusTrace?: string) {
   return (releaseMap: ReleaseMap): UIO<Maybe<Finalizer>> => {
@@ -83,7 +83,7 @@ export function replace(key: number, finalizer: Finalizer, __tsplusTrace?: strin
 }
 
 /**
- * @tsplus pipeable fncts.io.Scope.ReleaseMap updateAll
+ * @@ pipeable fncts.io.Scope.ReleaseMap updateAll
  */
 export function updateAll(f: (_: Finalizer) => Finalizer, __tsplusTrace?: string) {
   return (releaseMap: ReleaseMap): UIO<void> => {

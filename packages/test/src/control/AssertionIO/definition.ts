@@ -8,8 +8,8 @@ export const AssertionIOTypeId = Symbol.for("fncts.test.AssertionIO");
 export type AssertionIOTypeId = typeof AssertionIOTypeId;
 
 /**
- * @tsplus type fncts.test.AssertionIO
- * @tsplus companion fncts.test.AssertionIOOps
+ * @@ type fncts.test.AssertionIO
+ * @@ companion fncts.test.AssertionIOOps
  */
 export class AssertionIO<A> {
   readonly [AssertionIOTypeId]: AssertionIOTypeId = AssertionIOTypeId;

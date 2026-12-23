@@ -1,8 +1,8 @@
 import { ArrayDeque } from "@fncts/base/collection/mutable/ArrayDeque";
 
 /**
- * @tsplus type fncts.MutableQueue
- * @tsplus companion fncts.MutableQueue
+ * @@ type fncts.MutableQueue
+ * @@ companion fncts.MutableQueue
  */
 export class Queue<A> extends ArrayDeque<A> {
   enqueue(elem: A): this {

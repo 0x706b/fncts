@@ -4,8 +4,8 @@ import type { FiberStatus } from "@fncts/io/FiberStatus";
 /**
  * A record containing information about a `Fiber`.
  *
- * @tsplus type fncts.io.FiberDescriptor
- * @tsplus companion fncts.io.FiberDescriptorOps
+ * @@ type fncts.io.FiberDescriptor
+ * @@ companion fncts.io.FiberDescriptorOps
  */
 export class FiberDescriptor {
   constructor(

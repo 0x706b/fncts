@@ -8,7 +8,7 @@ import { add64, halve64, isEqual64, substract64 } from "../../util/math.js";
 import { Sample } from "./definition.js";
 
 /**
- * @tsplus pipeable fncts.test.Sample flatMap
+ * @@ pipeable fncts.test.Sample flatMap
  */
 export function flatMap<A, R1, B>(f: (a: A) => Sample<R1, B>) {
   return <R>(ma: Sample<R, A>): Sample<R | R1, B> => {
@@ -24,7 +24,7 @@ export function flatMap<A, R1, B>(f: (a: A) => Sample<R1, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.Sample filter
+ * @@ pipeable fncts.test.Sample filter
  */
 export function filter<A>(f: Predicate<A>) {
   return <R>(ma: Sample<R, A>): Stream<R, never, Maybe<Sample<R, A>>> => {
@@ -44,7 +44,7 @@ export function filter<A>(f: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.Sample foreach
+ * @@ pipeable fncts.test.Sample foreach
  */
 export function foreach<A, R1, B>(f: (a: A) => IO<R1, never, B>) {
   return <R>(ma: Sample<R, A>): IO<R | R1, never, Sample<R | R1, B>> => {
@@ -64,7 +64,7 @@ export function foreach<A, R1, B>(f: (a: A) => IO<R1, never, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.Sample map
+ * @@ pipeable fncts.test.Sample map
  */
 export function map<A, B>(f: (a: A) => B) {
   return <R>(ma: Sample<R, A>): Sample<R, B> => {
@@ -76,7 +76,7 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.test.Sample shrinkSearch
+ * @@ pipeable fncts.test.Sample shrinkSearch
  */
 export function shrinkSearch<A>(p: Predicate<A>) {
   return <R>(ma: Sample<R, A>): Stream<R, never, A> => {
@@ -98,7 +98,7 @@ export function shrinkSearch<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus static fncts.test.SampleOps unfold
+ * @@ static fncts.test.SampleOps unfold
  */
 export function unfold<R, A, S>(s: S, f: (s: S) => readonly [A, Stream<R, never, S>]): Sample<R, A> {
   const [value, shrink] = f(s);
@@ -109,7 +109,7 @@ export function unfold<R, A, S>(s: S, f: (s: S) => readonly [A, Stream<R, never,
 }
 
 /**
- * @tsplus pipeable fncts.test.Sample zip
+ * @@ pipeable fncts.test.Sample zip
  */
 export function zip<R1, B>(mb: Sample<R1, B>) {
   return <R, A>(ma: Sample<R, A>): Sample<R | R1, readonly [A, B]> => {
@@ -118,7 +118,7 @@ export function zip<R1, B>(mb: Sample<R1, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.Sample zipWith
+ * @@ pipeable fncts.test.Sample zipWith
  */
 export function zipWith<A, R1, B, C>(mb: Sample<R1, B>, f: (a: A, b: B) => C) {
   return <R>(ma: Sample<R, A>): Sample<R | R1, C> => {
@@ -127,14 +127,14 @@ export function zipWith<A, R1, B, C>(mb: Sample<R1, B>, f: (a: A, b: B) => C) {
 }
 
 /**
- * @tsplus static fncts.test.SampleOps noShrink
+ * @@ static fncts.test.SampleOps noShrink
  */
 export function noShrink<A>(a: A): Sample<never, A> {
   return new Sample(a, Stream.empty);
 }
 
 /**
- * @tsplus static fncts.test.SampleOps shrinkFractional
+ * @@ static fncts.test.SampleOps shrinkFractional
  */
 export function shrinkFractional(smallest: number): (a: number) => Sample<never, number> {
   return (a) =>
@@ -164,7 +164,7 @@ function bigIntAbs(x: bigint): bigint {
 }
 
 /**
- * @tsplus static fncts.test.SampleOps shrinkBigInt
+ * @@ static fncts.test.SampleOps shrinkBigInt
  */
 export function shrinkBigInt(smallest: bigint): (a: bigint) => Sample<never, bigint> {
   return (a) =>
@@ -186,7 +186,7 @@ export function shrinkBigInt(smallest: bigint): (a: bigint) => Sample<never, big
 }
 
 /**
- * @tsplus static fncts.test.SampleOps shrinkIntegral
+ * @@ static fncts.test.SampleOps shrinkIntegral
  */
 export function shrinkIntegral(smallest: number): (a: number) => Sample<never, number> {
   return (a) =>
@@ -208,7 +208,7 @@ export function shrinkIntegral(smallest: number): (a: number) => Sample<never, n
 }
 
 /**
- * @tsplus static fncts.test.SampleOps shrinkArrayInt64
+ * @@ static fncts.test.SampleOps shrinkArrayInt64
  */
 export function shrinkArrayInt64(target: ArrayInt64): (value: ArrayInt64) => Sample<never, ArrayInt64> {
   return (value) =>
@@ -235,7 +235,7 @@ function mergeStream<R, A, R1, B>(
 }
 
 /**
- * @tsplus static fncts.test.SampleOps flatMapStream
+ * @@ static fncts.test.SampleOps flatMapStream
  */
 export function flatMapStream<R, A, R1, B>(
   stream: Stream<R, never, Maybe<A>>,

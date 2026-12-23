@@ -6,7 +6,7 @@ import type { Witherable } from "@fncts/base/typeclass/Witherable";
 import { pipe } from "@fncts/base/data/function";
 
 /**
- * @tsplus type fncts.WitherableWithIndex
+ * @@ type fncts.WitherableWithIndex
  */
 export interface WitherableWithIndex<F extends HKT, FC = HKT.None>
   extends FilterableWithIndex<F, FC>, TraversableWithIndex<F, FC>, Witherable<F, FC> {
@@ -40,14 +40,14 @@ export interface WitherableWithIndex<F extends HKT, FC = HKT.None>
 }
 
 /**
- * @tsplus type fncts.WitherableWithIndexOps
+ * @@ type fncts.WitherableWithIndexOps
  */
 export interface WitherableWithIndexOps {}
 
 export const WitherableWithIndex: WitherableWithIndexOps = {};
 
 /**
- * @tsplus static fncts.WitherableWithIndexOps makeWitherWithIndex
+ * @@ static fncts.WitherableWithIndexOps makeWitherWithIndex
  */
 export function makeWitherWithIndex<F extends HKT, FC = HKT.None>(): (
   i: <KF, QF, WF, XF, IF, SF, RF, EF, A, B, G>(_: {
@@ -75,7 +75,7 @@ export function makeWitherWithIndex() {
 }
 
 /**
- * @tsplus static fncts.WitherableWithIndexOps makeWiltWithIndex
+ * @@ static fncts.WitherableWithIndexOps makeWiltWithIndex
  */
 export function makeWiltWithIndex<F extends HKT, FC = HKT.None>(): (
   i: <KF, QF, WF, XF, IF, SF, RF, EF, A, B, B1, G>(_: {

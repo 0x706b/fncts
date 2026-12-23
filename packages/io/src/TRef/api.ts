@@ -6,7 +6,7 @@ import { concrete } from "../TRef/definition.js";
 /**
  * Retrieves the value of the `TRef`.
  *
- * @tsplus getter fncts.io.TRef get
+ * @@ getter fncts.io.TRef get
  */
 export function get<EA, EB, A, B>(self: PTRef<EA, EB, A, B>, __tsplusTrace?: string): STM<never, EB, B> {
   concrete(self);
@@ -17,7 +17,7 @@ export function get<EA, EB, A, B>(self: PTRef<EA, EB, A, B>, __tsplusTrace?: str
  * Updates the value of the variable, returning a function of the specified
  * value.
  *
- * @tsplus pipeable fncts.io.TRef modify
+ * @@ pipeable fncts.io.TRef modify
  */
 export function modify<A, B>(f: (a: A) => readonly [B, A], __tsplusTrace?: string) {
   return <E>(self: PTRef<E, E, A, A>): STM<never, E, B> => {
@@ -29,7 +29,7 @@ export function modify<A, B>(f: (a: A) => readonly [B, A], __tsplusTrace?: strin
 /**
  * Sets the value of the `TRef`.
  *
- * @tsplus pipeable fncts.io.TRef set
+ * @@ pipeable fncts.io.TRef set
  */
 export function set<A>(a: A, __tsplusTrace?: string) {
   return <EA, EB, B>(self: PTRef<EA, EB, A, B>): STM<never, EA, void> => {
@@ -41,7 +41,7 @@ export function set<A>(a: A, __tsplusTrace?: string) {
 /**
  * Unsafely retrieves the value of the `TRef`.
  *
- * @tsplus pipeable fncts.io.TRef unsafeGet
+ * @@ pipeable fncts.io.TRef unsafeGet
  */
 export function unsafeGet(journal: Journal, __tsplusTrace?: string) {
   return <EA, EB, A, B>(self: PTRef<EA, EB, A, B>): A => {
@@ -54,7 +54,7 @@ export function unsafeGet(journal: Journal, __tsplusTrace?: string) {
  * Updates the value of the variable, returning a function of the specified
  * value.
  *
- * @tsplus pipeable fncts.io.TRef modifyJust
+ * @@ pipeable fncts.io.TRef modifyJust
  */
 export function modifyJust<A, B>(b: B, f: (a: A) => Maybe<readonly [B, A]>, __tsplusTrace?: string) {
   return <E>(self: PTRef<E, E, A, A>): STM<never, E, B> => {
@@ -65,7 +65,7 @@ export function modifyJust<A, B>(b: B, f: (a: A) => Maybe<readonly [B, A]>, __ts
 /**
  * Sets the value of the `TRef` and returns the old value.
  *
- * @tsplus pipeable fncts.io.TRef getAndSet
+ * @@ pipeable fncts.io.TRef getAndSet
  */
 export function getAndSet<A>(a: A, __tsplusTrace?: string) {
   return <E>(self: PTRef<E, E, A, A>): STM<never, E, A> => {
@@ -77,7 +77,7 @@ export function getAndSet<A>(a: A, __tsplusTrace?: string) {
 /**
  * Updates the value of the variable and returns the old value.
  *
- * @tsplus pipeable fncts.io.TRef getAndUpdate
+ * @@ pipeable fncts.io.TRef getAndUpdate
  */
 export function getAndUpdate<A>(f: (a: A) => A, __tsplusTrace?: string) {
   return <E>(self: PTRef<E, E, A, A>): STM<never, E, A> => {
@@ -90,7 +90,7 @@ export function getAndUpdate<A>(f: (a: A) => A, __tsplusTrace?: string) {
  * Updates some values of the variable but leaves others alone, returning the
  * old value.
  *
- * @tsplus pipeable fncts.io.TRef getAndUpdateJust
+ * @@ pipeable fncts.io.TRef getAndUpdateJust
  */
 export function getAndUpdateJust<A>(f: (a: A) => Maybe<A>, __tsplusTrace?: string) {
   return <E>(self: PTRef<E, E, A, A>): STM<never, E, A> => {
@@ -107,7 +107,7 @@ export function getAndUpdateJust<A>(f: (a: A) => Maybe<A>, __tsplusTrace?: strin
 /**
  * Updates the value of the variable.
  *
- * @tsplus pipeable fncts.io.TRef update
+ * @@ pipeable fncts.io.TRef update
  */
 export function update<A>(f: (a: A) => A, __tsplusTrace?: string) {
   return <E>(self: PTRef<E, E, A, A>): STM<never, E, void> => {
@@ -119,7 +119,7 @@ export function update<A>(f: (a: A) => A, __tsplusTrace?: string) {
 /**
  * Updates some values of the variable but leaves others alone.
  *
- * @tsplus pipeable fncts.io.TRef updateJust
+ * @@ pipeable fncts.io.TRef updateJust
  */
 export function updateJust<A>(f: (a: A) => Maybe<A>, __tsplusTrace?: string) {
   return <E>(self: PTRef<E, E, A, A>): STM<never, E, void> => {
@@ -130,7 +130,7 @@ export function updateJust<A>(f: (a: A) => Maybe<A>, __tsplusTrace?: string) {
 /**
  * Updates the value of the variable and returns the new value.
  *
- * @tsplus pipeable fncts.io.TRef updateAndGet
+ * @@ pipeable fncts.io.TRef updateAndGet
  */
 export function updateAndGet<A>(f: (a: A) => A, __tsplusTrace?: string) {
   return <E>(self: PTRef<E, E, A, A>): STM<never, E, A> => {
@@ -145,7 +145,7 @@ export function updateAndGet<A>(f: (a: A) => A, __tsplusTrace?: string) {
 /**
  * Updates some values of the variable but leaves others alone.
  *
- * @tsplus pipeable fncts.io.TRef updateJustAndGet
+ * @@ pipeable fncts.io.TRef updateJustAndGet
  */
 export function updateJustAndGet<A>(f: (a: A) => Maybe<A>, __tsplusTrace?: string) {
   return <E>(self: PTRef<E, E, A, A>): STM<never, E, A> => {
@@ -154,7 +154,7 @@ export function updateJustAndGet<A>(f: (a: A) => Maybe<A>, __tsplusTrace?: strin
 }
 
 /**
- * @tsplus pipeable fncts.io.TRef unsafeSet
+ * @@ pipeable fncts.io.TRef unsafeSet
  */
 export function unsafeSet<A>(journal: Journal, a: A, __tsplusTrace?: string) {
   return <EA, EB, B>(self: PTRef<EA, EB, A, B>): void => {

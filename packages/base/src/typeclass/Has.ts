@@ -2,7 +2,7 @@ export declare const HasTypeId: unique symbol;
 export type HasTypeId = typeof HasTypeId;
 
 /**
- * @tsplus type fncts.Has
+ * @@ type fncts.Has
  */
 export interface Has<T> {
   [HasTypeId]: {
@@ -11,8 +11,8 @@ export interface Has<T> {
 }
 
 /**
- * @tsplus pipeable-operator fncts.Has &
- * @tsplus pipeable fncts.Has merge
+ * @@ pipeable-operator fncts.Has &
+ * @@ pipeable fncts.Has merge
  */
 export function merge<B extends Has<any>>(that: B) {
   return <A extends Has<any>>(self: A): A & B => {

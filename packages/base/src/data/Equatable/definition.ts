@@ -1,5 +1,5 @@
 /**
- * @tsplus static fncts.builtin.SymbolOps equals
+ * @@ static fncts.builtin.SymbolOps equals
  */
 export const equalsSymbol: unique symbol = Symbol.for("fncts.Equatable");
 
@@ -8,7 +8,7 @@ export interface EqualsContext {
 }
 
 /**
- * @tsplus type fncts.Equatable
+ * @@ type fncts.Equatable
  */
 export interface Equatable {
   [equalsSymbol](that: unknown, context: EqualsContext): boolean;
@@ -19,7 +19,7 @@ export function isEquatable(u: unknown): u is Equatable {
 }
 
 /**
- * @tsplus type fncts.EquatableOps
+ * @@ type fncts.EquatableOps
  */
 export interface EquatableOps {}
 

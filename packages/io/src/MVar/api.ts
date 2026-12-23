@@ -4,15 +4,15 @@ import { concrete } from "./definition.js";
 import { MVarInternal } from "./definition.js";
 
 /**
- * @tsplus static fncts.io.MVarOps empty
+ * @@ static fncts.io.MVarOps empty
  */
 export function empty<A>(): UIO<MVar<A>> {
   return TRef.make<Maybe<A>>(Nothing()).map((content) => new MVarInternal(content)).commit;
 }
 
 /**
- * @tsplus static fncts.io.MVarOps make
- * @tsplus static fncts.io.MVarOps __call
+ * @@ static fncts.io.MVarOps make
+ * @@ static fncts.io.MVarOps __call
  */
 export function make<A>(value: A): UIO<MVar<A>> {
   return TRef.make(Just(value)).map((content) => new MVarInternal(content)).commit;
@@ -26,7 +26,7 @@ export function make<A>(value: A): UIO<MVar<A>> {
  * been filled (or emptied) - so be extremely careful when using this
  * operation. Use `tryTake` instead if possible.
  *
- * @tsplus getter fncts.io.MVar isEmpty
+ * @@ getter fncts.io.MVar isEmpty
  */
 export function isEmpty<A>(self: MVar<A>): UIO<boolean> {
   concrete(self);
@@ -37,7 +37,7 @@ export function isEmpty<A>(self: MVar<A>): UIO<boolean> {
  * A slight variation on `update` that allows a value to be returned (`b`) in
  * addition to the modified value of the `MVar`.
  *
- * @tsplus fluent fncts.io.MVar modify
+ * @@ fluent fncts.io.MVar modify
  */
 export function modify<A, B>(self: MVar<A>, f: (a: A) => readonly [B, A]): UIO<B> {
   concrete(self);
@@ -55,7 +55,7 @@ export function modify<A, B>(self: MVar<A>, f: (a: A) => readonly [B, A]): UIO<B
  * Put a value into an `MVar`. If the `MVar` is currently full, `put` will
  * wait until it becomes empty.
  *
- * @tsplus fluent fncts.io.MVar put
+ * @@ fluent fncts.io.MVar put
  */
 export function put<A>(self: MVar<A>, value: A): UIO<void> {
   concrete(self);
@@ -74,7 +74,7 @@ export function put<A>(self: MVar<A>, value: A): UIO<void> {
  * empty, `read` will wait until it is full. `read` is guaranteed to receive
  * the next `put`.
  *
- * @tsplus getter fncts.io.MVar read
+ * @@ getter fncts.io.MVar read
  */
 export function read<A>(self: MVar<A>): UIO<A> {
   concrete(self);
@@ -85,7 +85,7 @@ export function read<A>(self: MVar<A>): UIO<A> {
  * Take a value from an `MVar`, put a new value into the `MVar` and return the
  * value taken.
  *
- * @tsplus fluent fncts.io.MVar swap
+ * @@ fluent fncts.io.MVar swap
  */
 export function swap<A>(self: MVar<A>, value: A): UIO<A> {
   concrete(self);
@@ -104,7 +104,7 @@ export function swap<A>(self: MVar<A>, value: A): UIO<A> {
  * Return the contents of the `MVar`. If the `MVar` is currently empty, `take`
  * will wait until it is full. After a `take`, the `MVar` is left empty.
  *
- * @tsplus getter fncts.io.MVar take
+ * @@ getter fncts.io.MVar take
  */
 export function take<A>(self: MVar<A>): UIO<A> {
   concrete(self);
@@ -116,7 +116,7 @@ export function take<A>(self: MVar<A>): UIO<A> {
  * value into the `MVar`, returning `true` if it was successful, or
  * `false` otherwise.
  *
- * @tsplus fluent fncts.io.MVar tryPut
+ * @@ fluent fncts.io.MVar tryPut
  */
 export function tryPut<A>(self: MVar<A>, value: A): UIO<boolean> {
   concrete(self);
@@ -133,7 +133,7 @@ export function tryPut<A>(self: MVar<A>, value: A): UIO<boolean> {
  * immediately, with `None` if the `MVar` was empty, or `Some(x)` if the
  * `MVar` was full with contents `x`.
  *
- * @tsplus getter fncts.io.MVar tryRead
+ * @@ getter fncts.io.MVar tryRead
  */
 export function tryRead<A>(self: MVar<A>): UIO<Maybe<A>> {
   concrete(self);
@@ -145,7 +145,7 @@ export function tryRead<A>(self: MVar<A>): UIO<Maybe<A>> {
  * with `None` if the `MVar` was empty, or `Some(x)` if the `MVar` was full
  * with contents `x`. After `tryTake`, the `MVar` is left empty.
  *
- * @tsplus getter fncts.io.MVar tryTake
+ * @@ getter fncts.io.MVar tryTake
  */
 export function tryTake<A>(self: MVar<A>): UIO<Maybe<A>> {
   concrete(self);
@@ -163,7 +163,7 @@ export function tryTake<A>(self: MVar<A>): UIO<Maybe<A>> {
 /**
  * Replaces the contents of an `MVar` with the result of `f(a)`.
  *
- * @tsplus fluent fncts.io.MVar update
+ * @@ fluent fncts.io.MVar update
  */
 export function update<A>(self: MVar<A>, f: (a: A) => A): UIO<void> {
   concrete(self);
@@ -171,14 +171,14 @@ export function update<A>(self: MVar<A>, f: (a: A) => A): UIO<void> {
 }
 
 /**
- * @tsplus static fncts.io.MVarOps unsafeEmpty
+ * @@ static fncts.io.MVarOps unsafeEmpty
  */
 export function unsafeEmpty<A>(): MVar<A> {
   return new MVarInternal(TRef.unsafeMake<Maybe<A>>(Nothing()));
 }
 
 /**
- * @tsplus static fncts.io.MVarOps unsafeMake
+ * @@ static fncts.io.MVarOps unsafeMake
  */
 export function unsafeMake<A>(value: A): MVar<A> {
   return new MVarInternal(TRef.unsafeMake<Maybe<A>>(Just(value)));

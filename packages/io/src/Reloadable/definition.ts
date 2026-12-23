@@ -4,8 +4,8 @@ export const ReloadableVariance = Symbol.for("fncts.io.Reloadable");
 export type ReloadableVariance = typeof ReloadableVariance;
 
 /**
- * @tsplus type fncts.io.Reloadable
- * @tsplus companion fncts.io.ReloadableOps
+ * @@ type fncts.io.Reloadable
+ * @@ companion fncts.io.ReloadableOps
  */
 export class Reloadable<Service> {
   declare [ReloadableVariance]: {
@@ -28,7 +28,7 @@ export class Reloadable<Service> {
 const tagMap: IterableWeakMap<Tag<any>, Tag<any>> = new IterableWeakMap();
 
 /**
- * @tsplus derive fncts.Tag[fncts.io.Reloadable]<_> 10
+ * @@ derive fncts.Tag[fncts.io.Reloadable]<_> 10
  */
 export function deriveTag<S>(
   ...[tag]: [S] extends [Reloadable<infer X>] ? [tag: Tag<X>] : [tag: Tag<S>]

@@ -3,8 +3,8 @@ import { IllegalArgumentError } from "@fncts/base/data/exceptions";
 import { Reservation } from "@fncts/io/Semaphore/Reservation";
 
 /**
- * @tsplus type fncts.io.Semaphore
- * @tsplus companion fncts.io.SemaphoreOps
+ * @@ type fncts.io.Semaphore
+ * @@ companion fncts.io.SemaphoreOps
  */
 export class Semaphore {
   readonly ref: Ref<Either<ImmutableQueue<[Future<never, void>, number]>, number>>;
@@ -94,7 +94,7 @@ export class Semaphore {
     const self = this;
 
     /**
-     * @tsplus tailRec
+     * @@ tailRec
      */
     function loop(
       n: number,

@@ -1,12 +1,12 @@
 /**
- * @tsplus pipeable fncts.io.IO retry
+ * @@ pipeable fncts.io.IO retry
  */
 export function retry<R1, E, O>(schedule0: Lazy<Schedule<R1, E, O>>, __tsplusTrace?: string) {
   return <R, A>(self: IO<R, E, A>): IO<R | R1, E, A> => self.retryOrElse(schedule0, (e, _) => IO.fail(e));
 }
 
 /**
- * @tsplus pipeable fncts.io.IO retryOrElse
+ * @@ pipeable fncts.io.IO retryOrElse
  */
 export function retryOrElse<E, A, R1, O, R2, E2>(
   schedule0: Lazy<Schedule<R1, E, O>>,
@@ -18,7 +18,7 @@ export function retryOrElse<E, A, R1, O, R2, E2>(
 }
 
 /**
- * @tsplus pipeable fncts.io.IO retryOrElseEither
+ * @@ pipeable fncts.io.IO retryOrElseEither
  */
 export function retryOrElseEither<E, R1, O, R2, E2, B>(
   schedule0: Lazy<Schedule<R1, E, O>>,

@@ -3,8 +3,8 @@ export declare namespace Hub {
 }
 
 /**
- * @tsplus type fncts.internal.Hub.Subscription
- * @tsplus companion fncts.internal.Hub.SubscriptionOps
+ * @@ type fncts.internal.Hub.Subscription
+ * @@ companion fncts.internal.Hub.SubscriptionOps
  */
 export abstract class SubscriptionInternal<A> {
   abstract isEmpty(): boolean;
@@ -15,8 +15,8 @@ export abstract class SubscriptionInternal<A> {
 }
 
 /**
- * @tsplus type fncts.internal.Hub
- * @tsplus companion fncts.internal.Hub
+ * @@ type fncts.internal.Hub
+ * @@ companion fncts.internal.Hub
  */
 export abstract class Hub<A> {
   abstract readonly capacity: number;
@@ -717,7 +717,7 @@ function nextPow2(n: number): number {
 }
 
 /**
- * @tsplus static fncts.internal.Hub makeBounded
+ * @@ static fncts.internal.Hub makeBounded
  */
 export function makeBounded<A>(requestedCapacity: number): Hub<A> {
   ensureCapacity(requestedCapacity);
@@ -732,7 +732,7 @@ export function makeBounded<A>(requestedCapacity: number): Hub<A> {
 }
 
 /**
- * @tsplus static fncts.internal.Hub makeUnbounded
+ * @@ static fncts.internal.Hub makeUnbounded
  */
 export function makeUnbounded<A>(): Hub<A> {
   return new UnboundedHub();
@@ -741,7 +741,7 @@ export function makeUnbounded<A>(): Hub<A> {
 /**
  * Unsafely polls all values from a subscription.
  *
- * @tsplus getter fncts.internal.Hub.Subscription unsafePollAll
+ * @@ getter fncts.internal.Hub.Subscription unsafePollAll
  */
 export function unsafePollAll<A>(subscription: SubscriptionInternal<A>): Conc<A> {
   return subscription.pollUpTo(Number.MAX_SAFE_INTEGER);
@@ -750,7 +750,7 @@ export function unsafePollAll<A>(subscription: SubscriptionInternal<A>): Conc<A>
 /**
  * Unsafely polls the specified number of values from a subscription.
  *
- * @tsplus pipeable fncts.internal.Hub.Subscription unsafePollN
+ * @@ pipeable fncts.internal.Hub.Subscription unsafePollN
  */
 export function unsafePollN(max: number) {
   return <A>(subscription: SubscriptionInternal<A>): Conc<A> => {

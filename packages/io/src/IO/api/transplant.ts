@@ -6,7 +6,7 @@
  * This can be used to "graft" deep grandchildren onto a higher-level
  * scope, effectively extending their lifespans into the parent scope.
  *
- * @tsplus static fncts.io.IOOps transplant
+ * @@ static fncts.io.IOOps transplant
  */
 export function transplant<R, E, A>(f: (_: Grafter) => IO<R, E, A>, __tsplusTrace?: string): IO<R, E, A> {
   return IO.withFiberRuntime((fiberState) => {

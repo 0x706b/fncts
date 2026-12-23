@@ -1,5 +1,5 @@
 /**
- * @tsplus type fncts.test.DefaultTestReporter
+ * @@ type fncts.test.DefaultTestReporter
  */
 export interface DefaultTestReporter {}
 

@@ -1,5 +1,5 @@
 /**
- * @tsplus getter fncts.io.IO repeat
+ * @@ getter fncts.io.IO repeat
  */
 export function repeat<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string) {
   return <R1, B>(schedule0: Lazy<Schedule<R1, A, B>>, __tsplusTrace?: string): IO<R | R1, E, B> =>
@@ -7,7 +7,7 @@ export function repeat<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus getter fncts.io.IO repeatOrElse
+ * @@ getter fncts.io.IO repeatOrElse
  */
 export function repeatOrElse<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string) {
   return <R1, B, R2, E2>(
@@ -18,7 +18,7 @@ export function repeatOrElse<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string)
 }
 
 /**
- * @tsplus getter fncts.io.IO repeatOrElseEither
+ * @@ getter fncts.io.IO repeatOrElseEither
  */
 export function repeatOrElseEither<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string) {
   return <R1, B, R2, E2, C>(

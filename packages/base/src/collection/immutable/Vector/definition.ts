@@ -23,8 +23,8 @@ export interface VectorF extends HKT {
 /**
  * Represents a Vector of elements.
  *
- * @tsplus type fncts.Vector
- * @tsplus companion fncts.VectorOps
+ * @@ type fncts.Vector
+ * @@ companion fncts.VectorOps
  */
 export class Vector<A> implements Iterable<A>, Equatable {
   readonly [VectorTypeId]: VectorTypeId = VectorTypeId;
@@ -63,8 +63,8 @@ export class Vector<A> implements Iterable<A>, Equatable {
 }
 
 /**
- * @tsplus type fncts.Vector
- * @tsplus type fncts.MutableVector
+ * @@ type fncts.Vector
+ * @@ type fncts.MutableVector
  */
 export interface MutableVector<A> {
   readonly [VectorTypeId]: VectorTypeId;
@@ -89,7 +89,7 @@ export interface MutableVector<A> {
 }
 
 /**
- * @tsplus static fncts.VectorOps is
+ * @@ static fncts.VectorOps is
  */
 export function isVector(u: unknown): u is Vector<unknown> {
   return isObject(u) && VectorTypeId in u;
@@ -100,7 +100,7 @@ export function isVector(u: unknown): u is Vector<unknown> {
  * pair of elements with the given comparison function.
  *
  * @complexity O(n)
- * @tsplus pipeable fncts.Vector corresponds
+ * @@ pipeable fncts.Vector corresponds
  */
 export function corresponds<A, B>(bs: Vector<B>, f: (a: A, b: B) => boolean) {
   return (as: Vector<A>): boolean => {

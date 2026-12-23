@@ -11,7 +11,7 @@ import { Atomic } from "./definition.js";
 /**
  * Makes a new `TRef` that is initialized to the specified value.
  *
- * @tsplus static fncts.io.TRefOps makeNow
+ * @@ static fncts.io.TRefOps makeNow
  */
 export function makeNow<A>(a: A, __tsplusTrace?: string): STM<never, never, TRef<A>> {
   return new Effect((journal) => {
@@ -27,7 +27,7 @@ export function makeNow<A>(a: A, __tsplusTrace?: string): STM<never, never, TRef
 /**
  * Makes a new `TRef` that is initialized to the specified value.
  *
- * @tsplus static fncts.io.TRefOps make
+ * @@ static fncts.io.TRefOps make
  */
 export function make<A>(a: Lazy<A>, __tsplusTrace?: string): STM<never, never, TRef<A>> {
   return new Effect((journal) => {
@@ -43,7 +43,7 @@ export function make<A>(a: Lazy<A>, __tsplusTrace?: string): STM<never, never, T
 /**
  * Unsafely makes a new `TRef` that is initialized to the specified value.
  *
- * @tsplus static fncts.io.TRefOps unsafeMake
+ * @@ static fncts.io.TRefOps unsafeMake
  */
 export function unsafeMake<A>(a: A): TRef<A> {
   const value     = a;
@@ -55,7 +55,7 @@ export function unsafeMake<A>(a: A): TRef<A> {
 /**
  * Makes a new `TRef` that is initialized to the specified value.
  *
- * @tsplus static fncts.io.TRefOps makeCommit
+ * @@ static fncts.io.TRefOps makeCommit
  */
 export function makeCommit<A>(a: Lazy<A>, __tsplusTrace?: string): UIO<TRef<A>> {
   return make(a).commit;

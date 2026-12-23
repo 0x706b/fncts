@@ -7,8 +7,8 @@ export type AnnotationsTypeId = typeof AnnotationsTypeId;
 export type Annotated<A> = readonly [A, TestAnnotationMap];
 
 /**
- * @tsplus type fncts.test.Annotations
- * @tsplus companion fncts.test.AnnotationsOps
+ * @@ type fncts.test.Annotations
+ * @@ companion fncts.test.AnnotationsOps
  */
 export abstract class Annotations {
   readonly [AnnotationsTypeId]: AnnotationsTypeId = AnnotationsTypeId;
@@ -19,6 +19,6 @@ export abstract class Annotations {
 }
 
 /**
- * @tsplus static fncts.test.AnnotationsOps Tag
+ * @@ static fncts.test.AnnotationsOps Tag
  */
 export const AnnotationsTag = Tag<Annotations>("fncts.test.Annotations");

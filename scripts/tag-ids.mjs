@@ -20,6 +20,21 @@ function hasTag(node, name, comment) {
     .some((tag) => tag.tagName.text === name && tag.comment === comment);
 }
 
+function hasTsPlusTag(node, comment) {
+  const sourceFile = node.getSourceFile();
+  const ranges = ts.getLeadingCommentRanges(sourceFile.text, node.pos);
+  if (!ranges) return false;
+  const target = `@@ ${comment}`;
+  return ranges.some((range) => {
+    const text = sourceFile.text.slice(range.pos, range.end);
+    if (!text.startsWith("/**") || !text.endsWith("*/")) return false;
+    return text
+      .slice(3, -2)
+      .split(/\r?\n/)
+      .some((line) => line.replace(/^\s*\*?\s*/, "").trim() === target);
+  });
+}
+
 /** Select calls to the emitted factory by declaration identity, never by callee spelling. */
 export function collectTagIdInsertions(program, factoryFile, files) {
   const checker = program.getTypeChecker();
@@ -31,7 +46,7 @@ export function collectTagIdInsertions(program, factoryFile, files) {
   );
   if (
     !makeTag ||
-    !hasTag(makeTag, "tsplus", "static fncts.TagOps __call") ||
+    !hasTsPlusTag(makeTag, "static fncts.TagOps __call") ||
     makeTag.parameters.length !== 1 ||
     !hasTag(makeTag.parameters[0], "fncts", "id")
   ) {
@@ -54,7 +69,7 @@ export function collectTagIdInsertions(program, factoryFile, files) {
         if (
           declaration &&
           declaration !== makeTag &&
-          hasTag(declaration, "tsplus", "static fncts.TagOps __call") &&
+          hasTsPlusTag(declaration, "static fncts.TagOps __call") &&
           declaration.parameters.some((parameter) =>
             hasTag(parameter, "fncts", "id"),
           )
@@ -280,7 +295,7 @@ export function createOutputProgram(
       .getSourceFiles()
       .some((source) =>
         source.statements.some((node) =>
-          hasTag(node, "tsplus", "static fncts.TagOps __call"),
+          hasTsPlusTag(node, "static fncts.TagOps __call"),
         ),
       )
   ) {

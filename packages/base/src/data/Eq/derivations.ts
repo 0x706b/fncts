@@ -4,7 +4,7 @@ import type { OptionalKeys, RequiredKeys } from "@fncts/typelevel/Object";
 import { Eq } from "@fncts/base/data/Eq";
 
 /**
- * @tsplus derive fncts.Eq lazy
+ * @@ derive fncts.Eq lazy
  */
 export function deriveLazy<A>(fn: (_: Eq<A>) => Eq<A>): Eq<A> {
   let cached: Eq<A> | undefined;
@@ -20,7 +20,7 @@ export function deriveLazy<A>(fn: (_: Eq<A>) => Eq<A>): Eq<A> {
 }
 
 /**
- * @tsplus derive fncts.Eq<_> 20
+ * @@ derive fncts.Eq<_> 20
  */
 export function deriveStruct<A extends Record<string, any>>(
   ...[requiredFields, optionalFields]: Check<Check.IsStruct<A>> extends Check.True
@@ -44,7 +44,7 @@ export function deriveStruct<A extends Record<string, any>>(
 }
 
 /**
- * @tsplus derive fncts.Eq<|> 30
+ * @@ derive fncts.Eq<|> 30
  */
 export function deriveUnion<A extends ReadonlyArray<unknown>>(
   ...members: {

@@ -1,5 +1,5 @@
 /**
- * @tsplus static fncts.OrdOps all
+ * @@ static fncts.OrdOps all
  */
 export function all<A>(collection: Iterable<Ord<A>>): Ord<ReadonlyArray<A>> {
   return Ord<ReadonlyArray<A>>({
@@ -25,7 +25,7 @@ export function all<A>(collection: Iterable<Ord<A>>): Ord<ReadonlyArray<A>> {
 }
 
 /**
- * @tsplus static fncts.OrdOps tuple
+ * @@ static fncts.OrdOps tuple
  */
 export function tuple<T extends ReadonlyArray<Ord<any>>>(
   ...elements: T

@@ -28,8 +28,8 @@ export const ChannelTypeId = Symbol.for("fncts.io.Channel");
 export type ChannelTypeId = typeof ChannelTypeId;
 
 /**
- * @tsplus type fncts.io.Channel
- * @tsplus companion fncts.io.ChannelOps
+ * @@ type fncts.io.Channel
+ * @@ companion fncts.io.ChannelOps
  */
 export abstract class Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone> {
   readonly [ChannelTypeId]: ChannelTypeId = ChannelTypeId;
@@ -45,7 +45,7 @@ export abstract class Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDo
 }
 
 /**
- * @tsplus unify fncts.io.Channel
+ * @@ unify fncts.io.Channel
  */
 export function unifyChannel<X extends Channel<any, any, any, any, any, any, any>>(
   _: X,
@@ -302,7 +302,7 @@ export type Primitive =
   PipeTo | Read | Done | Fail | FromIO | Emit | ConcatAll | Bridge | Fold | Provide | BracketOut | Ensuring | Defer;
 
 /**
- * @tsplus macro remove
+ * @@ macro remove
  */
 export function concrete<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
   _: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,

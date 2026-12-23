@@ -4,7 +4,7 @@ import { concrete } from "./definition.js";
 import { StateInternal } from "./internal.js";
 
 /**
- * @tsplus getter fncts.io.State get
+ * @@ getter fncts.io.State get
  */
 export function get<S>(self: State<S>, __tsplusTrace?: string): UIO<S> {
   concrete(self);
@@ -12,7 +12,7 @@ export function get<S>(self: State<S>, __tsplusTrace?: string): UIO<S> {
 }
 
 /**
- * @tsplus static fncts.io.StateOps initial
+ * @@ static fncts.io.StateOps initial
  */
 export function initial<S>(s: S, tag: Tag<State<S>>, __tsplusTrace?: string): Layer<never, never, State<S>> {
   return Layer.scoped(
@@ -33,7 +33,7 @@ export function initial<S>(s: S, tag: Tag<State<S>>, __tsplusTrace?: string): La
 }
 
 /**
- * @tsplus pipeable fncts.io.State set
+ * @@ pipeable fncts.io.State set
  */
 export function set<S>(value: S, __tsplusTrace?: string) {
   return (self: State<S>): UIO<void> => {
@@ -43,7 +43,7 @@ export function set<S>(value: S, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.State update
+ * @@ pipeable fncts.io.State update
  */
 export function update<S>(f: (s: S) => S, __tsplusTrace?: string) {
   return (self: State<S>): UIO<void> => {

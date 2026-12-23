@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.Conc dropUntilIO
+ * @@ pipeable fncts.Conc dropUntilIO
  */
 export function dropUntilIO<A, R, E>(p: (a: A) => IO<R, E, boolean>, __tsplusTrace?: string) {
   return (self: Conc<A>): IO<R, E, Conc<A>> => {

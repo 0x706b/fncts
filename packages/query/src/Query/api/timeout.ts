@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.query.Query timeoutTo
+ * @@ pipeable fncts.query.Query timeoutTo
  */
 export function timeoutTo<A, B, B1>(duration: Lazy<Duration>, b: Lazy<B>, f: (a: A) => B1, __tsplusTrace?: string) {
   return <R, E>(self: Query<R, E, A>): Query<R, E, B | B1> => {
@@ -31,7 +31,7 @@ export function timeoutTo<A, B, B1>(duration: Lazy<Duration>, b: Lazy<B>, f: (a:
 }
 
 /**
- * @tsplus pipeable fncts.query.Query timeout
+ * @@ pipeable fncts.query.Query timeout
  */
 export function timeout(duration: Lazy<Duration>, __tsplusTrace?: string) {
   return <R, E, A>(self: Query<R, E, A>): Query<R, E, Maybe<A>> => {
@@ -40,7 +40,7 @@ export function timeout(duration: Lazy<Duration>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.query.Query timeoutFail
+ * @@ pipeable fncts.query.Query timeoutFail
  */
 export function timeoutFail<E1>(duration: Lazy<Duration>, e: Lazy<E1>, __tsplusTrace?: string) {
   return <R, E, A>(self: Query<R, E, A>): Query<R, E | E1, A> => {
@@ -49,7 +49,7 @@ export function timeoutFail<E1>(duration: Lazy<Duration>, e: Lazy<E1>, __tsplusT
 }
 
 /**
- * @tsplus pipeable fncts.query.Query timeoutFailCause
+ * @@ pipeable fncts.query.Query timeoutFailCause
  */
 export function timeoutFailCause<E1>(duration: Lazy<Duration>, e: Lazy<Cause<E1>>, __tsplusTrace?: string) {
   return <R, E, A>(self: Query<R, E, A>): Query<R, E | E1, A> => {

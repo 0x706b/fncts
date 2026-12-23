@@ -25,8 +25,8 @@ export type CacheTypeId = typeof CacheTypeId;
  * the same key the lookup function will only be computed once and the result
  * will be returned to all fibers.
  *
- * @tsplus type fncts.cache.Cache
- * @tsplus companion fncts.cache.CacheOps
+ * @@ type fncts.cache.Cache
+ * @@ companion fncts.cache.CacheOps
  */
 export abstract class Cache<in Key, out Error, out Value> {
   readonly [CacheTypeId]: CacheTypeId = CacheTypeId;

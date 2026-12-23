@@ -13,8 +13,8 @@ export const EnvironmentPatchTypeId = Symbol.for("fncts.Environment.Patch");
 export type EnvironmentPatchTypeId = typeof EnvironmentPatchTypeId;
 
 /**
- * @tsplus type fncts.Environment.Patch
- * @tsplus companion fncts.Environment.PatchOps
+ * @@ type fncts.Environment.Patch
+ * @@ companion fncts.Environment.PatchOps
  */
 export abstract class EnvironmentPatch<In, Out> {
   readonly [EnvironmentPatchTypeId]: EnvironmentPatchTypeId = EnvironmentPatchTypeId;
@@ -69,14 +69,14 @@ export type Concrete =
   AddService<any, any> | Combine<any, any, any> | Empty<any> | RemoveService<any, any> | UpdateService<any, any>;
 
 /**
- * @tsplus macro remove
+ * @@ macro remove
  */
 export function concrete(_: EnvironmentPatch<any, any>): asserts _ is Concrete {
   //
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function applyLoop(environment: Environment<any>, patches: List<EnvironmentPatch<any, any>>): Environment<any> {
   if (patches.isEmpty()) {
@@ -100,7 +100,7 @@ function applyLoop(environment: Environment<any>, patches: List<EnvironmentPatch
 }
 
 /**
- * @tsplus pipeable fncts.Environment.Patch __call
+ * @@ pipeable fncts.Environment.Patch __call
  */
 export function apply<In>(environment: Environment<In>) {
   return <Out>(patch: EnvironmentPatch<In, Out>): Environment<Out> => {
@@ -109,7 +109,7 @@ export function apply<In>(environment: Environment<In>) {
 }
 
 /**
- * @tsplus pipeable fncts.Environment.Patch combine
+ * @@ pipeable fncts.Environment.Patch combine
  */
 export function combine<Out, Out2>(that: EnvironmentPatch<Out, Out2>) {
   return <In>(self: EnvironmentPatch<In, Out>): EnvironmentPatch<In, Out2> => {
@@ -118,7 +118,7 @@ export function combine<Out, Out2>(that: EnvironmentPatch<Out, Out2>) {
 }
 
 /**
- * @tsplus static fncts.Environment.PatchOps diff
+ * @@ static fncts.Environment.PatchOps diff
  */
 export function diff<In, Out>(oldValue: Environment<In>, newValue: Environment<Out>): EnvironmentPatch<In, Out> {
   const sorted                   = newValue.map.toArray;
@@ -140,7 +140,7 @@ export function diff<In, Out>(oldValue: Environment<In>, newValue: Environment<O
 }
 
 /**
- * @tsplus static fncts.Environment.PatchOps empty
+ * @@ static fncts.Environment.PatchOps empty
  */
 export function empty<A>(): EnvironmentPatch<A, A> {
   return new Empty();

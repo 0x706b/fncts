@@ -42,7 +42,7 @@ export class Connectable<R, E, A> extends Observable<R, E, A> implements Connect
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable connectable
+ * @@ pipeable fncts.observable.Observable connectable
  */
 export function connectable<E, A>(config: ConnectableConfig<E, A> = DEFAULT_CONFIG) {
   return <R>(source: ObservableInput<R, E, A>): Connectable<R, E, A> => {

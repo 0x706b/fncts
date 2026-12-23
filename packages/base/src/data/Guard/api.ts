@@ -8,7 +8,7 @@ import { AssertionError } from "@fncts/base/util/assert";
 import { isArray, isNull, isUndefined } from "@fncts/base/util/predicates";
 
 /**
- * @tsplus pipeable fncts.Guard __call
+ * @@ pipeable fncts.Guard __call
  */
 export function is(u: unknown) {
   // @ts-expect-error
@@ -18,8 +18,8 @@ export function is(u: unknown) {
 }
 
 /**
- * @tsplus pipeable fncts.Guard refine
- * @tsplus operator fncts.Guard &&
+ * @@ pipeable fncts.Guard refine
+ * @@ operator fncts.Guard &&
  */
 export function refine<A, B extends A>(refinement: Refinement<A, B>): (self: Guard<A>) => Guard<B>;
 export function refine<A>(predicate: Predicate<A>): (self: Guard<A>) => Guard<A>;
@@ -30,7 +30,7 @@ export function refine<A>(predicate: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Guard assert
+ * @@ pipeable fncts.Guard assert
  */
 export function assert(u: unknown) {
   // @ts-expect-error
@@ -42,62 +42,62 @@ export function assert(u: unknown) {
 }
 
 /**
- * @tsplus implicit
- * @tsplus static fncts.GuardOps unknown
+ * @@ implicit
+ * @@ static fncts.GuardOps unknown
  */
 export const unknown: Guard<unknown> = Guard((_): _ is unknown => true);
 
 /**
- * @tsplus implicit
- * @tsplus static fncts.GuardOps undefined
+ * @@ implicit
+ * @@ static fncts.GuardOps undefined
  */
 export const _undefined: Guard<undefined> = Guard(isUndefined);
 
 /**
- * @tsplus implicit
- * @tsplus static fncts.GuardOps null
+ * @@ implicit
+ * @@ static fncts.GuardOps null
  */
 export const _null: Guard<null> = Guard(isNull);
 
 /**
- * @tsplus implicit
- * @tsplus static fncts.GuardOps string
+ * @@ implicit
+ * @@ static fncts.GuardOps string
  */
 export const string: Guard<string> = String.Guard;
 
 /**
- * @tsplus implicit
- * @tsplus static fncts.GuardOps number
+ * @@ implicit
+ * @@ static fncts.GuardOps number
  */
 export const number: Guard<number> = Number.Guard;
 
 /**
- * @tsplus implicit
- * @tsplus static fncts.GuardOps boolean
+ * @@ implicit
+ * @@ static fncts.GuardOps boolean
  */
 export const boolean: Guard<boolean> = Boolean.Guard;
 
 /**
- * @tsplus implicit
- * @tsplus static fncts.GuardOps bigint
+ * @@ implicit
+ * @@ static fncts.GuardOps bigint
  */
 export const bigint: Guard<bigint> = BigInt.Guard;
 
 /**
- * @tsplus static fncts.GuardOps object
+ * @@ static fncts.GuardOps object
  */
 export const object: Guard<{}> = Object.Guard;
 
 /**
- * @tsplus static fncts.GuardOps nullable
+ * @@ static fncts.GuardOps nullable
  */
 export function nullable<A>(base: Guard<A>): Guard<A | null | undefined> {
   return Derive();
 }
 
 /**
- * @tsplus derive fncts.Guard lazy
- * @tsplus static fncts.GuardOps lazy
+ * @@ derive fncts.Guard lazy
+ * @@ static fncts.GuardOps lazy
  */
 export function deriveLazy<A>(f: (_: Guard<A>) => Guard<A>): Guard<A> {
   let cached: Guard<A> | undefined;
@@ -111,7 +111,7 @@ export function deriveLazy<A>(f: (_: Guard<A>) => Guard<A>): Guard<A> {
 }
 
 /**
- * @tsplus derive fncts.Guard<_> 10
+ * @@ derive fncts.Guard<_> 10
  */
 export function deriveEmptyObject<A extends {}>(
   ..._: Check<Check.IsEqual<A, {}>> extends Check.True ? [] : never
@@ -120,7 +120,7 @@ export function deriveEmptyObject<A extends {}>(
 }
 
 /**
- * @tsplus derive fncts.Guard<_> 20
+ * @@ derive fncts.Guard<_> 20
  */
 export function deriveLiteral<A extends string | number | boolean>(
   ...[value]: Check<Check.IsLiteral<A> & Check.Not<Check.IsUnion<A>>> extends Check.True ? [value: A] : never
@@ -129,14 +129,14 @@ export function deriveLiteral<A extends string | number | boolean>(
 }
 
 /**
- * @tsplus static fncts.GuardOps literal
+ * @@ static fncts.GuardOps literal
  */
 export function literal<A extends Literal>(value: A): Guard<A> {
   return Guard((u): u is A => u === value);
 }
 
 /**
- * @tsplus derive fncts.Guard<_> 20
+ * @@ derive fncts.Guard<_> 20
  */
 export function deriveStruct<A extends Record<string, any>>(
   ...[requiredFields, optionalFields]: Check<Check.IsStruct<A>> extends Check.True
@@ -178,7 +178,7 @@ export function deriveStruct<A extends Record<string, any>>(
 }
 
 /**
- * @tsplus static fncts.GuardOps struct
+ * @@ static fncts.GuardOps struct
  */
 export function struct<A extends Record<string, any>>(fields: { [K in keyof A]: Guard<A[K]> }): Guard<A> {
   return Guard((u): u is A => {
@@ -195,7 +195,7 @@ export function struct<A extends Record<string, any>>(fields: { [K in keyof A]: 
 }
 
 /**
- * @tsplus static fncts.GuardOps partial
+ * @@ static fncts.GuardOps partial
  */
 export function partial<A extends Record<string, any>>(fields: { [K in keyof A]: Guard<A[K]> }): Guard<Partial<A>> {
   return Guard((u): u is A => {
@@ -212,8 +212,8 @@ export function partial<A extends Record<string, any>>(fields: { [K in keyof A]:
 }
 
 /**
- * @tsplus derive fncts.Guard<|> 30
- * @tsplus static fncts.GuardOps union
+ * @@ derive fncts.Guard<|> 30
+ * @@ static fncts.GuardOps union
  */
 export function deriveUnion<A extends unknown[]>(
   ...members: {
@@ -231,7 +231,7 @@ export function deriveUnion<A extends unknown[]>(
 }
 
 /**
- * @tsplus derive fncts.Guard[fncts.Array]<_> 10
+ * @@ derive fncts.Guard[fncts.Array]<_> 10
  */
 export function deriveArray<A extends Array<any>>(
   ...[element]: [A] extends [Array<infer _A>]
@@ -249,15 +249,15 @@ export function deriveArray<A extends Array<any>>(
 }
 
 /**
- * @tsplus static fncts.GuardOps array
- * @tsplus static fncts.ArrayOps Guard
+ * @@ static fncts.GuardOps array
+ * @@ static fncts.ArrayOps Guard
  */
-export function array<A>(/** @tsplus implicit local */ base: Guard<A>): Guard<Array<A>> {
+export function array<A>(/** @@ implicit local */ base: Guard<A>): Guard<Array<A>> {
   return Derive();
 }
 
 /**
- * @tsplus derive fncts.Guard[fncts.ReadonlyArray]<_> 10
+ * @@ derive fncts.Guard[fncts.ReadonlyArray]<_> 10
  */
 export const deriveReadonlyArray: <A extends ReadonlyArray<any>>(
   ...[element]: [A] extends [ReadonlyArray<infer _A>]
@@ -268,15 +268,15 @@ export const deriveReadonlyArray: <A extends ReadonlyArray<any>>(
 ) => Guard<A> = unsafeCoerce(deriveArray);
 
 /**
- * @tsplus static fncts.GuardOps readonlyArray
- * @tsplus static fncts.ReadonlyArrayOps Guard
+ * @@ static fncts.GuardOps readonlyArray
+ * @@ static fncts.ReadonlyArrayOps Guard
  */
-export function readonlyArray<A>(/** @tsplus implicit local */ base: Guard<A>): Guard<ReadonlyArray<A>> {
+export function readonlyArray<A>(/** @@ implicit local */ base: Guard<A>): Guard<ReadonlyArray<A>> {
   return Derive();
 }
 
 /**
- * @tsplus derive fncts.Guard<_> 15
+ * @@ derive fncts.Guard<_> 15
  */
 export function deriveRecord<A extends Record<PropertyKey, any>>(
   ...[_, value]: Check<Check.IsRecord<A>> extends Check.True
@@ -301,7 +301,7 @@ export function deriveRecord<A extends Record<PropertyKey, any>>(
 }
 
 /**
- * @tsplus derive fncts.Guard<_> 15
+ * @@ derive fncts.Guard<_> 15
  */
 export function deriveDictionary<A extends Record<string, any>>(
   ...[value]: Check<Check.IsDictionary<A>> extends Check.True ? [value: Guard<A[keyof A]>] : never
@@ -321,15 +321,15 @@ export function deriveDictionary<A extends Record<string, any>>(
 }
 
 /**
- * @tsplus static fncts.GuardOps record
- * @tsplus static fncts.GuardOps record
+ * @@ static fncts.GuardOps record
+ * @@ static fncts.GuardOps record
  */
 export function record<A>(codomain: Guard<A>): Guard<Record<PropertyKey, A>> {
   return Derive();
 }
 
 /**
- * @tsplus derive fncts.Guard[fncts.ReadonlyArray]<_> 10
+ * @@ derive fncts.Guard[fncts.ReadonlyArray]<_> 10
  */
 export function deriveImmutableArray<A extends ReadonlyArray<any>>(
   ...[element]: [A] extends [ReadonlyArray<infer A>] ? [element: Guard<A>] : never
@@ -343,14 +343,14 @@ export function deriveImmutableArray<A extends ReadonlyArray<any>>(
 }
 
 /**
- * @tsplus static fncts.GuardOps immutableArray
+ * @@ static fncts.GuardOps immutableArray
  */
 export function immutableArray<A>(base: Guard<A>): Guard<ReadonlyArray<A>> {
   return Derive();
 }
 
 /**
- * @tsplus derive fncts.Guard[fncts.ReadonlyNonEmptyArray]<_> 10
+ * @@ derive fncts.Guard[fncts.ReadonlyNonEmptyArray]<_> 10
  */
 export function deriveImmutableNonEmptyArray<A extends ReadonlyNonEmptyArray<any>>(
   ...[elem]: [A] extends [ReadonlyNonEmptyArray<infer _A>] ? [elem: Guard<_A>] : never
@@ -364,14 +364,14 @@ export function deriveImmutableNonEmptyArray<A extends ReadonlyNonEmptyArray<any
 }
 
 /**
- * @tsplus static fncts.GuardOps immutableNonEmptyArray
+ * @@ static fncts.GuardOps immutableNonEmptyArray
  */
 export function immutableNonEmptyArray<A>(base: Guard<A>): Guard<ReadonlyNonEmptyArray<A>> {
   return Derive();
 }
 
 /**
- * @tsplus derive fncts.Guard[fncts.Conc]<_> 10
+ * @@ derive fncts.Guard[fncts.Conc]<_> 10
  */
 export function deriveConc<A extends Conc<any>>(
   ...[elem]: [A] extends [Conc<infer _A>] ? [elem: Guard<_A>] : never
@@ -385,14 +385,14 @@ export function deriveConc<A extends Conc<any>>(
 }
 
 /**
- * @tsplus static fncts.GuardOps conc
+ * @@ static fncts.GuardOps conc
  */
 export function conc<A>(base: Guard<A>): Guard<Conc<A>> {
   return Derive();
 }
 
 /**
- * @tsplus derive fncts.Guard<_> 10
+ * @@ derive fncts.Guard<_> 10
  */
 export function deriveValidation<A extends Brand.Valid<any, any>>(
   ...[base, brands]: Check<Brand.IsValidated<A>> extends Check.True
@@ -409,7 +409,7 @@ export function deriveValidation<A extends Brand.Valid<any, any>>(
 }
 
 /**
- * @tsplus static fncts.GuardOps validation
+ * @@ static fncts.GuardOps validation
  */
 export function validation<A, B extends ReadonlyArray<Validation<A, any>>>(...validations: B) {
   return (
@@ -431,7 +431,7 @@ export function validation<A, B extends ReadonlyArray<Validation<A, any>>>(...va
 }
 
 /**
- * @tsplus derive fncts.Guard<_> 10
+ * @@ derive fncts.Guard<_> 10
  */
 export function deriveTuple<A extends ReadonlyArray<unknown>>(
   ...[components]: Check<Check.IsTuple<A>> extends Check.True ? [components: { [K in keyof A]: Guard<A[K]> }] : never
@@ -450,7 +450,7 @@ export function deriveTuple<A extends ReadonlyArray<unknown>>(
 }
 
 /**
- * @tsplus static fncts.GuardOps tuple
+ * @@ static fncts.GuardOps tuple
  */
 export function tuple<A extends ReadonlyArray<unknown>>(...components: { [K in keyof A]: Guard<A[K]> }): Guard<A> {
   return deriveTuple(components as [never]).unsafeCoerce();

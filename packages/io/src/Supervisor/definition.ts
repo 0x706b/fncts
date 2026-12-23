@@ -6,8 +6,8 @@ export const enum SupervisorTag {
 }
 
 /**
- * @tsplus type fncts.io.Supervisor
- * @tsplus companion fncts.io.SupervisorOps
+ * @@ type fncts.io.Supervisor
+ * @@ companion fncts.io.SupervisorOps
  */
 export abstract class Supervisor<A> {
   abstract readonly value: UIO<A>;
@@ -128,7 +128,7 @@ export class Zip<A, B> extends Supervisor<readonly [A, B]> {
 export type Concrete = ConstSupervisor<any> | ProxySupervisor<any> | Zip<any, any>;
 
 /**
- * @tsplus macro remove
+ * @@ macro remove
  */
 export function concrete(_: Supervisor<any>): asserts _ is Concrete {
   //

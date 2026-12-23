@@ -4,7 +4,7 @@ import { ExitTag } from "@fncts/base/data/Exit";
 import { AtomicBoolean } from "@fncts/base/internal/AtomicBoolean";
 
 /**
- * @tsplus pipeable fncts.io.IO raceFibersWith
+ * @@ pipeable fncts.io.IO raceFibersWith
  */
 export function raceFibersWith<R, E, A, R1, E1, B, R2, E2, C, R3, E3, D>(
   right: Lazy<IO<R1, E1, B>>,
@@ -48,7 +48,7 @@ export function raceFibersWith<R, E, A, R1, E1, B, R2, E2, C, R3, E3, D>(
  * Returns an effect that races this effect with the specified effect, calling
  * the specified finisher as soon as one result or the other has been computed.
  *
- * @tsplus pipeable fncts.io.IO raceWith
+ * @@ pipeable fncts.io.IO raceWith
  */
 export function raceWith<R, E, A, R1, E1, A1, R2, E2, A2, R3, E3, A3>(
   right: Lazy<IO<R1, E1, A1>>,

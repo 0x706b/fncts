@@ -7,12 +7,12 @@ import { Body, BodyTag } from "./definition.js";
 import { Empty, FormData, Raw, Stream, Uint8Array } from "./definition.js";
 
 /**
- * @tsplus static fncts.http.BodyOps empty
+ * @@ static fncts.http.BodyOps empty
  */
 export const empty: Empty = new Empty();
 
 /**
- * @tsplus static fncts.http.BodyOps raw
+ * @@ static fncts.http.BodyOps raw
  */
 export function raw(
   body: unknown,
@@ -25,7 +25,7 @@ export function raw(
 }
 
 /**
- * @tsplus static fncts.http.BodyOps uint8Array
+ * @@ static fncts.http.BodyOps uint8Array
  */
 export function uint8Array(body: globalThis.Uint8Array, contentType?: string): Body {
   return new Uint8Array(body, contentType ?? "application/octet-stream");
@@ -34,21 +34,21 @@ export function uint8Array(body: globalThis.Uint8Array, contentType?: string): B
 const encoder = new TextEncoder();
 
 /**
- * @tsplus static fncts.http.BodyOps text
+ * @@ static fncts.http.BodyOps text
  */
 export function text(body: string, contentType?: string): Body {
   return new Uint8Array(encoder.encode(body), contentType ?? "text/plain");
 }
 
 /**
- * @tsplus static fncts.http.BodyOps json
+ * @@ static fncts.http.BodyOps json
  */
 export function json(body: unknown): IO<never, BodyError, Body> {
   return IO.tryCatch(text(JSON.stringify(body), "application/json"), (error) => new JsonError(error));
 }
 
 /**
- * @tsplus static fncts.http.BodyOps jsonSchema
+ * @@ static fncts.http.BodyOps jsonSchema
  */
 export function jsonSchema<A>(schema: Schema<A>) {
   const encode = schema.encode;
@@ -59,14 +59,14 @@ export function jsonSchema<A>(schema: Schema<A>) {
 }
 
 /**
- * @tsplus static fncts.http.BodyOps formData
+ * @@ static fncts.http.BodyOps formData
  */
 export function formData(body: globalThis.FormData): Body {
   return new FormData(body);
 }
 
 /**
- * @tsplus static fncts.http.BodyOps stream
+ * @@ static fncts.http.BodyOps stream
  */
 export function stream(
   body: Stream_.Stream<never, unknown, globalThis.Uint8Array>,
@@ -79,7 +79,7 @@ export function stream(
 }
 
 /**
- * @tsplus pipeable fncts.http.Body match
+ * @@ pipeable fncts.http.Body match
  */
 export function match<A, B, C, D, E>(cases: {
   Empty: (body: Empty) => A;

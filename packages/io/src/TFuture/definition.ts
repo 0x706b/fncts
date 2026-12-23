@@ -4,7 +4,7 @@ interface TFutureN extends HKT {
 }
 
 /**
- * @tsplus type fncts.io.TFuture
+ * @@ type fncts.io.TFuture
  */
 export interface TFuture<E, A> extends Newtype<
   {
@@ -14,7 +14,7 @@ export interface TFuture<E, A> extends Newtype<
 > {}
 
 /**
- * @tsplus type fncts.io.TFutureOps
+ * @@ type fncts.io.TFutureOps
  */
 export interface TFutureOps extends NewtypeIso<TFutureN> {}
 

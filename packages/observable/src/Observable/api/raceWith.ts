@@ -1,7 +1,7 @@
 import { raceInit } from "./race.js";
 
 /**
- * @tsplus pipeable fncts.observable.Observablen raceWith
+ * @@ pipeable fncts.observable.Observablen raceWith
  */
 export function raceWith<O extends ReadonlyArray<ObservableInput<any, any>>>(...sources: O) {
   return <R, E, A>(

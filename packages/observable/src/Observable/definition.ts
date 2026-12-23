@@ -8,8 +8,8 @@ export const ObservableTypeId = Symbol.for("@fncts/observable/Observable");
 export type ObservableTypeId = typeof ObservableTypeId;
 
 /**
- * @tsplus type fncts.observable.Observable
- * @tsplus companion fncts.observable.ObservableOps
+ * @@ type fncts.observable.Observable
+ * @@ companion fncts.observable.ObservableOps
  */
 export class Observable<R, E, A> implements Subscribable<E, A>, AsyncIterable<A> {
   declare _R: () => R;

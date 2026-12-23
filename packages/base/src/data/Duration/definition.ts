@@ -2,8 +2,8 @@ export const DurationTypeId = Symbol.for("fncts.Duration");
 export type DurationTypeId = typeof DurationTypeId;
 
 /**
- * @tsplus type fncts.Duration
- * @tsplus companion fncts.DurationOps
+ * @@ type fncts.Duration
+ * @@ companion fncts.DurationOps
  */
 export class Duration implements Equatable, Hashable {
   readonly [DurationTypeId]: DurationTypeId = DurationTypeId;

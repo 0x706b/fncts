@@ -1,8 +1,8 @@
 import { assert } from "@fncts/base/util/assert";
 
 /**
- * @tsplus type fncts.internal.MutableQueue
- * @tsplus companion fncts.internal.MutableQueueOps
+ * @@ type fncts.internal.MutableQueue
+ * @@ companion fncts.internal.MutableQueueOps
  */
 export abstract class MutableQueue<A> {
   /**
@@ -263,7 +263,7 @@ export function makeRingBuffer<A>(requestedCapacity: number): RingBuffer<A> {
 }
 
 /**
- * @tsplus static fncts.internal.MutableQueueOps bounded
+ * @@ static fncts.internal.MutableQueueOps bounded
  */
 export function bounded<A>(capacity: number): MutableQueue<A> {
   if (capacity === 1) {
@@ -274,21 +274,21 @@ export function bounded<A>(capacity: number): MutableQueue<A> {
 }
 
 /**
- * @tsplus static fncts.internal.MutableQueueOps unbounded
+ * @@ static fncts.internal.MutableQueueOps unbounded
  */
 export function unbounded<A>(): MutableQueue<A> {
   return new LinkedQueue<A>();
 }
 
 /**
- * @tsplus getter fncts.internal.MutableQueue unsafeDequeueAll
+ * @@ getter fncts.internal.MutableQueue unsafeDequeueAll
  */
 export function unsafeDequeueAll<A>(queue: MutableQueue<A>): Conc<A> {
   return queue.dequeueUpTo(Number.MAX_SAFE_INTEGER);
 }
 
 /**
- * @tsplus pipeable fncts.internal.MutableQueue unsafeRemove
+ * @@ pipeable fncts.internal.MutableQueue unsafeRemove
  */
 export function unsafeRemove<A>(a: A) {
   return (queue: MutableQueue<A>): void => {

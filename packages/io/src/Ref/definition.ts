@@ -8,7 +8,7 @@ export const RefTypeId = Symbol.for("fncts.io.Ref");
 export type RefTypeId = typeof RefTypeId;
 
 /**
- * @tsplus type fncts.io.Ref
+ * @@ type fncts.io.Ref
  */
 export interface PRef<RA, RB, EA, EB, A, B> {
   readonly [RefTypeId]: RefTypeId;
@@ -39,7 +39,7 @@ export declare namespace Ref {
 }
 
 /**
- * @tsplus type fncts.io.RefOps
+ * @@ type fncts.io.RefOps
  */
 export interface RefOps {}
 
@@ -165,7 +165,7 @@ export abstract class RefInternal<RA, RB, EA, EB, A, B>
 }
 
 /**
- * @tsplus macro remove
+ * @@ macro remove
  */
 export function concrete<RA, RB, EA, EB, A, B>(
   _: PRef<RA, RB, EA, EB, A, B>,

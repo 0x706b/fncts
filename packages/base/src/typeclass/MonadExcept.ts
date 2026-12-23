@@ -2,19 +2,19 @@ import type { ApplicativeExcept } from "@fncts/base/typeclass/ApplicativeExcept"
 import type { Monad } from "@fncts/base/typeclass/Monad";
 
 /**
- * @tsplus type fncts.MonadExcept
+ * @@ type fncts.MonadExcept
  */
 export interface MonadExcept<F extends HKT, FC = HKT.None> extends Monad<F, FC>, ApplicativeExcept<F, FC> {}
 
 /**
- * @tsplus type fncts.MonadExceptOps
+ * @@ type fncts.MonadExceptOps
  */
 export interface MonadExceptOps {}
 
 export const MonadExcept: MonadExceptOps = {};
 
 /**
- * @tsplus static fncts.MonadExceptOps absolve
+ * @@ static fncts.MonadExceptOps absolve
  */
 export function absolve<F extends HKT, FC = HKT.None>(
   F: MonadExcept<F, FC>,

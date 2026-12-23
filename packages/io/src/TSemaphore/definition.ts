@@ -3,7 +3,7 @@ interface TSemaphoreN extends HKT {
 }
 
 /**
- * @tsplus type fncts.io.TSemaphore
+ * @@ type fncts.io.TSemaphore
  */
 export interface TSemaphore extends Newtype<
   {
@@ -13,7 +13,7 @@ export interface TSemaphore extends Newtype<
 > {}
 
 /**
- * @tsplus type fncts.io.TSemaphoreOps
+ * @@ type fncts.io.TSemaphoreOps
  */
 export interface TSemaphoreOps extends NewtypeIso<TSemaphoreN> {}
 

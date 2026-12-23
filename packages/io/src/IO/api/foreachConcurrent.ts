@@ -16,8 +16,8 @@ import { IOPrimitive, IOTag } from "@fncts/io/IO";
  *
  * Additionally, interrupts all effects on any failure.
  *
- * @tsplus static fncts.io.IOOps foreachConcurrentDiscard
- * @tsplus fluent fncts.Iterable traverseIOConcurrentDiscard
+ * @@ static fncts.io.IOOps foreachConcurrentDiscard
+ * @@ fluent fncts.Iterable traverseIOConcurrentDiscard
  */
 export function foreachConcurrentDiscard<R, E, A>(
   as: Iterable<A>,
@@ -38,8 +38,8 @@ export function foreachConcurrentDiscard<R, E, A>(
  *
  * For a sequential version of this method, see `IO.foreach`.
  *
- * @tsplus static fncts.io.IOOps foreachConcurrent
- * @tsplus fluent fncts.Iterable traverseIOConcurrent
+ * @@ static fncts.io.IOOps foreachConcurrent
+ * @@ fluent fncts.Iterable traverseIOConcurrent
  */
 export function foreachConcurrent<R, E, A, B>(
   as: Iterable<A>,

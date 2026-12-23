@@ -7,7 +7,7 @@ import { Ref } from "@fncts/io/Ref";
 import { Cache } from "@fncts/query/Cache/definition";
 
 /**
- * @tsplus static fncts.query.CacheOps empty
+ * @@ static fncts.query.CacheOps empty
  */
 export function empty(__tsplusTrace?: string): UIO<Cache> {
   return IO(Cache.unsafeMake());
@@ -42,7 +42,7 @@ export class Default extends Cache {
 }
 
 /**
- * @tsplus static fncts.query.CacheOps unsafeMake
+ * @@ static fncts.query.CacheOps unsafeMake
  */
 export function unsafeMake(): Cache {
   return new Default(Ref.unsafeMake(HashMap.empty()));

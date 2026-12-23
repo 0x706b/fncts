@@ -1,5 +1,5 @@
 /**
- * @tsplus static fncts.io.IOOps foreachWithIndexDiscardAsync
+ * @@ static fncts.io.IOOps foreachWithIndexDiscardAsync
  */
 export function foreachWithIndexDiscardAsync<R, E, A, B>(
   as: AsyncIterable<A>,
@@ -55,7 +55,7 @@ function closeAsyncIterator<A>(iterator: AsyncIterator<A>): UIO<void> {
 }
 
 /**
- * @tsplus static fncts.io.IOOps foreachWithIndexAsync
+ * @@ static fncts.io.IOOps foreachWithIndexAsync
  */
 export function foreachWithIndexAsync<R, E, A, B>(
   as: AsyncIterable<A>,
@@ -71,7 +71,7 @@ export function foreachWithIndexAsync<R, E, A, B>(
 }
 
 /**
- * @tsplus static fncts.io.IOOps foreachDiscardAsync
+ * @@ static fncts.io.IOOps foreachDiscardAsync
  */
 export function foreachDiscardAsync<R, E, A, B>(
   as: AsyncIterable<A>,
@@ -82,7 +82,7 @@ export function foreachDiscardAsync<R, E, A, B>(
 }
 
 /**
- * @tsplus static fncts.io.IOOps foreachAsync
+ * @@ static fncts.io.IOOps foreachAsync
  */
 export function foreachAsync<R, E, A, B>(
   as: AsyncIterable<A>,
@@ -93,7 +93,7 @@ export function foreachAsync<R, E, A, B>(
 }
 
 /**
- * @tsplus static fncts.io.IOOps fromAsyncIterable
+ * @@ static fncts.io.IOOps fromAsyncIterable
  */
 export function fromAsyncIterable<A>(self: AsyncIterable<A>): IO<never, never, Conc<A>> {
   return IO.defer(() => {

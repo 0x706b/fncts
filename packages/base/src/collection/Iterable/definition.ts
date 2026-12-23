@@ -1,13 +1,13 @@
 declare global {
   /**
-   * @tsplus type fncts.Iterable
-   * @tsplus companion fncts.IterableOps
+   * @@ type fncts.Iterable
+   * @@ companion fncts.IterableOps
    */
   export interface Iterable<T> {}
 }
 
 /**
- * @tsplus type fncts.IterableOps
+ * @@ type fncts.IterableOps
  */
 export interface IterableOps {}
 

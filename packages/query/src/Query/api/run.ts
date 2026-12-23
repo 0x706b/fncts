@@ -1,7 +1,7 @@
 import { Cache } from "@fncts/query/Cache";
 
 /**
- * @tsplus pipeable fncts.query.Query runCache
+ * @@ pipeable fncts.query.Query runCache
  */
 export function runCache(cache: Cache, __tsplusTrace?: string) {
   return <R, E, A>(self: Query<R, E, A>): IO<R, E, A> => {
@@ -24,7 +24,7 @@ export function runCache(cache: Cache, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus getter fncts.query.Query runLog
+ * @@ getter fncts.query.Query runLog
  */
 export function runLog<R, E, A>(self: Query<R, E, A>, __tsplusTrace?: string): IO<R, E, readonly [Cache, A]> {
   return Do((Δ) => {
@@ -35,7 +35,7 @@ export function runLog<R, E, A>(self: Query<R, E, A>, __tsplusTrace?: string): I
 }
 
 /**
- * @tsplus getter fncts.query.Query run
+ * @@ getter fncts.query.Query run
  */
 export function run<R, E, A>(self: Query<R, E, A>, __tsplusTrace?: string): IO<R, E, A> {
   return self.runLog.map(([, a]) => a);

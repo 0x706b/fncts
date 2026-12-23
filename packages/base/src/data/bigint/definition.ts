@@ -1,11 +1,11 @@
 declare global {
   /**
-   * @tsplus type fncts.BigInt
+   * @@ type fncts.BigInt
    */
   interface BigInt {}
 
   /**
-   * @tsplus type fncts.BigIntOps
+   * @@ type fncts.BigIntOps
    */
   interface BigIntConstructor {}
 }

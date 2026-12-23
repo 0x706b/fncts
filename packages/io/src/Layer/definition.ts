@@ -5,8 +5,8 @@ export const LayerHash = Symbol.for("fncts.io.Layer.Hash");
 export type LayerHash = typeof LayerHash;
 
 /**
- * @tsplus type fncts.io.Layer
- * @tsplus companion fncts.io.LayerOps
+ * @@ type fncts.io.Layer
+ * @@ companion fncts.io.LayerOps
  */
 export abstract class Layer<RIn, E, ROut> {
   declare [LayerVariance]: {
@@ -33,7 +33,7 @@ export type Concrete =
   | ZipWithConcurrent<any, any, any, any, any, any, any>;
 
 /**
- * @tsplus fluent fncts.io.Layer concrete
+ * @@ fluent fncts.io.Layer concrete
  */
 export function concrete(self: Layer<any, any, any>): asserts self is Concrete {
   //

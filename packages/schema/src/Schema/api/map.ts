@@ -2,7 +2,7 @@ import type { KeyError } from "@fncts/schema/ParseError";
 import type { Sized } from "@fncts/test/control/Sized";
 
 /**
- * @tsplus static fncts.schema.SchemaOps map
+ * @@ static fncts.schema.SchemaOps map
  */
 export function map<K, V>(key: Schema<K>, value: Schema<V>): Schema<Map<K, V>> {
   return Schema.declaration(Vector(key, value), mapParser(true), mapParser(false))
@@ -11,7 +11,7 @@ export function map<K, V>(key: Schema<K>, value: Schema<V>): Schema<Map<K, V>> {
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps mapFromRecord
+ * @@ static fncts.schema.SchemaOps mapFromRecord
  */
 export function mapFromRecord<K extends string | symbol, V>(key: Schema<K>, value: Schema<V>): Schema<Map<K, V>> {
   return Schema.record(key, value).transform(
@@ -34,7 +34,7 @@ export function mapFromRecord<K extends string | symbol, V>(key: Schema<K>, valu
 }
 
 /**
- * @tsplus derive fncts.schema.Schema[fncts.Map]<_> 10
+ * @@ derive fncts.schema.Schema[fncts.Map]<_> 10
  */
 export function deriveMap<A extends Map<any, any>>(
   // @ts-expect-error

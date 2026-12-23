@@ -6,14 +6,14 @@ import { Getter } from "@fncts/base/optics/Getter";
 import { POptional } from "@fncts/base/optics/Optional";
 
 /**
- * @tsplus type fncts.optics.PLens
+ * @@ type fncts.optics.PLens
  */
 export interface PLens<S, T, A, B> extends POptional<S, T, A, B>, Getter<S, A> {}
 
 export interface PLensPartiallyApplied<T, A, B> extends POptionalPartiallyApplied<T, A, B>, GetterPartiallyApplied<A> {}
 
 /**
- * @tsplus type fncts.optics.PLensOps
+ * @@ type fncts.optics.PLensOps
  */
 export interface PLensOps {}
 
@@ -25,7 +25,7 @@ export interface PLensMin<S, T, A, B> {
 }
 
 /**
- * @tsplus static fncts.optics.PLensOps __call
+ * @@ static fncts.optics.PLensOps __call
  */
 export function makePLens<S, T, A, B>(F: PLensMin<S, T, A, B>): PLens<S, T, A, B> {
   return {
@@ -35,19 +35,19 @@ export function makePLens<S, T, A, B>(F: PLensMin<S, T, A, B>): PLens<S, T, A, B
 }
 
 /**
- * @tsplus type fncts.optics.Lens
+ * @@ type fncts.optics.Lens
  */
 export interface Lens<S, A> extends PLens<S, S, A, A> {}
 
 /**
- * @tsplus type fncts.optics.LensOps
+ * @@ type fncts.optics.LensOps
  */
 export interface LensOps extends PLensOps {}
 
 export const Lens: LensOps = {};
 
 /**
- * @tsplus static fncts.optics.LensOps __call
+ * @@ static fncts.optics.LensOps __call
  */
 export function makeLens<S, A>(F: PLensMin<S, S, A, A>): Lens<S, A> {
   return PLens(F);

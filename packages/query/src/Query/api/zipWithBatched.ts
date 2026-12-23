@@ -1,7 +1,7 @@
 import { BlockedRequests } from "@fncts/query/internal/BlockedRequests";
 
 /**
- * @tsplus pipeable fncts.query.Query zipWithBatched
+ * @@ pipeable fncts.query.Query zipWithBatched
  */
 export function zipWithBatched<A, R1, E1, B, C>(that: Query<R1, E1, B>, f: (a: A, b: B) => C, __tsplusTrace?: string) {
   return <R, E>(self: Query<R, E, A>): Query<R | R1, E | E1, C> => {

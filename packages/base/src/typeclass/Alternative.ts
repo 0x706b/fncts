@@ -3,12 +3,12 @@ import type { Applicative } from "@fncts/base/typeclass/Applicative";
 import type { Nil } from "@fncts/base/typeclass/Nil";
 
 /**
- * @tsplus type fncts.Alternative
+ * @@ type fncts.Alternative
  */
 export interface Alternative<F extends HKT, FC = HKT.None> extends Applicative<F, FC>, Nil<F, FC>, Alt<F, FC> {}
 
 /**
- * @tsplus type fncts.AlternativeOps
+ * @@ type fncts.AlternativeOps
  */
 export interface AlternativeOps {}
 

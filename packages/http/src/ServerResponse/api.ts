@@ -7,14 +7,14 @@ import { UrlParams } from "../UrlParams.js";
 import { ServerResponse } from "./definition.js";
 
 /**
- * @tsplus static fncts.http.ServerResponseOps empty
+ * @@ static fncts.http.ServerResponseOps empty
  */
 export function empty(options?: Options.WithContent): ServerResponse {
   return new ServerResponse(options?.status ?? 204, options?.statusText, options?.headers ?? Headers.empty, Body.empty);
 }
 
 /**
- * @tsplus static fncts.http.ServerResponseOps uint8Array
+ * @@ static fncts.http.ServerResponseOps uint8Array
  */
 export function uint8Array(body: Uint8Array, options?: Options.WithContentType): ServerResponse {
   return new ServerResponse(
@@ -26,7 +26,7 @@ export function uint8Array(body: Uint8Array, options?: Options.WithContentType):
 }
 
 /**
- * @tsplus static fncts.http.ServerResponseOps text
+ * @@ static fncts.http.ServerResponseOps text
  */
 export function text(body: string, options?: Options.WithContentType): ServerResponse {
   return new ServerResponse(
@@ -38,7 +38,7 @@ export function text(body: string, options?: Options.WithContentType): ServerRes
 }
 
 /**
- * @tsplus static fncts.http.ServerResponseOps json
+ * @@ static fncts.http.ServerResponseOps json
  */
 export function json(body: unknown, options?: Options.WithContent): IO<never, BodyError, ServerResponse> {
   return Body.json(body).map(
@@ -47,7 +47,7 @@ export function json(body: unknown, options?: Options.WithContent): IO<never, Bo
 }
 
 /**
- * @tsplus static fncts.http.ServerResponseOps schemaJson
+ * @@ static fncts.http.ServerResponseOps schemaJson
  */
 export function schemaJson<A>(schema: Schema<A>) {
   const encode = Body.jsonSchema(schema);
@@ -59,7 +59,7 @@ export function schemaJson<A>(schema: Schema<A>) {
 }
 
 /**
- * @tsplus static fncts.http.ServerResponseOps urlParams
+ * @@ static fncts.http.ServerResponseOps urlParams
  */
 export function urlParams(body: UrlParams.Input, options?: Options.WithContent): ServerResponse {
   return new ServerResponse(
@@ -71,7 +71,7 @@ export function urlParams(body: UrlParams.Input, options?: Options.WithContent):
 }
 
 /**
- * @tsplus static fncts.http.ServerResponseOps stream
+ * @@ static fncts.http.ServerResponseOps stream
  */
 export function stream(body: Stream<never, unknown, Uint8Array>, options?: Options): ServerResponse {
   return new ServerResponse(
@@ -86,7 +86,7 @@ export function stream(body: Stream<never, unknown, Uint8Array>, options?: Optio
 }
 
 /**
- * @tsplus pipeable fncts.http.ServerResponse setHeader
+ * @@ pipeable fncts.http.ServerResponse setHeader
  */
 export function setHeader(key: string, value: string) {
   return (self: ServerResponse): ServerResponse =>
@@ -94,7 +94,7 @@ export function setHeader(key: string, value: string) {
 }
 
 /**
- * @tsplus pipeable fncts.http.ServerResponse setHeaders
+ * @@ pipeable fncts.http.ServerResponse setHeaders
  */
 export function setHeaders(headers: Headers.Input) {
   return (self: ServerResponse): ServerResponse =>
@@ -102,14 +102,14 @@ export function setHeaders(headers: Headers.Input) {
 }
 
 /**
- * @tsplus pipeable fncts.http.ServerResponse setStatus
+ * @@ pipeable fncts.http.ServerResponse setStatus
  */
 export function setStatus(status: number, statusText?: string) {
   return (self: ServerResponse): ServerResponse => new ServerResponse(status, statusText, self.headers, self.body);
 }
 
 /**
- * @tsplus pipeable fncts.http.ServerResponse setBody
+ * @@ pipeable fncts.http.ServerResponse setBody
  */
 export function setBody(body: Body) {
   return (self: ServerResponse): ServerResponse => {
@@ -123,7 +123,7 @@ export function setBody(body: Body) {
 }
 
 /**
- * @tsplus pipeable fncts.http.ServerResponse toWeb
+ * @@ pipeable fncts.http.ServerResponse toWeb
  */
 export function toWeb(withoutBody = false) {
   return (self: ServerResponse): Response => {

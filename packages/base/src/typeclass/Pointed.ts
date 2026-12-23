@@ -15,7 +15,7 @@ export interface Pointed<F extends HKT, FC = HKT.None> extends HKT.Typeclass<F, 
 }
 
 /**
- * @tsplus type fncts.PointedOps
+ * @@ type fncts.PointedOps
  */
 export interface PointedOps {}
 

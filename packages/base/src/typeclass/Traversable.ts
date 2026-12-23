@@ -5,7 +5,7 @@ import type { Functor } from "@fncts/base/typeclass/Functor";
 import { identity } from "@fncts/base/data/function";
 
 /**
- * @tsplus type fncts.Traversable
+ * @@ type fncts.Traversable
  */
 export interface Traversable<F extends HKT, FC = HKT.None> extends Functor<F, FC>, Foldable<F, FC> {
   traverse: <G extends HKT, GC = HKT.None>(
@@ -18,14 +18,14 @@ export interface Traversable<F extends HKT, FC = HKT.None> extends Functor<F, FC
 }
 
 /**
- * @tsplus type fncts.TraversableOps
+ * @@ type fncts.TraversableOps
  */
 export interface TraversableOps {}
 
 export const Traversable: TraversableOps = {};
 
 /**
- * @tsplus static fncts.TraversableOps makeTraverse
+ * @@ static fncts.TraversableOps makeTraverse
  */
 export function mkTraverse_<F extends HKT, FC = HKT.None>(): (
   i: <K, Q, W, X, I, S, R, E, A, B, G>(_: {
@@ -51,7 +51,7 @@ export function mkTraverse_() {
 }
 
 /**
- * @tsplus static fncts.TraversableOps sequence
+ * @@ static fncts.TraversableOps sequence
  */
 export function sequence<F extends HKT, FC>(
   F: Traversable<F, FC>,

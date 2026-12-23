@@ -1,5 +1,5 @@
 /**
- * @tsplus type fncts.Fail
+ * @@ type fncts.Fail
  */
 export interface Fail<F extends HKT, FC = HKT.None> extends HKT.Typeclass<F, FC> {
   fail: <
@@ -18,6 +18,6 @@ export interface Fail<F extends HKT, FC = HKT.None> extends HKT.Typeclass<F, FC>
 }
 
 /**
- * @tsplus type fncts.FailOps
+ * @@ type fncts.FailOps
  */
 export interface FailOps {}

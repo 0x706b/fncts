@@ -1,5 +1,5 @@
 /**
- * @tsplus type fncts.optics.PSetter
+ * @@ type fncts.optics.PSetter
  */
 export interface PSetter<S, T, A, B> {
   readonly modify: modify<S, T, A, B>;
@@ -12,31 +12,31 @@ export interface PSetterPartiallyApplied<T, A, B> {
 }
 
 /**
- * @tsplus type fncts.optics.PSetterOps
+ * @@ type fncts.optics.PSetterOps
  */
 export interface PSetterOps {}
 
 export const PSetter: PSetterOps = {};
 
 /**
- * @tsplus static fncts.optics.PSetterOps __call
+ * @@ static fncts.optics.PSetterOps __call
  */
 export function makePSetter<S, T, A, B>(F: PSetter<S, T, A, B>): PSetter<S, T, A, B> {
   return F;
 }
 
 /**
- * @tsplus type fncts.optics.Setter
+ * @@ type fncts.optics.Setter
  */
 export interface Setter<S, A> extends PSetter<S, S, A, A> {}
 
 /**
- * @tsplus type fncts.optics.SetterOps
+ * @@ type fncts.optics.SetterOps
  */
 export interface SetterOps extends PSetterOps {}
 
 /**
- * @tsplus static fncts.optics.SetterOps __call
+ * @@ static fncts.optics.SetterOps __call
  */
 export function makeSetter<S, A>(F: PSetter<S, S, A, A>): Setter<S, A> {
   return PSetter(F);

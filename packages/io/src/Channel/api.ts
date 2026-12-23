@@ -8,7 +8,7 @@ import { Channel, ChannelPrimitive, ChannelTag } from "@fncts/io/Channel/definit
 import { UpstreamPullStrategy } from "@fncts/io/Channel/UpstreamPullStrategy";
 
 /**
- * @tsplus static fncts.io.ChannelOps acquireReleaseExitWith
+ * @@ static fncts.io.ChannelOps acquireReleaseExitWith
  */
 export function acquireReleaseExitWith<Env, InErr, InElem, InDone, OutErr, OutElem1, OutDone, Acquired>(
   acquire: IO<Env, OutErr, Acquired>,
@@ -25,7 +25,7 @@ export function acquireReleaseExitWith<Env, InErr, InElem, InDone, OutErr, OutEl
 /**
  * Construct a resource Channel with Acquire / Release
  *
- * @tsplus static fncts.io.ChannelOps acquireReleaseOutExitWith
+ * @@ static fncts.io.ChannelOps acquireReleaseOutExitWith
  */
 export function acquireReleaseOutExitWith<R, R2, E, Z>(
   self: IO<R, E, Z>,
@@ -40,7 +40,7 @@ export function acquireReleaseOutExitWith<R, R2, E, Z>(
 /**
  * Construct a resource Channel with Acquire / Release
  *
- * @tsplus static fncts.io.ChannelOps acquireReleaseOutWith
+ * @@ static fncts.io.ChannelOps acquireReleaseOutWith
  */
 export function acquireReleaseOutWith<Env, OutErr, Acquired, Z>(
   acquire: IO<Env, OutErr, Acquired>,
@@ -50,7 +50,7 @@ export function acquireReleaseOutWith<Env, OutErr, Acquired, Z>(
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps acquireReleaseWith
+ * @@ static fncts.io.ChannelOps acquireReleaseWith
  */
 export function acquireReleaseWith<Env, InErr, InElem, InDone, OutErr, OutElem1, OutDone, Acquired>(
   acquire: IO<Env, OutErr, Acquired>,
@@ -66,7 +66,7 @@ export function acquireReleaseWith<Env, InErr, InElem, InDone, OutErr, OutElem1,
  *
  * This method produces the same result as mapping this channel to the specified constant value.
  *
- * @tsplus pipeable fncts.io.Channel as
+ * @@ pipeable fncts.io.Channel as
  */
 export function as_<OutDone2>(z2: Lazy<OutDone2>) {
   return <Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
@@ -77,14 +77,14 @@ export function as_<OutDone2>(z2: Lazy<OutDone2>) {
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps ask
+ * @@ static fncts.io.ChannelOps ask
  */
 export function ask<Env>(): Channel<Env, unknown, unknown, unknown, never, never, Environment<Env>> {
   return Channel.fromIO(IO.environment<Env>());
 }
 
 /**
- * @tsplus getter fncts.io.Channel asUnit
+ * @@ getter fncts.io.Channel asUnit
  */
 export function asUnit<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
   self: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
@@ -97,7 +97,7 @@ export function asUnit<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
  * passthrough its input as output. However, when the buffer is non-empty, the value inside
  * the buffer will be passed along as output.
  *
- * @tsplus static fncts.io.ChannelOps buffer
+ * @@ static fncts.io.ChannelOps buffer
  */
 export function buffer<InElem, InErr, InDone>(
   empty: InElem,
@@ -123,7 +123,7 @@ export function buffer<InElem, InErr, InDone>(
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps bufferChunk
+ * @@ static fncts.io.ChannelOps bufferChunk
  */
 export function bufferChunk<InElem, InErr, InDone>(
   ref: Ref<Conc<InElem>>,
@@ -136,7 +136,7 @@ export function bufferChunk<InElem, InErr, InDone>(
  * typed error, then the returned channel will switch over to using the fallback channel returned
  * by the specified error handler.
  *
- * @tsplus pipeable fncts.io.Channel catchAll
+ * @@ pipeable fncts.io.Channel catchAll
  */
 export function catchAll<Env1, InErr1, InElem1, InDone1, OutErr, OutErr1, OutElem1, OutDone1>(
   f: (error: OutErr) => Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>,
@@ -166,7 +166,7 @@ export function catchAll<Env1, InErr1, InElem1, InDone1, OutErr, OutErr1, OutEle
  * typed error, then the returned channel will switch over to using the fallback channel returned
  * by the specified error handler.
  *
- * @tsplus pipeable fncts.io.Channel catchAllCause
+ * @@ pipeable fncts.io.Channel catchAllCause
  */
 export function catchAllCause<Env1, InErr1, InElem1, InDone1, OutErr, OutErr1, OutElem1, OutDone1>(
   f: (cause: Cause<OutErr>) => Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>,
@@ -196,7 +196,7 @@ export function catchAllCause<Env1, InErr1, InElem1, InDone1, OutErr, OutErr1, O
 }
 
 /**
- * @tsplus getter fncts.io.Channel collectElements
+ * @@ getter fncts.io.Channel collectElements
  */
 export function collectElements<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
   self: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
@@ -213,7 +213,7 @@ export function collectElements<Env, InErr, InElem, InDone, OutErr, OutElem, Out
 }
 
 /**
- * @tsplus getter fncts.io.Channel concatAll
+ * @@ getter fncts.io.Channel concatAll
  */
 export function concatAll<Env, InErr, InElem, InDone, OutErr, OutElem>(
   channels: Channel<Env, InErr, InElem, InDone, OutErr, Channel<Env, InErr, InElem, InDone, OutErr, OutElem, any>, any>,
@@ -227,7 +227,7 @@ export function concatAll<Env, InErr, InElem, InDone, OutErr, OutElem>(
 /**
  * Concat sequentially a channel of channels
  *
- * @tsplus pipeable fncts.io.Channel concatAllWith
+ * @@ pipeable fncts.io.Channel concatAllWith
  */
 export function concatAllWith<OutDone, OutDone2, OutDone3>(
   f: (o: OutDone, o1: OutDone) => OutDone,
@@ -260,7 +260,7 @@ export function concatAllWith<OutDone, OutDone2, OutDone3>(
  * new channels in response. These new channels are sequentially concatenated together, and all
  * their outputs appear as outputs of the newly returned channel.
  *
- * @tsplus pipeable fncts.io.Channel concatMap
+ * @@ pipeable fncts.io.Channel concatMap
  */
 export function concatMap<OutElem, OutElem2, OutDone, Env2, InErr2, InElem2, InDone2, OutErr2>(
   f: (o: OutElem) => Channel<Env2, InErr2, InElem2, InDone2, OutErr2, OutElem2, OutDone>,
@@ -283,7 +283,7 @@ export function concatMap<OutElem, OutElem2, OutDone, Env2, InErr2, InElem2, InD
  * is used to merge the terminal values of all channels into the single terminal value of the
  * returned channel.
  *
- * @tsplus pipeable fncts.io.Channel concatMapWith
+ * @@ pipeable fncts.io.Channel concatMapWith
  */
 export function concatMapWith<OutElem, OutElem2, OutDone, OutDone2, OutDone3, Env2, InErr2, InElem2, InDone2, OutErr2>(
   f: (o: OutElem) => Channel<Env2, InErr2, InElem2, InDone2, OutErr2, OutElem2, OutDone>,
@@ -311,7 +311,7 @@ export function concatMapWith<OutElem, OutElem2, OutDone, OutDone2, OutDone3, En
  * is used to merge the terminal values of all channels into the single terminal value of the
  * returned channel.
  *
- * @tsplus pipeable fncts.io.Channel concatMapWithCustom
+ * @@ pipeable fncts.io.Channel concatMapWithCustom
  */
 export function concatMapWithCustom<
   OutElem,
@@ -346,7 +346,7 @@ export function concatMapWithCustom<
 }
 
 /**
- * @tsplus pipeable fncts.io.Channel contramap
+ * @@ pipeable fncts.io.Channel contramap
  */
 export function contramap<InDone0, InDone>(f: (a: InDone0) => InDone) {
   return <Env, InErr, InElem, OutErr, OutElem, OutDone>(
@@ -357,7 +357,7 @@ export function contramap<InDone0, InDone>(f: (a: InDone0) => InDone) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Channel contramapEnvironment
+ * @@ pipeable fncts.io.Channel contramapEnvironment
  */
 export function contramapEnvironment<Env, Env0>(f: (env0: Environment<Env0>) => Environment<Env>) {
   return <InErr, InElem, InDone, OutErr, OutElem, OutDone>(
@@ -368,7 +368,7 @@ export function contramapEnvironment<Env, Env0>(f: (env0: Environment<Env0>) => 
 }
 
 /**
- * @tsplus pipeable fncts.io.Channel contramapIn
+ * @@ pipeable fncts.io.Channel contramapIn
  */
 export function contramapIn<InElem0, InElem>(f: (a: InElem0) => InElem) {
   return <Env, InErr, InDone, OutErr, OutElem, OutDone>(
@@ -379,7 +379,7 @@ export function contramapIn<InElem0, InElem>(f: (a: InElem0) => InElem) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Channel contramapInIO
+ * @@ pipeable fncts.io.Channel contramapInIO
  */
 export function contramapInIO<Env1, InErr, InElem0, InElem>(f: (a: InElem0) => IO<Env1, InErr, InElem>) {
   return <Env, InDone, OutErr, OutElem, OutDone>(
@@ -410,7 +410,7 @@ function contramapInReader<InErr, InElem0, InElem, InDone>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Channel contramapIO
+ * @@ pipeable fncts.io.Channel contramapIO
  */
 export function contramapIO<Env1, InErr, InDone0, InDone>(f: (i: InDone0) => IO<Env1, InErr, InDone>) {
   return <Env, InElem, OutErr, OutElem, OutDone>(
@@ -441,7 +441,7 @@ function contramapReader<InErr, InElem, InDone0, InDone>(
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps defer
+ * @@ static fncts.io.ChannelOps defer
  */
 export function defer<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
   effect: Lazy<Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>>,
@@ -459,7 +459,7 @@ export function defer<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
  * memory chunk, it is not safe to call this method on channels that output a large or unbounded
  * number of values.
  *
- * @tsplus getter fncts.io.Channel doneCollect
+ * @@ getter fncts.io.Channel doneCollect
  */
 export function doneCollect<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
   self: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
@@ -491,7 +491,7 @@ function doneCollectReader<OutErr, OutElem, OutDone>(
  * Returns a new channel which reads all the elements from upstream's output channel
  * and ignores them, then terminates with the upstream result value.
  *
- * @tsplus getter fncts.io.Channel drain
+ * @@ getter fncts.io.Channel drain
  */
 export function drain<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
   channel: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
@@ -507,7 +507,7 @@ export function drain<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
 /**
  * Embed inputs from continuos pulling of a producer
  *
- * @tsplus pipeable fncts.io.Channel embedInput
+ * @@ pipeable fncts.io.Channel embedInput
  */
 export function embedInput<InErr, InElem, InDone>(input: AsyncInputProducer<InErr, InElem, InDone>) {
   return <Env, OutErr, OutElem, OutDone>(
@@ -524,7 +524,7 @@ export function embedInput<InErr, InElem, InDone>(input: AsyncInputProducer<InEr
  * Returns a new channel that collects the output and terminal value of this channel, which it
  * then writes as output of the returned channel.
  *
- * @tsplus getter fncts.io.Channel emitCollect
+ * @@ getter fncts.io.Channel emitCollect
  */
 export function emitCollect<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
   self: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
@@ -533,7 +533,7 @@ export function emitCollect<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone
 }
 
 /**
- * @tsplus pipeable fncts.io.Channel ensuring
+ * @@ pipeable fncts.io.Channel ensuring
  */
 export function ensuring<Env1, Z>(finalizer: URIO<Env1, Z>) {
   return <Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
@@ -547,7 +547,7 @@ export function ensuring<Env1, Z>(finalizer: URIO<Env1, Z>) {
  * Returns a new channel with an attached finalizer. The finalizer is guaranteed to be executed
  * so long as the channel begins execution (and regardless of whether or not it completes).
  *
- * @tsplus pipeable fncts.io.Channel ensuringWith
+ * @@ pipeable fncts.io.Channel ensuringWith
  */
 export function ensuringWith<Env2, OutErr, OutDone>(finalizer: (e: Exit<OutErr, OutDone>) => IO<Env2, never, unknown>) {
   return <Env, InErr, InElem, InDone, OutElem>(
@@ -563,7 +563,7 @@ export function ensuringWith<Env2, OutErr, OutDone>(finalizer: (e: Exit<OutErr, 
 /**
  * Halt a channel with the specified error
  *
- * @tsplus static fncts.io.ChannelOps fail
+ * @@ static fncts.io.ChannelOps fail
  */
 export function fail<E>(error: Lazy<E>): Channel<never, unknown, unknown, unknown, E, never, never> {
   const op = new ChannelPrimitive(ChannelTag.Halt);
@@ -574,7 +574,7 @@ export function fail<E>(error: Lazy<E>): Channel<never, unknown, unknown, unknow
 /**
  * Halt a channel with the specified error
  *
- * @tsplus static fncts.io.ChannelOps failNow
+ * @@ static fncts.io.ChannelOps failNow
  */
 export function failNow<E>(error: E): Channel<never, unknown, unknown, unknown, E, never, never> {
   const op = new ChannelPrimitive(ChannelTag.Halt);
@@ -586,7 +586,7 @@ export function failNow<E>(error: E): Channel<never, unknown, unknown, unknown, 
  * Returns a new channel, which flattens the terminal value of this channel. This function may
  * only be called if the terminal value of this channel is another channel of compatible types.
  *
- * @tsplus getter fncts.io.Channel flatten
+ * @@ getter fncts.io.Channel flatten
  */
 export function flatten<
   Env,
@@ -625,14 +625,14 @@ export function flatten<
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps fromEither
+ * @@ static fncts.io.ChannelOps fromEither
  */
 export function fromEither<E, A>(either: Lazy<Either<E, A>>): Channel<never, unknown, unknown, unknown, E, never, A> {
   return Channel.defer(either().match(Channel.failNow, Channel.succeedNow));
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps fromInput
+ * @@ static fncts.io.ChannelOps fromInput
  */
 export function fromInput<Err, Elem, Done>(
   input: AsyncInputConsumer<Err, Elem, Done>,
@@ -645,7 +645,7 @@ export function fromInput<Err, Elem, Done>(
 /**
  * Use an effect to end a channel
  *
- * @tsplus static fncts.io.ChannelOps fromIO
+ * @@ static fncts.io.ChannelOps fromIO
  */
 export function fromIO<R, E, A>(io: Lazy<IO<R, E, A>>): Channel<R, unknown, unknown, unknown, E, never, A> {
   return Channel.defer(() => {
@@ -656,14 +656,14 @@ export function fromIO<R, E, A>(io: Lazy<IO<R, E, A>>): Channel<R, unknown, unkn
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps fromOption
+ * @@ static fncts.io.ChannelOps fromOption
  */
 export function fromOption<A>(option: Lazy<Maybe<A>>): Channel<never, unknown, unknown, unknown, Nothing, never, A> {
   return Channel.defer(option().match(() => Channel.failNow(Nothing() as Nothing), Channel.succeedNow));
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps fromQueue
+ * @@ static fncts.io.ChannelOps fromQueue
  */
 export function fromQueue<Err, Elem, Done>(
   queue: Queue.Dequeue<Either<Exit<Err, Done>, Elem>>,
@@ -679,7 +679,7 @@ export function fromQueue<Err, Elem, Done>(
 /**
  * Halt a channel with the specified exception
  *
- * @tsplus static fncts.io.ChannelOps halt
+ * @@ static fncts.io.ChannelOps halt
  */
 export function halt(defect: Lazy<unknown>): Channel<never, unknown, unknown, unknown, never, never, never> {
   const op = new ChannelPrimitive(ChannelTag.Halt);
@@ -690,7 +690,7 @@ export function halt(defect: Lazy<unknown>): Channel<never, unknown, unknown, un
 /**
  * Halt a channel with the specified exception
  *
- * @tsplus static fncts.io.ChannelOps haltNow
+ * @@ static fncts.io.ChannelOps haltNow
  */
 export function haltNow(defect: unknown): Channel<never, unknown, unknown, unknown, never, never, never> {
   const op = new ChannelPrimitive(ChannelTag.Halt);
@@ -699,14 +699,14 @@ export function haltNow(defect: unknown): Channel<never, unknown, unknown, unkno
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps id
+ * @@ static fncts.io.ChannelOps id
  */
 export function id<Err, Elem, Done>(): Channel<never, Err, Elem, Done, Err, Elem, Done> {
   return Channel.readWith((_in) => write(_in).zipRight(id<Err, Elem, Done>()), Channel.failNow, Channel.endNow);
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps interrupt
+ * @@ static fncts.io.ChannelOps interrupt
  */
 export function interrupt(fiberId: FiberId): Channel<never, unknown, unknown, unknown, never, never, never> {
   return Channel.failCauseNow(Cause.interrupt(fiberId));
@@ -720,7 +720,7 @@ function isChannelFailure<E>(u: unknown): u is ChannelFailure<E> {
  * Returns a new channel, which is the same as this one, except the failure value of the returned
  * channel is created by applying the specified function to the failure value of this channel.
  *
- * @tsplus pipeable fncts.io.Channel mapError
+ * @@ pipeable fncts.io.Channel mapError
  */
 export function mapError<OutErr, OutErr2>(f: (err: OutErr) => OutErr2) {
   return <Env, InErr, InElem, InDone, OutElem, OutDone>(
@@ -733,7 +733,7 @@ export function mapError<OutErr, OutErr2>(f: (err: OutErr) => OutErr2) {
 /**
  * A more powerful version of `mapError` which also surfaces the `Cause` of the channel failure
  *
- * @tsplus pipeable fncts.io.Channel mapErrorCause
+ * @@ pipeable fncts.io.Channel mapErrorCause
  */
 export function mapErrorCause<OutErr, OutErr2>(f: (cause: Cause<OutErr>) => Cause<OutErr2>) {
   return <Env, InErr, InElem, InDone, OutElem, OutDone>(
@@ -748,7 +748,7 @@ export function mapErrorCause<OutErr, OutErr2>(f: (cause: Cause<OutErr>) => Caus
  * returned channel is created by applying the specified effectful function to the terminal value
  * of this channel.
  *
- * @tsplus pipeable fncts.io.Channel mapIO
+ * @@ pipeable fncts.io.Channel mapIO
  */
 export function mapIO<Env1, OutErr1, OutDone, OutDone1>(f: (o: OutDone) => IO<Env1, OutErr1, OutDone1>) {
   return <Env, InErr, InElem, InDone, OutErr, OutElem>(
@@ -761,7 +761,7 @@ export function mapIO<Env1, OutErr1, OutDone, OutDone1>(f: (o: OutDone) => IO<En
 /**
  * Maps the output of this channel using f
  *
- * @tsplus pipeable fncts.io.Channel mapOut
+ * @@ pipeable fncts.io.Channel mapOut
  */
 export function mapOut<OutElem, OutElem2>(f: (o: OutElem) => OutElem2) {
   return <Env, InErr, InElem, InDone, OutErr, OutDone>(
@@ -780,7 +780,7 @@ export function mapOut<OutElem, OutElem2>(f: (o: OutElem) => OutElem2) {
  * Provides the channel with its required environment, which eliminates
  * its dependency on `Env`.
  *
- * @tsplus pipeable fncts.io.Channel provideEnvironment
+ * @@ pipeable fncts.io.Channel provideEnvironment
  */
 export function provideEnvironment<Env>(env: Lazy<Environment<Env>>) {
   return <InErr, InElem, InDone, OutErr, OutElem, OutDone>(
@@ -798,7 +798,7 @@ export function provideEnvironment<Env>(env: Lazy<Environment<Env>>) {
 /**
  * Use a managed to emit an output element
  *
- * @tsplus static fncts.io.ChannelOps scoped
+ * @@ static fncts.io.ChannelOps scoped
  */
 export function scoped<R, E, A>(
   io: Lazy<IO<R, E, A>>,
@@ -825,7 +825,7 @@ const mapOutIOReader = <Env, Env1, OutErr, OutErr1, OutElem, OutElem1, OutDone>(
   );
 
 /**
- * @tsplus pipeable fncts.io.Channel mapOutIO
+ * @@ pipeable fncts.io.Channel mapOutIO
  */
 export function mapOutIO<Env1, OutErr1, OutElem, OutElem1>(f: (o: OutElem) => IO<Env1, OutErr1, OutElem1>) {
   return <Env, InErr, InElem, InDone, OutErr, OutDone>(
@@ -838,7 +838,7 @@ export function mapOutIO<Env1, OutErr1, OutElem, OutElem1>(f: (o: OutElem) => IO
 /**
  * Fold the channel exposing success and full error cause
  *
- * @tsplus pipeable fncts.io.Channel matchCauseChannel
+ * @@ pipeable fncts.io.Channel matchCauseChannel
  */
 export function matchCauseChannel<
   Env1,
@@ -888,7 +888,7 @@ export function matchCauseChannel<
 /**
  * Fold the channel exposing success and full error cause
  *
- * @tsplus pipeable fncts.io.Channel matchChannel
+ * @@ pipeable fncts.io.Channel matchChannel
  */
 export function matchChannel<
   Env1,
@@ -932,7 +932,7 @@ export const never: Channel<never, unknown, unknown, unknown, never, never, neve
  * Returns a new channel that will perform the operations of this one, until failure, and then
  * it will switch over to the operations of the specified fallback channel.
  *
- * @tsplus pipeable fncts.io.Channel orElse
+ * @@ pipeable fncts.io.Channel orElse
  */
 export function orElse<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>(
   that: Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>,
@@ -953,7 +953,7 @@ export function orElse<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDon
 }
 
 /**
- * @tsplus pipeable fncts.io.Channel orHalt
+ * @@ pipeable fncts.io.Channel orHalt
  */
 export function orHalt<E>(err: E) {
   return <Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
@@ -964,7 +964,7 @@ export function orHalt<E>(err: E) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Channel orHaltWith
+ * @@ pipeable fncts.io.Channel orHaltWith
  */
 export function orHaltWith<OutErr, E>(f: (e: OutErr) => E) {
   return <Env, InErr, InElem, InDone, OutElem, OutDone>(
@@ -977,8 +977,8 @@ export function orHaltWith<OutErr, E>(f: (e: OutErr) => E) {
 /**
  * Pipe the output of a channel into the input of another
  *
- * @tsplus pipeable fncts.io.Channel pipeTo
- * @tsplus pipeable-operator fncts.io.Channel >>>
+ * @@ pipeable fncts.io.Channel pipeTo
+ * @@ pipeable-operator fncts.io.Channel >>>
  */
 export function pipeTo<OutErr, OutElem, OutDone, Env1, OutErr1, OutElem1, OutDone1>(
   right: Channel<Env1, OutErr, OutElem, OutDone, OutErr1, OutElem1, OutDone1>,
@@ -1000,8 +1000,8 @@ class ChannelFailure<E> {
 }
 
 /**
- * @tsplus pipeable fncts.io.Channel pipeToOrFail
- * @tsplus pipeable-operator fncts.io.Channel >>>
+ * @@ pipeable fncts.io.Channel pipeToOrFail
+ * @@ pipeable-operator fncts.io.Channel >>>
  */
 export function pipeToOrFail<OutElem, OutDone, Env1, OutErr1, OutElem1, OutDone1>(
   right: Channel<Env1, never, OutElem, OutDone, OutErr1, OutElem1, OutDone1>,
@@ -1021,14 +1021,14 @@ export function pipeToOrFail<OutElem, OutDone, Env1, OutErr1, OutElem1, OutDone1
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps read
+ * @@ static fncts.io.ChannelOps read
  */
 export function read<In>(): Channel<never, unknown, In, unknown, Nothing, never, In> {
   return Channel.readOrFail(Nothing() as Nothing);
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps readOrFail
+ * @@ static fncts.io.ChannelOps readOrFail
  */
 export function readOrFail<In, E>(e: E): Channel<never, unknown, In, unknown, E, never, In> {
   const op = new ChannelPrimitive(ChannelTag.Read);
@@ -1046,7 +1046,7 @@ export function readOrFail<In, E>(e: E): Channel<never, unknown, In, unknown, E,
 /**
  * Reads an input and continue exposing both error and completion
  *
- * @tsplus static fncts.io.ChannelOps readWith
+ * @@ static fncts.io.ChannelOps readWith
  */
 export function readWith<
   Env,
@@ -1083,7 +1083,7 @@ export function readWith<
 /**
  * Reads an input and continue exposing both full error cause and completion
  *
- * @tsplus static fncts.io.ChannelOps readWithCause
+ * @@ static fncts.io.ChannelOps readWithCause
  */
 export function readWithCause<
   Env,
@@ -1129,7 +1129,7 @@ export function readWithCause<
 /**
  * Repeats this channel forever
  *
- * @tsplus getter fncts.io.Channel repeated
+ * @@ getter fncts.io.Channel repeated
  */
 export function repeated<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
   self: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
@@ -1138,7 +1138,7 @@ export function repeated<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps toQueue
+ * @@ static fncts.io.ChannelOps toQueue
  */
 export function toQueue<Err, Done, Elem>(
   queue: Lazy<Queue.Enqueue<Either<Exit<Err, Done>, Elem>>>,
@@ -1160,7 +1160,7 @@ export function toQueue<Err, Done, Elem>(
 /**
  * Writes an output to the channel
  *
- * @tsplus static fncts.io.ChannelOps write
+ * @@ static fncts.io.ChannelOps write
  */
 export function write<OutElem>(out: Lazy<OutElem>): Channel<never, unknown, unknown, unknown, never, OutElem, void> {
   const op = new ChannelPrimitive(ChannelTag.Emit);
@@ -1169,14 +1169,14 @@ export function write<OutElem>(out: Lazy<OutElem>): Channel<never, unknown, unkn
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps writeAll
+ * @@ static fncts.io.ChannelOps writeAll
  */
 export function writeAll<Out>(outs: ReadonlyArray<Out>): Channel<never, unknown, unknown, unknown, never, Out, void> {
   return Channel.writeChunk(Conc.from(outs));
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps writeChunk
+ * @@ static fncts.io.ChannelOps writeChunk
  */
 export function writeChunk<Out>(outs: Conc<Out>): Channel<never, unknown, unknown, unknown, never, Out, void> {
   return writeChunkWriter(outs, 0, outs.length);
@@ -1194,7 +1194,7 @@ function writeChunkWriter<Out>(
 /**
  * Writes an output to the channel
  *
- * @tsplus static fncts.io.ChannelOps writeNow
+ * @@ static fncts.io.ChannelOps writeNow
  */
 export function writeNow<OutElem>(out: OutElem): Channel<never, unknown, unknown, unknown, never, OutElem, void> {
   const op = new ChannelPrimitive(ChannelTag.Emit);
@@ -1203,12 +1203,12 @@ export function writeNow<OutElem>(out: OutElem): Channel<never, unknown, unknown
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps unit
+ * @@ static fncts.io.ChannelOps unit
  */
 export const unit: Channel<never, unknown, unknown, unknown, never, never, void> = Channel.endNow(undefined);
 
 /**
- * @tsplus static fncts.io.ChannelOps fromHubScoped
+ * @@ static fncts.io.ChannelOps fromHubScoped
  */
 export function fromHubScoped<Err, Done, Elem>(
   hub: Lazy<Hub<Either<Exit<Err, Done>, Elem>>>,
@@ -1217,7 +1217,7 @@ export function fromHubScoped<Err, Done, Elem>(
 }
 
 /**
- * @tsplus static fncts.io.ChannelOps toHub
+ * @@ static fncts.io.ChannelOps toHub
  */
 export function toHub<Err, Done, Elem>(
   hub: Lazy<Hub<Either<Exit<Err, Done>, Elem>>>,
@@ -1228,7 +1228,7 @@ export function toHub<Err, Done, Elem>(
 /**
  * Makes a channel from an effect that returns a channel in case of success
  *
- * @tsplus static fncts.io.ChannelOps unwrap
+ * @@ static fncts.io.ChannelOps unwrap
  */
 export function unwrap<R, E, Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
   self: Lazy<IO<R, E, Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>>>,
@@ -1239,7 +1239,7 @@ export function unwrap<R, E, Env, InErr, InElem, InDone, OutErr, OutElem, OutDon
 /**
  * Makes a channel from a managed that returns a channel in case of success
  *
- * @tsplus static fncts.io.ChannelOps unwrapScoped
+ * @@ static fncts.io.ChannelOps unwrapScoped
  */
 export function unwrapScoped<R, E, Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
   self: Lazy<IO<R, E, Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>>>,

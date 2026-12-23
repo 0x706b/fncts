@@ -7,8 +7,8 @@ import { KeySet } from "@fncts/cache/KeySet";
 import { MutableQueue } from "@fncts/io/internal/MutableQueue";
 
 /**
- * @tsplus type fncts.cache.CacheState
- * @tsplus companion fncts.cache.CacheStateOps
+ * @@ type fncts.cache.CacheState
+ * @@ companion fncts.cache.CacheStateOps
  */
 export class CacheState<Key, Error, Value> {
   constructor(
@@ -22,7 +22,7 @@ export class CacheState<Key, Error, Value> {
 }
 
 /**
- * @tsplus static fncts.cache.CacheStateOps initial
+ * @@ static fncts.cache.CacheStateOps initial
  */
 export function initial<Key, Error, Value>(): CacheState<Key, Error, Value> {
   return new CacheState(MutableHashMap.empty(), new KeySet(), MutableQueue.unbounded(), 0, 0, new AtomicBoolean(false));

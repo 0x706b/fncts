@@ -4,8 +4,8 @@ export const AssertionValueTypeId = Symbol.for("fncts.test.data.AssertionValue")
 export type AssertionValueTypeId = typeof AssertionValueTypeId;
 
 /**
- * @tsplus type fncts.test.data.AssertionValue
- * @tsplus companion fncts.test.data.AssertionValueOps
+ * @@ type fncts.test.data.AssertionValue
+ * @@ companion fncts.test.data.AssertionValueOps
  */
 export class AssertionValue<A> {
   readonly [AssertionValueTypeId]: AssertionValueTypeId = AssertionValueTypeId;

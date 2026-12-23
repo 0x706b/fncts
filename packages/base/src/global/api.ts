@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable global if
+ * @@ pipeable global if
  */
 export function matchPredicate<A, B extends A, C, D>(
   predicate: Refinement<A, B>,

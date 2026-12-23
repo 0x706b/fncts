@@ -1,7 +1,7 @@
 import type { _A, _E, _R } from "@fncts/base/types";
 
 /**
- * @tsplus static fncts.io.IOOps all
+ * @@ static fncts.io.IOOps all
  */
 export function all<T extends ReadonlyArray<IO<any, any, any>>>(
   ios: [...T],
@@ -32,7 +32,7 @@ export function all(ios: Record<string, IO<any, any, any>> | Iterable<IO<any, an
 }
 
 /**
- * @tsplus static fncts.io.IOOps allConcurrent
+ * @@ static fncts.io.IOOps allConcurrent
  */
 export function allConcurrent<T extends ReadonlyArray<IO<any, any, any>>>(
   ios: [...T],

@@ -1,5 +1,5 @@
 /**
- * @tsplus getter fncts.ArrayLike toIterable
+ * @@ getter fncts.ArrayLike toIterable
  */
 export function toIterable<A>(self: ArrayLike<A>): Iterable<A> {
   if (Array.isArray(self)) {

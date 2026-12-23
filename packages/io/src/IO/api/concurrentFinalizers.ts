@@ -1,5 +1,5 @@
 /**
- * @tsplus getter fncts.io.IO sequentialFinalizers
+ * @@ getter fncts.io.IO sequentialFinalizers
  */
 export function sequentialFinalizers<R, E, A>(io: IO<R, E, A>, __tsplusTrace?: string): IO<R, E, A> {
   return IO.environmentWithIO((environment) =>
@@ -17,7 +17,7 @@ export function sequentialFinalizers<R, E, A>(io: IO<R, E, A>, __tsplusTrace?: s
 }
 
 /**
- * @tsplus getter fncts.io.IO concurrentFinalizers
+ * @@ getter fncts.io.IO concurrentFinalizers
  */
 export function concurrentFinalizers<R, E, A>(io: IO<R, E, A>, __tsplusTrace?: string): IO<R, E, A> {
   return IO.environmentWithIO((environment) =>
@@ -35,7 +35,7 @@ export function concurrentFinalizers<R, E, A>(io: IO<R, E, A>, __tsplusTrace?: s
 }
 
 /**
- * @tsplus static fncts.io.IOOps concurrentFinalizersMask
+ * @@ static fncts.io.IOOps concurrentFinalizersMask
  */
 export function concurrentFinalizersMask<R, E, A>(
   f: (restore: <R, E, A>(io: IO<R, E, A>) => IO<R, E, A>) => IO<R, E, A>,

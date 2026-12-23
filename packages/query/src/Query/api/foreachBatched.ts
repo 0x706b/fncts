@@ -1,5 +1,5 @@
 /**
- * @tsplus static fncts.query.QueryOps foreachBatched
+ * @@ static fncts.query.QueryOps foreachBatched
  */
 export function foreachBatched<A, R, E, B>(
   as: Iterable<A>,

@@ -10,12 +10,12 @@ export const CauseTypeId = Symbol.for("fncts.Cause");
 export type CauseTypeId = typeof CauseTypeId;
 
 /**
- * @tsplus type fncts.Cause
+ * @@ type fncts.Cause
  */
 export type Cause<E> = Empty | Halt | Interrupt | Fail<E> | Sequential<E> | Parallel<E> | Stackless<E>;
 
 /**
- * @tsplus type fncts.CauseOps
+ * @@ type fncts.CauseOps
  */
 export interface CauseOps {}
 
@@ -38,7 +38,7 @@ export const enum CauseTag {
 const _emptyHash = Hashable.string("fncts.Cause");
 
 /**
- * @tsplus companion fncts.Cause.EmptyOps
+ * @@ companion fncts.Cause.EmptyOps
  */
 export class Empty implements Equatable {
   readonly [CauseTypeId]: CauseTypeId = CauseTypeId;
@@ -72,7 +72,7 @@ export class Empty implements Equatable {
 export const _Empty = new Empty();
 
 /**
- * @tsplus companion fncts.Cause.FailOps
+ * @@ companion fncts.Cause.FailOps
  */
 export class Fail<E> implements Equatable {
   readonly [CauseTypeId]: CauseTypeId = CauseTypeId;
@@ -112,7 +112,7 @@ export class Fail<E> implements Equatable {
 }
 
 /**
- * @tsplus companion fncts.Cause.HaltOps
+ * @@ companion fncts.Cause.HaltOps
  */
 export class Halt implements Equatable {
   readonly [CauseTypeId]: CauseTypeId = CauseTypeId;
@@ -152,7 +152,7 @@ export class Halt implements Equatable {
 }
 
 /**
- * @tsplus companion fncts.Cause.InterruptOps
+ * @@ companion fncts.Cause.InterruptOps
  */
 export class Interrupt implements Equatable {
   readonly [CauseTypeId]: CauseTypeId = CauseTypeId;
@@ -193,7 +193,7 @@ export class Interrupt implements Equatable {
 }
 
 /**
- * @tsplus companion fncts.Cause.SequentialOps
+ * @@ companion fncts.Cause.SequentialOps
  */
 export class Sequential<E> implements Equatable {
   readonly [CauseTypeId]: CauseTypeId = CauseTypeId;
@@ -229,7 +229,7 @@ export class Sequential<E> implements Equatable {
 }
 
 /**
- * @tsplus companion fncts.Cause.ParallelOps
+ * @@ companion fncts.Cause.ParallelOps
  */
 export class Parallel<E> implements Equatable {
   readonly [CauseTypeId]: CauseTypeId = CauseTypeId;
@@ -265,7 +265,7 @@ export class Parallel<E> implements Equatable {
 }
 
 /**
- * @tsplus companion fncts.Cause.StacklessOps
+ * @@ companion fncts.Cause.StacklessOps
  */
 export class Stackless<E> implements Equatable {
   readonly [CauseTypeId]: CauseTypeId = CauseTypeId;

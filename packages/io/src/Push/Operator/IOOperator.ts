@@ -8,8 +8,8 @@ export const enum IOOperatorTag {
 }
 
 /**
- * @tsplus type fncts.io.Push.IOOperator
- * @tsplus companion fncts.io.Push.IOOperatorOps
+ * @@ type fncts.io.Push.IOOperator
+ * @@ companion fncts.io.Push.IOOperatorOps
  */
 export type IOOperator =
   MapIO<any, any, any, any> | TapIO<any, any, any, any> | FilterIO<any, any, any> | FilterMapIO<any, any, any, any>;
@@ -127,7 +127,7 @@ const IOOperatorFusionMap: IOOperatorFusionMap = {
 };
 
 /**
- * @tsplus pipeable fncts.io.Push.IOOperator fuse
+ * @@ pipeable fncts.io.Push.IOOperator fuse
  */
 export function fuse(that: IOOperator) {
   return (self: IOOperator): IOOperator => {
@@ -136,7 +136,7 @@ export function fuse(that: IOOperator) {
 }
 
 /**
- * @tsplus static fncts.io.Push.IOOperatorOps fromSyncOperator
+ * @@ static fncts.io.Push.IOOperatorOps fromSyncOperator
  */
 export function fromSyncOperator(op: SyncOperator): IOOperator {
   return op.match({
@@ -147,7 +147,7 @@ export function fromSyncOperator(op: SyncOperator): IOOperator {
 }
 
 /**
- * @tsplus pipeable fncts.io.Push.IOOperator match
+ * @@ pipeable fncts.io.Push.IOOperator match
  */
 export function match<A, B, C, D>(cases: {
   readonly MapIO: (f: MapIO<any, any, any, any>) => A;

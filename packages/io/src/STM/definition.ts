@@ -20,8 +20,8 @@ export const STMTypeId = Symbol.for("fncts.io.STM");
 export type STMTypeId = typeof STMTypeId;
 
 /**
- * @tsplus type fncts.io.STM
- * @tsplus companion fncts.io.STMOps
+ * @@ type fncts.io.STM
+ * @@ companion fncts.io.STMOps
  */
 export abstract class STM<R, E, A> {
   readonly [IOTypeId]: IOTypeId = IOTypeId;
@@ -47,14 +47,14 @@ export declare namespace STM {
 }
 
 /**
- * @tsplus unify fncts.io.STM
+ * @@ unify fncts.io.STM
  */
 export function unifySTM<X extends STM<any, any, any>>(self: X): STM<_R<X>, _E<X>, _A<X>> {
   return self;
 }
 
 /**
- * @tsplus type fncts.io.STM
+ * @@ type fncts.io.STM
  */
 export interface USTM<A> extends STM<never, never, A> {}
 

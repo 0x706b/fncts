@@ -1,8 +1,8 @@
 /**
  * InterruptStatus tracks interruptability of the current stack region
  *
- * @tsplus type fncts.InterruptStatus
- * @tsplus companion fncts.InterruptStatusOps
+ * @@ type fncts.InterruptStatus
+ * @@ companion fncts.InterruptStatusOps
  */
 export class InterruptStatus {
   constructor(readonly isInterruptible: boolean) {}

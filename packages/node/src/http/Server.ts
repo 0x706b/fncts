@@ -19,12 +19,12 @@ import { pipeline } from "node:stream/promises";
 import * as ws from "ws";
 
 /**
- * @tsplus companion fncts.node.http.ServerOps
+ * @@ companion fncts.node.http.ServerOps
  */
 export interface NodeHttpServer {}
 
 /**
- * @tsplus static fncts.node.http.ServerOps make
+ * @@ static fncts.node.http.ServerOps make
  */
 export function make(evaluate: Lazy<Http.Server>, options: Net.ListenOptions): IO<Scope, ServeError, Server> {
   return Do((Δ) => {
@@ -96,7 +96,7 @@ export function make(evaluate: Lazy<Http.Server>, options: Net.ListenOptions): I
 }
 
 /**
- * @tsplus static fncts.node.http.ServerOps makeHandler
+ * @@ static fncts.node.http.ServerOps makeHandler
  */
 export function makeHandler<R, E>(
   httpApp: HttpApp.Default<R, E>,

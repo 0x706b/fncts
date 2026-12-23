@@ -1,7 +1,7 @@
 import type * as P from "@fncts/base/typeclass";
 
 /**
- * @tsplus getter fncts.Iterable traverseToConcWithIndex
+ * @@ getter fncts.Iterable traverseToConcWithIndex
  */
 export function _traverseToConcWithIndex<A>(ta: Iterable<A>) {
   return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
@@ -22,7 +22,7 @@ export function _traverseToConcWithIndex<A>(ta: Iterable<A>) {
 }
 
 /**
- * @tsplus getter fncts.Iterable traverseToConc
+ * @@ getter fncts.Iterable traverseToConc
  */
 export function _traverseToConc<A>(
   ta: Iterable<A>,

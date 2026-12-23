@@ -12,21 +12,21 @@ export interface ConcurrentBounded {
 }
 
 /**
- * @tsplus static fncts.ExecutionStrategyOps sequential
+ * @@ static fncts.ExecutionStrategyOps sequential
  */
 export const sequential: Sequential = {
   _tag: "Sequential",
 };
 
 /**
- * @tsplus static fncts.ExecutionStrategyOps concurrent
+ * @@ static fncts.ExecutionStrategyOps concurrent
  */
 export const concurrent: Concurrent = {
   _tag: "Concurrent",
 };
 
 /**
- * @tsplus static fncts.ExecutionStrategyOps concurrentBounded
+ * @@ static fncts.ExecutionStrategyOps concurrentBounded
  */
 export function concurrentBounded(fiberBound: number): ConcurrentBounded {
   return {
@@ -36,19 +36,19 @@ export function concurrentBounded(fiberBound: number): ConcurrentBounded {
 }
 
 /**
- * @tsplus type fncts.ExecutionStrategy
+ * @@ type fncts.ExecutionStrategy
  */
 export type ExecutionStrategy = Sequential | Concurrent | ConcurrentBounded;
 
 /**
- * @tsplus type fncts.ExecutionStrategyOps
+ * @@ type fncts.ExecutionStrategyOps
  */
 export interface ExecutionStrategyOps {}
 
 export const ExecutionStrategy: ExecutionStrategyOps = {};
 
 /**
- * @tsplus pipeable fncts.ExecutionStrategy match
+ * @@ pipeable fncts.ExecutionStrategy match
  */
 export function match_<A, B, C>(
   sequential: () => A,

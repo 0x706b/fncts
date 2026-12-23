@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.Trace combine
+ * @@ pipeable fncts.Trace combine
  */
 export function combine(that: Trace) {
   return (self: Trace): Trace => {
@@ -8,7 +8,7 @@ export function combine(that: Trace) {
 }
 
 /**
- * @tsplus getter fncts.Trace toJS
+ * @@ getter fncts.Trace toJS
  */
 export function toJS(self: Trace): Conc<string> {
   return self.stackTrace.map((el) => el.show);

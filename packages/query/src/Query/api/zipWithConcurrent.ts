@@ -1,7 +1,7 @@
 import { BlockedRequests } from "@fncts/query/internal/BlockedRequests";
 
 /**
- * @tsplus pipeable fncts.query.Query zipWithConcurrent
+ * @@ pipeable fncts.query.Query zipWithConcurrent
  */
 export function zipWithConcurrent<A, R1, E1, B, C>(
   that: Query<R1, E1, B>,

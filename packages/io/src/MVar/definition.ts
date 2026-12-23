@@ -18,8 +18,8 @@ export type MVarTypeId = typeof MVarTypeId;
  * They were introduced in the paper "Concurrent Haskell" by Simon Peyton Jones,
  * Andrew Gordon and Sigbjorn Finne.
  *
- * @tsplus type fncts.io.MVar
- * @tsplus companion fncts.io.MVarOps
+ * @@ type fncts.io.MVar
+ * @@ companion fncts.io.MVarOps
  */
 export interface MVar<in out A> {
   readonly [MVarVariance]: {
@@ -37,8 +37,8 @@ export class MVarInternal<in out A> implements MVar<A> {
 }
 
 /**
- * @tsplus static fncts.io.MVarOps concrete
- * @tsplus macro remove
+ * @@ static fncts.io.MVarOps concrete
+ * @@ macro remove
  */
 export function concrete<A>(_: MVar<A>): asserts _ is MVarInternal<A> {
   //

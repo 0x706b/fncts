@@ -20,15 +20,15 @@ export const QueueTypeId = Symbol.for("fncts.Queue");
 export type QueueTypeId = typeof QueueTypeId;
 
 /**
- * @tsplus static fncts.ImmutableQueueOps is
+ * @@ static fncts.ImmutableQueueOps is
  */
 export function isQueue(u: unknown): u is Queue<unknown> {
   return isObject(u) && QueueTypeId in u;
 }
 
 /**
- * @tsplus type fncts.ImmutableQueue
- * @tsplus companion fncts.ImmutableQueueOps
+ * @@ type fncts.ImmutableQueue
+ * @@ companion fncts.ImmutableQueueOps
  */
 export class Queue<A> implements Iterable<A>, Equatable {
   readonly [QueueTypeId]: QueueTypeId = QueueTypeId;

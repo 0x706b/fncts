@@ -5,7 +5,7 @@ import { IterableWeakSet } from "@fncts/base/collection/weak/IterableWeakSet";
 import { ConstSupervisor } from "./definition.js";
 
 /**
- * @tsplus static fncts.io.SupervisorOps unsafeTrack
+ * @@ static fncts.io.SupervisorOps unsafeTrack
  */
 export function unsafeTrack(weak: boolean): Supervisor<Conc<Fiber.Runtime<any, any>>> {
   const set = weak ? new IterableWeakSet<Fiber.Runtime<any, any>>() : new Set<Fiber.Runtime<any, any>>();
@@ -26,7 +26,7 @@ export function unsafeTrack(weak: boolean): Supervisor<Conc<Fiber.Runtime<any, a
 }
 
 /**
- * @tsplus static fncts.io.SupervisorOps fibersIn
+ * @@ static fncts.io.SupervisorOps fibersIn
  */
 export function fibersIn(
   ref: AtomicReference<HashSet<Fiber.Runtime<any, any>>>,
@@ -50,19 +50,19 @@ export function fibersIn(
 }
 
 /**
- * @tsplus static fncts.io.SupervisorOps fromIO
+ * @@ static fncts.io.SupervisorOps fromIO
  */
 export function fromIO<A>(ma: UIO<A>): Supervisor<A> {
   return new ConstSupervisor(ma);
 }
 
 /**
- * @tsplus static fncts.io.SupervisorOps none
+ * @@ static fncts.io.SupervisorOps none
  */
 export const none = new ConstSupervisor(IO.unit);
 
 /**
- * @tsplus static fncts.io.SupervisorOps track
+ * @@ static fncts.io.SupervisorOps track
  */
 export function track(weak: boolean, __tsplusTrace?: string): UIO<Supervisor<Conc<Fiber.Runtime<any, any>>>> {
   return IO.succeed(unsafeTrack(weak));

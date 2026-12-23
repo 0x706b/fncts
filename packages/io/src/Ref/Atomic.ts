@@ -11,7 +11,7 @@ export const AtomicTypeId = Symbol.for("fncts.io.Ref.Atomic");
 export type AtomicTypeId = typeof AtomicTypeId;
 
 /**
- * @tsplus type fncts.io.Ref.Atomic
+ * @@ type fncts.io.Ref.Atomic
  */
 export class Atomic<A> extends RefInternal<never, never, never, never, A, A> {
   readonly [AtomicTypeId]: AtomicTypeId = AtomicTypeId;

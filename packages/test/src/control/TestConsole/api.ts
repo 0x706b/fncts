@@ -5,7 +5,7 @@ import { ConsoleData } from "@fncts/test/control/TestConsole/definition";
 import { TestConsole } from "@fncts/test/control/TestConsole/definition";
 
 /**
- * @tsplus static fncts.test.TestConsoleOps make
+ * @@ static fncts.test.TestConsoleOps make
  */
 export function make(data: ConsoleData, debug = true): Layer<Live, never, TestConsole> {
   return Layer.scopedEnvironment(
@@ -24,7 +24,7 @@ export function make(data: ConsoleData, debug = true): Layer<Live, never, TestCo
 }
 
 /**
- * @tsplus static fncts.test.TestConsoleOps Live
+ * @@ static fncts.test.TestConsoleOps Live
  */
 export const live = TestConsole.make(
   new ConsoleData({

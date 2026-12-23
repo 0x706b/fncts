@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.io.IO onTermination
+ * @@ pipeable fncts.io.IO onTermination
  */
 export function onTermination<R1>(cleanup: (cause: Cause<never>) => URIO<R1, any>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R | R1, E, A> => {

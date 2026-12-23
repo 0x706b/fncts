@@ -363,7 +363,7 @@ export function decrementDepth(bits: number): number {
 /**
  * Appends the value to the Vector by _mutating_ the Vector and its content.
  *
- * @tsplus pipeable fncts.MutableVector push
+ * @@ pipeable fncts.MutableVector push
  */
 export function push<A>(value: A) {
   return (l: MutableVector<A>): MutableVector<A> => {

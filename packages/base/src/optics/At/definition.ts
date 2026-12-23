@@ -1,6 +1,6 @@
 import { Lens } from "@fncts/base/optics/Lens";
 /**
- * @tsplus type fncts.optics.At
+ * @@ type fncts.optics.At
  */
 export interface At<S, I, A> {
   readonly at: (i: I) => Lens<S, A>;
@@ -14,14 +14,14 @@ export type AtMin<S, I, A> =
   | At<S, I, A>;
 
 /**
- * @tsplus type fncts.optics.AtOps
+ * @@ type fncts.optics.AtOps
  */
 export interface AtOps {}
 
 export const At: AtOps = {};
 
 /**
- * @tsplus static fncts.optics.AtOps __call
+ * @@ static fncts.optics.AtOps __call
  */
 export function mkAt<S, I, A>(F: AtMin<S, I, A>): At<S, I, A> {
   if ("at" in F) {

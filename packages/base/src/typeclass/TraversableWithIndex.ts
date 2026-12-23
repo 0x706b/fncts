@@ -4,7 +4,7 @@ import type { FunctorWithIndex } from "@fncts/base/typeclass/FunctorWithIndex";
 import type { Traversable } from "@fncts/base/typeclass/Traversable";
 
 /**
- * @tsplus type fncts.TraversableWithIndex
+ * @@ type fncts.TraversableWithIndex
  */
 export interface TraversableWithIndex<F extends HKT, FC = HKT.None>
   extends FunctorWithIndex<F, FC>, FoldableWithIndex<F, FC>, Traversable<F, FC> {
@@ -18,14 +18,14 @@ export interface TraversableWithIndex<F extends HKT, FC = HKT.None>
 }
 
 /**
- * @tsplus type fncts.TraversableWithIndexOps
+ * @@ type fncts.TraversableWithIndexOps
  */
 export interface TraversableWithIndexOps {}
 
 export const TraversableWithIndex: TraversableWithIndexOps = {};
 
 /**
- * @tsplus static fncts.TraversableWithIndexOps makeTraverseWithIndex
+ * @@ static fncts.TraversableWithIndexOps makeTraverseWithIndex
  */
 export function mkTraverseWithIndex_<F extends HKT, FC = HKT.None>(): (
   i: <K, Q, W, X, I, S, R, E, A, B, G>(_: {

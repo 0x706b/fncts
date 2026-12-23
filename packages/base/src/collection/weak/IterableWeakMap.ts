@@ -1,5 +1,5 @@
 /**
- * @tsplus type fncts.IterableWeakMap
+ * @@ type fncts.IterableWeakMap
  */
 export class IterableWeakMap<K extends object, V> implements Iterable<readonly [K, V]>, Map<K, V> {
   private weakMap = new WeakMap<

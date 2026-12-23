@@ -5,7 +5,7 @@ import type { PPrism } from "@fncts/base/optics/Prism";
 import { PIso } from "@fncts/base/optics/Iso/definition";
 
 /**
- * @tsplus pipeable fncts.optics.PIso compose
+ * @@ pipeable fncts.optics.PIso compose
  */
 export function compose<A, B, C, D>(that: PIso<A, B, C, D>) {
   return <S, T>(self: PIso<S, T, A, B>): PIso<S, T, C, D> => {
@@ -17,7 +17,7 @@ export function compose<A, B, C, D>(that: PIso<A, B, C, D>) {
 }
 
 /**
- * @tsplus fluent global focus
+ * @@ fluent global focus
  */
 export function focus<S, T, A, B>(self: S, iso: PIso<S, T, A, B>): PIsoPartiallyApplied<T, A, B> {
   return {

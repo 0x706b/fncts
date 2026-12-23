@@ -29,12 +29,12 @@ export class RenderInfix {
 }
 
 /**
- * @tsplus type fncts.test.data.Render
+ * @@ type fncts.test.data.Render
  */
 export type Render = RenderFunction | RenderInfix;
 
 /**
- * @tsplus type fncts.test.data.RenderOps
+ * @@ type fncts.test.data.RenderOps
  */
 export interface RenderOps {}
 

@@ -2,7 +2,7 @@ import type { EitherT } from "./definition.js";
 import type * as P from "@fncts/base/typeclass";
 
 /**
- * @tsplus static fncts.EitherTOps bimap
+ * @@ static fncts.EitherTOps bimap
  */
 export function bimap<F extends HKT, FC = HKT.None>(F: P.Functor<F, FC>) {
   return <E, A, E1, B>(
@@ -14,7 +14,7 @@ export function bimap<F extends HKT, FC = HKT.None>(F: P.Functor<F, FC>) {
 }
 
 /**
- * @tsplus static fncts.EitherTOps flatMap
+ * @@ static fncts.EitherTOps flatMap
  */
 export function flatMap<F extends HKT, FC>(F: P.Monad<F, FC>) {
   return <K, Q, W, X, I, S, R, FE, A, K1, Q1, W1, X1, I1, S1, R1, FE1, E1, B>(
@@ -71,7 +71,7 @@ export function flatMap<F extends HKT, FC>(F: P.Monad<F, FC>) {
 }
 
 /**
- * @tsplus static fncts.EitherTOps left
+ * @@ static fncts.EitherTOps left
  */
 export function left<F extends HKT, FC>(
   F: P.Pointed<F, FC>,
@@ -80,7 +80,7 @@ export function left<F extends HKT, FC>(
 }
 
 /**
- * @tsplus static fncts.EitherTOps leftF
+ * @@ static fncts.EitherTOps leftF
  */
 export function leftF<F extends HKT, FC>(
   F: P.Functor<F, FC>,
@@ -91,7 +91,7 @@ export function leftF<F extends HKT, FC>(
 }
 
 /**
- * @tsplus static fncts.EitherTOps __call
+ * @@ static fncts.EitherTOps __call
  */
 export function make<F extends HKT, FC, K, Q, W, X, I, S, R, FE, E, A>(
   self: HKT.Kind<F, FC, K, Q, W, X, I, S, R, FE, Either<E, A>>,
@@ -100,7 +100,7 @@ export function make<F extends HKT, FC, K, Q, W, X, I, S, R, FE, E, A>(
 }
 
 /**
- * @tsplus static fncts.EitherTOps map
+ * @@ static fncts.EitherTOps map
  */
 export function map<F extends HKT, FC>(F: P.Functor<F, FC>) {
   return <A, B>(
@@ -111,7 +111,7 @@ export function map<F extends HKT, FC>(F: P.Functor<F, FC>) {
 }
 
 /**
- * @tsplus static fncts.EitherTOps mapLeft
+ * @@ static fncts.EitherTOps mapLeft
  */
 export function mapLeft<F extends HKT, FC = HKT.None>(F: P.Functor<F, FC>) {
   return <E, E1>(
@@ -122,7 +122,7 @@ export function mapLeft<F extends HKT, FC = HKT.None>(F: P.Functor<F, FC>) {
 }
 
 /**
- * @tsplus static fncts.EitherTOps orElse
+ * @@ static fncts.EitherTOps orElse
  */
 export function orElse<F extends HKT, FC = HKT.None>(
   F: P.Monad<F, FC>,
@@ -170,7 +170,7 @@ export function orElse<F>(F: P.Monad<HKT.F1<F>>) {
 }
 
 /**
- * @tsplus static fncts.EitherTOps right
+ * @@ static fncts.EitherTOps right
  */
 export function right<F extends HKT, FC>(
   F: P.Pointed<F, FC>,
@@ -179,7 +179,7 @@ export function right<F extends HKT, FC>(
 }
 
 /**
- * @tsplus static fncts.EitherTOps rightF
+ * @@ static fncts.EitherTOps rightF
  */
 export function rightF<F extends HKT, FC>(
   F: P.Functor<F, FC>,
@@ -190,7 +190,7 @@ export function rightF<F extends HKT, FC>(
 }
 
 /**
- * @tsplus static fncts.EitherTOps zipWith
+ * @@ static fncts.EitherTOps zipWith
  */
 export function zipWith<F extends HKT, FC = HKT.None>(
   F: P.Apply<F, FC>,

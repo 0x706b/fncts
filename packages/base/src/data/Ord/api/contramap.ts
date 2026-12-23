@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.Ord contramap
+ * @@ pipeable fncts.Ord contramap
  */
 export function contramap<A, B>(f: (b: B) => A) {
   return (self: Ord<A>): Ord<B> => {

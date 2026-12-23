@@ -5,7 +5,7 @@ import { identity } from "@fncts/base/data/function";
 import * as P from "@fncts/base/typeclass";
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray ap
+ * @@ pipeable fncts.ReadonlyNonEmptyArray ap
  */
 export function ap_<A>(fa: ReadonlyNonEmptyArray<A>) {
   return <B>(self: ReadonlyNonEmptyArray<(a: A) => B>): ReadonlyNonEmptyArray<B> => {
@@ -14,7 +14,7 @@ export function ap_<A>(fa: ReadonlyNonEmptyArray<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray append
+ * @@ pipeable fncts.ReadonlyNonEmptyArray append
  */
 export function append<B>(last: B) {
   return <A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<A | B> => {
@@ -29,7 +29,7 @@ export function append<B>(last: B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray align
+ * @@ pipeable fncts.ReadonlyNonEmptyArray align
  */
 export function align<B>(fb: ReadonlyNonEmptyArray<B>) {
   return <A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<These<A, B>> => {
@@ -38,7 +38,7 @@ export function align<B>(fb: ReadonlyNonEmptyArray<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray alignWith
+ * @@ pipeable fncts.ReadonlyNonEmptyArray alignWith
  */
 export function alignWith<A, B, C>(fb: ReadonlyNonEmptyArray<B>, f: (_: These<A, B>) => C) {
   return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<C> => {
@@ -64,8 +64,8 @@ export function alignWith<A, B, C>(fb: ReadonlyNonEmptyArray<B>, f: (_: These<A,
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray flatMap
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray flatMap1
+ * @@ pipeable fncts.ReadonlyNonEmptyArray flatMap
+ * @@ pipeable fncts.ReadonlyNonEmptyArray flatMap1
  */
 export function flatMap<A, B>(f: (a: A) => ReadonlyNonEmptyArray<B>) {
   return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<B> => {
@@ -74,7 +74,7 @@ export function flatMap<A, B>(f: (a: A) => ReadonlyNonEmptyArray<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray flatMapWithIndex
+ * @@ pipeable fncts.ReadonlyNonEmptyArray flatMapWithIndex
  */
 export function flatMapWithIndex<A, B>(f: (i: number, a: A) => ReadonlyNonEmptyArray<B>) {
   return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<B> => {
@@ -107,7 +107,7 @@ export function flatMapWithIndex<A, B>(f: (i: number, a: A) => ReadonlyNonEmptyA
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray chop
+ * @@ pipeable fncts.ReadonlyNonEmptyArray chop
  */
 export function chop<A, B>(f: (as: ReadonlyNonEmptyArray<A>) => readonly [B, ReadonlyArray<A>]) {
   return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<B> => {
@@ -124,7 +124,7 @@ export function chop<A, B>(f: (as: ReadonlyNonEmptyArray<A>) => readonly [B, Rea
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray chunksOf
+ * @@ pipeable fncts.ReadonlyNonEmptyArray chunksOf
  */
 export function chunksOf(n: number) {
   return <A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<ReadonlyNonEmptyArray<A>> => {
@@ -133,7 +133,7 @@ export function chunksOf(n: number) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray concat
+ * @@ pipeable fncts.ReadonlyNonEmptyArray concat
  */
 export function concat<B>(that: ReadonlyArray<B>) {
   return <A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<A | B> => {
@@ -154,7 +154,7 @@ export function concat<B>(that: ReadonlyArray<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray crossWith
+ * @@ pipeable fncts.ReadonlyNonEmptyArray crossWith
  */
 export function crossWith<A, B, C>(fb: ReadonlyNonEmptyArray<B>, f: (a: A, b: B) => C) {
   return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<C> => {
@@ -163,7 +163,7 @@ export function crossWith<A, B, C>(fb: ReadonlyNonEmptyArray<B>, f: (a: A, b: B)
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray cross
+ * @@ pipeable fncts.ReadonlyNonEmptyArray cross
  */
 export function cross<B>(fb: ReadonlyNonEmptyArray<B>) {
   return <A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<Zipped.Make<A, B>> => {
@@ -172,9 +172,9 @@ export function cross<B>(fb: ReadonlyNonEmptyArray<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray elem
+ * @@ pipeable fncts.ReadonlyNonEmptyArray elem
  */
-export function elem<A>(a: A, /** @tsplus auto */ E: P.Eq<A>) {
+export function elem<A>(a: A, /** @@ auto */ E: P.Eq<A>) {
   return (self: ReadonlyNonEmptyArray<A>): boolean => {
     const p   = (element: A) => E.equals(element)(a);
     const len = self.length;
@@ -188,23 +188,23 @@ export function elem<A>(a: A, /** @tsplus auto */ E: P.Eq<A>) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyNonEmptyArray flatten
+ * @@ getter fncts.ReadonlyNonEmptyArray flatten
  */
 export function flatten<A>(self: ReadonlyNonEmptyArray<ReadonlyNonEmptyArray<A>>): ReadonlyNonEmptyArray<A> {
   return self.flatMap(identity).unsafeAsNonEmptyArray;
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray fold
+ * @@ pipeable fncts.ReadonlyNonEmptyArray fold
  */
-export function fold<A>(/** @tsplus auto */ S: P.Semigroup<A>) {
+export function fold<A>(/** @@ auto */ S: P.Semigroup<A>) {
   return (self: ReadonlyNonEmptyArray<A>): A => {
     return self.slice(1).foldLeft(self[0], (b, a) => S.combine(a)(b));
   };
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray foldLeft
+ * @@ pipeable fncts.ReadonlyNonEmptyArray foldLeft
  */
 export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
   return (self: ReadonlyNonEmptyArray<A>): B => {
@@ -213,7 +213,7 @@ export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray foldLeftWithIndex
+ * @@ pipeable fncts.ReadonlyNonEmptyArray foldLeftWithIndex
  */
 export function foldLeftWithIndex<A, B>(b: B, f: (i: number, b: B, a: A) => B) {
   return (self: ReadonlyNonEmptyArray<A>): B => {
@@ -227,25 +227,25 @@ export function foldLeftWithIndex<A, B>(b: B, f: (i: number, b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray foldMapWithIndex
+ * @@ pipeable fncts.ReadonlyNonEmptyArray foldMapWithIndex
  */
-export function foldMapWithIndex<A, M>(f: (i: number, a: A) => M, /** @tsplus auto */ M: P.Monoid<M>) {
+export function foldMapWithIndex<A, M>(f: (i: number, a: A) => M, /** @@ auto */ M: P.Monoid<M>) {
   return (self: ReadonlyNonEmptyArray<A>): M => {
     return self.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(f(i, a))(b));
   };
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray foldMap
+ * @@ pipeable fncts.ReadonlyNonEmptyArray foldMap
  */
-export function foldMap<A, M>(f: (a: A) => M, /** @tsplus auto */ M: P.Monoid<M>) {
+export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: P.Monoid<M>) {
   return (self: ReadonlyNonEmptyArray<A>): M => {
     return self.foldMapWithIndex((_, a) => f(a), M);
   };
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray foldRight
+ * @@ pipeable fncts.ReadonlyNonEmptyArray foldRight
  */
 export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
   return (self: ReadonlyNonEmptyArray<A>): B => {
@@ -254,7 +254,7 @@ export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray foldRightWithIndex
+ * @@ pipeable fncts.ReadonlyNonEmptyArray foldRightWithIndex
  */
 export function foldRightWithIndex<A, B>(b: B, f: (i: number, a: A, b: B) => B) {
   return (self: ReadonlyNonEmptyArray<A>): B => {
@@ -267,9 +267,9 @@ export function foldRightWithIndex<A, B>(b: B, f: (i: number, a: A, b: B) => B) 
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray group
+ * @@ pipeable fncts.ReadonlyNonEmptyArray group
  */
-export function group<A>(/** @tsplus auto */ E: P.Eq<A>) {
+export function group<A>(/** @@ auto */ E: P.Eq<A>) {
   return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<ReadonlyNonEmptyArray<A>> => {
     return self.chop((as) => {
       const h   = as[0];
@@ -289,17 +289,17 @@ export function group<A>(/** @tsplus auto */ E: P.Eq<A>) {
 }
 
 /**
- * @tsplus fluent fncts.ReadonlyNonEmptyArray groupSort
+ * @@ fluent fncts.ReadonlyNonEmptyArray groupSort
  */
 export function groupSort<A>(
   as: ReadonlyNonEmptyArray<A>,
-  /** @tsplus auto */ O: P.Ord<A>,
+  /** @@ auto */ O: P.Ord<A>,
 ): ReadonlyNonEmptyArray<ReadonlyNonEmptyArray<A>> {
   return as.sort(O).group(O);
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray isOutOfBound
+ * @@ pipeable fncts.ReadonlyNonEmptyArray isOutOfBound
  */
 export function isOutOfBound(i: number) {
   return <A>(as: ReadonlyNonEmptyArray<A>): boolean => {
@@ -308,7 +308,7 @@ export function isOutOfBound(i: number) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray map
+ * @@ pipeable fncts.ReadonlyNonEmptyArray map
  */
 export function map<A, B>(f: (a: A) => B) {
   return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<B> => {
@@ -317,7 +317,7 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray mapWithIndex
+ * @@ pipeable fncts.ReadonlyNonEmptyArray mapWithIndex
  */
 export function mapWithIndex<A, B>(f: (i: number, a: A) => B) {
   return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<B> => {
@@ -330,9 +330,9 @@ export function mapWithIndex<A, B>(f: (i: number, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray max
+ * @@ pipeable fncts.ReadonlyNonEmptyArray max
  */
-export function max<A>(/** @tsplus auto */ O: P.Ord<A>) {
+export function max<A>(/** @@ auto */ O: P.Ord<A>) {
   return (self: ReadonlyNonEmptyArray<A>): A => {
     const S            = P.Semigroup.max(O);
     const [head, tail] = self.unprepend;
@@ -341,9 +341,9 @@ export function max<A>(/** @tsplus auto */ O: P.Ord<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray min
+ * @@ pipeable fncts.ReadonlyNonEmptyArray min
  */
-export function min<A>(/** @tsplus auto */ O: P.Ord<A>) {
+export function min<A>(/** @@ auto */ O: P.Ord<A>) {
   return (self: ReadonlyNonEmptyArray<A>): A => {
     const S            = P.Semigroup.min(O);
     const [head, tail] = self.unprepend;
@@ -352,14 +352,14 @@ export function min<A>(/** @tsplus auto */ O: P.Ord<A>) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyNonEmptyArray mutableClone
+ * @@ getter fncts.ReadonlyNonEmptyArray mutableClone
  */
 export function mutableClone<A>(as: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<A> {
   return as.slice(0).unsafeAsNonEmptyArray;
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray prepend
+ * @@ pipeable fncts.ReadonlyNonEmptyArray prepend
  */
 export function prepend<B>(head: B) {
   return <A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<A | B> => {
@@ -374,7 +374,7 @@ export function prepend<B>(head: B) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyNonEmptyArray reverse
+ * @@ getter fncts.ReadonlyNonEmptyArray reverse
  */
 export function reverse<A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<A> {
   if (self.length === 1) {
@@ -388,7 +388,7 @@ export function reverse<A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArra
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray splitAt
+ * @@ pipeable fncts.ReadonlyNonEmptyArray splitAt
  */
 export function splitAt(n: number) {
   return <A>(self: ReadonlyNonEmptyArray<A>): readonly [ReadonlyNonEmptyArray<A>, ReadonlyArray<A>] => {
@@ -398,9 +398,9 @@ export function splitAt(n: number) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray sort
+ * @@ pipeable fncts.ReadonlyNonEmptyArray sort
  */
-export function sort<A>(/** @tsplus auto */ O: P.Ord<A>) {
+export function sort<A>(/** @@ auto */ O: P.Ord<A>) {
   return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<A> => {
     return self.length === 1
       ? self
@@ -409,7 +409,7 @@ export function sort<A>(/** @tsplus auto */ O: P.Ord<A>) {
 }
 
 /**
- * @tsplus getter fncts.ReadonlyNonEmptyArray traverseWithIndex
+ * @@ getter fncts.ReadonlyNonEmptyArray traverseWithIndex
  */
 export function _traverseWithIndex<A>(
   self: ReadonlyNonEmptyArray<A>,
@@ -430,7 +430,7 @@ export function _traverseWithIndex<A>(
 }
 
 /**
- * @tsplus getter fncts.ReadonlyNonEmptyArray traverse
+ * @@ getter fncts.ReadonlyNonEmptyArray traverse
  */
 export function _traverse<A>(
   self: ReadonlyNonEmptyArray<A>,
@@ -450,9 +450,9 @@ export const traverse: P.Traversable<ReadonlyNonEmptyArrayF>["traverse"] = (G) =
   self.traverseWithIndex(G)((_, a) => f(a));
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray uniq
+ * @@ pipeable fncts.ReadonlyNonEmptyArray uniq
  */
-export function uniq<A>(/** @tsplus auto */ E: P.Eq<A>) {
+export function uniq<A>(/** @@ auto */ E: P.Eq<A>) {
   return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<A> => {
     if (self.length === 1) {
       return self;
@@ -470,7 +470,7 @@ export function uniq<A>(/** @tsplus auto */ E: P.Eq<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ReadonlyNonEmptyArray zipWith
+ * @@ pipeable fncts.ReadonlyNonEmptyArray zipWith
  */
 export function zipWith<A, B, C>(fb: ReadonlyNonEmptyArray<B>, f: (a: A, b: B) => C) {
   return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<C> => {

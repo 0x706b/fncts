@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.List foldLeft
+ * @@ pipeable fncts.List foldLeft
  */
 export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
   return (self: List<A>): B => {

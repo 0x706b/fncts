@@ -1,14 +1,14 @@
 import { Queue } from "@fncts/base/collection/immutable/Queue/definition";
 
 /**
- * @tsplus getter fncts.ImmutableQueue length
+ * @@ getter fncts.ImmutableQueue length
  */
 export function length<A>(self: Queue<A>): number {
   return self._in.length + self._out.length;
 }
 
 /**
- * @tsplus getter fncts.ImmutableQueue unsafeHead
+ * @@ getter fncts.ImmutableQueue unsafeHead
  */
 export function unsafeHead<A>(self: Queue<A>): A {
   if (self._out.isNonEmpty()) {
@@ -21,14 +21,14 @@ export function unsafeHead<A>(self: Queue<A>): A {
 }
 
 /**
- * @tsplus getter fncts.ImmutableQueue head
+ * @@ getter fncts.ImmutableQueue head
  */
 export function head<A>(self: Queue<A>): Maybe<A> {
   return self.isEmpty ? Nothing() : Just(self.unsafeHead);
 }
 
 /**
- * @tsplus getter fncts.ImmutableQueue unsafeTail
+ * @@ getter fncts.ImmutableQueue unsafeTail
  */
 export function unsafeTail<A>(self: Queue<A>): Queue<A> {
   if (self._out.isNonEmpty()) {
@@ -41,14 +41,14 @@ export function unsafeTail<A>(self: Queue<A>): Queue<A> {
 }
 
 /**
- * @tsplus getter fncts.ImmutableQueue tail
+ * @@ getter fncts.ImmutableQueue tail
  */
 export function tail<A>(self: Queue<A>): Maybe<Queue<A>> {
   return self.isEmpty ? Nothing() : Just(self.unsafeTail);
 }
 
 /**
- * @tsplus pipeable fncts.ImmutableQueue prepend
+ * @@ pipeable fncts.ImmutableQueue prepend
  */
 export function prepend<B>(elem: B) {
   return <A>(self: Queue<A>): Queue<A | B> => {
@@ -57,7 +57,7 @@ export function prepend<B>(elem: B) {
 }
 
 /**
- * @tsplus pipeable fncts.ImmutableQueue enqueue
+ * @@ pipeable fncts.ImmutableQueue enqueue
  */
 export function enqueue<B>(elem: B) {
   return <A>(self: Queue<A>): Queue<A | B> => {
@@ -66,7 +66,7 @@ export function enqueue<B>(elem: B) {
 }
 
 /**
- * @tsplus getter fncts.ImmutableQueue unsafeDequeue
+ * @@ getter fncts.ImmutableQueue unsafeDequeue
  */
 export function unsafeDequeue<A>(self: Queue<A>): readonly [A, Queue<A>] {
   if (self._out.isEmpty() && self._in.isNonEmpty()) {
@@ -80,7 +80,7 @@ export function unsafeDequeue<A>(self: Queue<A>): readonly [A, Queue<A>] {
 }
 
 /**
- * @tsplus getter fncts.ImmutableQueue dequeue
+ * @@ getter fncts.ImmutableQueue dequeue
  */
 export function dequeue<A>(self: Queue<A>): Maybe<readonly [A, Queue<A>]> {
   if (self.isEmpty) {
@@ -90,7 +90,7 @@ export function dequeue<A>(self: Queue<A>): Maybe<readonly [A, Queue<A>]> {
 }
 
 /**
- * @tsplus pipeable fncts.ImmutableQueue map
+ * @@ pipeable fncts.ImmutableQueue map
  */
 export function map<A, B>(f: (a: A) => B) {
   return (self: Queue<A>): Queue<B> => {
@@ -99,7 +99,7 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ImmutableQueue foldLeft
+ * @@ pipeable fncts.ImmutableQueue foldLeft
  */
 export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
   return (self: Queue<A>): B => {
@@ -114,7 +114,7 @@ export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.ImmutableQueue some
+ * @@ pipeable fncts.ImmutableQueue some
  */
 export function some<A>(p: Predicate<A>) {
   return (self: Queue<A>): boolean => {
@@ -123,7 +123,7 @@ export function some<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ImmutableQueue find
+ * @@ pipeable fncts.ImmutableQueue find
  */
 export function find<A>(p: Predicate<A>) {
   return (self: Queue<A>): Maybe<A> => {
@@ -140,7 +140,7 @@ export function find<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ImmutableQueue filter
+ * @@ pipeable fncts.ImmutableQueue filter
  */
 export function filter<A>(p: Predicate<A>) {
   return (self: Queue<A>): Queue<A> => {
@@ -149,7 +149,7 @@ export function filter<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.ImmutableQueue count
+ * @@ pipeable fncts.ImmutableQueue count
  */
 export function count<A>(p: Predicate<A>) {
   return (self: Queue<A>): number => {

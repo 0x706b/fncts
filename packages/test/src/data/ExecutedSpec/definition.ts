@@ -9,8 +9,8 @@ export const enum ExecutedSpecCaseTag {
 }
 
 /**
- * @tsplus type fncts.test.data.ExecutedSpec
- * @tsplus companion fncts.test.data.ExecutedSpecOps
+ * @@ type fncts.test.data.ExecutedSpec
+ * @@ companion fncts.test.data.ExecutedSpecOps
  */
 export class ExecutedSpec<E> {
   constructor(readonly caseValue: SpecCase<E, ExecutedSpec<E>>) {}
@@ -38,6 +38,6 @@ export class MultipleCase<A> {
 }
 
 /**
- * @tsplus type fncts.test.data.ExecutedSpecCase
+ * @@ type fncts.test.data.ExecutedSpecCase
  */
 export type SpecCase<E, A> = TestCase<E> | LabeledCase<A> | MultipleCase<A>;

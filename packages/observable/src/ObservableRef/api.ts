@@ -6,22 +6,22 @@ import { Atomic } from "@fncts/observable/ObservableRef/atomic";
 import { ObservableRef, ObservableRefDescriptor } from "@fncts/observable/ObservableRef/definition";
 
 /**
- * @tsplus static fncts.observable.ObservableRefOps make
- * @tsplus static fncts.observable.ObservableRefOps __call
+ * @@ static fncts.observable.ObservableRefOps make
+ * @@ static fncts.observable.ObservableRefOps __call
  */
 export function make<A>(initial: A): ObservableRef<A, A> {
   return new Atomic(new ObservableRefDescriptor(initial));
 }
 
 /**
- * @tsplus pipeable fncts.observable.ObservableRef update
+ * @@ pipeable fncts.observable.ObservableRef update
  */
 export function update<A>(f: (a: A) => A) {
   return (self: ObservableRef<A, A>): UIO<void> => self.modify((a) => [undefined, f(a)]);
 }
 
 /**
- * @tsplus pipeable fncts.observable.ObservableRef getAndUpdate
+ * @@ pipeable fncts.observable.ObservableRef getAndUpdate
  */
 export function getAndUpdate<A>(f: (a: A) => A) {
   return (self: ObservableRef<A, A>): UIO<A> => {
@@ -33,7 +33,7 @@ export function getAndUpdate<A>(f: (a: A) => A) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.ObservableRef updateAndGet
+ * @@ pipeable fncts.observable.ObservableRef updateAndGet
  */
 export function updateAndGet<A>(f: (a: A) => A) {
   return (self: ObservableRef<A, A>): UIO<A> => {
@@ -45,7 +45,7 @@ export function updateAndGet<A>(f: (a: A) => A) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.ObservableRef modify
+ * @@ pipeable fncts.observable.ObservableRef modify
  */
 export function modify<A, B>(f: (a: A) => readonly [B, A]) {
   return (self: ObservableRef<A, A>): UIO<B> => {
@@ -94,7 +94,7 @@ class Map<A, B, C> extends ObservableRef<A, C> {
 }
 
 /**
- * @tsplus pipeable fncts.observable.ObservableRef map
+ * @@ pipeable fncts.observable.ObservableRef map
  */
 export function map<A, B, C>(f: (a: B) => C) {
   return (self: ObservableRef<A, B>): ObservableRef<A, C> => {
@@ -140,7 +140,7 @@ class ContramapIn<A, B, C> extends ObservableRef<C, B> {
 }
 
 /**
- * @tsplus pipeable fncts.observable.ObservableRef contramapIn
+ * @@ pipeable fncts.observable.ObservableRef contramapIn
  */
 export function contramapIn<A, B, C>(f: (inp: C) => A) {
   return (self: ObservableRef<A, B>): ObservableRef<C, B> => {
@@ -186,7 +186,7 @@ class Focus<A, B> extends ObservableRef<B, B> {
 }
 
 /**
- * @tsplus pipeable fncts.observable.ObservableRef focus
+ * @@ pipeable fncts.observable.ObservableRef focus
  */
 export function focus<A, B>(lens: Lens<A, B>) {
   return (self: ObservableRef<A, A>): ObservableRef<B, B> => {
@@ -225,7 +225,7 @@ export class ZipWith<A, B, C> implements ObservableRef.Readable<C> {
 }
 
 /**
- * @tsplus pipeable fncts.observable.ObservableRef.Readable zipWith
+ * @@ pipeable fncts.observable.ObservableRef.Readable zipWith
  */
 export function zipWith<A, B, C>(that: ObservableRef.Readable<B>, f: (a: A, b: B) => C) {
   return (self: ObservableRef.Readable<A>): ObservableRef.Readable<C> => {

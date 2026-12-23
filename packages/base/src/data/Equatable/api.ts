@@ -8,12 +8,12 @@ import {
 } from "@fncts/base/data/Equatable/fast-equals";
 
 /**
- * @tsplus static fncts.EquatableOps anything
+ * @@ static fncts.EquatableOps anything
  */
 export const anything: any = Symbol.for("fncts.Equatable.anything");
 
 /**
- * @tsplus static fncts.EquatableOps nothing
+ * @@ static fncts.EquatableOps nothing
  */
 export const nothing: any = Symbol.for("fncts.Equatable.nothing");
 
@@ -41,7 +41,7 @@ const deepEqualsComparator = createComparator(
 );
 
 /**
- * @tsplus static fncts.EquatableOps deepEquals
+ * @@ static fncts.EquatableOps deepEquals
  */
 export function deepEquals<A>(a: A, b: unknown): boolean {
   const context: EqualsContext = { comparator: deepEquals };
@@ -55,8 +55,8 @@ export function deepEquals<A>(a: A, b: unknown): boolean {
 }
 
 /**
- * @tsplus static fncts.EquatableOps strictEquals
- * @tsplus operator fncts.Equatable ==
+ * @@ static fncts.EquatableOps strictEquals
+ * @@ operator fncts.Equatable ==
  */
 export function strictEquals<A>(a: A, b: unknown): boolean {
   const context: EqualsContext = {
@@ -78,8 +78,8 @@ export function strictEquals<A>(a: A, b: unknown): boolean {
 }
 
 /**
- * @tsplus static fncts.EquatableOps strictNotEquals
- * @tsplus operator fncts.Equatable !=
+ * @@ static fncts.EquatableOps strictNotEquals
+ * @@ operator fncts.Equatable !=
  */
 export function strictNotEquals<A>(a: A, b: unknown): boolean {
   return !strictEquals(a, b);

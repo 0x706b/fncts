@@ -2,7 +2,7 @@ import { concrete } from "@fncts/io/Cached/definition";
 import { CachedInternal } from "@fncts/io/Cached/internal";
 
 /**
- * @tsplus static fncts.io.CachedOps auto
+ * @@ static fncts.io.CachedOps auto
  */
 export function auto<R, Error, Resource, R2, E2, O>(
   acquire: IO<R, Error, Resource>,
@@ -17,7 +17,7 @@ export function auto<R, Error, Resource, R2, E2, O>(
 }
 
 /**
- * @tsplus getter fncts.io.Cached get
+ * @@ getter fncts.io.Cached get
  */
 export function get<Error, Resource>(self: Cached<Error, Resource>, __tsplusTrace?: string): FIO<Error, Resource> {
   concrete(self);
@@ -25,7 +25,7 @@ export function get<Error, Resource>(self: Cached<Error, Resource>, __tsplusTrac
 }
 
 /**
- * @tsplus static fncts.io.CachedOps manual
+ * @@ static fncts.io.CachedOps manual
  */
 export function manual<R, Error, Resource>(
   acquire: IO<R, Error, Resource>,
@@ -56,7 +56,7 @@ class Manual<Error, Resource> extends CachedInternal<Error, Resource> {
 }
 
 /**
- * @tsplus getter fncts.io.Cached refresh
+ * @@ getter fncts.io.Cached refresh
  */
 export function refresh<Error, Resource>(self: Cached<Error, Resource>, __tsplusTrace?: string): FIO<Error, void> {
   concrete(self);

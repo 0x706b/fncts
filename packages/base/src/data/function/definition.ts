@@ -1,17 +1,17 @@
 declare global {
   /**
-   * @tsplus type fncts.Function
+   * @@ type fncts.Function
    */
   export interface Function {}
 
   /**
-   * @tsplus type fncts.FunctionOps
+   * @@ type fncts.FunctionOps
    */
   export interface FunctionConstructor {}
 }
 
 /**
- * @tsplus type fncts.FunctionN
+ * @@ type fncts.FunctionN
  */
 export interface FunctionN<A extends ReadonlyArray<any>, B> {
   (...params: A): B;
@@ -24,7 +24,7 @@ export interface FunctionN<A extends ReadonlyArray<any>, B> {
  * If the compiler detects an argument that does not have the signature `() => A`,
  * it will automatically wrap the argument in a thunk.
  *
- * @tsplus type tsplus/LazyArgument
+ * @@ type tsplus/LazyArgument
  */
 export interface Lazy<A> {
   (): A;

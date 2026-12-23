@@ -1,14 +1,14 @@
 import { And, FreeBooleanAlgebra, FreeBooleanAlgebraTag, Not, Or, Value } from "./definition.js";
 
 /**
- * @tsplus operator fncts.test.FreeBooleanAlgebra &&
+ * @@ operator fncts.test.FreeBooleanAlgebra &&
  */
 export function and_<A>(self: FreeBooleanAlgebra<A>, that: FreeBooleanAlgebra<A>): FreeBooleanAlgebra<A> {
   return new And(self, that);
 }
 
 /**
- * @tsplus pipeable fncts.test.FreeBooleanAlgebra and
+ * @@ pipeable fncts.test.FreeBooleanAlgebra and
  */
 export function and<A>(left: FreeBooleanAlgebra<A>) {
   return (right: FreeBooleanAlgebra<A>): FreeBooleanAlgebra<A> => {
@@ -17,7 +17,7 @@ export function and<A>(left: FreeBooleanAlgebra<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.FreeBooleanAlgebra flatMap
+ * @@ pipeable fncts.test.FreeBooleanAlgebra flatMap
  */
 export function flatMap<A, B>(f: (a: A) => FreeBooleanAlgebra<B>) {
   return (self: FreeBooleanAlgebra<A>): FreeBooleanAlgebra<B> => {
@@ -31,7 +31,7 @@ export function flatMap<A, B>(f: (a: A) => FreeBooleanAlgebra<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.FreeBooleanAlgebra map
+ * @@ pipeable fncts.test.FreeBooleanAlgebra map
  */
 export function map<A, B>(f: (a: A) => B) {
   return (self: FreeBooleanAlgebra<A>): FreeBooleanAlgebra<B> => {
@@ -40,14 +40,14 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus static fncts.test.FreeBooleanAlgebraOps failure
+ * @@ static fncts.test.FreeBooleanAlgebraOps failure
  */
 export function failure<A>(a: A): FreeBooleanAlgebra<A> {
   return FreeBooleanAlgebra.success(a).invert;
 }
 
 /**
- * @tsplus getter fncts.test.FreeBooleanAlgebra failures
+ * @@ getter fncts.test.FreeBooleanAlgebra failures
  */
 export function failures<A>(self: FreeBooleanAlgebra<A>): Maybe<FreeBooleanAlgebra<A>> {
   return self
@@ -81,7 +81,7 @@ export function failures<A>(self: FreeBooleanAlgebra<A>): Maybe<FreeBooleanAlgeb
 }
 
 /**
- * @tsplus pipeable fncts.test.FreeBooleanAlgebra foldEval
+ * @@ pipeable fncts.test.FreeBooleanAlgebra foldEval
  */
 export function foldEval<A, B>(cases: {
   Value: (value: A) => B;
@@ -106,7 +106,7 @@ export function foldEval<A, B>(cases: {
 }
 
 /**
- * @tsplus pipeable fncts.test.FreeBooleanAlgebra fold
+ * @@ pipeable fncts.test.FreeBooleanAlgebra fold
  */
 export function fold<A, B>(cases: {
   Value: (value: A) => B;
@@ -120,7 +120,7 @@ export function fold<A, B>(cases: {
 }
 
 /**
- * @tsplus pipeable fncts.test.FreeBooleanAlgebra iff
+ * @@ pipeable fncts.test.FreeBooleanAlgebra iff
  */
 export function iff<A>(right: FreeBooleanAlgebra<A>) {
   return (left: FreeBooleanAlgebra<A>): FreeBooleanAlgebra<A> => {
@@ -129,7 +129,7 @@ export function iff<A>(right: FreeBooleanAlgebra<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.FreeBooleanAlgebra implies
+ * @@ pipeable fncts.test.FreeBooleanAlgebra implies
  */
 export function implies<A>(right: FreeBooleanAlgebra<A>) {
   return (left: FreeBooleanAlgebra<A>): FreeBooleanAlgebra<A> => {
@@ -138,14 +138,14 @@ export function implies<A>(right: FreeBooleanAlgebra<A>) {
 }
 
 /**
- * @tsplus getter fncts.test.FreeBooleanAlgebra isFailure
+ * @@ getter fncts.test.FreeBooleanAlgebra isFailure
  */
 export function isFailure<A>(self: FreeBooleanAlgebra<A>): boolean {
   return !self.isSuccess;
 }
 
 /**
- * @tsplus getter fncts.test.FreeBooleanAlgebra isSuccess
+ * @@ getter fncts.test.FreeBooleanAlgebra isSuccess
  */
 export function isSuccess<A>(self: FreeBooleanAlgebra<A>): boolean {
   return self.fold({
@@ -157,15 +157,15 @@ export function isSuccess<A>(self: FreeBooleanAlgebra<A>): boolean {
 }
 
 /**
- * @tsplus getter fncts.test.FreeBooleanAlgebra invert
+ * @@ getter fncts.test.FreeBooleanAlgebra invert
  */
 export function not<A>(self: FreeBooleanAlgebra<A>): FreeBooleanAlgebra<A> {
   return new Not(self);
 }
 
 /**
- * @tsplus pipeable fncts.test.FreeBooleanAlgebra or
- * @tsplus pipeable-operator fncts.test.FreeBooleanAlgebra ||
+ * @@ pipeable fncts.test.FreeBooleanAlgebra or
+ * @@ pipeable-operator fncts.test.FreeBooleanAlgebra ||
  */
 export function or<A>(right: FreeBooleanAlgebra<A>) {
   return (left: FreeBooleanAlgebra<A>): FreeBooleanAlgebra<A> => {
@@ -174,7 +174,7 @@ export function or<A>(right: FreeBooleanAlgebra<A>) {
 }
 
 /**
- * @tsplus static fncts.test.FreeBooleanAlgebraOps success
+ * @@ static fncts.test.FreeBooleanAlgebraOps success
  */
 export function success<A>(a: A): FreeBooleanAlgebra<A> {
   return new Value(a);

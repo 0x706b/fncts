@@ -26,8 +26,8 @@ export const enum PushTag {
 }
 
 /**
- * @tsplus type fncts.io.Push
- * @tsplus companion fncts.io.PushOps
+ * @@ type fncts.io.Push
+ * @@ companion fncts.io.PushOps
  */
 export abstract class Push<R, E, A> {
   readonly [PushTypeId]: PushTypeId    = PushTypeId;
@@ -58,7 +58,7 @@ export declare namespace Push {
 }
 
 /**
- * @tsplus pipeable fncts.io.Push unsafeRun
+ * @@ pipeable fncts.io.Push unsafeRun
  */
 export function unsafeRun<E, A, R1>(sink: UnsafeSink<R1, E, A>) {
   return <R>(push: Push<R, E, A>): IO<R | R1, never, void> => unsafeRunPush(push, sink);

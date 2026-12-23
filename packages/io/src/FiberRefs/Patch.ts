@@ -10,8 +10,8 @@ export const FiberRefsPatchTypeId = Symbol.for("fncts.io.FiberRefs.Patch");
 export type FiberRefsPatchTypeId = typeof FiberRefsPatchTypeId;
 
 /**
- * @tsplus type fncts.io.FiberRefs.Patch
- * @tsplus companion fncts.io.FiberRefs.PatchOps
+ * @@ type fncts.io.FiberRefs.Patch
+ * @@ companion fncts.io.FiberRefs.PatchOps
  */
 export abstract class FiberRefsPatch {
   readonly [FiberRefsPatchTypeId]: FiberRefsPatchTypeId = FiberRefsPatchTypeId;
@@ -65,7 +65,7 @@ export class Update<Value, Patch> extends FiberRefsPatch {
 export const empty: FiberRefsPatch = new Empty();
 
 /**
- * @tsplus pipeable fncts.io.FiberRefs.Patch combine
+ * @@ pipeable fncts.io.FiberRefs.Patch combine
  */
 export function combine(second: FiberRefsPatch) {
   return (first: FiberRefsPatch): FiberRefsPatch => {
@@ -74,7 +74,7 @@ export function combine(second: FiberRefsPatch) {
 }
 
 /**
- * @tsplus static fncts.io.FiberRefs.PatchOps diff
+ * @@ static fncts.io.FiberRefs.PatchOps diff
  */
 export function diff(oldValue: FiberRefs, newValue: FiberRefs): FiberRefsPatch {
   const [removed, patch] = newValue.unFiberRefs.foldLeftWithIndex(
@@ -98,7 +98,7 @@ export function diff(oldValue: FiberRefs, newValue: FiberRefs): FiberRefsPatch {
 }
 
 /**
- * @tsplus pipeable fncts.io.FiberRefs.Patch __call
+ * @@ pipeable fncts.io.FiberRefs.Patch __call
  */
 export function apply(fiberId: FiberId.Runtime, fiberRefs: FiberRefs) {
   return (self: FiberRefsPatch): FiberRefs => {
@@ -107,7 +107,7 @@ export function apply(fiberId: FiberId.Runtime, fiberRefs: FiberRefs) {
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function applyLoop(fiberId: FiberId.Runtime, fiberRefs: FiberRefs, patches: List<FiberRefsPatch>): FiberRefs {
   if (patches.isEmpty()) {

@@ -19,14 +19,14 @@ export type ObservableInput<R = never, E = never, A = never> =
   | IO<R, E, A>;
 
 /**
- * @tsplus static fncts.observable.ObservableOps halt
+ * @@ static fncts.observable.ObservableOps halt
  */
 export function halt(defect: unknown): Observable<never, never, never> {
   return new Observable((s) => s.error(Cause.halt(defect)));
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps defer
+ * @@ static fncts.observable.ObservableOps defer
  */
 export function defer<R, E, A>(observable: Lazy<ObservableInput<R, E, A>>): Observable<R, E, A> {
   return new Observable((s, environment) => {
@@ -35,14 +35,14 @@ export function defer<R, E, A>(observable: Lazy<ObservableInput<R, E, A>>): Obse
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps empty
+ * @@ static fncts.observable.ObservableOps empty
  */
 export function empty<A>(): Observable<never, never, A> {
   return EMPTY;
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps environmentWithObservable
+ * @@ static fncts.observable.ObservableOps environmentWithObservable
  */
 export function environmentWithObservable<R0, R, E, A>(
   f: (environment: Environment<R0>) => Observable<R, E, A>,
@@ -51,21 +51,21 @@ export function environmentWithObservable<R0, R, E, A>(
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps failCause
+ * @@ static fncts.observable.ObservableOps failCause
  */
 export function failCause<E>(cause: Cause<E>): Observable<never, E, never> {
   return new Observable((s) => s.error(cause));
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps fail
+ * @@ static fncts.observable.ObservableOps fail
  */
 export function fail<E>(e: E): Observable<never, E, never> {
   return new Observable((s) => s.error(Cause.fail(e)));
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps from
+ * @@ static fncts.observable.ObservableOps from
  */
 export function from<R = never, E = never, A = never>(input: ObservableInput<R, E, A>): Observable<R, E, A> {
   if (input instanceof Observable) {
@@ -143,7 +143,7 @@ export function fromReadableStreamLike<A>(readableStream: ReadableStreamLike<A>)
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps fromSubscribable
+ * @@ static fncts.observable.ObservableOps fromSubscribable
  */
 export function fromSubscribable<E, A>(subscribable: Subscribable<E, A>): Observable<never, E, A> {
   return new Observable((subscriber) => subscribable.subscribe(subscriber));
@@ -166,7 +166,7 @@ export function fromInterop<A>(subscribable: {
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps if
+ * @@ static fncts.observable.ObservableOps if
  */
 export function _if<R, E, A, R1, E1, B>(
   condition: () => boolean,
@@ -186,7 +186,7 @@ export interface IterateOptions<S> {
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps iterate
+ * @@ static fncts.observable.ObservableOps iterate
  */
 export function iterate<S>(options: IterateOptions<S>): Observable<never, never, S> {
   const { initialState, cont, iterate, scheduler } = options;
@@ -209,7 +209,7 @@ async function process<A>(asyncIterable: AsyncIterable<A>, subscriber: Subscribe
 }
 
 /**
- * @tsplus static fncts.obervable.ObservableOps interval
+ * @@ static fncts.obervable.ObservableOps interval
  */
 export function interval(period = 0, scheduler: SchedulerLike = asyncScheduler): Observable<never, never, number> {
   if (period < 0) {
@@ -219,7 +219,7 @@ export function interval(period = 0, scheduler: SchedulerLike = asyncScheduler):
 }
 
 /**
- * @tsplus static fncts.obervable.ObservableOps merge
+ * @@ static fncts.obervable.ObservableOps merge
  */
 export function merge<O extends ReadonlyArray<ObservableInput<any, any>>>(
   ...sources: O
@@ -239,14 +239,14 @@ export function merge<O extends ReadonlyArray<ObservableInput<any, any>>>(
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps of
+ * @@ static fncts.observable.ObservableOps of
  */
 export function of<A>(...items: ReadonlyArray<A>): Observable<never, never, A> {
   return fromArrayLike(items);
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps single
+ * @@ static fncts.observable.ObservableOps single
  */
 export function single<A>(a: A): Observable<never, never, A> {
   return new Observable((s) => {
@@ -256,8 +256,8 @@ export function single<A>(a: A): Observable<never, never, A> {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable scheduled
- * @tsplus static fncts.observable.ObservableOps scheduled
+ * @@ pipeable fncts.observable.Observable scheduled
+ * @@ static fncts.observable.ObservableOps scheduled
  */
 export function scheduled(scheduler: SchedulerLike) {
   return <R, E, A>(input: ObservableInput<R, E, A>): Observable<R, E, A> => {
@@ -395,7 +395,7 @@ export function scheduleReadableStreamLike<A>(
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps timer
+ * @@ static fncts.observable.ObservableOps timer
  */
 export function timer(
   time: number | Date,
@@ -436,7 +436,7 @@ export function timer(
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps zip
+ * @@ static fncts.observable.ObservableOps zip
  */
 export function makeZip<O extends ReadonlyArray<ObservableInput<any, any>>>(
   ...sources: O
@@ -484,7 +484,7 @@ export function makeZip<O extends ReadonlyArray<ObservableInput<any, any>>>(
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps fromIO
+ * @@ static fncts.observable.ObservableOps fromIO
  */
 export function fromIO<R, E, A>(io: IO<R, E, A>, scheduler: SchedulerLike = asyncScheduler): Observable<R, E, A> {
   return new Observable((s, env) => {
@@ -509,12 +509,12 @@ export function fromIO<R, E, A>(io: IO<R, E, A>, scheduler: SchedulerLike = asyn
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps unit
+ * @@ static fncts.observable.ObservableOps unit
  */
 export const unit: Observable<never, never, void> = Observable.single(undefined);
 
 /**
- * @tsplus pipeable fncts.observable.Observable zipWith
+ * @@ pipeable fncts.observable.Observable zipWith
  */
 export function zipWith<A, R1, E1, B, C>(fb: Observable<R1, E1, B>, f: (a: A, b: B) => C) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, C> => {
@@ -523,7 +523,7 @@ export function zipWith<A, R1, E1, B, C>(fb: Observable<R1, E1, B>, f: (a: A, b:
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable zip
+ * @@ pipeable fncts.observable.Observable zip
  */
 export function zip<R1, E1, B>(fb: Observable<R1, E1, B>) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, readonly [A, B]> => {
@@ -532,7 +532,7 @@ export function zip<R1, E1, B>(fb: Observable<R1, E1, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable ap
+ * @@ pipeable fncts.observable.Observable ap
  */
 export function ap<A, R1, E1>(fa: Observable<R1, E1, A>) {
   return <R, E, B>(fab: Observable<R, E, (a: A) => B>): Observable<R | R1, E | E1, B> => {
@@ -541,7 +541,7 @@ export function ap<A, R1, E1>(fa: Observable<R1, E1, A>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable mapWithIndex
+ * @@ pipeable fncts.observable.Observable mapWithIndex
  */
 export function mapWithIndex<A, B>(f: (i: number, a: A) => B) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R, E, B> => {
@@ -559,7 +559,7 @@ export function mapWithIndex<A, B>(f: (i: number, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable map
+ * @@ pipeable fncts.observable.Observable map
  */
 export function map_<A, B>(f: (a: A) => B) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R, E, B> => {
@@ -568,7 +568,7 @@ export function map_<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable as
+ * @@ pipeable fncts.observable.Observable as
  */
 export function as<B>(b: Lazy<B>) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, B> => {
@@ -577,7 +577,7 @@ export function as<B>(b: Lazy<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable mapError
+ * @@ pipeable fncts.observable.Observable mapError
  */
 export function mapError<E, E1>(f: (e: E) => E1) {
   return <R, A>(fa: Observable<R, E, A>): Observable<R, E1, A> => {
@@ -594,7 +594,7 @@ export function mapError<E, E1>(f: (e: E) => E1) {
 }
 
 /**
- * @tsplus getter fncts.observable.Observable swap
+ * @@ getter fncts.observable.Observable swap
  */
 export function swap<R, E, A>(fa: Observable<R, E, A>): Observable<R, A, E> {
   return new Observable((subscriber, environment) => {
@@ -619,7 +619,7 @@ export function swap<R, E, A>(fa: Observable<R, E, A>): Observable<R, A, E> {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable filterWithIndex
+ * @@ pipeable fncts.observable.Observable filterWithIndex
  */
 export function filterWithIndex<A, B extends A>(
   refinement: RefinementWithIndex<number, A, B>,
@@ -641,7 +641,7 @@ export function filterWithIndex<A>(predicate: PredicateWithIndex<number, A>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable filter
+ * @@ pipeable fncts.observable.Observable filter
  */
 export function filter<A, B extends A>(
   refinement: Refinement<A, B>,
@@ -654,7 +654,7 @@ export function filter<A>(predicate: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable filterMapWithIndex
+ * @@ pipeable fncts.observable.Observable filterMapWithIndex
  */
 export function filterMapWithIndex<A, B>(f: (i: number, a: A) => Maybe<B>) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R, E, B> => {
@@ -674,7 +674,7 @@ export function filterMapWithIndex<A, B>(f: (i: number, a: A) => Maybe<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable filterMap
+ * @@ pipeable fncts.observable.Observable filterMap
  */
 export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R, E, B> => {
@@ -683,7 +683,7 @@ export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable partitionWithIndex
+ * @@ pipeable fncts.observable.Observable partitionWithIndex
  */
 export function partitionWithIndex<A, B extends A>(
   refinement: RefinementWithIndex<number, A, B>,
@@ -698,7 +698,7 @@ export function partitionWithIndex<A>(predicate: PredicateWithIndex<number, A>) 
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable partition
+ * @@ pipeable fncts.observable.Observable partition
  */
 export function partition<A, B extends A>(
   refinement: Refinement<A, B>,
@@ -713,7 +713,7 @@ export function partition<A>(predicate: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable partitionMapWithIndex
+ * @@ pipeable fncts.observable.Observable partitionMapWithIndex
  */
 export function partitionMapWithIndex<A, B, C>(f: (i: number, a: A) => Either<B, C>) {
   return <R, E>(fa: Observable<R, E, A>): readonly [Observable<R, E, B>, Observable<R, E, C>] => {
@@ -743,7 +743,7 @@ export function partitionMapWithIndex<A, B, C>(f: (i: number, a: A) => Either<B,
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable partitionMap
+ * @@ pipeable fncts.observable.Observable partitionMap
  */
 export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
   return <R, E>(fa: Observable<R, E, A>): readonly [Observable<R, E, B>, Observable<R, E, C>] => {
@@ -752,16 +752,16 @@ export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable provideService
+ * @@ pipeable fncts.observable.Observable provideService
  */
-export function provideService<S>(service: S, /** @tsplus auto */ tag: Tag<S>) {
+export function provideService<S>(service: S, /** @@ auto */ tag: Tag<S>) {
   return <R, E, A>(self: Observable<R, E, A>): Observable<Exclude<R, S>, E, A> => {
     return self.contramapEnvironment((environment) => environment.add(service, tag) as Environment<R>);
   };
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable mergeMapWithIndex
+ * @@ pipeable fncts.observable.Observable mergeMapWithIndex
  */
 export function mergeMapWithIndex<A, R1, E1, B>(
   f: (i: number, a: A) => ObservableInput<R1, E1, B>,
@@ -775,7 +775,7 @@ export function mergeMapWithIndex<A, R1, E1, B>(
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable mergeMap
+ * @@ pipeable fncts.observable.Observable mergeMap
  */
 export function mergeMap<A, R1, E1, B>(f: (a: A) => ObservableInput<R1, E1, B>, concurrent = Infinity) {
   return <R, E>(ma: Observable<R, E, A>): Observable<R | R1, E | E1, B> => {
@@ -784,7 +784,7 @@ export function mergeMap<A, R1, E1, B>(f: (a: A) => ObservableInput<R1, E1, B>, 
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable concatMapWithIndex
+ * @@ pipeable fncts.observable.Observable concatMapWithIndex
  */
 export function concatMapWithIndex<A, R1, E1, B>(f: (i: number, a: A) => ObservableInput<R1, E1, B>) {
   return <R, E>(ma: Observable<R, E, A>): Observable<R | R1, E | E1, B> => {
@@ -793,7 +793,7 @@ export function concatMapWithIndex<A, R1, E1, B>(f: (i: number, a: A) => Observa
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable concatMap
+ * @@ pipeable fncts.observable.Observable concatMap
  */
 export function concatMap<A, R1, E1, B>(f: (a: A) => ObservableInput<R1, E1, B>) {
   return <R, E>(ma: Observable<R, E, A>): Observable<R | R1, E | E1, B> => {
@@ -802,7 +802,7 @@ export function concatMap<A, R1, E1, B>(f: (a: A) => ObservableInput<R1, E1, B>)
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable contramapEnvironment
+ * @@ pipeable fncts.observable.Observable contramapEnvironment
  */
 export function contramapEnvironment<R, R0>(f: (r0: Environment<R0>) => Environment<R>) {
   return <E, A>(self: Observable<R, E, A>): Observable<R0, E, A> => {
@@ -811,14 +811,14 @@ export function contramapEnvironment<R, R0>(f: (r0: Environment<R0>) => Environm
 }
 
 /**
- * @tsplus getter fncts.observable.Observable flatten
+ * @@ getter fncts.observable.Observable flatten
  */
 export function flatten<R, E, R1, E1, A>(mma: Observable<R, E, Observable<R1, E1, A>>): Observable<R | R1, E | E1, A> {
   return mma.concatAll;
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable foldLeftWithIndex
+ * @@ pipeable fncts.observable.Observable foldLeftWithIndex
  */
 export function foldLeftWithIndex<A, B>(initial: B, f: (index: number, acc: B, value: A) => B) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R, E, B> => {
@@ -829,7 +829,7 @@ export function foldLeftWithIndex<A, B>(initial: B, f: (index: number, acc: B, v
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable foldLeft
+ * @@ pipeable fncts.observable.Observable foldLeft
  */
 export function foldLeft<A, B>(initial: B, f: (acc: B, value: A) => B) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R, E, B> => {
@@ -838,7 +838,7 @@ export function foldLeft<A, B>(initial: B, f: (acc: B, value: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable at
+ * @@ pipeable fncts.observable.Observable at
  */
 export function at(index: number) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, Maybe<A>> => {
@@ -851,7 +851,7 @@ export function at(index: number) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable audit
+ * @@ pipeable fncts.observable.Observable audit
  */
 export function audit<A, R1, E1>(durationSelector: (value: A) => ObservableInput<R1, E1, any>) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, A> => {
@@ -899,7 +899,7 @@ export function audit<A, R1, E1>(durationSelector: (value: A) => ObservableInput
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable auditTime
+ * @@ pipeable fncts.observable.Observable auditTime
  */
 export function auditTime(duration: number, scheduler: SchedulerLike = asyncScheduler) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, A> => {
@@ -908,7 +908,7 @@ export function auditTime(duration: number, scheduler: SchedulerLike = asyncSche
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable buffer
+ * @@ pipeable fncts.observable.Observable buffer
  */
 export function buffer<R1, E1>(closingNotifier: Observable<R1, E1, any>) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, ReadonlyArray<A>> => {
@@ -941,7 +941,7 @@ export function buffer<R1, E1>(closingNotifier: Observable<R1, E1, any>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable bufferCount
+ * @@ pipeable fncts.observable.Observable bufferCount
  */
 export function bufferCount(bufferSize: number, startBufferEvery?: number) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, ReadonlyArray<A>> => {
@@ -993,7 +993,7 @@ export interface BufferTimeConfig {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable bufferTime
+ * @@ pipeable fncts.observable.Observable bufferTime
  */
 export function bufferTime(config: BufferTimeConfig) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, ReadonlyArray<A>> => {
@@ -1070,7 +1070,7 @@ export function bufferTime(config: BufferTimeConfig) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable bufferToggle
+ * @@ pipeable fncts.observable.Observable bufferToggle
  */
 export function bufferToggle<R1, E1, B, R2, E2>(
   openings: ObservableInput<R1, E1, B>,
@@ -1121,7 +1121,7 @@ export function bufferToggle<R1, E1, B, R2, E2>(
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable bufferWhen
+ * @@ pipeable fncts.observable.Observable bufferWhen
  */
 export function bufferWhen<R1, E1>(closingSelector: () => ObservableInput<R1, E1, any>) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, ReadonlyArray<A>> => {
@@ -1153,7 +1153,7 @@ export function bufferWhen<R1, E1>(closingSelector: () => ObservableInput<R1, E1
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable catchAllCause
+ * @@ pipeable fncts.observable.Observable catchAllCause
  */
 export function catchAllCause<R, E, A, R1, E1, B>(
   f: (cause: Cause<E>, caught: Observable<R | R1, E | E1, A | B>) => ObservableInput<R | R1, E1, B>,
@@ -1187,7 +1187,7 @@ export function catchAllCause<R, E, A, R1, E1, B>(
 }
 
 /**
- * @tsplus getter fncts.observable.Observable concatAll
+ * @@ getter fncts.observable.Observable concatAll
  */
 export function concatAll<R, E, R1, E1, A>(
   ffa: Observable<R, E, ObservableInput<R1, E1, A>>,
@@ -1196,7 +1196,7 @@ export function concatAll<R, E, R1, E1, A>(
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable concat
+ * @@ pipeable fncts.observable.Observable concat
  */
 export function concat<O extends ReadonlyArray<ObservableInput<any, any, any>>>(...sources: O) {
   return <R, E, A>(
@@ -1215,14 +1215,14 @@ export function concat<O extends ReadonlyArray<ObservableInput<any, any, any>>>(
 }
 
 /**
- * @tsplus getter fncts.observable.Observable count
+ * @@ getter fncts.observable.Observable count
  */
 export function count<R, E, A>(fa: Observable<R, E, A>): Observable<R, E, number> {
   return fa.foldLeft(0, (total, _) => total + 1);
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable countWithIndex
+ * @@ pipeable fncts.observable.Observable countWithIndex
  */
 export function countWithIndex<A>(predicate: PredicateWithIndex<number, A>) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R, E, number> => {
@@ -1231,7 +1231,7 @@ export function countWithIndex<A>(predicate: PredicateWithIndex<number, A>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable countWith
+ * @@ pipeable fncts.observable.Observable countWith
  */
 export function countWith<A>(predicate: Predicate<A>) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R, E, number> => {
@@ -1240,7 +1240,7 @@ export function countWith<A>(predicate: Predicate<A>) {
 }
 
 /**
- * @tsplus getter fncts.observable.Observable combineLatestAll
+ * @@ getter fncts.observable.Observable combineLatestAll
  */
 export function combineLatestAll<R, E, R1, E1, A>(
   fa: Observable<R, E, ObservableInput<R1, E1, A>>,
@@ -1251,7 +1251,7 @@ export function combineLatestAll<R, E, R1, E1, A>(
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable zipLatest
+ * @@ pipeable fncts.observable.Observable zipLatest
  */
 export function zipLatest<O extends ReadonlyArray<ObservableInput<any, any, any>>>(...sources: O) {
   return <R, E, A>(
@@ -1277,7 +1277,7 @@ export function zipLatest<O extends ReadonlyArray<ObservableInput<any, any, any>
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable zipWithLatest
+ * @@ pipeable fncts.observable.Observable zipWithLatest
  */
 export function zipWithLatest<A, R1, E1, B, C>(that: ObservableInput<R1, E1, B>, f: (a: A, b: B) => C) {
   return <R, E>(self: Observable<R, E, A>): Observable<R | R1, E | E1, C> => {
@@ -1286,7 +1286,7 @@ export function zipWithLatest<A, R1, E1, B, C>(that: ObservableInput<R1, E1, B>,
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable debounceWith
+ * @@ pipeable fncts.observable.Observable debounceWith
  */
 export function debounceWith<A, R1, E1>(durationSelector: (value: A) => ObservableInput<R1, E1, any>) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, A> => {
@@ -1324,7 +1324,7 @@ export function debounceWith<A, R1, E1>(durationSelector: (value: A) => Observab
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable debounce
+ * @@ pipeable fncts.observable.Observable debounce
  */
 export function debounce(dueTime: number, scheduler: SchedulerLike = asyncScheduler) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, A> => {
@@ -1375,7 +1375,7 @@ export function debounce(dueTime: number, scheduler: SchedulerLike = asyncSchedu
 }
 
 /**
- * @tsplus getter fncts.observable.Observable either
+ * @@ getter fncts.observable.Observable either
  */
 export function either<R, E, A>(fa: Observable<R, E, A>): Observable<R, never, Either<E, A>> {
   return new Observable((subscriber, environment) => {
@@ -1396,7 +1396,7 @@ export function either<R, E, A>(fa: Observable<R, E, A>): Observable<R, never, E
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable delayWithIndex
+ * @@ pipeable fncts.observable.Observable delayWithIndex
  */
 export function delayWithIndex<A, R1, E1>(f: (index: number, value: A) => Observable<R1, E1, any>) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, A> => {
@@ -1405,7 +1405,7 @@ export function delayWithIndex<A, R1, E1>(f: (index: number, value: A) => Observ
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable delayWith
+ * @@ pipeable fncts.observable.Observable delayWith
  */
 export function delayWith<A, R1, E1>(f: (value: A) => Observable<R1, E1, any>) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, A> => {
@@ -1414,7 +1414,7 @@ export function delayWith<A, R1, E1>(f: (value: A) => Observable<R1, E1, any>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable delay
+ * @@ pipeable fncts.observable.Observable delay
  */
 export function delay(due: number | Date, scheduler: SchedulerLike = asyncScheduler) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, A> => {
@@ -1424,7 +1424,7 @@ export function delay(due: number | Date, scheduler: SchedulerLike = asyncSchedu
 }
 
 /**
- * @tsplus getter fncts.observable.Observable dematerialize
+ * @@ getter fncts.observable.Observable dematerialize
  */
 export function dematerialize<R, E, E1, A>(fa: Observable<R, E, Notification<E1, A>>): Observable<R, E | E1, A> {
   return new Observable((subscriber, environment) => {
@@ -1435,7 +1435,7 @@ export function dematerialize<R, E, E1, A>(fa: Observable<R, E, Notification<E1,
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable ensuring
+ * @@ pipeable fncts.observable.Observable ensuring
  */
 export function ensuring(finalizer: () => void) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, A> => {
@@ -1447,7 +1447,7 @@ export function ensuring(finalizer: () => void) {
 }
 
 /**
- * @tsplus getter fncts.observable.Observable exhaustAll
+ * @@ getter fncts.observable.Observable exhaustAll
  */
 export function exhaustAll<R, E, R1, E1, A>(
   ffa: Observable<R, E, ObservableInput<R1, E1, A>>,
@@ -1481,7 +1481,7 @@ export function exhaustAll<R, E, R1, E1, A>(
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable exhaustMapWithIndex
+ * @@ pipeable fncts.observable.Observable exhaustMapWithIndex
  */
 export function exhaustMapWithIndex<A, R1, E1, B>(f: (i: number, a: A) => ObservableInput<R1, E1, B>) {
   return <R, E>(self: Observable<R, E, A>): Observable<R | R1, E | E1, B> => {
@@ -1513,7 +1513,7 @@ export function exhaustMapWithIndex<A, R1, E1, B>(f: (i: number, a: A) => Observ
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable exhaustMap
+ * @@ pipeable fncts.observable.Observable exhaustMap
  */
 export function exhaustMap<A, R1, E1, B>(f: (a: A) => ObservableInput<R1, E1, B>) {
   return <R, E>(self: Observable<R, E, A>): Observable<R | R1, E | E1, B> => {
@@ -1522,7 +1522,7 @@ export function exhaustMap<A, R1, E1, B>(f: (a: A) => ObservableInput<R1, E1, B>
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable expandWithIndex
+ * @@ pipeable fncts.observable.Observable expandWithIndex
  */
 export function expandWithIndex<A, R1, E1, B>(
   f: (i: number, a: A) => ObservableInput<R1, E1, B>,
@@ -1537,7 +1537,7 @@ export function expandWithIndex<A, R1, E1, B>(
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable expand
+ * @@ pipeable fncts.observable.Observable expand
  */
 export function expand<A, R1, E1, B>(f: (a: A) => ObservableInput<R1, E1, B>, concurrent = Infinity) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, B> => {
@@ -1546,7 +1546,7 @@ export function expand<A, R1, E1, B>(f: (a: A) => ObservableInput<R1, E1, B>, co
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable findWithIndex
+ * @@ pipeable fncts.observable.Observable findWithIndex
  */
 export function findWithIndex<A, B extends A>(
   refinement: RefinementWithIndex<number, A, B>,
@@ -1561,7 +1561,7 @@ export function findWithIndex<A>(predicate: PredicateWithIndex<number, A>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable find
+ * @@ pipeable fncts.observable.Observable find
  */
 export function find<A, B extends A>(
   refinement: Refinement<A, B>,
@@ -1574,7 +1574,7 @@ export function find<A>(predicate: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable findIndexWithIndex
+ * @@ pipeable fncts.observable.Observable findIndexWithIndex
  */
 export function findIndexWithIndex<A, B extends A>(
   refinement: RefinementWithIndex<number, A, B>,
@@ -1589,7 +1589,7 @@ export function findIndexWithIndex<A>(predicate: PredicateWithIndex<number, A>) 
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable findIndex
+ * @@ pipeable fncts.observable.Observable findIndex
  */
 export function findIndex<A, B extends A>(
   refinement: Refinement<A, B>,
@@ -1602,7 +1602,7 @@ export function findIndex<A>(predicate: Predicate<A>) {
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps forkJoin
+ * @@ static fncts.observable.ObservableOps forkJoin
  */
 export function forkJoin<S extends Record<string, ObservableInput<any, any>>>(
   sources: S,
@@ -1669,7 +1669,7 @@ export function forkJoin(...args: any[]): Observable<any, any, any> {
 }
 
 /**
- * @tsplus getter fncts.observable.Observable ignore
+ * @@ getter fncts.observable.Observable ignore
  */
 export function ignore<R, E, A>(fa: Observable<R, E, A>): Observable<R, E, never> {
   return new Observable((subscriber, environment) => {
@@ -1682,7 +1682,7 @@ export function ignore<R, E, A>(fa: Observable<R, E, A>): Observable<R, E, never
 }
 
 /**
- * @tsplus getter fncts.observable.Observable isEmpty
+ * @@ getter fncts.observable.Observable isEmpty
  */
 export function isEmpty<R, E, A>(fa: Observable<R, E, A>): Observable<R, E, boolean> {
   return new Observable((subscriber, environment) => {
@@ -1702,7 +1702,7 @@ export function isEmpty<R, E, A>(fa: Observable<R, E, A>): Observable<R, E, bool
 }
 
 /**
- * @tsplus getter fncts.observable.Observable materialize
+ * @@ getter fncts.observable.Observable materialize
  */
 export function materialize<R, E, A>(fa: Observable<R, E, A>): Observable<R, never, Notification<E, A>> {
   return new Observable((subscriber, environment) => {
@@ -1723,7 +1723,7 @@ export function materialize<R, E, A>(fa: Observable<R, E, A>): Observable<R, nev
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable mergeAll
+ * @@ pipeable fncts.observable.Observable mergeAll
  */
 export function mergeAll(concurrent = Infinity) {
   return <R, E, R1, E1, A>(self: Observable<R, E, ObservableInput<R1, E1, A>>): Observable<R | R1, E | E1, A> => {
@@ -1732,7 +1732,7 @@ export function mergeAll(concurrent = Infinity) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable mergeScanWithIndex
+ * @@ pipeable fncts.observable.Observable mergeScanWithIndex
  */
 export function mergeScanWithIndex<A, R1, E1, B>(
   initial: B,
@@ -1760,7 +1760,7 @@ export function mergeScanWithIndex<A, R1, E1, B>(
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable mergeScan
+ * @@ pipeable fncts.observable.Observable mergeScan
  */
 export function mergeScan<A, R1, E1, B>(
   initial: B,
@@ -1809,7 +1809,7 @@ export function onErrorResumeNext<R, E, A, O extends ReadonlyArray<ObservableInp
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable onEmpty
+ * @@ pipeable fncts.observable.Observable onEmpty
  */
 export function onEmpty<B>(f: Lazy<B>) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, A | B> => {
@@ -1834,7 +1834,7 @@ export function onEmpty<B>(f: Lazy<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable repeat
+ * @@ pipeable fncts.observable.Observable repeat
  */
 export function repeat(count = Infinity) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, A> => {
@@ -1879,7 +1879,7 @@ export interface RetryConfig {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable retry
+ * @@ pipeable fncts.observable.Observable retry
  */
 export function retry(count?: number): <R, E, A>(fa: Observable<R, E, A>) => Observable<R, E, A>;
 export function retry(config: RetryConfig): <R, E, A>(fa: Observable<R, E, A>) => Observable<R, E, A>;
@@ -1936,7 +1936,7 @@ export function retry(configOrCount: number | RetryConfig = Infinity) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable sample
+ * @@ pipeable fncts.observable.Observable sample
  */
 export function sample<R1, E1>(notifier: Observable<R1, E1, any>) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, A> => {
@@ -1965,7 +1965,7 @@ export function sample<R1, E1>(notifier: Observable<R1, E1, any>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable sampleTime
+ * @@ pipeable fncts.observable.Observable sampleTime
  */
 export function sampleTime(period: number, scheduler: SchedulerLike = asyncScheduler) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, A> => {
@@ -1974,7 +1974,7 @@ export function sampleTime(period: number, scheduler: SchedulerLike = asyncSched
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable scanLeftWithIndex
+ * @@ pipeable fncts.observable.Observable scanLeftWithIndex
  */
 export function scanLeftWithIndex<A, B>(initial: B, f: (index: number, acc: B, value: A) => B) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R, E, B> => {
@@ -1985,7 +1985,7 @@ export function scanLeftWithIndex<A, B>(initial: B, f: (index: number, acc: B, v
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable scanLeft
+ * @@ pipeable fncts.observable.Observable scanLeft
  */
 export function scanLeft<A, B>(initial: B, f: (acc: B, value: A) => B) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R, E, B> => {
@@ -1994,31 +1994,31 @@ export function scanLeft<A, B>(initial: B, f: (acc: B, value: A) => B) {
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps service
+ * @@ static fncts.observable.ObservableOps service
  */
-export function service<S>(/** @tsplus auto */ tag: Tag<S>): Observable<S, never, S> {
+export function service<S>(/** @@ auto */ tag: Tag<S>): Observable<S, never, S> {
   return Observable.serviceWithObservable((service) => Observable.of(service), tag);
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps serviceWith
+ * @@ static fncts.observable.ObservableOps serviceWith
  */
-export function serviceWith<S, A>(f: (service: S) => A, /** @tsplus auto */ tag: Tag<S>): Observable<S, never, A> {
+export function serviceWith<S, A>(f: (service: S) => A, /** @@ auto */ tag: Tag<S>): Observable<S, never, A> {
   return Observable.serviceWithObservable((service) => Observable.of(f(service)), tag);
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps serviceWithObservable
+ * @@ static fncts.observable.ObservableOps serviceWithObservable
  */
 export function serviceWithObservable<S, R, E, A>(
   f: (service: S) => Observable<R, E, A>,
-  /** @tsplus auto */ tag: Tag<S>,
+  /** @@ auto */ tag: Tag<S>,
 ): Observable<S | R, E, A> {
   return Observable.environmentWithObservable((environment) => f(environment.unsafeGet(tag)));
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable skip
+ * @@ pipeable fncts.observable.Observable skip
  */
 export function skip(count: number) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, A> => {
@@ -2027,7 +2027,7 @@ export function skip(count: number) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable skipLast
+ * @@ pipeable fncts.observable.Observable skipLast
  */
 export function skipLast(skipCount: number) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, A> => {
@@ -2059,7 +2059,7 @@ export function skipLast(skipCount: number) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable skipUntil
+ * @@ pipeable fncts.observable.Observable skipUntil
  */
 export function skipUntil<R1, E1>(notifier: Observable<R1, E1, any>) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, A> => {
@@ -2083,7 +2083,7 @@ export function skipUntil<R1, E1>(notifier: Observable<R1, E1, any>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable skipWhile
+ * @@ pipeable fncts.observable.Observable skipWhile
  */
 export function skipWhile<A>(predicate: PredicateWithIndex<number, A>) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R, E, A> => {
@@ -2100,7 +2100,7 @@ export function skipWhile<A>(predicate: PredicateWithIndex<number, A>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable startWith
+ * @@ pipeable fncts.observable.Observable startWith
  */
 export function startWith<B extends ReadonlyArray<unknown>>(...values: B) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, A | Observable.TypeOf<B>> => {
@@ -2112,7 +2112,7 @@ export function startWith<B extends ReadonlyArray<unknown>>(...values: B) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable subscribeOn
+ * @@ pipeable fncts.observable.Observable subscribeOn
  */
 export function subscribeOn(scheduler: SchedulerLike, delay = 0) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, A> => {
@@ -2123,7 +2123,7 @@ export function subscribeOn(scheduler: SchedulerLike, delay = 0) {
 }
 
 /**
- * @tsplus getter fncts.observable.Observable switchAll
+ * @@ getter fncts.observable.Observable switchAll
  */
 export function switchAll<R, E, R1, E1, A>(
   ffa: Observable<R, E, ObservableInput<R1, E1, A>>,
@@ -2132,7 +2132,7 @@ export function switchAll<R, E, R1, E1, A>(
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable switchMapWithIndex
+ * @@ pipeable fncts.observable.Observable switchMapWithIndex
  */
 export function switchMapWithIndex<A, R1, E1, B>(f: (index: number, value: A) => ObservableInput<R1, E1, B>) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, B> => {
@@ -2170,7 +2170,7 @@ export function switchMapWithIndex<A, R1, E1, B>(f: (index: number, value: A) =>
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable switchMap
+ * @@ pipeable fncts.observable.Observable switchMap
  */
 export function switchMap<A, R1, E1, B>(f: (value: A) => ObservableInput<R1, E1, B>) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, B> => {
@@ -2179,7 +2179,7 @@ export function switchMap<A, R1, E1, B>(f: (value: A) => ObservableInput<R1, E1,
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable switchScanWithIndex
+ * @@ pipeable fncts.observable.Observable switchScanWithIndex
  */
 export function switchScanWithIndex<A, R1, E1, B>(
   initial: B,
@@ -2199,7 +2199,7 @@ export function switchScanWithIndex<A, R1, E1, B>(
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable switchScan
+ * @@ pipeable fncts.observable.Observable switchScan
  */
 export function switchScan<A, R1, E1, B>(initial: B, f: (acc: B, value: A) => ObservableInput<R1, E1, B>) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, B> => {
@@ -2208,7 +2208,7 @@ export function switchScan<A, R1, E1, B>(initial: B, f: (acc: B, value: A) => Ob
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable take
+ * @@ pipeable fncts.observable.Observable take
  */
 export function take(count: number) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, A> => {
@@ -2233,7 +2233,7 @@ export function take(count: number) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable takeLast
+ * @@ pipeable fncts.observable.Observable takeLast
  */
 export function takeLast(count: number) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, A> => {
@@ -2263,7 +2263,7 @@ export function takeLast(count: number) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable takeUntil
+ * @@ pipeable fncts.observable.Observable takeUntil
  */
 export function takeUntil<R1, E1>(notifier: ObservableInput<R1, E1, any>) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, A> => {
@@ -2277,7 +2277,7 @@ export function takeUntil<R1, E1>(notifier: ObservableInput<R1, E1, any>) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable takeWhileWithIndex
+ * @@ pipeable fncts.observable.Observable takeWhileWithIndex
  */
 export function takeWhileWithIndex<A, B extends A>(
   refinement: RefinementWithIndex<number, A, B>,
@@ -2305,7 +2305,7 @@ export function takeWhileWithIndex<A>(predicate: PredicateWithIndex<number, A>, 
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable takeWhile
+ * @@ pipeable fncts.observable.Observable takeWhile
  */
 export function takeWhile<A, B extends A>(
   refinement: Refinement<A, B>,
@@ -2322,7 +2322,7 @@ export function takeWhile<A>(predicate: Predicate<A>, inclusive?: boolean) {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable tap
+ * @@ pipeable fncts.observable.Observable tap
  */
 export function tap<E, A>(observer: Partial<Observer<E, A>>) {
   return <R>(fa: Observable<R, E, A>): Observable<R, E, A> => {
@@ -2358,7 +2358,7 @@ export const defaultThrottleConfig: ThrottleConfig = {
 };
 
 /**
- * @tsplus pipeable fncts.observable.Observable throttle
+ * @@ pipeable fncts.observable.Observable throttle
  */
 export function throttle<A, R1, E1>(
   durationSelector: (a: A) => ObservableInput<R1, E1, any>,
@@ -2410,7 +2410,7 @@ export function throttle<A, R1, E1>(
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable throttleTime
+ * @@ pipeable fncts.observable.Observable throttleTime
  */
 export function throttleTime(
   duration: number,
@@ -2452,7 +2452,7 @@ export class TimeoutError<A, M> extends Error {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable timeout
+ * @@ pipeable fncts.observable.Observable timeout
  */
 export function timeout<A, R1, E1, B, M = unknown>(
   config: TimeoutConfig<R1, E1, A, B, M> & {
@@ -2529,7 +2529,7 @@ function toArrayAccumulator(arr: any[], value: any) {
 }
 
 /**
- * @tsplus getter fncts.observable.Observable toArray
+ * @@ getter fncts.observable.Observable toArray
  */
 export function toArray<R, E, A>(fa: Observable<R, E, A>): Observable<R, E, ReadonlyArray<A>> {
   return new Observable((subscriber, environment) => {
@@ -2540,7 +2540,7 @@ export function toArray<R, E, A>(fa: Observable<R, E, A>): Observable<R, E, Read
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable unique
+ * @@ pipeable fncts.observable.Observable unique
  */
 export function unique<A, K, R1, E1 = never>(toKey?: (value: A) => K, flushes?: Observable<R1, E1, any>) {
   return <R, E>(fa: Observable<R, E, A>): Observable<R | R1, E | E1, A> => {
@@ -2565,7 +2565,7 @@ export function unique<A, K, R1, E1 = never>(toKey?: (value: A) => K, flushes?: 
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable uniqueUntilChanged
+ * @@ pipeable fncts.observable.Observable uniqueUntilChanged
  */
 export function uniqueUntilChanged<A, K>(
   E: Eq<K>,
@@ -2605,7 +2605,7 @@ export function uniqueUntilChanged<A, K = A>(
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable uniqueUntilKeyChanged
+ * @@ pipeable fncts.observable.Observable uniqueUntilKeyChanged
  */
 export function uniqueUntilKeyChanged<A, K extends keyof A>(
   key: K,

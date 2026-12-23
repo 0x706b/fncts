@@ -23,8 +23,8 @@ const IOTypeId = Symbol.for("fncts.io.IO");
 type IOTypeId = typeof IOTypeId;
 
 /**
- * @tsplus type fncts.Either
- * @tsplus companion fncts.EitherOps
+ * @@ type fncts.Either
+ * @@ companion fncts.EitherOps
  */
 export abstract class Either<E, A> {
   readonly [EitherTypeId]: EitherTypeId = EitherTypeId;
@@ -40,8 +40,8 @@ export abstract class Either<E, A> {
 const leftHash = Hashable.string(EitherTag.Left);
 
 /**
- * @tsplus type fncts.Either.Left
- * @tsplus companion fncts.Either.LeftOps
+ * @@ type fncts.Either.Left
+ * @@ companion fncts.Either.LeftOps
  */
 export class Left<E> extends Either<E, never> {
   readonly _tag = EitherTag.Left;
@@ -64,8 +64,8 @@ export class Left<E> extends Either<E, never> {
 const rightHash = Hashable.string(EitherTag.Right);
 
 /**
- * @tsplus type fncts.Either.Right
- * @tsplus companion fncts.Either.RightOps
+ * @@ type fncts.Either.Right
+ * @@ companion fncts.Either.RightOps
  */
 export class Right<A> extends Either<never, A> {
   readonly _tag = EitherTag.Right;
@@ -86,7 +86,7 @@ export class Right<A> extends Either<never, A> {
 }
 
 /**
- * @tsplus unify fncts.Either
+ * @@ unify fncts.Either
  */
 export function unifyEither<X extends Either<any, any>>(
   self: X,
@@ -95,9 +95,9 @@ export function unifyEither<X extends Either<any, any>>(
 }
 
 /**
- * @tsplus fluent fncts.Either concrete
- * @tsplus static fncts.EitherOps concrete
- * @tsplus macro remove
+ * @@ fluent fncts.Either concrete
+ * @@ static fncts.EitherOps concrete
+ * @@ macro remove
  */
 export function concrete<E, A>(self: Either<E, A>): asserts self is Left<E> | Right<A> {
   //

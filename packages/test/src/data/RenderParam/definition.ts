@@ -16,12 +16,12 @@ export class RenderValue<A> {
 }
 
 /**
- * @tsplus type fncts.test.data.RenderParam
+ * @@ type fncts.test.data.RenderParam
  */
 export type RenderParam<A = any> = RenderAssertionIO<A> | RenderValue<A>;
 
 /**
- * @tsplus type fncts.test.data.RenderParamOps
+ * @@ type fncts.test.data.RenderParamOps
  */
 export interface RenderParamOps {}
 

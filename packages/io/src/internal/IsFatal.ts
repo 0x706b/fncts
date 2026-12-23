@@ -8,8 +8,8 @@ export const IsFatalTypeId = Symbol.for("fncts.io.IsFatal");
 export type IsFatalTypeId = typeof IsFatalTypeId;
 
 /**
- * @tsplus type fncts.io.IsFatal
- * @tsplus companion fncts.io.IsFatalOps
+ * @@ type fncts.io.IsFatal
+ * @@ companion fncts.io.IsFatalOps
  */
 export abstract class IsFatal {
   readonly [IsFatalTypeId]: IsFatalTypeId = IsFatalTypeId;
@@ -53,21 +53,21 @@ function concrete(u: IsFatal): asserts u is Single | Empty | Both {
 }
 
 /**
- * @tsplus static fncts.io.IsFatalOps empty
+ * @@ static fncts.io.IsFatalOps empty
  */
 export const empty: IsFatal = new Empty();
 
 /**
- * @tsplus static fncts.io.IsFatalOps __call
+ * @@ static fncts.io.IsFatalOps __call
  */
 export function makeIsFatal(predicate: Predicate<unknown>): IsFatal {
   return new Single(predicate);
 }
 
 /**
- * @tsplus static fncts.io.IsFatalOps both
- * @tsplus pipeable fncts.io.IsFatal both
- * @tsplus pipeable-operator fncts.io.IsFatal |
+ * @@ static fncts.io.IsFatalOps both
+ * @@ pipeable fncts.io.IsFatal both
+ * @@ pipeable-operator fncts.io.IsFatal |
  */
 export function both(right: IsFatal) {
   return (left: IsFatal): IsFatal => {

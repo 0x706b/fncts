@@ -1,7 +1,7 @@
 import { concrete } from "@fncts/io/FiberRef/definition";
 
 /**
- * @tsplus getter fncts.io.FiberRef diff
+ * @@ getter fncts.io.FiberRef diff
  */
 export function diff<Value, Patch>(self: FiberRef.WithPatch<Value, Patch>) {
   concrete(self);
@@ -9,7 +9,7 @@ export function diff<Value, Patch>(self: FiberRef.WithPatch<Value, Patch>) {
 }
 
 /**
- * @tsplus getter fncts.io.FiberRef initial
+ * @@ getter fncts.io.FiberRef initial
  */
 export function initial<Value, Patch>(self: FiberRef.WithPatch<Value, Patch>): Value {
   concrete(self);
@@ -17,7 +17,7 @@ export function initial<Value, Patch>(self: FiberRef.WithPatch<Value, Patch>): V
 }
 
 /**
- * @tsplus getter fncts.io.FiberRef combine
+ * @@ getter fncts.io.FiberRef combine
  */
 export function combine<Value, Patch>(self: FiberRef.WithPatch<Value, Patch>) {
   concrete(self);
@@ -25,7 +25,7 @@ export function combine<Value, Patch>(self: FiberRef.WithPatch<Value, Patch>) {
 }
 
 /**
- * @tsplus getter fncts.io.FiberRef patch
+ * @@ getter fncts.io.FiberRef patch
  */
 export function patch<Value, Patch>(self: FiberRef.WithPatch<Value, Patch>) {
   concrete(self);
@@ -33,7 +33,7 @@ export function patch<Value, Patch>(self: FiberRef.WithPatch<Value, Patch>) {
 }
 
 /**
- * @tsplus getter fncts.io.FiberRef fork
+ * @@ getter fncts.io.FiberRef fork
  */
 export function fork<Value, Patch>(self: FiberRef.WithPatch<Value, Patch>): Patch {
   concrete(self);
@@ -41,7 +41,7 @@ export function fork<Value, Patch>(self: FiberRef.WithPatch<Value, Patch>): Patc
 }
 
 /**
- * @tsplus pipeable fncts.io.FiberRef join
+ * @@ pipeable fncts.io.FiberRef join
  */
 export function join<Value>(oldValue: Value, newValue: Value) {
   return <Patch>(self: FiberRef.WithPatch<Value, Patch>): Value => {

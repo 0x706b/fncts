@@ -14,14 +14,14 @@ import { TestAnnotation } from "../../data/TestAnnotation.js";
 const tabSize = 2;
 
 /**
- * @tsplus type fncts.test.ConsoleRenderer
+ * @@ type fncts.test.ConsoleRenderer
  */
 export interface ConsoleRenderer {}
 
 export const ConsoleRenderer: ConsoleRenderer = {};
 
 /**
- * @tsplus static fncts.test.ConsoleRenderer render
+ * @@ static fncts.test.ConsoleRenderer render
  */
 export function render(
   results: Vector<ExecutionResult>,
@@ -40,7 +40,7 @@ export function render(
 }
 
 /**
- * @tsplus static fncts.test.ConsoleRenderer renderSingle
+ * @@ static fncts.test.ConsoleRenderer renderSingle
  */
 export function renderSingle(result: ExecutionResult, testAnnotationRenderer: TestAnnotationRenderer): string {
   const message = new Message(Vector.from(result.lines));

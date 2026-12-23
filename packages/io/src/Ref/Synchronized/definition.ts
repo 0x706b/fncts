@@ -8,19 +8,19 @@ export const SynchronizedTypeId = Symbol.for("fncts.io.Ref.Synchronized");
 export type SynchronizedTypeId = typeof SynchronizedTypeId;
 
 /**
- * @tsplus type fncts.io.Ref.Synchronized
+ * @@ type fncts.io.Ref.Synchronized
  */
 export interface PSynchronized<RA, RB, EA, EB, A, B> extends PRef<RA, RB, EA, EB, A, B> {
   readonly [SynchronizedTypeId]: SynchronizedTypeId;
 }
 
 /**
- * @tsplus type fncts.io.Ref.SynchronizedOps
+ * @@ type fncts.io.Ref.SynchronizedOps
  */
 export interface PSynchronizedOps {}
 
 /**
- * @tsplus static fncts.io.RefOps Synchronized
+ * @@ static fncts.io.RefOps Synchronized
  */
 export const Synchronized: PSynchronizedOps = {};
 
@@ -69,7 +69,7 @@ export interface MappableSynchronized<RA, RB, EA, EB, A, B> {
 }
 
 /**
- * @tsplus type fncts.io.Ref.Synchronized
+ * @@ type fncts.io.Ref.Synchronized
  */
 export class PSynchronizedInternal<RA, RB, EA, EB, A, B> extends RefInternal<RA, RB, EA, EB, A, B> {
   readonly [SynchronizedTypeId]: SynchronizedTypeId = SynchronizedTypeId;
@@ -171,7 +171,7 @@ export class PSynchronizedInternal<RA, RB, EA, EB, A, B> extends RefInternal<RA,
 }
 
 /**
- * @tsplus macro remove
+ * @@ macro remove
  */
 export function concreteSynchronized<RA, RB, EA, EB, A, B>(
   self: PSynchronized<RA, RB, EA, EB, A, B>,

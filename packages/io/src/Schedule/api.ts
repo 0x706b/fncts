@@ -1,7 +1,7 @@
 import { Decision, DecisionTag } from "./Decision.js";
 
 /**
- * @tsplus static fncts.io.ScheduleOps __call
+ * @@ static fncts.io.ScheduleOps __call
  */
 export function make<State, Env, In, Out>(
   initial: State,
@@ -16,7 +16,7 @@ export function make<State, Env, In, Out>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule addDelay
+ * @@ pipeable fncts.io.Schedule addDelay
  */
 export function addDelay<Out>(f: (out: Out) => Duration, __tsplusTrace?: string) {
   return <State, Env, In>(self: Schedule.WithState<State, Env, In, Out>): Schedule.WithState<State, Env, In, Out> => {
@@ -25,7 +25,7 @@ export function addDelay<Out>(f: (out: Out) => Duration, __tsplusTrace?: string)
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule addDelayIO
+ * @@ pipeable fncts.io.Schedule addDelayIO
  */
 export function addDelayIO<Out, Env1>(f: (out: Out) => URIO<Env1, Duration>, __tsplusTrace?: string) {
   return <State, Env, In>(
@@ -36,7 +36,7 @@ export function addDelayIO<Out, Env1>(f: (out: Out) => URIO<Env1, Duration>, __t
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule andThen
+ * @@ pipeable fncts.io.Schedule andThen
  */
 export function andThen<State1, Env1, In1, Out1>(
   that: Schedule.WithState<State1, Env1, In1, Out1>,
@@ -50,7 +50,7 @@ export function andThen<State1, Env1, In1, Out1>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule andThenEither
+ * @@ pipeable fncts.io.Schedule andThenEither
  */
 export function andThenEither<State1, Env1, In1, Out1>(
   that: Schedule.WithState<State1, Env1, In1, Out1>,
@@ -83,7 +83,7 @@ export function andThenEither<State1, Env1, In1, Out1>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule as
+ * @@ pipeable fncts.io.Schedule as
  */
 export function as<Out2>(out2: Lazy<Out2>, __tsplusTrace?: string) {
   return <State, Env, In, Out>(
@@ -94,7 +94,7 @@ export function as<Out2>(out2: Lazy<Out2>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus getter fncts.io.Schedule asUnit
+ * @@ getter fncts.io.Schedule asUnit
  */
 export function asUnit<State, Env, In, Out>(
   self: Schedule.WithState<State, Env, In, Out>,
@@ -103,7 +103,7 @@ export function asUnit<State, Env, In, Out>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule check
+ * @@ pipeable fncts.io.Schedule check
  */
 export function check<In, Out>(test: (inp: In, out: Out) => boolean, __tsplusTrace?: string) {
   return <State, Env>(self: Schedule.WithState<State, Env, In, Out>): Schedule.WithState<State, Env, In, Out> => {
@@ -112,7 +112,7 @@ export function check<In, Out>(test: (inp: In, out: Out) => boolean, __tsplusTra
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule checkIO
+ * @@ pipeable fncts.io.Schedule checkIO
  */
 export function checkIO<In, Out, Env1>(test: (inp: In, out: Out) => URIO<Env1, boolean>, __tsplusTrace?: string) {
   return <State, Env>(
@@ -131,7 +131,7 @@ export function checkIO<In, Out, Env1>(test: (inp: In, out: Out) => URIO<Env1, b
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule compose
+ * @@ pipeable fncts.io.Schedule compose
  */
 export function compose<O, S1, R1, O2>(that: Schedule.WithState<S1, R1, O, O2>, __tsplusTrace?: string) {
   return <S, R, I>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<readonly [S, S1], R | R1, I, O2> => {
@@ -153,7 +153,7 @@ export function compose<O, S1, R1, O2>(that: Schedule.WithState<S1, R1, O, O2>, 
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule contramap
+ * @@ pipeable fncts.io.Schedule contramap
  */
 export function contramap<I, I2>(f: (inp: I2) => I, __tsplusTrace?: string) {
   return <S, R, O>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R, I2, O> => {
@@ -162,7 +162,7 @@ export function contramap<I, I2>(f: (inp: I2) => I, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule contramapEnvironment
+ * @@ pipeable fncts.io.Schedule contramapEnvironment
  */
 export function contramapEnvironment<R, R1>(f: (env: Environment<R1>) => Environment<R>, __tsplusTrace?: string) {
   return <S, I, O>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R1, I, O> => {
@@ -171,7 +171,7 @@ export function contramapEnvironment<R, R1>(f: (env: Environment<R1>) => Environ
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule contramapIO
+ * @@ pipeable fncts.io.Schedule contramapIO
  */
 export function contramapIO<I, R1, I2>(f: (inp: I2) => URIO<R1, I>, __tsplusTrace?: string) {
   return <S, R, O>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R | R1, I2, O> => {
@@ -180,7 +180,7 @@ export function contramapIO<I, R1, I2>(f: (inp: I2) => URIO<R1, I>, __tsplusTrac
 }
 
 /**
- * @tsplus static fncts.io.ScheduleOps delayed
+ * @@ static fncts.io.ScheduleOps delayed
  */
 export function delayed<S, R, I>(
   schedule: Schedule.WithState<S, R, I, Duration>,
@@ -190,7 +190,7 @@ export function delayed<S, R, I>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule delayed
+ * @@ pipeable fncts.io.Schedule delayed
  */
 export function delayedSelf(f: (delay: Duration) => Duration, __tsplusTrace?: string) {
   return <S, R, I, O>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R, I, O> => {
@@ -199,7 +199,7 @@ export function delayedSelf(f: (delay: Duration) => Duration, __tsplusTrace?: st
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule delayedIO
+ * @@ pipeable fncts.io.Schedule delayedIO
  */
 export function delayedIO<R1>(f: (delay: Duration) => URIO<R1, Duration>, __tsplusTrace?: string) {
   return <S, R, I, O>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R | R1, I, O> => {
@@ -208,7 +208,7 @@ export function delayedIO<R1>(f: (delay: Duration) => URIO<R1, Duration>, __tspl
 }
 
 /**
- * @tsplus getter fncts.io.Schedule delays
+ * @@ getter fncts.io.Schedule delays
  */
 export function delays<S, R, I, O>(
   self: Schedule.WithState<S, R, I, O>,
@@ -228,7 +228,7 @@ export function delays<S, R, I, O>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule dimap
+ * @@ pipeable fncts.io.Schedule dimap
  */
 export function dimap<I, O, I2, O2>(f: (inp2: I2) => I, g: (out: O) => O2, __tsplusTrace?: string) {
   return <S, R>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R, I2, O2> => {
@@ -237,7 +237,7 @@ export function dimap<I, O, I2, O2>(f: (inp2: I2) => I, g: (out: O) => O2, __tsp
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule dimapIO
+ * @@ pipeable fncts.io.Schedule dimapIO
  */
 export function dimapIO<I, O, R1, I2, R2, O2>(
   f: (inp2: I2) => URIO<R1, I>,
@@ -250,7 +250,7 @@ export function dimapIO<I, O, R1, I2, R2, O2>(
 }
 
 /**
- * @tsplus static fncts.io.ScheduleOps duration
+ * @@ static fncts.io.ScheduleOps duration
  */
 export function duration(
   duration: Duration,
@@ -269,8 +269,8 @@ export function duration(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule either
- * @tsplus pipeable-operator fncts.io.Schedule ||
+ * @@ pipeable fncts.io.Schedule either
+ * @@ pipeable-operator fncts.io.Schedule ||
  */
 export function either<S1, R1, I1, O1>(that: Schedule.WithState<S1, R1, I1, O1>, __tsplusTrace?: string) {
   return <S, R, I, O>(
@@ -281,7 +281,7 @@ export function either<S1, R1, I1, O1>(that: Schedule.WithState<S1, R1, I1, O1>,
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule eitherWith
+ * @@ pipeable fncts.io.Schedule eitherWith
  */
 export function eitherWith<O, S1, R1, I1, O1, O2>(
   that: Schedule.WithState<S1, R1, I1, O1>,
@@ -294,7 +294,7 @@ export function eitherWith<O, S1, R1, I1, O1, O2>(
 }
 
 /**
- * @tsplus static fncts.io.ScheduleOps elapsed
+ * @@ static fncts.io.ScheduleOps elapsed
  */
 export const elapsed: Schedule.WithState<Maybe<number>, never, unknown, Duration> = Schedule(
   Nothing(),
@@ -311,7 +311,7 @@ export const elapsed: Schedule.WithState<Maybe<number>, never, unknown, Duration
 );
 
 /**
- * @tsplus pipeable fncts.io.Schedule ensuring
+ * @@ pipeable fncts.io.Schedule ensuring
  */
 export function ensuring(finalizer: UIO<any>, __tsplusTrace?: string) {
   return <S, R, I, O>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R, I, O> => {
@@ -327,7 +327,7 @@ export function ensuring(finalizer: UIO<any>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus static fncts.io.ScheduleOps exponential
+ * @@ static fncts.io.ScheduleOps exponential
  */
 export function exponential(
   base: Duration,
@@ -349,7 +349,7 @@ export function exponential(
  * |---------action--------||action|-----|action|-----------|
  * ```
  *
- * @tsplus static fncts.io.ScheduleOps fixed
+ * @@ static fncts.io.ScheduleOps fixed
  */
 export function fixed(
   interval: Duration,
@@ -376,7 +376,7 @@ export function fixed(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule fold
+ * @@ pipeable fncts.io.Schedule fold
  */
 export function fold<O, Z>(z: Z, f: (z: Z, out: O) => Z, __tsplusTrace?: string) {
   return <S, R, I>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<readonly [S, Z], R, I, Z> => {
@@ -385,7 +385,7 @@ export function fold<O, Z>(z: Z, f: (z: Z, out: O) => Z, __tsplusTrace?: string)
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule foldIO
+ * @@ pipeable fncts.io.Schedule foldIO
  */
 export function foldIO<O, Z, R1>(z: Z, f: (z: Z, out: O) => URIO<R1, Z>, __tsplusTrace?: string) {
   return <S, R, I>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<readonly [S, Z], R | R1, I, Z> => {
@@ -401,7 +401,7 @@ export function foldIO<O, Z, R1>(z: Z, f: (z: Z, out: O) => URIO<R1, Z>, __tsplu
 }
 
 /**
- * @tsplus getter fncts.io.Schedule forever
+ * @@ getter fncts.io.Schedule forever
  */
 export function repeatForever<S, R, I, O>(
   self: Schedule.WithState<S, R, I, O>,
@@ -418,12 +418,12 @@ export function repeatForever<S, R, I, O>(
 }
 
 /**
- * @tsplus static fncts.io.ScheduleOps forever
+ * @@ static fncts.io.ScheduleOps forever
  */
 export const forever = Schedule.unfold(0, (n) => n + 1);
 
 /**
- * @tsplus static fncts.io.ScheduleOps identity
+ * @@ static fncts.io.ScheduleOps identity
  */
 export function identity<A>(__tsplusTrace?: string): Schedule.WithState<void, never, A, A> {
   return Schedule(undefined, (now, inp, state) => IO.succeed([state, inp, Decision.continueWith(Interval.after(now))]));
@@ -463,7 +463,7 @@ function intersectWithLoop<S, R, I, O, S1, R1, I1, O1>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule intersectWith
+ * @@ pipeable fncts.io.Schedule intersectWith
  */
 export function intersectWith<S1, R1, I1, O1>(
   that: Schedule.WithState<S1, R1, I1, O1>,
@@ -499,14 +499,14 @@ export function intersectWith<S1, R1, I1, O1>(
 }
 
 /**
- * @tsplus static fncts.io.Schedule linear
+ * @@ static fncts.io.Schedule linear
  */
 export function linear(base: Duration, __tsplusTrace?: string): Schedule.WithState<number, never, unknown, Duration> {
   return Schedule.delayed(Schedule.forever.map((i) => base * (i + 1)));
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule map
+ * @@ pipeable fncts.io.Schedule map
  */
 export function map<Out, Out1>(f: (out: Out) => Out1, __tsplusTrace?: string) {
   return <State, Env, In>(self: Schedule.WithState<State, Env, In, Out>): Schedule.WithState<State, Env, In, Out1> => {
@@ -515,7 +515,7 @@ export function map<Out, Out1>(f: (out: Out) => Out1, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule mapIO
+ * @@ pipeable fncts.io.Schedule mapIO
  */
 export function mapIO<Out, Env1, Out1>(f: (out: Out) => URIO<Env1, Out1>, __tsplusTrace?: string) {
   return <State, Env, In>(
@@ -528,7 +528,7 @@ export function mapIO<Out, Env1, Out1>(f: (out: Out) => URIO<Env1, Out1>, __tspl
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule modifyDelayIO
+ * @@ pipeable fncts.io.Schedule modifyDelayIO
  */
 export function modifyDelayIO<Out, Env1>(
   f: (out: Out, duration: Duration) => URIO<Env1, Duration>,
@@ -559,17 +559,17 @@ export function modifyDelayIO<Out, Env1>(
 }
 
 /**
- * @tsplus static fncts.io.ScheduleOps once
+ * @@ static fncts.io.ScheduleOps once
  */
 export const once: Schedule.WithState<number, never, any, void> = Schedule.recurs(1).asUnit;
 
 /**
- * @tsplus static fncts.io.ScheduleOps asap
+ * @@ static fncts.io.ScheduleOps asap
  */
 export const asap = Schedule.once.delayed(() => (0).milliseconds);
 
 /**
- * @tsplus pipeable fncts.io.Schedule onDecision
+ * @@ pipeable fncts.io.Schedule onDecision
  */
 export function onDecision<S, O, R1>(
   f: (state: S, out: O, decision: Decision) => URIO<R1, any>,
@@ -585,7 +585,7 @@ export function onDecision<S, O, R1>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule provideEnvironment
+ * @@ pipeable fncts.io.Schedule provideEnvironment
  */
 export function provideEnvironment<R>(env: Environment<R>, __tsplusTrace?: string) {
   return <S, I, O>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, never, I, O> => {
@@ -594,7 +594,7 @@ export function provideEnvironment<R>(env: Environment<R>, __tsplusTrace?: strin
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule reconsider
+ * @@ pipeable fncts.io.Schedule reconsider
  */
 export function reconsider<S, O, O2>(
   f: (state: S, out: O, decision: Decision) => Either<O2, readonly [O2, Interval]>,
@@ -606,7 +606,7 @@ export function reconsider<S, O, O2>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule reconsiderIO
+ * @@ pipeable fncts.io.Schedule reconsiderIO
  */
 export function reconsiderIO<S, O, R1, O1>(
   f: (state: S, out: O, decision: Decision) => URIO<R1, Either<O1, readonly [O1, Interval]>>,
@@ -637,21 +637,21 @@ export function reconsiderIO<S, O, R1, O1>(
 }
 
 /**
- * @tsplus static fncts.io.ScheduleOps recurs
+ * @@ static fncts.io.ScheduleOps recurs
  */
 export function recurs(n: number, __tsplusTrace?: string): Schedule.WithState<number, never, unknown, number> {
   return Schedule.forever.whileOutput((_) => _ < n);
 }
 
 /**
- * @tsplus static fncts.io.ScheduleOps recurWhile
+ * @@ static fncts.io.ScheduleOps recurWhile
  */
 export function recurWhile<A>(f: (a: A) => boolean, __tsplusTrace?: string): Schedule.WithState<void, never, A, A> {
   return identity<A>().whileInput(f);
 }
 
 /**
- * @tsplus static fncts.io.ScheduleOps recurWhileIO
+ * @@ static fncts.io.ScheduleOps recurWhileIO
  */
 export function recurWhileIO<R, A>(
   f: (a: A) => URIO<R, boolean>,
@@ -661,21 +661,21 @@ export function recurWhileIO<R, A>(
 }
 
 /**
- * @tsplus static fncts.io.Schedule recurWhileEquals
+ * @@ static fncts.io.Schedule recurWhileEquals
  */
 export function recurWhileEquals<A>(value: Lazy<A>, __tsplusTrace?: string): Schedule.WithState<void, never, A, A> {
   return identity<A>().whileInput((a) => Equatable.strictEquals(a, value()));
 }
 
 /**
- * @tsplus static fncts.io.Schedule recurUntil
+ * @@ static fncts.io.Schedule recurUntil
  */
 export function recurUntil<A>(f: (a: A) => boolean, __tsplusTrace?: string): Schedule.WithState<void, never, A, A> {
   return identity<A>().untilInput(f);
 }
 
 /**
- * @tsplus static fncts.io.Schedule recurUntilIO
+ * @@ static fncts.io.Schedule recurUntilIO
  */
 export function recurUntilIO<R, A>(
   f: (a: A) => URIO<R, boolean>,
@@ -685,14 +685,14 @@ export function recurUntilIO<R, A>(
 }
 
 /**
- * @tsplus static fncts.io.Schedule recurUntilEquals
+ * @@ static fncts.io.Schedule recurUntilEquals
  */
 export function recurUntilEquals<A>(value: Lazy<A>, __tsplusTrace?: string): Schedule.WithState<void, never, A, A> {
   return identity<A>().untilInput((a) => Equatable.strictEquals(a, value()));
 }
 
 /**
- * @tsplus getter fncts.io.Schedule repetitions
+ * @@ getter fncts.io.Schedule repetitions
  */
 export function repetitions<S, R, I, O>(
   self: Schedule.WithState<S, R, I, O>,
@@ -702,7 +702,7 @@ export function repetitions<S, R, I, O>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule resetAfter
+ * @@ pipeable fncts.io.Schedule resetAfter
  */
 export function resetAfter(duration: Duration, __tsplusTrace?: string) {
   return <S, R, I, O>(
@@ -716,7 +716,7 @@ export function resetAfter(duration: Duration, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule resetWhen
+ * @@ pipeable fncts.io.Schedule resetWhen
  */
 export function resetWhen<O>(f: (out: O) => boolean, __tsplusTrace?: string) {
   return <S, R, I>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R, I, O> => {
@@ -731,7 +731,7 @@ export function resetWhen<O>(f: (out: O) => boolean, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule run
+ * @@ pipeable fncts.io.Schedule run
  */
 export function run<I>(now: number, input: Iterable<I>, __tsplusTrace?: string) {
   return <S, R, O>(self: Schedule.WithState<S, R, I, O>): URIO<R, Conc<O>> => {
@@ -752,21 +752,21 @@ export function run<I>(now: number, input: Iterable<I>, __tsplusTrace?: string) 
 }
 
 /**
- * @tsplus static fncts.io.Schedule spaced
+ * @@ static fncts.io.Schedule spaced
  */
 export function spaced(duration: Duration, __tsplusTrace?: string): Schedule.WithState<number, never, unknown, number> {
   return Schedule.forever.addDelay(() => duration);
 }
 
 /**
- * @tsplus static fncts.io.Schedule succeed
+ * @@ static fncts.io.Schedule succeed
  */
 export function succeed<A>(a: Lazy<A>, __tsplusTrace?: string): Schedule.WithState<number, never, unknown, A> {
   return Schedule.forever.as(a);
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule tapInput
+ * @@ pipeable fncts.io.Schedule tapInput
  */
 export function tapInput<I, R1>(f: (inp: I) => URIO<R1, any>, __tsplusTrace?: string) {
   return <S, R, O>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R | R1, I, O> => {
@@ -775,7 +775,7 @@ export function tapInput<I, R1>(f: (inp: I) => URIO<R1, any>, __tsplusTrace?: st
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule tapOutput
+ * @@ pipeable fncts.io.Schedule tapOutput
  */
 export function tapOutput<O, R1>(f: (out: O) => URIO<R1, any>, __tsplusTrace?: string) {
   return <S, R, I>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R | R1, I, O> => {
@@ -784,7 +784,7 @@ export function tapOutput<O, R1>(f: (out: O) => URIO<R1, any>, __tsplusTrace?: s
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule unionWith
+ * @@ pipeable fncts.io.Schedule unionWith
  */
 export function unionWith<S1, R1, I1, O1>(
   that: Schedule.WithState<S1, R1, I1, O1>,
@@ -819,7 +819,7 @@ export function unionWith<S1, R1, I1, O1>(
 }
 
 /**
- * @tsplus static fncts.io.ScheduleOps unfold
+ * @@ static fncts.io.ScheduleOps unfold
  */
 export function unfold<A>(
   a: Lazy<A>,
@@ -832,7 +832,7 @@ export function unfold<A>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule untilInput
+ * @@ pipeable fncts.io.Schedule untilInput
  */
 export function untilInput<I>(f: (inp: I) => boolean, __tsplusTrace?: string) {
   return <S, R, O>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R, I, O> => {
@@ -841,7 +841,7 @@ export function untilInput<I>(f: (inp: I) => boolean, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule untilInputIO
+ * @@ pipeable fncts.io.Schedule untilInputIO
  */
 export function untilInputIO<I, R1>(f: (inp: I) => URIO<R1, boolean>, __tsplusTrace?: string) {
   return <S, R, O>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R | R1, I, O> => {
@@ -850,7 +850,7 @@ export function untilInputIO<I, R1>(f: (inp: I) => URIO<R1, boolean>, __tsplusTr
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule untilOutput
+ * @@ pipeable fncts.io.Schedule untilOutput
  */
 export function untilOutput<O>(f: (out: O) => boolean, __tsplusTrace?: string) {
   return <S, R, I>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R, I, O> => {
@@ -859,7 +859,7 @@ export function untilOutput<O>(f: (out: O) => boolean, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule untilOutputIO
+ * @@ pipeable fncts.io.Schedule untilOutputIO
  */
 export function untilOutputIO<O, R1>(f: (out: O) => URIO<R1, boolean>, __tsplusTrace?: string) {
   return <S, R, I>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R | R1, I, O> => {
@@ -868,7 +868,7 @@ export function untilOutputIO<O, R1>(f: (out: O) => URIO<R1, boolean>, __tsplusT
 }
 
 /**
- * @tsplus static fncts.io.Schedule upTo
+ * @@ static fncts.io.Schedule upTo
  */
 export function upTo(
   duration: Duration,
@@ -878,7 +878,7 @@ export function upTo(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule whileInput
+ * @@ pipeable fncts.io.Schedule whileInput
  */
 export function whileInput<I>(f: (inp: I) => boolean, __tsplusTrace?: string) {
   return <S, R, O>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R, I, O> => {
@@ -887,7 +887,7 @@ export function whileInput<I>(f: (inp: I) => boolean, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule whileInputIO
+ * @@ pipeable fncts.io.Schedule whileInputIO
  */
 export function whileInputIO<I, R1>(f: (inp: I) => URIO<R1, boolean>, __tsplusTrace?: string) {
   return <S, R, O>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R | R1, I, O> => {
@@ -896,7 +896,7 @@ export function whileInputIO<I, R1>(f: (inp: I) => URIO<R1, boolean>, __tsplusTr
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule whileOutput
+ * @@ pipeable fncts.io.Schedule whileOutput
  */
 export function whileOutput<O>(f: (out: O) => boolean, __tsplusTrace?: string) {
   return <S, R, I>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R, I, O> => {
@@ -905,7 +905,7 @@ export function whileOutput<O>(f: (out: O) => boolean, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule whileOutputIO
+ * @@ pipeable fncts.io.Schedule whileOutputIO
  */
 export function whileOutputIO<O, R1>(f: (out: O) => URIO<R1, boolean>, __tsplusTrace?: string) {
   return <S, R, I>(self: Schedule.WithState<S, R, I, O>): Schedule.WithState<S, R | R1, I, O> => {
@@ -914,7 +914,7 @@ export function whileOutputIO<O, R1>(f: (out: O) => URIO<R1, boolean>, __tsplusT
 }
 
 /**
- * @tsplus static fncts.io.Schedule windowed
+ * @@ static fncts.io.Schedule windowed
  */
 export function windowed(
   interval: number,
@@ -935,7 +935,7 @@ export function windowed(
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule zip
+ * @@ pipeable fncts.io.Schedule zip
  */
 export function zip<S1, R1, I1, O1>(that: Schedule.WithState<S1, R1, I1, O1>, __tsplusTrace?: string) {
   return <S, R, I, O>(
@@ -946,7 +946,7 @@ export function zip<S1, R1, I1, O1>(that: Schedule.WithState<S1, R1, I1, O1>, __
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule zipLeft
+ * @@ pipeable fncts.io.Schedule zipLeft
  */
 export function zipLeft<S1, R1, I1, O1>(that: Schedule.WithState<S1, R1, I1, O1>, __tsplusTrace?: string) {
   return <S, R, I, O>(
@@ -957,7 +957,7 @@ export function zipLeft<S1, R1, I1, O1>(that: Schedule.WithState<S1, R1, I1, O1>
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule zipRight
+ * @@ pipeable fncts.io.Schedule zipRight
  */
 export function zipRight<S1, R1, I1, O1>(that: Schedule.WithState<S1, R1, I1, O1>, __tsplusTrace?: string) {
   return <S, R, I, O>(
@@ -968,7 +968,7 @@ export function zipRight<S1, R1, I1, O1>(that: Schedule.WithState<S1, R1, I1, O1
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule zipWith
+ * @@ pipeable fncts.io.Schedule zipWith
  */
 export function zipWith<O, S1, R1, I1, O2, O3>(
   that: Schedule.WithState<S1, R1, I1, O2>,

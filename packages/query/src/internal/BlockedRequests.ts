@@ -12,8 +12,8 @@ export const BlockedRequestsVariance = Symbol.for("fncts.query.BlockedRequests.V
 export type BlockedRequestsVariance = typeof BlockedRequestsVariance;
 
 /**
- * @tsplus type fncts.query.BlockedRequests
- * @tsplus companion fncts.query.BlockedRequestsOps
+ * @@ type fncts.query.BlockedRequests
+ * @@ companion fncts.query.BlockedRequestsOps
  */
 export abstract class BlockedRequests<R> {
   readonly [BlockedRequestsTypeId]: BlockedRequestsTypeId = BlockedRequestsTypeId;
@@ -66,28 +66,28 @@ export class Both<R> extends BlockedRequests<R> {
 const _Empty = new Empty();
 
 /**
- * @tsplus static fncts.query.BlockedRequestsOps empty
+ * @@ static fncts.query.BlockedRequestsOps empty
  */
 export function empty<R>(): BlockedRequests<R> {
   return _Empty;
 }
 
 /**
- * @tsplus static fncts.query.BlockedRequestsOps single
+ * @@ static fncts.query.BlockedRequestsOps single
  */
 export function single<R, A>(dataSource: DataSource<R, A>, blockedRequest: BlockedRequest<A>): BlockedRequests<R> {
   return new Single(dataSource, blockedRequest);
 }
 
 /**
- * @tsplus static fncts.query.BlockedRequestsOps then
+ * @@ static fncts.query.BlockedRequestsOps then
  */
 export function then<R>(left: BlockedRequests<R>, right: BlockedRequests<R>): BlockedRequests<R> {
   return new Then(left, right);
 }
 
 /**
- * @tsplus static fncts.query.BlockedRequestsOps both
+ * @@ static fncts.query.BlockedRequestsOps both
  */
 export function both<R>(left: BlockedRequests<R>, right: BlockedRequests<R>): BlockedRequests<R> {
   return new Both(left, right);
@@ -107,7 +107,7 @@ export abstract class BlockedRequestsFolder<R, Z> {
 }
 
 /**
- * @tsplus pipeable fncts.query.BlockedRequests fold
+ * @@ pipeable fncts.query.BlockedRequests fold
  */
 export function fold<R, Z>(folder: BlockedRequestsFolder<R, Z>) {
   return (self: BlockedRequests<R>): Z => {
@@ -121,7 +121,7 @@ const enum BlockedRequestsCase {
 }
 
 /**
- * @tsplus tailRef
+ * @@ tailRef
  */
 function foldLoop<R, Z>(
   folder: BlockedRequestsFolder<R, Z>,
@@ -192,7 +192,7 @@ export class MapDataSources<R> extends BlockedRequestsFolder<R, BlockedRequests<
 }
 
 /**
- * @tsplus pipeable fncts.query.BlockedRequests mapDataSources
+ * @@ pipeable fncts.query.BlockedRequests mapDataSources
  */
 export function mapDataSources<R1>(f: DataSourceAspect<R1>) {
   return <R>(self: BlockedRequests<R>): BlockedRequests<R | R1> => {
@@ -217,7 +217,7 @@ export class ContramapEnvironment<R0, R> extends BlockedRequestsFolder<R, Blocke
 }
 
 /**
- * @tsplus pipeable fncts.query.BlockedRequests contramapEnvironment
+ * @@ pipeable fncts.query.BlockedRequests contramapEnvironment
  */
 export function contramapEnvironment<R0, R>(
   f: Described<(_: Environment<R0>) => Environment<R>>,
@@ -229,14 +229,14 @@ export function contramapEnvironment<R0, R>(
 }
 
 /**
- * @tsplus getter fncts.query.BlockedRequests step
+ * @@ getter fncts.query.BlockedRequests step
  */
 export function step<R>(c: BlockedRequests<R>): readonly [Parallel<R>, List<BlockedRequests<R>>] {
   return stepLoop(c, List.empty(), Parallel.empty, List.empty());
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function stepLoop<R>(
   blockedRequests: BlockedRequests<R>,
@@ -287,14 +287,14 @@ function stepLoop<R>(
 }
 
 /**
- * @tsplus getter fncts.query.BlockedRequests flatten
+ * @@ getter fncts.query.BlockedRequests flatten
  */
 export function flatten<R>(blockedRequests: BlockedRequests<R>): List<Sequential<R>> {
   return flattenLoop(List(blockedRequests), List.empty());
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function flattenLoop<R>(
   blockedRequests: List<BlockedRequests<R>>,
@@ -321,7 +321,7 @@ function merge<R>(sequential: List<Sequential<R>>, parallel: Parallel<R>): List<
 }
 
 /**
- * @tsplus getter fncts.query.BlockedRequests run
+ * @@ getter fncts.query.BlockedRequests run
  */
 export function run<R>(self: BlockedRequests<R>, __tsplusTrace?: string): IO<R, never, void> {
   return Query.currentCache.get.flatMap((cache) =>

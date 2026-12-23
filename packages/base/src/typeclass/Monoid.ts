@@ -4,14 +4,14 @@ import type { OptionalKeys, RequiredKeys } from "@fncts/typelevel/Object";
 import { Semigroup } from "@fncts/base/typeclass/Semigroup";
 
 /**
- * @tsplus type fncts.Monoid
+ * @@ type fncts.Monoid
  */
 export interface Monoid<A> extends Semigroup<A> {
   readonly nat: A;
 }
 
 /**
- * @tsplus type fncts.MonoidOps
+ * @@ type fncts.MonoidOps
  */
 export interface MonoidOps {}
 
@@ -22,7 +22,7 @@ export type MonoidMin<A> = Semigroup<A> & {
 };
 
 /**
- * @tsplus static fncts.MonoidOps __call
+ * @@ static fncts.MonoidOps __call
  */
 export function mkMonoid<A>(F: MonoidMin<A>): Monoid<A> {
   return {
@@ -32,7 +32,7 @@ export function mkMonoid<A>(F: MonoidMin<A>): Monoid<A> {
 }
 
 /**
- * @tsplus derive fncts.Monoid lazy
+ * @@ derive fncts.Monoid lazy
  */
 export function deriveLazy<A>(fn: (_: Monoid<A>) => Monoid<A>): Monoid<A> {
   let cached: Monoid<A> | undefined;
@@ -54,7 +54,7 @@ export function deriveLazy<A>(fn: (_: Monoid<A>) => Monoid<A>): Monoid<A> {
 }
 
 /**
- * @tsplus derive fncts.Monoid<_> 20
+ * @@ derive fncts.Monoid<_> 20
  */
 export function deriveStruct<A extends Record<string, any>>(
   ...args: Check<Check.IsStruct<A>> extends Check.True

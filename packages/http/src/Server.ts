@@ -6,8 +6,8 @@ export const ServerTypeId = Symbol.for("fncts.http.Server");
 export type ServerTypeId = typeof ServerTypeId;
 
 /**
- * @tsplus type fncts.http.Server
- * @tsplus companion fncts.http.ServerOps
+ * @@ type fncts.http.Server
+ * @@ companion fncts.http.ServerOps
  */
 export abstract class Server {
   readonly [ServerTypeId]: ServerTypeId = ServerTypeId;
@@ -20,7 +20,7 @@ export abstract class Server {
 }
 
 /**
- * @tsplus static fncts.http.ServerOps Tag
+ * @@ static fncts.http.ServerOps Tag
  */
 export const ServerTag = Tag<Server>();
 
@@ -38,7 +38,7 @@ export interface UnixAddress {
 }
 
 /**
- * @tsplus static fncts.http.ServerOps __call
+ * @@ static fncts.http.ServerOps __call
  */
 export function make(options: {
   readonly serve: (httpApp: HttpApp.Default<never, unknown>, middleware?: Middleware) => IO<Scope, never, void>;
@@ -51,7 +51,7 @@ export function make(options: {
 }
 
 /**
- * @tsplus pipeable fncts.http.HttpApp serve
+ * @@ pipeable fncts.http.HttpApp serve
  */
 export function serve(): <R, E>(
   httpApp: HttpApp.Default<R, E>,
@@ -67,7 +67,7 @@ export function serve<R, E, App extends HttpApp.Default<any, any>>(
 }
 
 /**
- * @tsplus pipeable fncts.http.HttpApp serveIO
+ * @@ pipeable fncts.http.HttpApp serveIO
  */
 export function serveIO(): <R, E>(
   httpApp: HttpApp.Default<R, E>,

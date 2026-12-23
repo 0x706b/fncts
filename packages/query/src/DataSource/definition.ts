@@ -9,8 +9,8 @@ export const DataSourceVariance = Symbol.for("fncts.query.DataSource.Variance");
 export type DataSourceVariance = typeof DataSourceVariance;
 
 /**
- * @tsplus type fncts.query.DataSource
- * @tsplus companion fncts.query.DataSourceOps
+ * @@ type fncts.query.DataSource
+ * @@ companion fncts.query.DataSourceOps
  */
 export abstract class DataSource<out R, in A> implements Hashable, Equatable {
   readonly [DataSourceTypeId]: DataSourceTypeId = DataSourceTypeId;
@@ -59,8 +59,8 @@ export abstract class DataSource<out R, in A> implements Hashable, Equatable {
 }
 
 /**
- * @tsplus type fncts.query.Batched
- * @tsplus companion fncts.query.BatchedOps
+ * @@ type fncts.query.Batched
+ * @@ companion fncts.query.BatchedOps
  */
 export abstract class Batched<R, A> extends DataSource<R, A> {
   abstract run(requests: Conc<A>, __tsplusTrace?: string): IO<R, never, CompletedRequestMap>;

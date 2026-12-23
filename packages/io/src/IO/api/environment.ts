@@ -2,7 +2,7 @@
  * Provides some of the environment required to run this `IO`,
  * leaving the remainder `R0`.
  *
- * @tsplus pipeable fncts.io.IO contramapEnvironment
+ * @@ pipeable fncts.io.IO contramapEnvironment
  */
 export function contramapEnvironment<R0, R>(f: (r0: Environment<R0>) => Environment<R>, __tsplusTrace?: string) {
   return <E, A>(self: IO<R, E, A>): IO<R0, E, A> => {
@@ -13,7 +13,7 @@ export function contramapEnvironment<R0, R>(f: (r0: Environment<R0>) => Environm
 /**
  * Accesses the environment provided to an `IO`
  *
- * @tsplus static fncts.io.IOOps environment
+ * @@ static fncts.io.IOOps environment
  */
 export function environment<R>(__tsplusTrace?: string): URIO<R, Environment<R>> {
   return IO.defer(FiberRef.currentEnvironment.get as URIO<R, Environment<R>>);
@@ -22,7 +22,7 @@ export function environment<R>(__tsplusTrace?: string): URIO<R, Environment<R>> 
 /**
  * Accesses the environment provided to an `IO`
  *
- * @tsplus static fncts.io.IOOps environmentWith
+ * @@ static fncts.io.IOOps environmentWith
  */
 export function environmentWith<R, A>(f: (_: Environment<R>) => A, __tsplusTrace?: string): URIO<R, A> {
   return IO.environment<R>().map(f);
@@ -31,7 +31,7 @@ export function environmentWith<R, A>(f: (_: Environment<R>) => A, __tsplusTrace
 /**
  * Effectfully accesses the environment provided to an `IO`
  *
- * @tsplus static fncts.io.IOOps environmentWithIO
+ * @@ static fncts.io.IOOps environmentWithIO
  */
 export function environmentWithIO<R0, R, E, A>(
   f: (r: Environment<R0>) => IO<R, E, A>,
@@ -46,7 +46,7 @@ export function environmentWithIO<R0, R, E, A>(
  * Provides the `IO` with its required environment, which eliminates
  * its dependency on `R`.
  *
- * @tsplus pipeable fncts.io.IO provideEnvironment
+ * @@ pipeable fncts.io.IO provideEnvironment
  */
 export function provideEnvironment<R>(r: Environment<R>, __tsplusTrace?: string) {
   return <E, A>(self: IO<R, E, A>): FIO<E, A> => {
@@ -55,7 +55,7 @@ export function provideEnvironment<R>(r: Environment<R>, __tsplusTrace?: string)
 }
 
 /**
- * @tsplus pipeable fncts.io.IO provideSomeEnvironment
+ * @@ pipeable fncts.io.IO provideSomeEnvironment
  */
 export function provideSomeEnvironment<R0>(environment: Environment<R0>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<Exclude<R, R0>, E, A> => {
@@ -64,7 +64,7 @@ export function provideSomeEnvironment<R0>(environment: Environment<R0>, __tsplu
 }
 
 /**
- * @tsplus pipeable fncts.io.IO provideService
+ * @@ pipeable fncts.io.IO provideService
  */
 export function provideService<T>(service: T, tag: Tag<T>, __tsplusTrace?: string) {
   return <E, A>(self: IO<T, E, A>): FIO<E, A> => {
@@ -73,8 +73,8 @@ export function provideService<T>(service: T, tag: Tag<T>, __tsplusTrace?: strin
 }
 
 /**
- * @tsplus pipeable fncts.io.IO provideSomeService
- * @tsplus static fncts.io.IOAspects provideSomeService
+ * @@ pipeable fncts.io.IO provideSomeService
+ * @@ static fncts.io.IOAspects provideSomeService
  */
 export function provideSomeService<T>(service: T, tag: Tag<T>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<Exclude<R, T>, E, A> => {
@@ -83,19 +83,19 @@ export function provideSomeService<T>(service: T, tag: Tag<T>, __tsplusTrace?: s
 }
 
 /**
- * @tsplus static fncts.io.IOOps service
+ * @@ static fncts.io.IOOps service
  */
 export function service<T>(tag: Tag<T>, __tsplusTrace?: string): IO<T, never, T> {
   return IO.serviceWithIO(IO.succeedNow, tag);
 }
 /**
- * @tsplus static fncts.io.IOOps serviceWith
+ * @@ static fncts.io.IOOps serviceWith
  */
 export function serviceWith<S, A>(f: (service: S) => A, tag: Tag<S>, __tsplusTrace?: string): IO<S, never, A> {
   return IO.serviceWithIO((s) => IO.succeedNow(f(s)), tag);
 }
 /**
- * @tsplus static fncts.io.IOOps serviceWithIO
+ * @@ static fncts.io.IOOps serviceWithIO
  */
 export function serviceWithIO<T, R, E, A>(
   f: (service: T) => IO<R, E, A>,

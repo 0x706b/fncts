@@ -4,7 +4,7 @@ import { Cache } from "@fncts/cache/Cache/definition";
 import { CacheImplementation } from "@fncts/cache/Cache/internal";
 
 /**
- * @tsplus static fncts.cache.CacheOps make
+ * @@ static fncts.cache.CacheOps make
  */
 export function make<Key, Environment, Error, Value>(
   capacity: number,
@@ -15,7 +15,7 @@ export function make<Key, Environment, Error, Value>(
 }
 
 /**
- * @tsplus static fncts.cache.CacheOps makeWith
+ * @@ static fncts.cache.CacheOps makeWith
  */
 export function makeWith<Key, Environment, Error, Value>(
   capacity: number,
@@ -26,7 +26,7 @@ export function makeWith<Key, Environment, Error, Value>(
 }
 
 /**
- * @tsplus static fncts.cache.CacheOps makeWithKey
+ * @@ static fncts.cache.CacheOps makeWithKey
  */
 export function makeWithKey<In, Key, Environment, Error, Value>(
   capacity: number,

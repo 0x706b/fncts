@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.observable.Observable windowWhen
+ * @@ pipeable fncts.observable.Observable windowWhen
  */
 export function windowWhen(closingSelector: () => ObservableInput<never, never, any>) {
   return <R, E, A>(fa: Observable<R, E, A>): Observable<R, E, Observable<never, E, A>> => {

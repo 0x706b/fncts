@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.query.Query race
+ * @@ pipeable fncts.query.Query race
  */
 export function race<R1, E1, A1>(that: Lazy<Query<R1, E1, A1>>, __tsplusTrace?: string) {
   return <R, E, A>(self: Query<R, E, A>): Query<R | R1, E | E1, A | A1> => {

@@ -2,8 +2,8 @@ import type { IndexError } from "@fncts/schema/ParseError";
 import type { Sized } from "@fncts/test/control/Sized";
 
 /**
- * @tsplus static fncts.schema.SchemaOps list
- * @tsplus getter fncts.Schema.Schema list
+ * @@ static fncts.schema.SchemaOps list
+ * @@ getter fncts.Schema.Schema list
  */
 export function list<A>(value: Schema<A>): Schema<List<A>> {
   return Schema.declaration(Vector(value), parser(true), parser(false))
@@ -12,8 +12,8 @@ export function list<A>(value: Schema<A>): Schema<List<A>> {
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps listFromArray
- * @tsplus getter fncts.Schema.Schema listFromArray
+ * @@ static fncts.schema.SchemaOps listFromArray
+ * @@ getter fncts.Schema.Schema listFromArray
  */
 export function listFromArray<A>(value: Schema<A>): Schema<List<A>> {
   return Schema.array(value).transform(
@@ -24,7 +24,7 @@ export function listFromArray<A>(value: Schema<A>): Schema<List<A>> {
 }
 
 /**
- * @tsplus derive fncts.schema.Schema[fncts.List]<_> 10
+ * @@ derive fncts.schema.Schema[fncts.List]<_> 10
  */
 export function deriveList<A extends List<any>>(
   ...[value]: [A] extends [List<infer _A>]

@@ -1,7 +1,7 @@
 /**
  * Capitalize the first letter of the string
  *
- * @tsplus getter fncts.String capitalize
+ * @@ getter fncts.String capitalize
  */
 export function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
@@ -10,7 +10,7 @@ export function capitalize(s: string): string {
 /**
  * Capitalize the first letter of every word in a string
  *
- * @tsplus getter fncts.String capitalizeAll
+ * @@ getter fncts.String capitalizeAll
  */
 export function capitalizeAll(s: string): string {
   return s.split(" ").map(capitalize).join(" ");
@@ -19,7 +19,7 @@ export function capitalizeAll(s: string): string {
 /**
  * Check is a string is empty
  *
- * @tsplus getter fncts.String isEmpty
+ * @@ getter fncts.String isEmpty
  */
 export function isEmpty(s: string): boolean {
   return s === "";
@@ -28,7 +28,7 @@ export function isEmpty(s: string): boolean {
 /**
  * Check is a string is non-empty
  *
- * @tsplus getter fncts.String isNonEmpty
+ * @@ getter fncts.String isNonEmpty
  */
 export function isNonEmpty(s: string): boolean {
   return s !== "";
@@ -37,7 +37,7 @@ export function isNonEmpty(s: string): boolean {
 /**
  * Split a string into substrings using any recognised newline as the separator.
  *
- * @tsplus getter fncts.String lines
+ * @@ getter fncts.String lines
  */
 export function lines(s: string): ReadonlyArray<string> {
   return s.split(/\r\n|\r|\n/);
@@ -46,7 +46,7 @@ export function lines(s: string): ReadonlyArray<string> {
 /**
  * Reverse a string
  *
- * @tsplus getter fncts.String reverse
+ * @@ getter fncts.String reverse
  */
 export function reverse(s: string): string {
   return s.under((cs) => cs.reverse());
@@ -56,8 +56,8 @@ export function reverse(s: string): string {
  * Surround a string. Equivalent to calling `prepend` and `append` with the
  * same outer value.
  *
- * @tsplus pipeable fncts.String surround
- * @tsplus static fncts.StringOps surround
+ * @@ pipeable fncts.String surround
+ * @@ static fncts.StringOps surround
  */
 export function surround(x: string) {
   return (s: string): string => {
@@ -75,7 +75,7 @@ export function surround(x: string) {
  *
  * If `n` is a float, it will be rounded down to the nearest integer.
  *
- * @tsplus pipeable fncts.String take
+ * @@ pipeable fncts.String take
  */
 export function take(n: number) {
   return (s: string): string => {
@@ -93,7 +93,7 @@ export function take(n: number) {
  *
  * If `n` is a float, it will be rounded down to the nearest integer.
  *
- * @tsplus pipeable fncts.String takeLast
+ * @@ pipeable fncts.String takeLast
  */
 export function takeLast(n: number) {
   return (s: string): string => {
@@ -104,7 +104,7 @@ export function takeLast(n: number) {
 /**
  * Removes the given string from the beginning, if it exists
  *
- * @tsplus pipeable fncts.String unprepend
+ * @@ pipeable fncts.String unprepend
  */
 export function unprepend(s1: string) {
   return (s: string): string => {
@@ -115,8 +115,8 @@ export function unprepend(s1: string) {
 /**
  * Remove the end of a string, if it exists.
  *
- * @tsplus static fncts.StringOps unappend
- * @tsplus pipeable fncts.String unappend
+ * @@ static fncts.StringOps unappend
+ * @@ pipeable fncts.String unappend
  */
 export function unappend(x: string) {
   return (s: string): string => {
@@ -127,8 +127,8 @@ export function unappend(x: string) {
 /**
  * Remove the start and end of a string, if they both exist.
  *
- * @tsplus static fncts.StringOps unsurround
- * @tsplus pipeable fncts.String unsurround
+ * @@ static fncts.StringOps unsurround
+ * @@ pipeable fncts.String unsurround
  */
 export function unsurround(x: string) {
   return (s: string): string => {
@@ -141,8 +141,8 @@ export function unsurround(x: string) {
  * This is useful as it allows you to run many polymorphic functions targeting
  * arrays against strings without having to rewrite them.
  *
- * @tsplus static fncts.StringOps under
- * @tsplus pipeable fncts.String under
+ * @@ static fncts.StringOps under
+ * @@ pipeable fncts.String under
  */
 export function under(f: (chars: Array<string>) => Array<string>) {
   return (s: string): string => {
@@ -153,7 +153,7 @@ export function under(f: (chars: Array<string>) => Array<string>) {
 /**
  * Join newline-separated strings together.
  *
- * @tsplus getter fncts.ReadonlyArray unlines
+ * @@ getter fncts.ReadonlyArray unlines
  */
 export function unlines(as: ReadonlyArray<string>): string {
   return as.join("\n");

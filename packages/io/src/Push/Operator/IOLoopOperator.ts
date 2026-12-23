@@ -8,7 +8,7 @@ export const enum IOLoopOperatorTag {
 }
 
 /**
- * @tsplus type fncts.io.Push.IOLoopOperator
+ * @@ type fncts.io.Push.IOLoopOperator
  */
 export type IOLoopOperator<B = any, A = any, R = any, E = any, C = any> =
   LoopIOOperator<B, A, R, E, C> | FilterMapLoopIOOperator<B, A, R, E, C>;
@@ -48,7 +48,7 @@ export function FilterMapLoopIOOperator<const B, A, R, E, C>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Push.IOLoopOperator match
+ * @@ pipeable fncts.io.Push.IOLoopOperator match
  */
 export function match<B, A, R, E, C, D, F>(matchers: {
   LoopIO: (op: LoopIOOperator<B, A, R, E, C>) => D;
@@ -65,7 +65,7 @@ export function match<B, A, R, E, C, D, F>(matchers: {
 }
 
 /**
- * @tsplus pipeable fncts.io.Push.IOLoopOperator fuse
+ * @@ pipeable fncts.io.Push.IOLoopOperator fuse
  */
 export function fuse<C, D, F, R2, E2>(that: IOLoopOperator<D, C, R2, E2, F>) {
   return <A, B, R1, E1>(
@@ -108,7 +108,7 @@ export function fuse<C, D, F, R2, E2>(that: IOLoopOperator<D, C, R2, E2, F>) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Push.IOLoopOperator after
+ * @@ pipeable fncts.io.Push.IOLoopOperator after
  */
 export function fuseSyncLoopOperatorBefore<A, B, C>(that: SyncLoopOperator<A, B, C>) {
   return <D, R, E, F>(self: IOLoopOperator<D, C, R, E, F>): IOLoopOperator<readonly [A, D], B, R, E, F> =>
@@ -149,7 +149,7 @@ export function fuseSyncLoopOperatorBefore<A, B, C>(that: SyncLoopOperator<A, B,
 }
 
 /**
- * @tsplus pipeable fncts.io.Push.IOLoopOperator before
+ * @@ pipeable fncts.io.Push.IOLoopOperator before
  */
 export function fuseSyncLoopOperatorAfter<D, C, F>(that: SyncLoopOperator<D, C, F>) {
   return <A, B, R, E>(self: IOLoopOperator<A, B, R, E, C>): IOLoopOperator<readonly [A, D], B, R, E, F> =>
@@ -202,7 +202,7 @@ export function fuseSyncLoopOperatorAfter<D, C, F>(that: SyncLoopOperator<D, C, 
 }
 
 /**
- * @tsplus pipeable fncts.io.Push.IOLoopOperator after
+ * @@ pipeable fncts.io.Push.IOLoopOperator after
  */
 export function fuseSyncOperatorBefore(that: SyncOperator) {
   return (self: IOLoopOperator): IOLoopOperator =>
@@ -252,7 +252,7 @@ export function fuseSyncOperatorBefore(that: SyncOperator) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Push.IOLoopOperator before
+ * @@ pipeable fncts.io.Push.IOLoopOperator before
  */
 export function fuseSyncOperatorAfter(that: SyncOperator) {
   return (self: IOLoopOperator): IOLoopOperator =>

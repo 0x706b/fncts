@@ -8,7 +8,7 @@ import * as P from "@fncts/base/typeclass";
 import { HashEq } from "@fncts/base/typeclass";
 
 /**
- * @tsplus static fncts.HashSetOps from
+ * @@ static fncts.HashSetOps from
  */
 export function from<A>(items: Iterable<A>): HashSet<A> {
   return HashSet.empty<A>().mutate((set) => {
@@ -19,7 +19,7 @@ export function from<A>(items: Iterable<A>): HashSet<A> {
 }
 
 /**
- * @tsplus pipeable fncts.HashSet add
+ * @@ pipeable fncts.HashSet add
  */
 export function add<A>(value: A) {
   return (self: HashSet<A>): HashSet<A> => {
@@ -30,7 +30,7 @@ export function add<A>(value: A) {
 /**
  * Mark `set` as mutable.
  *
- * @tsplus getter fncts.HashSet beginMutation
+ * @@ getter fncts.HashSet beginMutation
  */
 export function beginMutation<K>(self: HashSet<K>): HashSet<K> {
   return new HashSet(true, self._edit + 1, self.config, self._root, self._size);
@@ -39,7 +39,7 @@ export function beginMutation<K>(self: HashSet<K>): HashSet<K> {
 /**
  * Mark `set` as immutable.
  *
- * @tsplus getter fncts.HashSet endMutation
+ * @@ getter fncts.HashSet endMutation
  */
 export function endMutation<K>(self: HashSet<K>): HashSet<K> {
   self._editable = false;
@@ -49,7 +49,7 @@ export function endMutation<K>(self: HashSet<K>): HashSet<K> {
 /**
  * Appy f to each element
  *
- * @tsplus pipeable fncts.HashSet forEach
+ * @@ pipeable fncts.HashSet forEach
  */
 export function forEach<V>(f: (v: V, m: HashSet<V>) => void) {
   return (self: HashSet<V>): void => {
@@ -58,7 +58,7 @@ export function forEach<V>(f: (v: V, m: HashSet<V>) => void) {
 }
 
 /**
- * @tsplus pipeable fncts.HashSet has
+ * @@ pipeable fncts.HashSet has
  */
 export function has<A>(value: A) {
   return (self: HashSet<A>): boolean => {
@@ -67,21 +67,21 @@ export function has<A>(value: A) {
 }
 
 /**
- * @tsplus static fncts.HashSetOps emptyWith
+ * @@ static fncts.HashSetOps emptyWith
  */
 export function emptyWith<A>(config: HashEq<A>): HashSet<A> {
   return new HashSet(false, 0, config, _EmptyNode, 0);
 }
 
 /**
- * @tsplus static fncts.HashSetOps empty
+ * @@ static fncts.HashSetOps empty
  */
 export function empty<A>(): HashSet<A> {
   return emptyWith<A>(P.HashEq.StructuralStrict);
 }
 
 /**
- * @tsplus static fncts.HashSetOps make
+ * @@ static fncts.HashSetOps make
  */
 export function make<A>(...values: ReadonlyArray<A>): HashSet<A> {
   return empty<A>().mutate((set) => {
@@ -94,7 +94,7 @@ export function make<A>(...values: ReadonlyArray<A>): HashSet<A> {
 /**
  * Mutate `set` within the context of `f`.
  *
- * @tsplus pipeable fncts.HashSet mutate
+ * @@ pipeable fncts.HashSet mutate
  */
 export function mutate<A>(transient: (set: HashSet<A>) => void) {
   return (self: HashSet<A>): HashSet<A> => {
@@ -105,7 +105,7 @@ export function mutate<A>(transient: (set: HashSet<A>) => void) {
 }
 
 /**
- * @tsplus pipeable fncts.HashSet remove
+ * @@ pipeable fncts.HashSet remove
  */
 export function remove<A>(value: A) {
   return (self: HashSet<A>): HashSet<A> => {
@@ -114,7 +114,7 @@ export function remove<A>(value: A) {
 }
 
 /**
- * @tsplus pipeable fncts.HashSet removeMany
+ * @@ pipeable fncts.HashSet removeMany
  */
 export function removeMany<A>(values: Iterable<A>) {
   return (self: HashSet<A>): HashSet<A> => {
@@ -129,7 +129,7 @@ export function removeMany<A>(values: Iterable<A>) {
 /**
  * Calculate the number of keys pairs in a set
  *
- * @tsplus getter fncts.HashSet size
+ * @@ getter fncts.HashSet size
  */
 export function size<A>(self: HashSet<A>): number {
   return self._size;
@@ -138,7 +138,7 @@ export function size<A>(self: HashSet<A>): number {
 /**
  * If element is present remove it, if not add it
  *
- * @tsplus pipeable fncts.HashSet toggle
+ * @@ pipeable fncts.HashSet toggle
  */
 export function toggle<A>(a: A) {
   return (self: HashSet<A>): HashSet<A> => {
@@ -149,7 +149,7 @@ export function toggle<A>(a: A) {
 /**
  * Projects a Set through a function
  *
- * @tsplus static fncts.HashSetOps mapWith
+ * @@ static fncts.HashSetOps mapWith
  */
 export function mapWith<B>(B: P.HashEq<B>): <A>(f: (a: A) => B) => (self: HashSet<A>) => HashSet<B> {
   const r = emptyWith(B);
@@ -168,7 +168,7 @@ export function mapWith<B>(B: P.HashEq<B>): <A>(f: (a: A) => B) => (self: HashSe
 /**
  * Projects a Set through a function
  *
- * @tsplus pipeable fncts.HashSet map
+ * @@ pipeable fncts.HashSet map
  */
 export function map<A, B>(f: (a: A) => B) {
   return (self: HashSet<A>): HashSet<B> => {
@@ -179,7 +179,7 @@ export function map<A, B>(f: (a: A) => B) {
 /**
  * Map + Flatten
  *
- * @tsplus static fncts.HashSetOps flatMapWith
+ * @@ static fncts.HashSetOps flatMapWith
  */
 export function flatMapWith<B>(C: P.HashEq<B>): <A>(f: (x: A) => Iterable<B>) => (self: HashSet<A>) => HashSet<B> {
   const r = emptyWith<B>(C);
@@ -197,7 +197,7 @@ export function flatMapWith<B>(C: P.HashEq<B>): <A>(f: (x: A) => Iterable<B>) =>
 }
 
 /**
- * @tsplus pipeable fncts.HashSet flatMap
+ * @@ pipeable fncts.HashSet flatMap
  */
 export function flatMap<A, B>(f: (a: A) => Iterable<B>) {
   return (self: HashSet<A>): HashSet<B> => {
@@ -208,7 +208,7 @@ export function flatMap<A, B>(f: (a: A) => Iterable<B>) {
 /**
  * Creates an equal for a set
  *
- * @tsplus static fncts.HashSetOps getEq
+ * @@ static fncts.HashSetOps getEq
  */
 export function getEq<A>(): P.Eq<HashSet<A>> {
   return P.Eq({
@@ -234,7 +234,7 @@ export function getEq<A>(): P.Eq<HashSet<A>> {
 /**
  * Filter set values using predicate
  *
- * @tsplus pipeable fncts.HashSet filter
+ * @@ pipeable fncts.HashSet filter
  */
 export function filter<A, B extends A>(refinement: Refinement<A, B>): (set: HashSet<A>) => HashSet<B>;
 export function filter<A>(predicate: Predicate<A>): (set: HashSet<A>) => HashSet<A>;
@@ -252,7 +252,7 @@ export function filter<A>(predicate: Predicate<A>) {
 }
 
 /**
- * @tsplus static fncts.HashSetOps filterMapWith
+ * @@ static fncts.HashSetOps filterMapWith
  */
 export function filterMapWith<B>(B: P.HashEq<B>): <A>(f: (a: A) => Maybe<B>) => (fa: HashSet<A>) => HashSet<B> {
   return (f) => (fa) => {
@@ -268,7 +268,7 @@ export function filterMapWith<B>(B: P.HashEq<B>): <A>(f: (a: A) => Maybe<B>) => 
 }
 
 /**
- * @tsplus pipeable fncts.HashSet filterMap
+ * @@ pipeable fncts.HashSet filterMap
  */
 export function filterMap<A, B>(f: (a: A) => Maybe<B>): (self: HashSet<A>) => HashSet<B> {
   return filterMapWith<B>(HashEq.StructuralStrict)(f);
@@ -277,7 +277,7 @@ export function filterMap<A, B>(f: (a: A) => Maybe<B>): (self: HashSet<A>) => Ha
 /**
  * Partition set values using predicate
  *
- * @tsplus pipeable fncts.HashSet partition
+ * @@ pipeable fncts.HashSet partition
  */
 export function partition<A, B extends A>(p: Refinement<A, B>): (self: HashSet<A>) => readonly [HashSet<A>, HashSet<B>];
 export function partition<A>(p: Predicate<A>): (self: HashSet<A>) => readonly [HashSet<A>, HashSet<A>];
@@ -299,7 +299,7 @@ export function partition<A>(p: Predicate<A>) {
 /**
  * Partition set values using predicate
  *
- * @tsplus static fncts.HashSetOps partitionMapWith
+ * @@ static fncts.HashSetOps partitionMapWith
  */
 export function partitionMapWith<B, C>(
   B: P.HashEq<B>,
@@ -323,7 +323,7 @@ export function partitionMapWith<B, C>(
 }
 
 /**
- * @tsplus pipeable fncts.HashSet partitionMap
+ * @@ pipeable fncts.HashSet partitionMap
  */
 export function partitionMap<A, B, C>(
   f: (a: A) => Either<B, C>,
@@ -334,7 +334,7 @@ export function partitionMap<A, B, C>(
 /**
  * Reduce a state over the set elements
  *
- * @tsplus pipeable fncts.HashSet foldLeft
+ * @@ pipeable fncts.HashSet foldLeft
  */
 export function foldLeft<A, B>(b: B, f: (b: B, v: A) => B) {
   return (self: HashSet<A>): B => {
@@ -361,7 +361,7 @@ export function foldLeft<A, B>(b: B, f: (b: B, v: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.HashSet join
+ * @@ pipeable fncts.HashSet join
  */
 export function join(separator: string) {
   return (self: HashSet<string>): string => {
@@ -388,7 +388,7 @@ export function join(separator: string) {
 /**
  * Form the set difference
  *
- * @tsplus pipeable fncts.HashSet difference
+ * @@ pipeable fncts.HashSet difference
  */
 export function difference<A>(that: Iterable<A>) {
   return (self: HashSet<A>): HashSet<A> => {
@@ -403,7 +403,7 @@ export function difference<A>(that: Iterable<A>) {
 /**
  * true if all elements match predicate
  *
- * @tsplus pipeable fncts.HashSet every
+ * @@ pipeable fncts.HashSet every
  */
 export function every<A>(predicate: Predicate<A>) {
   return (self: HashSet<A>): boolean => {
@@ -421,7 +421,7 @@ export function every<A>(predicate: Predicate<A>) {
  *
  * the hash and equal of the 2 sets has to be the same
  *
- * @tsplus pipeable fncts.HashSet intersection
+ * @@ pipeable fncts.HashSet intersection
  */
 export function intersection<A>(that: Iterable<A>) {
   return (self: HashSet<A>): HashSet<A> => {
@@ -441,7 +441,7 @@ export function intersection<A>(that: Iterable<A>) {
  *
  * the hash and equal of the 2 sets has to be the same
  *
- * @tsplus pipeable fncts.HashSet isSubset
+ * @@ pipeable fncts.HashSet isSubset
  */
 export function isSubset<A>(that: HashSet<A>) {
   return (self: HashSet<A>): boolean => self.every((a) => that.has(a));
@@ -450,7 +450,7 @@ export function isSubset<A>(that: HashSet<A>) {
 /**
  * true if one or more elements match predicate
  *
- * @tsplus pipeable fncts.HashSet some
+ * @@ pipeable fncts.HashSet some
  */
 export function some<A>(predicate: Predicate<A>) {
   return (self: HashSet<A>): boolean => {
@@ -470,7 +470,7 @@ export function some<A>(predicate: Predicate<A>) {
  *
  * the hash and equal of the 2 sets has to be the same
  *
- * @tsplus pipeable fncts.HashSet union
+ * @@ pipeable fncts.HashSet union
  */
 export function union<A>(that: Iterable<A>) {
   return (self: HashSet<A>): HashSet<A> => {
@@ -483,7 +483,7 @@ export function union<A>(that: Iterable<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.HashSet toArray
+ * @@ pipeable fncts.HashSet toArray
  */
 export function toArray<A>(O: P.Ord<A>) {
   return (self: HashSet<A>): Array<A> => {

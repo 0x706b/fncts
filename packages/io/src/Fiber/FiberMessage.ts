@@ -10,7 +10,7 @@ export const enum FiberMessageTag {
 export type FiberMessage = InterruptSignal | Stateful | Resume;
 
 /**
- * @tsplus type fncts.io.FiberMessageOps
+ * @@ type fncts.io.FiberMessageOps
  */
 export interface FiberMessageOps {}
 
@@ -22,7 +22,7 @@ export class InterruptSignal {
 }
 
 /**
- * @tsplus static fncts.io.FiberMessageOps InterruptSignal
+ * @@ static fncts.io.FiberMessageOps InterruptSignal
  */
 export function interruptSignal(cause: Cause<never>): FiberMessage {
   return new InterruptSignal(cause);
@@ -34,7 +34,7 @@ export class Stateful {
 }
 
 /**
- * @tsplus static fncts.io.FiberMessageOps Stateful
+ * @@ static fncts.io.FiberMessageOps Stateful
  */
 export function stateful(onFiber: (fiber: FiberRuntime<any, any>) => void): FiberMessage {
   return new Stateful(onFiber);
@@ -46,7 +46,7 @@ export class Resume {
 }
 
 /**
- * @tsplus static fncts.io.FiberMessageOps Resume
+ * @@ static fncts.io.FiberMessageOps Resume
  */
 export function resume(cont: IO<any, any, any>): FiberMessage {
   return new Resume(cont);

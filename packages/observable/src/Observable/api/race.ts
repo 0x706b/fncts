@@ -1,5 +1,5 @@
 /**
- * @tsplus static fncts.observable.ObservableOps race
+ * @@ static fncts.observable.ObservableOps race
  */
 export function race<O extends ReadonlyArray<ObservableInput<any, any>>>(
   ...sources: O

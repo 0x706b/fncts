@@ -1,7 +1,7 @@
 import { PSynchronizedInternal } from "./definition.js";
 
 /**
- * @tsplus static fncts.io.Ref.SynchronizedOps unsafeMake
+ * @@ static fncts.io.Ref.SynchronizedOps unsafeMake
  */
 export function unsafeMakeSynchronized<A>(a: A, __tsplusTrace?: string): Ref.Synchronized<A> {
   const ref       = Ref.unsafeMake(a);
@@ -10,7 +10,7 @@ export function unsafeMakeSynchronized<A>(a: A, __tsplusTrace?: string): Ref.Syn
 }
 
 /**
- * @tsplus static fncts.io.Ref.SynchronizedOps make
+ * @@ static fncts.io.Ref.SynchronizedOps make
  */
 export function makeSynchronized<A>(a: Lazy<A>, __tsplusTrace?: string): UIO<Ref.Synchronized<A>> {
   return Do((_) => {

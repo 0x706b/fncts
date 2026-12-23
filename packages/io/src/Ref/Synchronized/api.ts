@@ -10,7 +10,7 @@ import { concreteSynchronized } from "./definition.js";
  * succeeds with the result of the partial function if it is defined or else
  * fails with `None`.
  *
- * @tsplus pipeable fncts.io.Ref.Synchronized collectIO
+ * @@ pipeable fncts.io.Ref.Synchronized collectIO
  */
 export function collectIO<B, RC, EC, C>(f: (b: B) => Maybe<IO<RC, EC, C>>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, A>(
@@ -32,7 +32,7 @@ export function collectIO<B, RC, EC, C>(f: (b: B) => Maybe<IO<RC, EC, C>>, __tsp
  * Transforms the `set` value of the `SRef` with the specified effectual
  * function.
  *
- * @tsplus pipeable fncts.io.Ref.Synchronized contramapIO
+ * @@ pipeable fncts.io.Ref.Synchronized contramapIO
  */
 export function contramapIO<A, RC, EC, C>(f: (c: C) => IO<RC, EC, A>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, B>(
@@ -46,7 +46,7 @@ export function contramapIO<A, RC, EC, C>(f: (c: C) => IO<RC, EC, A>, __tsplusTr
  * Transforms both the `set` and `get` values of the `Synchronized` with the
  * specified effectual functions.
  *
- * @tsplus pipeable fncts.io.Ref.Synchronized dimapIO
+ * @@ pipeable fncts.io.Ref.Synchronized dimapIO
  */
 export function dimapIO<A, B, RC, EC, RD, ED, C = A, D = B>(
   f: (c: C) => IO<RC, EC, A>,
@@ -70,7 +70,7 @@ export function dimapIO<A, B, RC, EC, RD, ED, C = A, D = B>(
  * predicate, returning a `SRef` with a `set` value that succeeds if the
  * predicate is satisfied or else fails with `None`.
  *
- * @tsplus pipeable fncts.io.Ref.Synchronized filterInputIO
+ * @@ pipeable fncts.io.Ref.Synchronized filterInputIO
  */
 export function filterInputIO<RA, RB, EA, EB, B, A, RC, EC, A1 extends A = A>(
   f: (a: A1) => IO<RC, EC, boolean>,
@@ -91,7 +91,7 @@ export function filterInputIO<RA, RB, EA, EB, B, A, RC, EC, A1 extends A = A>(
  * returning a `SRef` with a `get` value that succeeds if the predicate is
  * satisfied or else fails with `None`.
  *
- * @tsplus pipeable fncts.io.Ref.Synchronized filterOutputIO
+ * @@ pipeable fncts.io.Ref.Synchronized filterOutputIO
  */
 export function filterOutputIO<B, RC, EC>(f: (b: B) => IO<RC, EC, boolean>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, A>(
@@ -110,7 +110,7 @@ export function filterOutputIO<B, RC, EC>(f: (b: B) => IO<RC, EC, boolean>, __ts
  * Atomically modifies the `Synchronized` with the specified function, returning the
  * value immediately before modification.
  *
- * @tsplus pipeable fncts.io.Ref.Synchronized getAndUpdateIO
+ * @@ pipeable fncts.io.Ref.Synchronized getAndUpdateIO
  */
 export function getAndUpdateIO<A, R1, E1>(f: (a: A) => IO<R1, E1, A>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB>(ref: PRef.Synchronized<RA, RB, EA, EB, A, A>): IO<RA | RB | R1, EA | EB | E1, A> => {
@@ -133,7 +133,7 @@ export function getAndUpdateJustIO<A, R1, E1>(f: (a: A) => Maybe<IO<R1, E1, A>>,
 }
 
 /**
- * @tsplus pipeable fncts.io.Ref.Synchronized matchIO
+ * @@ pipeable fncts.io.Ref.Synchronized matchIO
  */
 export function matchIO<EA, EB, A, B, RC, RD, EC, ED, C, D>(
   ea: (_: EA) => EC,
@@ -149,7 +149,7 @@ export function matchIO<EA, EB, A, B, RC, RD, EC, ED, C, D>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Ref.Synchronized matchAllIO
+ * @@ pipeable fncts.io.Ref.Synchronized matchAllIO
  */
 export function matchAllIO<EA, EB, A, B, RC, RD, EC, ED, C, D>(
   ea: (_: EA) => EC,
@@ -168,7 +168,7 @@ export function matchAllIO<EA, EB, A, B, RC, RD, EC, ED, C, D>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Ref.Synchronized modifyIO
+ * @@ pipeable fncts.io.Ref.Synchronized modifyIO
  */
 export function modifyIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, readonly [B, A]>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB>(self: PRef.Synchronized<RA, RB, EA, EB, A, A>): IO<RA | RB | R1, EA | EB | E1, B> => {
@@ -183,7 +183,7 @@ export function modifyIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, readonly [B, A]>,
  * otherwise it returns a default value.
  * This is a more powerful version of `updateJust`.
  *
- * @tsplus pipeable fncts.io.Ref.Synchronized modifyJustIO
+ * @@ pipeable fncts.io.Ref.Synchronized modifyJustIO
  */
 export function modifyJustIO<A, R1, E1, B>(
   def: B,
@@ -198,7 +198,7 @@ export function modifyJustIO<A, R1, E1, B>(
 /**
  * Atomically modifies the `SRef` with the specified function.
  *
- * @tsplus pipeable fncts.io.Ref.Synchronized updateAndGetIO
+ * @@ pipeable fncts.io.Ref.Synchronized updateAndGetIO
  */
 export function updateAndGetIO<A, R1, E1>(f: (a: A) => IO<R1, E1, A>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB>(ref: PRef.Synchronized<RA, RB, EA, EB, A, A>): IO<RA | RB | R1, E1 | EA | EB, A> => {
@@ -209,7 +209,7 @@ export function updateAndGetIO<A, R1, E1>(f: (a: A) => IO<R1, E1, A>, __tsplusTr
 /**
  * Atomically modifies the `Synchronized` with the specified function.
  *
- * @tsplus pipeable fncts.io.Ref.Synchronized updateIO
+ * @@ pipeable fncts.io.Ref.Synchronized updateIO
  */
 export function updateIO<A, R1, E1>(f: (a: A) => IO<R1, E1, A>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB>(ref: PRef.Synchronized<RA, RB, EA, EB, A, A>): IO<RA | RB | R1, E1 | EA | EB, void> => {
@@ -220,7 +220,7 @@ export function updateIO<A, R1, E1>(f: (a: A) => IO<R1, E1, A>, __tsplusTrace?: 
 /**
  * Atomically modifies the `SRef` with the specified function.
  *
- * @tsplus pipeable fncts.io.Ref.Synchronized updateJustAndGetIO
+ * @@ pipeable fncts.io.Ref.Synchronized updateJustAndGetIO
  */
 export function updateJustAndGetIO<A, R1, E1>(f: (a: A) => Maybe<IO<R1, E1, A>>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB>(ref: PRef.Synchronized<RA, RB, EA, EB, A, A>): IO<RA | RB | R1, E1 | EA | EB, A> => {
@@ -235,7 +235,7 @@ export function updateJustAndGetIO<A, R1, E1>(f: (a: A) => Maybe<IO<R1, E1, A>>,
 /**
  * Atomically modifies the `SRef` with the specified function.
  *
- * @tsplus pipeable fncts.io.Ref.Synchronized updateJustIO
+ * @@ pipeable fncts.io.Ref.Synchronized updateJustIO
  */
 export function updateJustIO<A, R1, E1>(f: (a: A) => Maybe<IO<R1, E1, A>>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB>(ref: PRef.Synchronized<RA, RB, EA, EB, A, A>): IO<RA | RB | R1, E1 | EA | EB, void> => {

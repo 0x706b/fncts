@@ -1,7 +1,7 @@
 declare global {
   /**
-   * @tsplus type fncts.AsyncIterable
-   * @tsplus companion fncts.AsyncIterableOps
+   * @@ type fncts.AsyncIterable
+   * @@ companion fncts.AsyncIterableOps
    */
   export interface AsyncIterable<T, TReturn = any, TNext = any> {}
 }

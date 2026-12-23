@@ -1,7 +1,7 @@
 import { Prism } from "@fncts/base/optics/Prism/definition";
 
 /**
- * @tsplus static fncts.optics.PPrismOps just
+ * @@ static fncts.optics.PPrismOps just
  */
 export function just<A>(): Prism<Maybe<A>, A> {
   return Prism({

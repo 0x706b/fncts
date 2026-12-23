@@ -28,7 +28,7 @@ export type TRefTypeId = typeof TRefTypeId;
  * NOTE: While `TRef` provides the transactional equivalent of a mutable reference,
  * the value inside the `TRef` should be immutable.
  *
- * @tsplus type fncts.io.TRef
+ * @@ type fncts.io.TRef
  */
 export interface PTRef<out EA, out EB, in A, out B> {
   readonly [TRefTypeId]: TRefTypeId;
@@ -41,12 +41,12 @@ export interface PTRef<out EA, out EB, in A, out B> {
 }
 
 /**
- * @tsplus type fncts.io.TRef
+ * @@ type fncts.io.TRef
  */
 export type TRef<A> = PTRef<never, never, A, A>;
 
 /**
- * @tsplus type fncts.io.TRefOps
+ * @@ type fncts.io.TRefOps
  */
 export interface TRefOps {}
 
@@ -335,7 +335,7 @@ export class DerivedAll<EA, EB, A, B> extends TRefInternal<EA, EB, A, B> {
 }
 
 /**
- * @tsplus macro remove
+ * @@ macro remove
  */
 export function concrete<EA, EB, A, B>(
   _: PTRef<EA, EB, A, B>,

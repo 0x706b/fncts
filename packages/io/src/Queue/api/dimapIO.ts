@@ -80,7 +80,7 @@ class DimapIO<RA, RB, EA, EB, A, B, RC, EC, C, RD, ED, D> extends QueueInternal<
  * Transforms elements enqueued into and dequeued from this queue with the
  * specified effectual functions.
  *
- * @tsplus pipeable fncts.io.Queue dimap
+ * @@ pipeable fncts.io.Queue dimap
  */
 export function dimap<A, B, C, D>(f: (c: C) => A, g: (b: B) => D, __tsplusTrace?: string) {
   return <RA, RB, EA, EB>(self: PQueue<RA, RB, EA, EB, A, B>) => {
@@ -95,7 +95,7 @@ export function dimap<A, B, C, D>(f: (c: C) => A, g: (b: B) => D, __tsplusTrace?
  * Transforms elements enqueued into and dequeued from this queue with the
  * specified effectual functions.
  *
- * @tsplus pipeable fncts.io.Queue dimapIO
+ * @@ pipeable fncts.io.Queue dimapIO
  */
 export function dimapIO_<A, B, RC, EC, C, RD, ED, D>(
   f: (c: C) => IO<RC, EC, A>,
@@ -111,7 +111,7 @@ export function dimapIO_<A, B, RC, EC, C, RD, ED, D>(
 /**
  * Transforms elements enqueued into this queue with an effectful function.
  *
- * @tsplus pipeable fncts.io.Queue contramapIO
+ * @@ pipeable fncts.io.Queue contramapIO
  */
 export function contramapInputIO<A, RC, EC, C>(f: (c: C) => IO<RC, EC, A>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, B>(self: PQueue<RA, RB, EA, EB, A, B>): PQueue<RA | RC, RB, EA | EC, EB, C, B> => {
@@ -122,7 +122,7 @@ export function contramapInputIO<A, RC, EC, C>(f: (c: C) => IO<RC, EC, A>, __tsp
 /**
  * Transforms elements enqueued into this queue with an effectful function.
  *
- * @tsplus pipeable fncts.io.Queue contramap
+ * @@ pipeable fncts.io.Queue contramap
  */
 export function contramapInput<A, C>(f: (c: C) => A, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, B>(queue: PQueue<RA, RB, EA, EB, A, B>): PQueue<RA, RB, EA, EB, C, B> => {
@@ -133,7 +133,7 @@ export function contramapInput<A, C>(f: (c: C) => A, __tsplusTrace?: string) {
 /**
  * Transforms elements dequeued from this queue with an effectful function.
  *
- * @tsplus pipeable fncts.io.Queue mapIO
+ * @@ pipeable fncts.io.Queue mapIO
  */
 export function mapIO<B, R2, E2, C>(f: (b: B) => IO<R2, E2, C>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, A>(queue: PQueue<RA, RB, EA, EB, A, B>): PQueue<RA, R2 | RB, EA, EB | E2, A, C> => {
@@ -144,7 +144,7 @@ export function mapIO<B, R2, E2, C>(f: (b: B) => IO<R2, E2, C>, __tsplusTrace?: 
 /**
  * Transforms elements dequeued from this queue with a function.
  *
- * @tsplus pipeable fncts.io.Queue map
+ * @@ pipeable fncts.io.Queue map
  */
 export function map<B, C>(f: (b: B) => C, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, A>(queue: PQueue<RA, RB, EA, EB, A, B>): PQueue<RA, RB, EA, EB, A, C> => {
@@ -208,7 +208,7 @@ class ContramapIO<RA, RB, EA, EB, A, B, RC, EC, C> implements PEnqueueInternal<R
 /**
  * Transforms elements enqueued into this queue with an effectful function.
  *
- * @tsplus pipeable fncts.io.Queue.Enqueue contramapIO
+ * @@ pipeable fncts.io.Queue.Enqueue contramapIO
  */
 export function contramapEnqueueIO<A, RC, EC, C>(f: (c: C) => IO<RC, EC, A>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, B>(self: PEnqueue<RA, RB, EA, EB, A, B>) => {
@@ -277,7 +277,7 @@ class MapIO<RA, RB, EA, EB, A, B, RC, EC, C> implements PDequeueInternal<RA, RB 
 /**
  * Transforms elements enqueued into this queue with an effectful function.
  *
- * @tsplus pipeable fncts.io.Queue.Dequeue mapIO
+ * @@ pipeable fncts.io.Queue.Dequeue mapIO
  */
 export function mapDequeueIO<B, RC, EC, C>(f: (b: B) => IO<RC, EC, C>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, A>(self: PDequeue<RA, RB, EA, EB, A, B>) => {

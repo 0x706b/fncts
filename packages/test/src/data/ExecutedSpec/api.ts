@@ -10,7 +10,7 @@ import { ExecutedSpec, TestCase } from "./definition.js";
 import { LabeledCase, MultipleCase } from "./definition.js";
 
 /**
- * @tsplus pipeable fncts.test.data.ExecutedSpec fold
+ * @@ pipeable fncts.test.data.ExecutedSpec fold
  */
 export function fold<E, Z>(f: (_: SpecCase<E, Z>) => Z) {
   return (self: ExecutedSpec<E>): Z => {
@@ -23,14 +23,14 @@ export function fold<E, Z>(f: (_: SpecCase<E, Z>) => Z) {
 }
 
 /**
- * @tsplus static fncts.test.data.ExecutedSpecOps labeled
+ * @@ static fncts.test.data.ExecutedSpecOps labeled
  */
 export function labeled<E>(spec: ExecutedSpec<E>, label: string): ExecutedSpec<E> {
   return new ExecutedSpec(new LabeledCase(label, spec));
 }
 
 /**
- * @tsplus pipeable fncts.test.data.ExecutedSpecCase map
+ * @@ pipeable fncts.test.data.ExecutedSpecCase map
  */
 export function mapSpecCase<A, B>(f: (a: A) => B) {
   return <E>(self: SpecCase<E, A>): SpecCase<E, B> => {
@@ -46,21 +46,21 @@ export function mapSpecCase<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus static fncts.test.data.ExecutedSpecOps multiple
+ * @@ static fncts.test.data.ExecutedSpecOps multiple
  */
 export function multiple<E>(specs: Conc<ExecutedSpec<E>>): ExecutedSpec<E> {
   return new ExecutedSpec(new MultipleCase(specs));
 }
 
 /**
- * @tsplus static fncts.test.data.ExecutedSpecOps test
+ * @@ static fncts.test.data.ExecutedSpecOps test
  */
 export function test<E>(test: Either<TestFailure<E>, TestSuccess>, annotations: TestAnnotationMap): ExecutedSpec<E> {
   return new ExecutedSpec(new TestCase(test, annotations));
 }
 
 /**
- * @tsplus pipeable fncts.test.data.ExecutedSpec transform
+ * @@ pipeable fncts.test.data.ExecutedSpec transform
  */
 export function transform<E, E1>(f: (_: SpecCase<E, ExecutedSpec<E1>>) => SpecCase<E1, ExecutedSpec<E1>>) {
   return (self: ExecutedSpec<E>): ExecutedSpec<E1> => {
@@ -73,7 +73,7 @@ export function transform<E, E1>(f: (_: SpecCase<E, ExecutedSpec<E1>>) => SpecCa
 }
 
 /**
- * @tsplus pipeable fncts.test.data.ExecutedSpec some
+ * @@ pipeable fncts.test.data.ExecutedSpec some
  */
 export function some<E>(f: (_: SpecCase<E, boolean>) => boolean) {
   return (self: ExecutedSpec<E>): boolean => {
@@ -88,7 +88,7 @@ export function some<E>(f: (_: SpecCase<E, boolean>) => boolean) {
 }
 
 /**
- * @tsplus getter fncts.test.data.ExecutedSpec size
+ * @@ getter fncts.test.data.ExecutedSpec size
  */
 export function size<E>(self: ExecutedSpec<E>): number {
   return self.fold(

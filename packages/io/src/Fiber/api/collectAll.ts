@@ -4,7 +4,7 @@ import { SyntheticFiber } from "@fncts/io/Fiber/definition";
  * Collects all fibers into a single fiber producing an in-order list of the
  * results.
  *
- * @tsplus static fncts.io.FiberOps sequenceIterable
+ * @@ static fncts.io.FiberOps sequenceIterable
  */
 export function sequenceIterable<E, A>(
   fibers: Iterable<Fiber<E, A>>,

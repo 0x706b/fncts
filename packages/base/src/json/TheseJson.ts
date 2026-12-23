@@ -17,7 +17,7 @@ export interface BothJson<E, A> {
 export type TheseJson<E, A> = LeftJson<E> | RightJson<A> | BothJson<E, A>;
 
 /**
- * @tsplus type fncts.TheseJsonOps
+ * @@ type fncts.TheseJsonOps
  */
 export interface TheseJsonOps {}
 

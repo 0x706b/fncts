@@ -60,7 +60,7 @@ export function operatorSubscriber<E, A, E1, A1>(
 }
 
 /**
- * @tsplus pipeable fncts.observable.Subscriber operate
+ * @@ pipeable fncts.observable.Subscriber operate
  */
 export function operate_<E1, A1>(config: SubscriberOverrides<E1, A1>) {
   return <E, A>(destination: Subscriber<E, A>): Subscriber<E1, A1> => {

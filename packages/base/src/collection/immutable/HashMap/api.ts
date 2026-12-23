@@ -16,7 +16,7 @@ import * as P from "@fncts/base/typeclass";
 /**
  * Does `map` contain any elements?
  *
- * @tsplus getter fncts.HashMap isEmpty
+ * @@ getter fncts.HashMap isEmpty
  */
 export function isEmpty<K, V>(self: HashMap<K, V>): boolean {
   return self && isEmptyNode(self.root);
@@ -25,14 +25,14 @@ export function isEmpty<K, V>(self: HashMap<K, V>): boolean {
 /**
  * Creates a new map
  *
- * @tsplus static fncts.HashMapOps makeWith
+ * @@ static fncts.HashMapOps makeWith
  */
 export function makeWith<K, V>(config: P.HashEq<K>): HashMap<K, V> {
   return new HashMap<K, V>(false, 0, config, _EmptyNode, 0);
 }
 
 /**
- * @tsplus static fncts.HashMapOps __call
+ * @@ static fncts.HashMapOps __call
  */
 export function make<K, V>(...items: ReadonlyArray<readonly [K, V]>): HashMap<K, V> {
   return HashMap.empty<K, V>().mutate((map) => {
@@ -43,7 +43,7 @@ export function make<K, V>(...items: ReadonlyArray<readonly [K, V]>): HashMap<K,
 }
 
 /**
- * @tsplus static fncts.HashMapOps from
+ * @@ static fncts.HashMapOps from
  */
 export function from<K, V>(items: Iterable<readonly [K, V]>): HashMap<K, V> {
   return HashMap.empty<K, V>().mutate((map) => {
@@ -56,7 +56,7 @@ export function from<K, V>(items: Iterable<readonly [K, V]>): HashMap<K, V> {
 /**
  * Make a new map that has randomly cached hash and structural equality
  *
- * @tsplus static fncts.HashMapOps empty
+ * @@ static fncts.HashMapOps empty
  */
 export function empty<K, V>(): HashMap<K, V> {
   return HashMap.makeWith<K, V>(P.HashEq.StructuralStrict);
@@ -65,7 +65,7 @@ export function empty<K, V>(): HashMap<K, V> {
 /**
  * Makes a new map from a Foldable of key-value pairs
  *
- * @tsplus pipeable fncts.HashMapOps fromFoldable
+ * @@ pipeable fncts.HashMapOps fromFoldable
  */
 export function fromFoldable<F extends HKT, C, K, A>(config: P.HashEq<K>, S: P.Semigroup<A>, F: P.Foldable<F, C>) {
   return <K_, Q, W, X, I, S, R, E>(self: HKT.Kind<F, C, K_, Q, W, X, I, S, R, E, readonly [K, A]>): HashMap<K, A> => {
@@ -86,7 +86,7 @@ export function fromFoldable<F extends HKT, C, K, A>(config: P.HashEq<K>, S: P.S
 /**
  * Lookup the value for `key` in `map` using custom hash.
  *
- * @tsplus pipeable fncts.HashMap getHash
+ * @@ pipeable fncts.HashMap getHash
  */
 export function getHash<K>(key: K, hash: number) {
   return <V>(self: HashMap<K, V>): Maybe<V> => {
@@ -97,7 +97,7 @@ export function getHash<K>(key: K, hash: number) {
 /**
  * Lookup the value for `key` in `map` using internal hash function.
  *
- * @tsplus pipeable fncts.HashMap get
+ * @@ pipeable fncts.HashMap get
  */
 export function get<K>(key: K) {
   return <V>(self: HashMap<K, V>): Maybe<V> => {
@@ -108,7 +108,7 @@ export function get<K>(key: K) {
 /**
  * Does an entry exist for `key` in `map`? Uses custom `hash`.
  *
- * @tsplus pipeable fncts.HashMap hasHash
+ * @@ pipeable fncts.HashMap hasHash
  */
 export function hasHash<K>(key: K, hash: number) {
   return <V>(self: HashMap<K, V>): boolean => {
@@ -119,7 +119,7 @@ export function hasHash<K>(key: K, hash: number) {
 /**
  * Does an entry exist for `key` in `map`? Uses internal hash function.
  *
- * @tsplus pipeable fncts.HashMap has
+ * @@ pipeable fncts.HashMap has
  */
 export function has<K>(key: K) {
   return <V>(self: HashMap<K, V>): boolean => {
@@ -136,7 +136,7 @@ export function has<K>(key: K) {
  * `modify` will always either update or insert a value into the map.
  * Returns a map with the modified value. Does not alter `map`.
  *
- * @tsplus pipeable fncts.HashMap modifyHash
+ * @@ pipeable fncts.HashMap modifyHash
  */
 export function modifyHash<K, V>(key: K, hash: number, f: UpdateFn<V>) {
   return (self: HashMap<K, V>): HashMap<K, V> => {
@@ -155,7 +155,7 @@ export function modifyHash<K, V>(key: K, hash: number, f: UpdateFn<V>) {
  * `modify` will always either update or insert a value into the map.
  * Returns a map with the modified value. Does not alter `map`.
  *
- * @tsplus pipeable fncts.HashMap modify
+ * @@ pipeable fncts.HashMap modify
  */
 export function modify<K, V>(key: K, f: UpdateFn<V>) {
   return (self: HashMap<K, V>): HashMap<K, V> => {
@@ -166,7 +166,7 @@ export function modify<K, V>(key: K, f: UpdateFn<V>) {
 /**
  * Store `value` for `key` in `map` using internal hash function.
  *
- * @tsplus pipeable fncts.HashMap set
+ * @@ pipeable fncts.HashMap set
  */
 export function set<K, V>(key: K, value: V) {
   return (self: HashMap<K, V>): HashMap<K, V> => {
@@ -177,7 +177,7 @@ export function set<K, V>(key: K, value: V) {
 /**
  * Remove the entry for `key` in `map` using internal hash.
  *
- * @tsplus pipeable fncts.HashMap remove
+ * @@ pipeable fncts.HashMap remove
  */
 export function remove<K>(key: K) {
   return <V>(self: HashMap<K, V>): HashMap<K, V> => {
@@ -188,7 +188,7 @@ export function remove<K>(key: K) {
 /**
  * Remove many keys
  *
- * @tsplus pipeable fncts.HashMap removeMany
+ * @@ pipeable fncts.HashMap removeMany
  */
 export function removeMany<K>(keys: Iterable<K>) {
   return <V>(self: HashMap<K, V>): HashMap<K, V> => {
@@ -203,7 +203,7 @@ export function removeMany<K>(keys: Iterable<K>) {
 /**
  * Mark `map` as mutable.
  *
- * @tsplus getter fncts.HashMap beginMutation
+ * @@ getter fncts.HashMap beginMutation
  */
 export function beginMutation<K, V>(self: HashMap<K, V>): HashMap<K, V> {
   return new HashMap(true, self.edit + 1, self.config, self.root, self.size);
@@ -212,7 +212,7 @@ export function beginMutation<K, V>(self: HashMap<K, V>): HashMap<K, V> {
 /**
  * Mark `map` as immutable.
  *
- * @tsplus getter fncts.HashMap endMutation
+ * @@ getter fncts.HashMap endMutation
  */
 export function endMutation<K, V>(self: HashMap<K, V>): HashMap<K, V> {
   self.editable = false;
@@ -222,7 +222,7 @@ export function endMutation<K, V>(self: HashMap<K, V>): HashMap<K, V> {
 /**
  * Mutate `map` within the context of `f`.
  *
- * @tsplus pipeable fncts.HashMap mutate
+ * @@ pipeable fncts.HashMap mutate
  */
 export function mutate<K, V>(f: (map: HashMap<K, V>) => void) {
   return (self: HashMap<K, V>): HashMap<K, V> => {
@@ -235,7 +235,7 @@ export function mutate<K, V>(f: (map: HashMap<K, V>) => void) {
 /**
  * Get an IterableIterator of the map keys
  *
- * @tsplus getter fncts.HashMap keys
+ * @@ getter fncts.HashMap keys
  */
 export function keys<K, V>(self: HashMap<K, V>): IterableIterator<K> {
   return new HashMapIterator(self, ([k]) => k);
@@ -244,7 +244,7 @@ export function keys<K, V>(self: HashMap<K, V>): IterableIterator<K> {
 /**
  * Get the set of keys
  *
- * @tsplus getter fncts.HashMap keySet
+ * @@ getter fncts.HashMap keySet
  */
 export function keySet<K, V>(self: HashMap<K, V>): HashSet<K> {
   return HashSet.emptyWith(self.config).mutate((set) => {
@@ -257,7 +257,7 @@ export function keySet<K, V>(self: HashMap<K, V>): HashSet<K> {
 /**
  * Get the set of values
  *
- * @tsplus getter fncts.HashMap toSet
+ * @@ getter fncts.HashMap toSet
  */
 export function toSet<K, V>(self: HashMap<K, V>): HashSet<V> {
   return HashSet.empty<V>().mutate((set) => {
@@ -270,7 +270,7 @@ export function toSet<K, V>(self: HashMap<K, V>): HashSet<V> {
 /**
  * Get the set of values
  *
- * @tsplus getter fncts.HashMap toList
+ * @@ getter fncts.HashMap toList
  */
 export function toList<K, V>(self: HashMap<K, V>): List<readonly [K, V]> {
   const buffer = new ListBuffer<readonly [K, V]>();
@@ -283,7 +283,7 @@ export function toList<K, V>(self: HashMap<K, V>): List<readonly [K, V]> {
 /**
  * Get the set of values
  *
- * @tsplus getter fncts.HashMap toArray
+ * @@ getter fncts.HashMap toArray
  */
 export function toArray<K, V>(self: HashMap<K, V>): Array<readonly [K, V]> {
   const buffer: Array<readonly [K, V]> = Array(self.size);
@@ -298,7 +298,7 @@ export function toArray<K, V>(self: HashMap<K, V>): Array<readonly [K, V]> {
 /**
  * Get an IterableIterator of the map values
  *
- * @tsplus getter fncts.HashMap values
+ * @@ getter fncts.HashMap values
  */
 export function values<K, V>(self: HashMap<K, V>): IterableIterator<V> {
   return new HashMapIterator(self, ([, v]) => v);
@@ -307,7 +307,7 @@ export function values<K, V>(self: HashMap<K, V>): IterableIterator<V> {
 /**
  * Update a value if exists
  *
- * @tsplus pipeable fncts.HashMap update
+ * @@ pipeable fncts.HashMap update
  */
 export function update<K, V>(key: K, f: (v: V) => V) {
   return (self: HashMap<K, V>): HashMap<K, V> => {
@@ -318,7 +318,7 @@ export function update<K, V>(key: K, f: (v: V) => V) {
 /**
  * Apply f to each element
  *
- * @tsplus pipeable fncts.HashMap forEachWithIndex
+ * @@ pipeable fncts.HashMap forEachWithIndex
  */
 export function forEachWithIndex<K, V>(f: (k: K, v: V, m: HashMap<K, V>) => void) {
   return (self: HashMap<K, V>): void => {
@@ -329,7 +329,7 @@ export function forEachWithIndex<K, V>(f: (k: K, v: V, m: HashMap<K, V>) => void
 /**
  * Apply f to each element
  *
- * @tsplus pipeable fncts.HashMap forEach
+ * @@ pipeable fncts.HashMap forEach
  */
 export function forEach<K, V>(f: (v: V, m: HashMap<K, V>) => void) {
   return (self: HashMap<K, V>): void => {
@@ -340,7 +340,7 @@ export function forEach<K, V>(f: (v: V, m: HashMap<K, V>) => void) {
 /**
  * Maps over the map entries
  *
- * @tsplus pipeable fncts.HashMap mapWithIndex
+ * @@ pipeable fncts.HashMap mapWithIndex
  */
 export function mapWithIndex<K, V, A>(f: (k: K, v: V) => A) {
   return (self: HashMap<K, V>): HashMap<K, A> => {
@@ -351,7 +351,7 @@ export function mapWithIndex<K, V, A>(f: (k: K, v: V) => A) {
 /**
  * Maps over the map entries
  *
- * @tsplus pipeable fncts.HashMap map
+ * @@ pipeable fncts.HashMap map
  */
 export function map<V, A>(f: (v: V) => A) {
   return <K>(self: HashMap<K, V>): HashMap<K, A> => {
@@ -362,7 +362,7 @@ export function map<V, A>(f: (v: V) => A) {
 /**
  * Chain over the map entries, the hash and equal of the 2 maps has to be the same
  *
- * @tsplus pipeable fncts.HashMap flatMapWithIndex
+ * @@ pipeable fncts.HashMap flatMapWithIndex
  */
 export function flatMapWithIndex<K, V, A>(f: (k: K, v: V) => HashMap<K, A>) {
   return (self: HashMap<K, V>): HashMap<K, A> => {
@@ -379,7 +379,7 @@ export function flatMapWithIndex<K, V, A>(f: (k: K, v: V) => HashMap<K, A>) {
 /**
  * Chain over the map entries, the hash and equal of the 2 maps has to be the same
  *
- * @tsplus pipeable fncts.HashMap flatMap
+ * @@ pipeable fncts.HashMap flatMap
  */
 export function flatMap<K, V, A>(f: (v: V) => HashMap<K, A>) {
   return (self: HashMap<K, V>): HashMap<K, A> => {
@@ -390,7 +390,7 @@ export function flatMap<K, V, A>(f: (v: V) => HashMap<K, A>) {
 /**
  * Removes values that are `Nothing`
  *
- * @tsplus getter fncts.HashMap compact
+ * @@ getter fncts.HashMap compact
  */
 export function compact<K, A>(self: HashMap<K, Maybe<A>>): HashMap<K, A> {
   return self.filterMap(Function.identity);
@@ -399,7 +399,7 @@ export function compact<K, A>(self: HashMap<K, Maybe<A>>): HashMap<K, A> {
 /**
  * Removes `Either` values into two separate `HashMaps`
  *
- * @tsplus getter fncts.HashMap separate
+ * @@ getter fncts.HashMap separate
  */
 export function separate<K, A, B>(self: HashMap<K, Either<A, B>>): readonly [HashMap<K, A>, HashMap<K, B>] {
   return self.partitionMap(Function.identity);
@@ -408,7 +408,7 @@ export function separate<K, A, B>(self: HashMap<K, Either<A, B>>): readonly [Has
 /**
  * Filter out None and map
  *
- * @tsplus pipeable fncts.HashMap filterMapWithIndex
+ * @@ pipeable fncts.HashMap filterMapWithIndex
  */
 export function filterMapWithIndex<K, A, B>(f: (k: K, a: A) => Maybe<B>) {
   return (self: HashMap<K, A>): HashMap<K, B> => {
@@ -426,7 +426,7 @@ export function filterMapWithIndex<K, A, B>(f: (k: K, a: A) => Maybe<B>) {
 /**
  * Filter out None and map
  *
- * @tsplus pipeable fncts.HashMap filterMap
+ * @@ pipeable fncts.HashMap filterMap
  */
 export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
   return <K>(self: HashMap<K, A>): HashMap<K, B> => {
@@ -437,7 +437,7 @@ export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
 /**
  * Filter out by predicate
  *
- * @tsplus pipeable fncts.HashMap filterWithIndex
+ * @@ pipeable fncts.HashMap filterWithIndex
  */
 export function filterWithIndex<K, A, B extends A>(
   refinement: RefinementWithIndex<K, A, B>,
@@ -458,7 +458,7 @@ export function filterWithIndex<K, A>(predicate: PredicateWithIndex<K, A>) {
 /**
  * Filter out by predicate
  *
- * @tsplus pipeable fncts.HashMap filter
+ * @@ pipeable fncts.HashMap filter
  */
 export function filter<A, B extends A>(refinement: Refinement<A, B>): <K>(self: HashMap<K, A>) => HashMap<K, B>;
 export function filter<A>(predicate: Predicate<A>): <K>(self: HashMap<K, A>) => HashMap<K, A>;
@@ -469,7 +469,7 @@ export function filter<A>(predicate: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.HashMap partitionMapWithIndex
+ * @@ pipeable fncts.HashMap partitionMapWithIndex
  */
 export function partitionMapWithIndex<K, V, A, B>(f: (i: K, a: V) => Either<A, B>) {
   return (self: HashMap<K, V>): readonly [HashMap<K, A>, HashMap<K, B>] => {
@@ -490,7 +490,7 @@ export function partitionMapWithIndex<K, V, A, B>(f: (i: K, a: V) => Either<A, B
 }
 
 /**
- * @tsplus pipeable fncts.HashMap partitionMap
+ * @@ pipeable fncts.HashMap partitionMap
  */
 export function partitionMap<V, A, B>(f: (a: V) => Either<A, B>) {
   return <K>(self: HashMap<K, V>): readonly [HashMap<K, A>, HashMap<K, B>] => {
@@ -499,7 +499,7 @@ export function partitionMap<V, A, B>(f: (a: V) => Either<A, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.HashMap partitionWithIndex
+ * @@ pipeable fncts.HashMap partitionWithIndex
  */
 export function partitionWithIndex<K, V, B extends V>(
   refinement: RefinementWithIndex<K, V, B>,
@@ -523,7 +523,7 @@ export function partitionWithIndex<K, V>(predicate: PredicateWithIndex<K, V>) {
 }
 
 /**
- * @tsplus pipeable fncts.HashMap partition
+ * @@ pipeable fncts.HashMap partition
  */
 export function partition<V, B extends V>(
   refinement: Refinement<V, B>,
@@ -540,7 +540,7 @@ export function partition<V>(predicate: Predicate<V>) {
 /**
  * Reduce a state over the map entries
  *
- * @tsplus pipeable fncts.HashMap foldLeftWithIndexWhile
+ * @@ pipeable fncts.HashMap foldLeftWithIndexWhile
  */
 export function foldLeftWithIndexWhile<K, V, Z>(z: Z, f: (k: K, z: Z, v: V) => Z, p: Predicate<Z>) {
   return (self: HashMap<K, V>): Z => {
@@ -576,7 +576,7 @@ export function foldLeftWithIndexWhile<K, V, Z>(z: Z, f: (k: K, z: Z, v: V) => Z
 /**
  * Reduce a state over the map entries
  *
- * @tsplus pipeable fncts.HashMap foldLeftWithIndex
+ * @@ pipeable fncts.HashMap foldLeftWithIndex
  */
 export function foldLeftWithIndex<K, V, Z>(z: Z, f: (k: K, z: Z, v: V) => Z) {
   return (self: HashMap<K, V>): Z => {
@@ -609,7 +609,7 @@ export function foldLeftWithIndex<K, V, Z>(z: Z, f: (k: K, z: Z, v: V) => Z) {
 /**
  * Reduce a state over the map entries
  *
- * @tsplus pipeable fncts.HashMap foldLeftWhile
+ * @@ pipeable fncts.HashMap foldLeftWhile
  */
 export function foldLeftWhile<V, Z>(z: Z, f: (z: Z, v: V) => Z, p: Predicate<Z>) {
   return <K>(self: HashMap<K, V>): Z => {
@@ -620,7 +620,7 @@ export function foldLeftWhile<V, Z>(z: Z, f: (z: Z, v: V) => Z, p: Predicate<Z>)
 /**
  * Reduce a state over the map entries
  *
- * @tsplus pipeable fncts.HashMap foldLeft
+ * @@ pipeable fncts.HashMap foldLeft
  */
 export function foldLeft<V, Z>(z: Z, f: (z: Z, v: V) => Z) {
   return <K>(self: HashMap<K, V>): Z => {
@@ -629,7 +629,7 @@ export function foldLeft<V, Z>(z: Z, f: (z: Z, v: V) => Z) {
 }
 
 /**
- * @tsplus pipeable fncts.HashMap findWithIndex
+ * @@ pipeable fncts.HashMap findWithIndex
  */
 export function findWithIndex<K, V, B extends V>(p: RefinementWithIndex<K, V, B>): (self: HashMap<K, V>) => Maybe<B>;
 export function findWithIndex<K, V>(p: PredicateWithIndex<K, V>): (self: HashMap<K, V>) => Maybe<V>;
@@ -643,7 +643,7 @@ export function findWithIndex<K, V>(p: PredicateWithIndex<K, V>) {
 }
 
 /**
- * @tsplus pipeable fncts.HashMap find
+ * @@ pipeable fncts.HashMap find
  */
 export function find<V, B extends V>(p: Refinement<V, B>): <K>(self: HashMap<K, V>) => Maybe<B>;
 export function find<V>(p: Predicate<V>): <K>(self: HashMap<K, V>) => Maybe<V>;
@@ -657,7 +657,7 @@ export function find<V>(p: Predicate<V>) {
 }
 
 /**
- * @tsplus getter fncts.HashMap traverseWithIndex
+ * @@ getter fncts.HashMap traverseWithIndex
  */
 export function _traverseWithIndex<K, A>(
   self: HashMap<K, A>,
@@ -679,7 +679,7 @@ export function _traverseWithIndex<K, A>(
 }
 
 /**
- * @tsplus getter fncts.HashMap traverse
+ * @@ getter fncts.HashMap traverse
  */
 export function _traverse<K, A>(
   self: HashMap<K, A>,
@@ -698,7 +698,7 @@ export const traverse: P.Traversable<HashMapF>["traverse"] = (G) => (f) => (ta) 
   ta.traverseWithIndex(G)((_, a) => f(a));
 
 /**
- * @tsplus pipeable fncts.HashMap unsafeGet
+ * @@ pipeable fncts.HashMap unsafeGet
  */
 export function unsafeGet<K>(key: K) {
   return <V>(self: HashMap<K, V>): V | undefined => {
@@ -707,7 +707,7 @@ export function unsafeGet<K>(key: K) {
 }
 
 /**
- * @tsplus getter fncts.HashMap witherWithIndex
+ * @@ getter fncts.HashMap witherWithIndex
  */
 export function _witherWithIndex<K, A>(
   self: HashMap<K, A>,
@@ -720,7 +720,7 @@ export function _witherWithIndex<K, A>(
 }
 
 /**
- * @tsplus getter fncts.HashMap wither
+ * @@ getter fncts.HashMap wither
  */
 export function _wither<K, A>(
   self: HashMap<K, A>,
@@ -738,7 +738,7 @@ export const witherWithIndex: P.WitherableWithIndex<HashMapF>["witherWithIndex"]
 export const wither: P.Witherable<HashMapF>["wither"] = (G) => (f) => (wa) => wa.witherWithIndex(G)((_, a) => f(a));
 
 /**
- * @tsplus getter fncts.HashMap wiltWithIndex
+ * @@ getter fncts.HashMap wiltWithIndex
  */
 export function _wiltWithIndex<K, A>(
   self: HashMap<K, A>,
@@ -751,7 +751,7 @@ export function _wiltWithIndex<K, A>(
 }
 
 /**
- * @tsplus getter fncts.HashMap wilt
+ * @@ getter fncts.HashMap wilt
  */
 export function _wilt<K, A>(
   self: HashMap<K, A>,
@@ -769,7 +769,7 @@ export const wiltWithIndex: P.WitherableWithIndex<HashMapF>["wiltWithIndex"] = (
 export const wilt: P.Witherable<HashMapF>["wilt"] = (G) => (f) => (wa) => wa.wiltWithIndex(G)((_, a) => f(a));
 
 /**
- * @tsplus pipeable fncts.HashMap unionWith
+ * @@ pipeable fncts.HashMap unionWith
  */
 export function unionWith<K, A>(that: Iterable<readonly [K, A]>, f: (x: A, y: A) => A) {
   return (self: HashMap<K, A>): HashMap<K, A> => {
@@ -787,7 +787,7 @@ export function unionWith<K, A>(that: Iterable<readonly [K, A]>, f: (x: A, y: A)
 }
 
 /**
- * @tsplus pipeable fncts.HashMap union
+ * @@ pipeable fncts.HashMap union
  */
 export function union<K, A>(that: Iterable<readonly [K, A]>) {
   return (self: HashMap<K, A>): HashMap<K, A> => {
@@ -800,7 +800,7 @@ export function union<K, A>(that: Iterable<readonly [K, A]>) {
 }
 
 /**
- * @tsplus pipeable fncts.HashMap pop
+ * @@ pipeable fncts.HashMap pop
  */
 export function pop<K>(k: K) {
   return <A>(self: HashMap<K, A>): Maybe<readonly [A, HashMap<K, A>]> => {

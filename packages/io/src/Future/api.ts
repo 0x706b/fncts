@@ -7,7 +7,7 @@ import { Done, FutureStateTag } from "./State.js";
  * Exits the future with the specified exit, which will be propagated to all
  * fibers waiting on the value of the future.
  *
- * @tsplus pipeable fncts.io.Future done
+ * @@ pipeable fncts.io.Future done
  */
 export function done<E, A>(exit: Exit<E, A>, __tsplusTrace?: string) {
   return (future: Future<E, A>): UIO<boolean> => {
@@ -19,7 +19,7 @@ export function done<E, A>(exit: Exit<E, A>, __tsplusTrace?: string) {
  * Fails the future with the specified error, which will be propagated to all
  * fibers waiting on the value of the future.
  *
- * @tsplus pipeable fncts.io.Future fail
+ * @@ pipeable fncts.io.Future fail
  */
 export function fail<E>(e: E, __tsplusTrace?: string) {
   return <A>(future: Future<E, A>): UIO<boolean> => {
@@ -31,7 +31,7 @@ export function fail<E>(e: E, __tsplusTrace?: string) {
  * Halts the future with the specified cause, which will be propagated to all
  * fibers waiting on the value of the future.
  *
- * @tsplus pipeable fncts.io.Future failCause
+ * @@ pipeable fncts.io.Future failCause
  */
 export function failCause<E>(cause: Cause<E>, __tsplusTrace?: string) {
   return <A>(future: Future<E, A>): UIO<boolean> => {
@@ -46,7 +46,7 @@ export function failCause<E>(cause: Cause<E>, __tsplusTrace?: string) {
  * Note that `Future.fulfillWith` will be much faster, so consider using
  * that if you do not need to memoize the result of the specified effect.
  *
- * @tsplus pipeable fncts.io.Future fulfill
+ * @@ pipeable fncts.io.Future fulfill
  */
 export function fulfill<R, E, A>(io: IO<R, E, A>, __tsplusTrace?: string) {
   return (future: Future<E, A>): IO<R, never, boolean> => {
@@ -67,7 +67,7 @@ export function fulfill<R, E, A>(io: IO<R, E, A>, __tsplusTrace?: string) {
  * completes the future with the result of an IO see
  * `Future.fulfill`.
  *
- * @tsplus pipeable fncts.io.Future fulfillWith
+ * @@ pipeable fncts.io.Future fulfillWith
  */
 export function fulfillWith<E, A>(io: FIO<E, A>, __tsplusTrace?: string) {
   return (future: Future<E, A>): UIO<boolean> => {
@@ -79,7 +79,7 @@ export function fulfillWith<E, A>(io: FIO<E, A>, __tsplusTrace?: string) {
  * Kills the future with the specified error, which will be propagated to all
  * fibers waiting on the value of the future.
  *
- * @tsplus pipeable fncts.io.Future halt
+ * @@ pipeable fncts.io.Future halt
  */
 export function halt(defect: unknown, __tsplusTrace?: string) {
   return <E, A>(future: Future<E, A>): UIO<boolean> => {
@@ -91,7 +91,7 @@ export function halt(defect: unknown, __tsplusTrace?: string) {
  * Completes the future with interruption. This will interrupt all fibers
  * waiting on the value of the future as by the fiber calling this method.
  *
- * @tsplus getter fncts.io.Future interrupt
+ * @@ getter fncts.io.Future interrupt
  */
 export function interrupt<E, A>(future: Future<E, A>, __tsplusTrace?: string): UIO<boolean> {
   return IO.fiberId.flatMap((id) => future.fulfillWith(IO.interruptAs(id)));
@@ -101,7 +101,7 @@ export function interrupt<E, A>(future: Future<E, A>, __tsplusTrace?: string): U
  * Completes the future with interruption. This will interrupt all fibers
  * waiting on the value of the future as by the specified fiber.
  *
- * @tsplus pipeable fncts.io.Future interruptAs
+ * @@ pipeable fncts.io.Future interruptAs
  */
 export function interruptAs(id: FiberId, __tsplusTrace?: string) {
   return <E, A>(future: Future<E, A>): UIO<boolean> => {
@@ -132,7 +132,7 @@ function interruptJoiner<E, A>(
  * Checks for completion of this Future. Produces true if this future has
  * already been completed with a value or an error and false otherwise.
  *
- * @tsplus getter fncts.io.Future isDone
+ * @@ getter fncts.io.Future isDone
  */
 export function isDone<E, A>(future: Future<E, A>, __tsplusTrace?: string): UIO<boolean> {
   future.state.concrete();
@@ -143,7 +143,7 @@ export function isDone<E, A>(future: Future<E, A>, __tsplusTrace?: string): UIO<
  * Checks for completion of this Future. Returns the result effect if this
  * future has already been completed or a `None` otherwise.
  *
- * @tsplus getter fncts.io.Future poll
+ * @@ getter fncts.io.Future poll
  */
 export function poll<E, A>(future: Future<E, A>, __tsplusTrace?: string): UIO<Maybe<FIO<E, A>>> {
   return IO(() => {
@@ -162,7 +162,7 @@ export function poll<E, A>(future: Future<E, A>, __tsplusTrace?: string): UIO<Ma
 /**
  * Completes the future with the specified value.
  *
- * @tsplus pipeable fncts.io.Future succeed
+ * @@ pipeable fncts.io.Future succeed
  */
 export function succeed_<A>(a: A, __tsplusTrace?: string) {
   return <E>(future: Future<E, A>): UIO<boolean> => future.fulfillWith(IO.succeedNow(a));
@@ -171,7 +171,7 @@ export function succeed_<A>(a: A, __tsplusTrace?: string) {
 /**
  * Completes the future with the specified value.
  *
- * @tsplus pipeable fncts.io.Future succeed
+ * @@ pipeable fncts.io.Future succeed
  */
 export function succeedVoid_(a: void, __tsplusTrace?: string) {
   return <E>(future: Future<E, void>): UIO<boolean> => succeed_(a, __tsplusTrace)(future);
@@ -181,7 +181,7 @@ export function succeedVoid_(a: void, __tsplusTrace?: string) {
  * Retrieves the value of the future, suspending the fiber running the action
  * until the result is available.
  *
- * @tsplus pipeable fncts.io.Future unsafeDone
+ * @@ pipeable fncts.io.Future unsafeDone
  */
 export function unsafeDone<E, A>(io: FIO<E, A>, __tsplusTrace?: string) {
   return (future: Future<E, A>): void => {
@@ -190,7 +190,7 @@ export function unsafeDone<E, A>(io: FIO<E, A>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Future unsafeFulfill
+ * @@ pipeable fncts.io.Future unsafeFulfill
  */
 export function unsafeFulfill<E, A>(io: FIO<E, A>) {
   return (future: Future<E, A>): boolean => {
@@ -212,7 +212,7 @@ export function unsafeFulfill<E, A>(io: FIO<E, A>) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Future unsafeSucceed
+ * @@ pipeable fncts.io.Future unsafeSucceed
  */
 export function unsafeSucceed<A>(a: A, __tsplusTrace?: string) {
   return (future: Future<never, A>): boolean => {
@@ -224,7 +224,7 @@ export function unsafeSucceed<A>(a: A, __tsplusTrace?: string) {
  * Retrieves the value of the future, suspending the fiber running the action
  * until the result is available.
  *
- * @tsplus getter fncts.io.Future await
+ * @@ getter fncts.io.Future await
  */
 export function wait<E, A>(future: Future<E, A>, __tsplusTrace?: string): IO<never, E, A> {
   return IO.defer(() => {

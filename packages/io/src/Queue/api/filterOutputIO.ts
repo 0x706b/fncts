@@ -78,7 +78,7 @@ class FilterOutputIO<RA, RB, EA, EB, A, B, RB1, EB1> extends QueueInternal<RA, R
 }
 
 /**
- * @tsplus pipeable fncts.io.Queue filterOutputIO
+ * @@ pipeable fncts.io.Queue filterOutputIO
  */
 export function filterOutputIO<B, RB1, EB1>(f: (b: B) => IO<RB1, EB1, boolean>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, A>(queue: PQueue<RA, RB, EA, EB, A, B>): PQueue<RA, RB | RB1, EA, EB | EB1, A, B> => {
@@ -88,7 +88,7 @@ export function filterOutputIO<B, RB1, EB1>(f: (b: B) => IO<RB1, EB1, boolean>, 
 }
 
 /**
- * @tsplus pipeable fncts.io.Queue filterOutput
+ * @@ pipeable fncts.io.Queue filterOutput
  */
 export function filterOutput<B>(p: Predicate<B>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, A>(queue: PQueue<RA, RB, EA, EB, A, B>): PQueue<RA, RB, EA, EB, A, B> => {
@@ -179,7 +179,7 @@ class FilterOutputDequeueIO<RA, RB, EA, EB, A, B, RB1, EB1> implements PDequeueI
 }
 
 /**
- * @tsplus pipeable fncts.io.Queue.Dequeue filterOutputIO
+ * @@ pipeable fncts.io.Queue.Dequeue filterOutputIO
  */
 export function filterOutputDequeueIO<B, RB1, EB1>(f: (b: B) => IO<RB1, EB1, boolean>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, A>(queue: PDequeue<RA, RB, EA, EB, A, B>): PDequeue<RA, RB | RB1, EA, EB | EB1, A, B> => {

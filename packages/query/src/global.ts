@@ -1,45 +1,45 @@
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/base/global";
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/io/global";
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/query";
 
 /**
- * @tsplus global
+ * @@ global
  */
 import { Left, Right } from "@fncts/base/data/Either";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Cache } from "@fncts/query/Cache";
 /**
- * @tsplus global
+ * @@ global
  */
 import { DataSource } from "@fncts/query/DataSource";
 /**
- * @tsplus global
+ * @@ global
  */
 import { DataSourceAspect } from "@fncts/query/DataSourceAspect";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Continue } from "@fncts/query/internal/Continue";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Result } from "@fncts/query/internal/Result";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Query } from "@fncts/query/Query/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Request } from "@fncts/query/Request";

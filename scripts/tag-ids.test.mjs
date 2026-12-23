@@ -15,7 +15,7 @@ import {
   insertTagIds,
 } from "./tag-ids.mjs";
 
-const factory = `/** @tsplus static fncts.TagOps __call */
+const factory = `/** @@ static fncts.TagOps __call */
 export function makeTag<T>(/** @fncts id */ id: string = "runtime") { return {id}; }
 `;
 
@@ -330,7 +330,7 @@ test("a referenced factory missing from the output graph fails instead of silent
 test("declaration-only factory bindings and noResolve projects fail closed", (t) => {
   const f = fixture(t, {
     "external.d.ts":
-      "/** @tsplus static fncts.TagOps __call */\nexport declare function makeTag(/** @fncts id */ id?: string): unknown;",
+      "/** @@ static fncts.TagOps __call */\nexport declare function makeTag(/** @fncts id */ id?: string): unknown;",
     "use.ts": 'import { makeTag } from "@tags/external"; makeTag();',
   });
   assert.throws(

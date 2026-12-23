@@ -1,5 +1,5 @@
 /**
- * @tsplus type fncts.Nil
+ * @@ type fncts.Nil
  */
 export interface Nil<F extends HKT, FC = HKT.None> extends HKT.Typeclass<F, FC> {
   nil<

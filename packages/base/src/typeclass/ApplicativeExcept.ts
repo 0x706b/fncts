@@ -4,7 +4,7 @@ import type { Fail } from "@fncts/base/typeclass/Fail";
 import { identity, pipe } from "@fncts/base/data/function";
 
 /**
- * @tsplus type fncts.ApplicativeExcept
+ * @@ type fncts.ApplicativeExcept
  */
 export interface ApplicativeExcept<F extends HKT, FC = HKT.None> extends Applicative<F, FC>, Fail<F, FC> {
   catchAll: <K, Q, W, X, I, S, R, E, K1, Q1, W1, X1, I1, S1, R1, E1, A1>(
@@ -41,7 +41,7 @@ export interface ApplicativeExcept<F extends HKT, FC = HKT.None> extends Applica
 }
 
 /**
- * @tsplus type fncts.ApplicativeExceptOps
+ * @@ type fncts.ApplicativeExceptOps
  */
 export interface ApplicativeExceptOps {}
 
@@ -87,7 +87,7 @@ export function catchJust<F extends HKT, FC = HKT.None>(
 }
 
 /**
- * @tsplus static fncts.ApplicativeExceptOps either
+ * @@ static fncts.ApplicativeExceptOps either
  */
 export function either<F extends HKT, FC = HKT.None>(
   F: ApplicativeExcept<F, FC>,

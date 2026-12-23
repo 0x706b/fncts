@@ -5,7 +5,7 @@ import type { Object } from "@fncts/typelevel";
 import { pipe, tuple } from "@fncts/base/data/function";
 
 /**
- * @tsplus type fncts.Apply
+ * @@ type fncts.Apply
  */
 export interface Apply<F extends HKT, FC = HKT.None> extends Semimonoidal<F, FC>, Functor<F, FC> {
   zipWith: <K1, Q1, W1, X1, I1, S1, R1, E1, A, K2, Q2, W2, X2, I2, S2, R2, E2, B, D>(
@@ -40,14 +40,14 @@ export interface Apply<F extends HKT, FC = HKT.None> extends Semimonoidal<F, FC>
   >;
 }
 /**
- * @tsplus type fncts.ApplyOps
+ * @@ type fncts.ApplyOps
  */
 export interface ApplyOps {}
 
 export const Apply: ApplyOps = {};
 
 /**
- * @tsplus static fncts.ApplyOps ap
+ * @@ static fncts.ApplyOps ap
  */
 export function ap<F extends HKT, FC = HKT.None>(
   F: Apply<F, FC>,
@@ -83,7 +83,7 @@ export function ap<F extends HKT, FC = HKT.None>(
   return (fa) => F.zipWith(fa, (f, a) => f(a));
 }
 /**
- * @tsplus static fncts.ApplyOps zipLeft
+ * @@ static fncts.ApplyOps zipLeft
  */
 export function zipLeft<F extends HKT, FC = HKT.None>(
   F: Apply<F, FC>,
@@ -120,7 +120,7 @@ export function zipLeft<F extends HKT, FC = HKT.None>(
 }
 
 /**
- * @tsplus static fncts.ApplyOps zipRight
+ * @@ static fncts.ApplyOps zipRight
  */
 export function zipRight<F extends HKT, FC = HKT.None>(
   F: Apply<F, FC>,
@@ -190,7 +190,7 @@ export function apS<F extends HKT, FC = HKT.None>(
   return (name, fb) => F.zipWith(fb, (a, b) => unsafeCoerce({ ...a, [name]: b }));
 }
 /**
- * @tsplus static fncts.ApplyOps sequenceS
+ * @@ static fncts.ApplyOps sequenceS
  */
 export function sequenceS<F extends HKT, FC = HKT.None>(
   F: Apply<F, FC>,

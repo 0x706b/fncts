@@ -12,13 +12,13 @@ const _Initial: DatumEither<never, never> = Datum.initial();
 const _Pending: DatumEither<never, never> = Datum.pending();
 
 /**
- * @tsplus pipeable fncts.DatumEither bimap
+ * @@ pipeable fncts.DatumEither bimap
  */
 export const bimap: <E, A, E1, B>(f: (e: E) => E1, g: (a: A) => B) => (self: DatumEither<E, A>) => DatumEither<E1, B> =
   EitherT.bimap(Datum.Functor);
 
 /**
- * @tsplus pipeable fncts.DatumEither exists
+ * @@ pipeable fncts.DatumEither exists
  */
 export function exists<A, B extends A>(p: Refinement<A, B>): <E>(self: DatumEither<E, A>) => self is DatumEither<E, B>;
 export function exists<A>(p: Predicate<A>): <E>(self: DatumEither<E, A>) => boolean;
@@ -33,7 +33,7 @@ export function exists<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.DatumEither filter
+ * @@ pipeable fncts.DatumEither filter
  */
 export function filter<A, B extends A>(p: Refinement<A, B>): <E>(self: DatumEither<E, A>) => DatumEither<E, B>;
 export function filter<A>(p: Predicate<A>): <E>(self: DatumEither<E, A>) => DatumEither<E, A>;
@@ -51,7 +51,7 @@ export function filter<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.DatumEither filterMap
+ * @@ pipeable fncts.DatumEither filterMap
  */
 export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
   return <E>(self: DatumEither<E, A>): DatumEither<E, B> => {
@@ -75,47 +75,47 @@ export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
 }
 
 /**
- * @tsplus static fncts.DatumEitherOps pending
+ * @@ static fncts.DatumEitherOps pending
  */
 export function pending<E = never, A = never>(): DatumEither<E, A> {
   return _Pending;
 }
 
 /**
- * @tsplus static fncts.DatumEitherOps refreshLeft
+ * @@ static fncts.DatumEitherOps refreshLeft
  */
 export function refreshLeft<E, A = never>(e: E): DatumEither<E, A> {
   return Datum.refresh(Either.left(e));
 }
 /**
- * @tsplus static fncts.DatumEitherOps refreshRight
+ * @@ static fncts.DatumEitherOps refreshRight
  */
 export function refreshRight<E = never, A = never>(a: A): DatumEither<E, A> {
   return Datum.replete(Either.right(a));
 }
 /**
- * @tsplus static fncts.DatumEitherOps repleteLeft
+ * @@ static fncts.DatumEitherOps repleteLeft
  */
 export function repleteLeft<E, A = never>(e: E): DatumEither<E, A> {
   return Datum.replete(Either.left(e));
 }
 
 /**
- * @tsplus static fncts.DatumEitherOps repleteRight
+ * @@ static fncts.DatumEitherOps repleteRight
  */
 export function repleteRight<E = never, A = never>(a: A): DatumEither<E, A> {
   return Datum.replete(Either.right(a));
 }
 
 /**
- * @tsplus pipeable fncts.DatumEither flatMap
+ * @@ pipeable fncts.DatumEither flatMap
  */
 export const flatMap: <A, E1, B>(
   f: (a: A) => DatumEither<E1, B>,
 ) => <E>(self: DatumEither<E, A>) => DatumEither<E | E1, B> = EitherT.flatMap(Datum.Monad);
 
 /**
- * @tsplus pipeable fncts.DatumEither foldLeft
+ * @@ pipeable fncts.DatumEither foldLeft
  */
 export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
   return <E>(self: DatumEither<E, A>): B => {
@@ -128,9 +128,9 @@ export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.DatumEither foldMap
+ * @@ pipeable fncts.DatumEither foldMap
  */
-export function foldMap<A, M>(f: (a: A) => M, /** @tsplus auto */ M: P.Monoid<M>) {
+export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: P.Monoid<M>) {
   return <E>(self: DatumEither<E, A>): M => {
     return self.match3(
       () => M.nat,
@@ -141,7 +141,7 @@ export function foldMap<A, M>(f: (a: A) => M, /** @tsplus auto */ M: P.Monoid<M>
 }
 
 /**
- * @tsplus pipeable fncts.DatumEither foldRight
+ * @@ pipeable fncts.DatumEither foldRight
  */
 export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
   return <E>(self: DatumEither<E, A>): B => {
@@ -154,7 +154,7 @@ export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.DatumEither getOrElse
+ * @@ pipeable fncts.DatumEither getOrElse
  */
 export function getOrElse<E, B, C>(onEmpty: () => B, onLeft: (e: E) => C) {
   return <A>(self: DatumEither<E, A>): A | B | C => {
@@ -163,28 +163,28 @@ export function getOrElse<E, B, C>(onEmpty: () => B, onLeft: (e: E) => C) {
 }
 
 /**
- * @tsplus static fncts.DatumEitherOps initial
+ * @@ static fncts.DatumEitherOps initial
  */
 export function initial<E = never, A = never>(): DatumEither<E, A> {
   return _Initial;
 }
 
 /**
- * @tsplus pipeable fncts.DatumEither map
+ * @@ pipeable fncts.DatumEither map
  */
 export const map: <E, A, B>(f: (a: A) => B) => (self: DatumEither<E, A>) => DatumEither<E, B> = EitherT.map(
   Datum.Functor,
 );
 
 /**
- * @tsplus pipeable fncts.DatumEither mapLeft
+ * @@ pipeable fncts.DatumEither mapLeft
  */
 export const mapLeft: <E, E1>(f: (e: E) => E1) => <A>(self: DatumEither<E, A>) => DatumEither<E1, A> = EitherT.mapLeft(
   Datum.Functor,
 );
 
 /**
- * @tsplus pipeable fncts.DatumEither match
+ * @@ pipeable fncts.DatumEither match
  */
 export function match<E, A, B, C, D, F>(
   onInitial: () => B,
@@ -205,7 +205,7 @@ export function match<E, A, B, C, D, F>(
 }
 
 /**
- * @tsplus pipeable fncts.DatumEither match3
+ * @@ pipeable fncts.DatumEither match3
  */
 export function match3<E, A, B, C, D>(
   onEmpty: (loading: boolean) => B,
@@ -225,7 +225,7 @@ export function match3<E, A, B, C, D>(
 }
 
 /**
- * @tsplus pipeable fncts.DatumEither matchAll
+ * @@ pipeable fncts.DatumEither matchAll
  */
 export function matchAll<E, A, B, C, D, F, G, H>(cases: {
   Initial: () => B;
@@ -262,7 +262,7 @@ export function matchAll<E, A, B, C, D, F, G, H>(cases: {
 }
 
 /**
- * @tsplus pipeable fncts.DatumEither matchEither
+ * @@ pipeable fncts.DatumEither matchEither
  */
 export const matchEither: <E, A, B, C, D, F>(cases: {
   Initial: () => B;
@@ -272,14 +272,14 @@ export const matchEither: <E, A, B, C, D, F>(cases: {
 }) => (self: DatumEither<E, A>) => B | C | D | F = _.match;
 
 /**
- * @tsplus pipeable fncts.DatumEither orElse
+ * @@ pipeable fncts.DatumEither orElse
  */
 export const orElse: <E1, B>(
   that: Lazy<DatumEither<E1, B>>,
 ) => <E, A>(self: DatumEither<E, A>) => DatumEither<E | E1, A | B> = EitherT.orElse(Datum.Monad);
 
 /**
- * @tsplus pipeable fncts.DatumEither partition
+ * @@ pipeable fncts.DatumEither partition
  */
 export function partition<A, B extends A>(
   p: Refinement<A, B>,
@@ -292,7 +292,7 @@ export function partition<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.DatumEither partitionMap
+ * @@ pipeable fncts.DatumEither partitionMap
  */
 export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
   return <E>(self: DatumEither<E, A>): [DatumEither<E, B>, DatumEither<E, C>] => {
@@ -315,16 +315,16 @@ export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
   };
 }
 /**
- * @tsplus getter fncts.DatumEither toPending
+ * @@ getter fncts.DatumEither toPending
  */
 export const toPending: <E, A>(self: DatumEither<E, A>) => DatumEither<E, A> = _.toPending;
 /**
- * @tsplus getter fncts.DatumEither toReplete
+ * @@ getter fncts.DatumEither toReplete
  */
 export const toReplete: <E, A>(self: DatumEither<E, A>) => DatumEither<E, A> = _.toReplete;
 
 /**
- * @tsplus getter fncts.DatumEither traverse
+ * @@ getter fncts.DatumEither traverse
  */
 export function traverse_<E, A>(self: DatumEither<E, A>) {
   return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
@@ -344,7 +344,7 @@ export function traverse_<E, A>(self: DatumEither<E, A>) {
 export const traverse: P.Traversable<DatumEitherF>["traverse"] = (G) => (f) => (self) => self.traverse(G)(f);
 
 /**
- * @tsplus pipeable fncts.DatumEither zipWith
+ * @@ pipeable fncts.DatumEither zipWith
  */
 export const zipWith: <A, E1, B, C>(
   that: DatumEither<E1, B>,
@@ -352,7 +352,7 @@ export const zipWith: <A, E1, B, C>(
 ) => <E>(self: DatumEither<E, A>) => DatumEither<E | E1, C> = EitherT.zipWith(Datum.Apply);
 
 /**
- * @tsplus pipeable fncts.DatumEither zip
+ * @@ pipeable fncts.DatumEither zip
  */
 export function zip<E1, B>(that: DatumEither<E1, B>) {
   return <E, A>(self: DatumEither<E, A>): DatumEither<E | E1, Zipped.Make<A, B>> => {

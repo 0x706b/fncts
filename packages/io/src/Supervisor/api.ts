@@ -1,7 +1,7 @@
 import { concrete, SupervisorTag, Zip } from "@fncts/io/Supervisor/definition";
 
 /**
- * @tsplus pipeable fncts.io.Supervisor zip
+ * @@ pipeable fncts.io.Supervisor zip
  */
 export function zip<B>(fb: Supervisor<B>) {
   return <A>(fa: Supervisor<A>): Supervisor<readonly [A, B]> => {
@@ -10,7 +10,7 @@ export function zip<B>(fb: Supervisor<B>) {
 }
 
 /**
- * @tsplus getter fncts.io.Supervisor toSet
+ * @@ getter fncts.io.Supervisor toSet
  */
 export function toSet(self: Supervisor<any>): HashSet<Supervisor<any>> {
   concrete(self);
@@ -26,7 +26,7 @@ export function toSet(self: Supervisor<any>): HashSet<Supervisor<any>> {
 }
 
 /**
- * @tsplus pipeable fncts.io.Supervisor removeSupervisor
+ * @@ pipeable fncts.io.Supervisor removeSupervisor
  */
 export function removeSupervisor(that: Supervisor<any>) {
   return (self: Supervisor<any>): Supervisor<any> => {

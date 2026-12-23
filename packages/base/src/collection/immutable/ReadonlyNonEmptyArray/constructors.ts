@@ -12,9 +12,9 @@ export function allocWithHead<A>(
 }
 
 /**
- * @tsplus getter fncts.ReadonlyArray unsafeAsNonEmptyArray
- * @tsplus getter fncts.Array unsafeAsNonEmptyArray
- * @tsplus identity
+ * @@ getter fncts.ReadonlyArray unsafeAsNonEmptyArray
+ * @@ getter fncts.Array unsafeAsNonEmptyArray
+ * @@ identity
  */
 export function unsafeAsNonEmptyArray<A>(self: ReadonlyArray<A>): ReadonlyNonEmptyArray<A> {
   if (self.length === 0) {
@@ -24,7 +24,7 @@ export function unsafeAsNonEmptyArray<A>(self: ReadonlyArray<A>): ReadonlyNonEmp
 }
 
 /**
- * @tsplus static fncts.ReadonlyNonEmptyArrayOps from
+ * @@ static fncts.ReadonlyNonEmptyArrayOps from
  */
 export function from<A>(
   self: ReadonlyArray<A> & {
@@ -35,22 +35,22 @@ export function from<A>(
 }
 
 /**
- * @tsplus static fncts.ReadonlyNonEmptyArrayOps fromArray
- * @tsplus getter fncts.ImmutableArray toNonEmptyArray
+ * @@ static fncts.ReadonlyNonEmptyArrayOps fromArray
+ * @@ getter fncts.ImmutableArray toNonEmptyArray
  */
 export function fromArray<A>(self: ReadonlyArray<A>): Maybe<ReadonlyNonEmptyArray<A>> {
   return self.isNonEmpty() ? Just(self.unsafeAsNonEmptyArray) : Nothing();
 }
 
 /**
- * @tsplus static fncts.ReadonlyNonEmptyArrayOps __call
+ * @@ static fncts.ReadonlyNonEmptyArrayOps __call
  */
 export function make<A>(...values: NonEmptyArray<A>): ReadonlyNonEmptyArray<A> {
   return values.unsafeAsNonEmptyArray;
 }
 
 /**
- * @tsplus static fncts.ReadonlyNonEmptyArrayOps makeBy
+ * @@ static fncts.ReadonlyNonEmptyArrayOps makeBy
  */
 export function makeBy<A>(n: number, f: (i: number) => A): ReadonlyNonEmptyArray<A> {
   const len = Math.max(0, Math.floor(n));
@@ -62,14 +62,14 @@ export function makeBy<A>(n: number, f: (i: number) => A): ReadonlyNonEmptyArray
 }
 
 /**
- * @tsplus static fncts.ReadonlyNonEmptyArrayOps replicate
+ * @@ static fncts.ReadonlyNonEmptyArrayOps replicate
  */
 export function replicate<A>(n: number, a: A): ReadonlyNonEmptyArray<A> {
   return ReadonlyNonEmptyArray.makeBy(n, () => a);
 }
 
 /**
- * @tsplus static fncts.ReadonlyNonEmptyArrayOps range
+ * @@ static fncts.ReadonlyNonEmptyArrayOps range
  */
 export function range(start: number, end: number): ReadonlyNonEmptyArray<number> {
   return start <= end ? ReadonlyNonEmptyArray.makeBy(end - start + 1, (i) => start + i) : ReadonlyNonEmptyArray(start);

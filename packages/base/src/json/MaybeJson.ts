@@ -8,12 +8,12 @@ export interface JustJson<A> {
 }
 
 /**
- * @tsplus type fncts.MaybeJson
+ * @@ type fncts.MaybeJson
  */
 export type MaybeJson<A> = NothingJson | JustJson<A>;
 
 /**
- * @tsplus type fncts.MaybeJsonOps
+ * @@ type fncts.MaybeJsonOps
  */
 export interface MaybeJsonOps {}
 

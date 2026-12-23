@@ -16,7 +16,7 @@ import { identity, pipe, tuple } from "@fncts/base/data/function";
 import { Stack } from "@fncts/base/internal/Stack";
 
 /**
- * @tsplus pipeable fncts.Conc align
+ * @@ pipeable fncts.Conc align
  */
 export function align<B>(fb: Conc<B>) {
   return <A>(self: Conc<A>): Conc<These<A, B>> => {
@@ -25,7 +25,7 @@ export function align<B>(fb: Conc<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc alignWith
+ * @@ pipeable fncts.Conc alignWith
  */
 export function alignWith<A, B, C>(fb: Conc<B>, f: (_: These<A, B>) => C) {
   return (self: Conc<A>): Conc<C> => {
@@ -52,7 +52,7 @@ export function alignWith<A, B, C>(fb: Conc<B>, f: (_: These<A, B>) => C) {
   };
 }
 /**
- * @tsplus pipeable fncts.Conc append
+ * @@ pipeable fncts.Conc append
  */
 export function append<A2>(a: A2) {
   return <A1>(self: Conc<A1>): Conc<A1 | A2> => {
@@ -73,14 +73,14 @@ export class ConcBuilder<A> {
 }
 
 /**
- * @tsplus static fncts.ConcOps builder
+ * @@ static fncts.ConcOps builder
  */
 export function builder<A>(): ConcBuilder<A> {
   return new ConcBuilder(Conc.empty());
 }
 
 /**
- * @tsplus pipeable fncts.Conc flatMap
+ * @@ pipeable fncts.Conc flatMap
  */
 export function flatMap<A, B>(f: (a: A) => Conc<B>) {
   return (ma: Conc<A>): Conc<B> => {
@@ -101,7 +101,7 @@ export function flatMap<A, B>(f: (a: A) => Conc<B>) {
 }
 
 /**
- * @tsplus static fncts.ConcOps chainRecDepthFirst
+ * @@ static fncts.ConcOps chainRecDepthFirst
  */
 export function chainRecDepthFirst<A, B>(a: A, f: (a: A) => Conc<Either<A, B>>): Conc<B> {
   let buffer = f(a);
@@ -122,7 +122,7 @@ export function chainRecDepthFirst<A, B>(a: A, f: (a: A) => Conc<Either<A, B>>):
 }
 
 /**
- * @tsplus static fncts.ConcOps chainRecBreadthFirst
+ * @@ static fncts.ConcOps chainRecBreadthFirst
  */
 export function chainRecBreadthFirst<A, B>(a: A, f: (a: A) => Conc<Either<A, B>>): Conc<B> {
   const initial = f(a);
@@ -152,7 +152,7 @@ export function chainRecBreadthFirst<A, B>(a: A, f: (a: A) => Conc<Either<A, B>>
 }
 
 /**
- * @tsplus pipeable fncts.Conc chop
+ * @@ pipeable fncts.Conc chop
  */
 export function chop<A, B>(f: (as: Conc<A>) => readonly [B, Conc<A>]) {
   return (self: Conc<A>): Conc<B> => {
@@ -168,7 +168,7 @@ export function chop<A, B>(f: (as: Conc<A>) => readonly [B, Conc<A>]) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc chunksOf
+ * @@ pipeable fncts.Conc chunksOf
  */
 export function chunksOf(n: number) {
   return <A>(self: Conc<A>): Conc<Conc<A>> => {
@@ -179,7 +179,7 @@ export function chunksOf(n: number) {
 /**
  * Transforms all elements of the Conc for as long as the specified partial function is defined.
  *
- * @tsplus pipeable fncts.Conc collectWhile
+ * @@ pipeable fncts.Conc collectWhile
  */
 export function collectWhile<A, B>(f: (a: A) => Maybe<B>) {
   return (as: Conc<A>): Conc<B> => {
@@ -209,14 +209,14 @@ export function collectWhile<A, B>(f: (a: A) => Maybe<B>) {
 }
 
 /**
- * @tsplus getter fncts.Conc compact
+ * @@ getter fncts.Conc compact
  */
 export function compact<A>(self: Conc<Maybe<A>>): Conc<A> {
   return self.filterMap(identity);
 }
 
 /**
- * @tsplus pipeable fncts.Conc concat
+ * @@ pipeable fncts.Conc concat
  */
 export function concat<B>(that: Conc<B>) {
   return <A>(self: Conc<A>): Conc<A | B> => {
@@ -227,16 +227,16 @@ export function concat<B>(that: Conc<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc elem
+ * @@ pipeable fncts.Conc elem
  */
-export function elem<A>(a: A, /** @tsplus auto */ E: Eq<A>) {
+export function elem<A>(a: A, /** @@ auto */ E: Eq<A>) {
   return (self: Conc<A>): boolean => {
     return self.some((el) => E.equals(a)(el));
   };
 }
 
 /**
- * @tsplus pipeable fncts.Conc some
+ * @@ pipeable fncts.Conc some
  */
 export function some<A>(predicate: Predicate<A>) {
   return (as: Conc<A>): boolean => {
@@ -255,7 +255,7 @@ export function some<A>(predicate: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc drop
+ * @@ pipeable fncts.Conc drop
  */
 export function drop(n: number) {
   return <A>(self: Conc<A>): Conc<A> => {
@@ -281,7 +281,7 @@ export function drop(n: number) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc dropUntil
+ * @@ pipeable fncts.Conc dropUntil
  */
 export function dropUntil<A>(p: Predicate<A>) {
   return (self: Conc<A>): Conc<A> => {
@@ -299,7 +299,7 @@ export function dropUntil<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc dropWhile
+ * @@ pipeable fncts.Conc dropWhile
  */
 export function dropWhile<A>(p: Predicate<A>) {
   return (self: Conc<A>): Conc<A> => {
@@ -337,7 +337,7 @@ export function dropWhile<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc filter
+ * @@ pipeable fncts.Conc filter
  */
 export function filter<A, B extends A>(p: Refinement<A, B>): (self: Conc<A>) => Conc<B>;
 export function filter<A>(p: Predicate<A>): (self: Conc<A>) => Conc<A>;
@@ -348,7 +348,7 @@ export function filter<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc filterMap
+ * @@ pipeable fncts.Conc filterMap
  */
 export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
   return (self: Conc<A>): Conc<B> => {
@@ -357,7 +357,7 @@ export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc filterMapWithIndex
+ * @@ pipeable fncts.Conc filterMapWithIndex
  */
 export function filterMapWithIndex<A, B>(f: (i: number, a: A) => Maybe<B>) {
   return (self: Conc<A>): Conc<B> => {
@@ -381,7 +381,7 @@ export function filterMapWithIndex<A, B>(f: (i: number, a: A) => Maybe<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc filterWithIndex
+ * @@ pipeable fncts.Conc filterWithIndex
  */
 export function filterWithIndex<A, B extends A>(p: RefinementWithIndex<number, A, B>): (self: Conc<A>) => Conc<B>;
 export function filterWithIndex<A>(p: PredicateWithIndex<number, A>): (self: Conc<A>) => Conc<A>;
@@ -431,7 +431,7 @@ export function filterWithIndex<A>(p: PredicateWithIndex<number, A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc find
+ * @@ pipeable fncts.Conc find
  */
 export function find<A>(f: (a: A) => boolean) {
   return (self: Conc<A>): Maybe<A> => {
@@ -454,7 +454,7 @@ export function find<A>(f: (a: A) => boolean) {
 }
 
 /**
- * @tsplus getter fncts.Conc flatten
+ * @@ getter fncts.Conc flatten
  */
 export function flatten<A>(self: Conc<Conc<A>>): Conc<A> {
   return self.flatMap(identity);
@@ -464,7 +464,7 @@ export function flatten<A>(self: Conc<Conc<A>>): Conc<A> {
  * Folds over the elements in this Conc from the left.
  * Stops the fold early when the condition is not fulfilled.
  *
- * @tsplus pipeable fncts.Conc foldLeftWhile
+ * @@ pipeable fncts.Conc foldLeftWhile
  */
 export function foldLeftWhile<A, B>(b: B, p: Predicate<B>, f: (b: B, a: A) => B) {
   return (as: Conc<A>): B => {
@@ -486,7 +486,7 @@ export function foldLeftWhile<A, B>(b: B, p: Predicate<B>, f: (b: B, a: A) => B)
 }
 
 /**
- * @tsplus pipeable fncts.Conc foldLeft
+ * @@ pipeable fncts.Conc foldLeft
  */
 export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
   return (self: Conc<A>): B => {
@@ -495,7 +495,7 @@ export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc foldLeftWithIndex
+ * @@ pipeable fncts.Conc foldLeftWithIndex
  */
 export function foldLeftWithIndex<A, B>(b: B, f: (i: number, b: B, a: A) => B) {
   return (self: Conc<A>): B => {
@@ -516,25 +516,25 @@ export function foldLeftWithIndex<A, B>(b: B, f: (i: number, b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc foldMap
+ * @@ pipeable fncts.Conc foldMap
  */
-export function foldMap<A, M>(f: (a: A) => M, /** @tsplus auto */ M: P.Monoid<M>) {
+export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: P.Monoid<M>) {
   return (fa: Conc<A>): M => {
     return fa.foldMapWithIndex((_, a) => f(a), M);
   };
 }
 
 /**
- * @tsplus pipeable fncts.Conc foldMapWithIndex
+ * @@ pipeable fncts.Conc foldMapWithIndex
  */
-export function foldMapWithIndex<A, M>(f: (i: number, a: A) => M, /** @tsplus auto */ M: P.Monoid<M>) {
+export function foldMapWithIndex<A, M>(f: (i: number, a: A) => M, /** @@ auto */ M: P.Monoid<M>) {
   return (fa: Conc<A>): M => {
     return fa.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(f(i, a))(b));
   };
 }
 
 /**
- * @tsplus pipeable fncts.Conc foldRight
+ * @@ pipeable fncts.Conc foldRight
  */
 export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
   return (fa: Conc<A>): B => {
@@ -543,7 +543,7 @@ export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc foldRightWithIndex
+ * @@ pipeable fncts.Conc foldRightWithIndex
  */
 export function foldRightWithIndex<A, B>(b: B, f: (i: number, a: A, b: B) => B) {
   return (self: Conc<A>): B => {
@@ -564,7 +564,7 @@ export function foldRightWithIndex<A, B>(b: B, f: (i: number, a: A, b: B) => B) 
 }
 
 /**
- * @tsplus pipeable fncts.Conc forEach
+ * @@ pipeable fncts.Conc forEach
  */
 export function forEach<A, B>(f: (a: A) => B) {
   return (self: Conc<A>): void => {
@@ -574,7 +574,7 @@ export function forEach<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc forEachWithIndex
+ * @@ pipeable fncts.Conc forEachWithIndex
  */
 export function forEachWithIndex<A, B>(f: (i: number, a: A) => B) {
   return (self: Conc<A>): void => {
@@ -584,7 +584,7 @@ export function forEachWithIndex<A, B>(f: (i: number, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc get
+ * @@ pipeable fncts.Conc get
  */
 export function get(n: number) {
   return <A>(as: Conc<A>): Maybe<A> => {
@@ -593,7 +593,7 @@ export function get(n: number) {
 }
 
 /**
- * @tsplus getter fncts.Conc head
+ * @@ getter fncts.Conc head
  */
 export function head<A>(self: Conc<A>): Maybe<A> {
   concrete(self);
@@ -604,7 +604,7 @@ export function head<A>(self: Conc<A>): Maybe<A> {
 }
 
 /**
- * @tsplus getter fncts.Conc init
+ * @@ getter fncts.Conc init
  */
 export function init<A>(self: Conc<A>): Maybe<Conc<A>> {
   if (isEmpty(self)) {
@@ -614,7 +614,7 @@ export function init<A>(self: Conc<A>): Maybe<Conc<A>> {
 }
 
 /**
- * @tsplus pipeable fncts.Conc join
+ * @@ pipeable fncts.Conc join
  */
 export function join(separator: string) {
   return (self: Conc<string>): string => {
@@ -626,7 +626,7 @@ export function join(separator: string) {
 }
 
 /**
- * @tsplus getter fncts.Conc last
+ * @@ getter fncts.Conc last
  */
 export function last<A>(self: Conc<A>): Maybe<A> {
   concrete(self);
@@ -637,7 +637,7 @@ export function last<A>(self: Conc<A>): Maybe<A> {
 }
 
 /**
- * @tsplus pipeable fncts.Conc map
+ * @@ pipeable fncts.Conc map
  */
 export function map<A, B>(f: (a: A) => B) {
   return (self: Conc<A>): Conc<B> => {
@@ -648,7 +648,7 @@ export function map<A, B>(f: (a: A) => B) {
 /**
  * Statefully maps over the Conc, producing new elements of type `B`.
  *
- * @tsplus pipeable fncts.Conc mapAccum
+ * @@ pipeable fncts.Conc mapAccum
  */
 export function mapAccum<A, S, B>(s: S, f: (s: S, a: A) => readonly [S, B]) {
   return (self: Conc<A>): readonly [S, Conc<B>] => {
@@ -730,7 +730,7 @@ class PrependFrame<A, B> {
 type Frame<A, B> = DoneFrame | ConcatLeftFrame<A> | ConcatRightFrame<B> | AppendFrame<A> | PrependFrame<A, B>;
 
 /**
- * @tsplus pipeable fncts.Conc mapWithIndex
+ * @@ pipeable fncts.Conc mapWithIndex
  */
 export function mapWithIndex<A, B>(f: (i: number, a: A) => B) {
   return (self: Conc<A>): Conc<B> => {
@@ -825,7 +825,7 @@ export function mapWithIndex<A, B>(f: (i: number, a: A) => B) {
 }
 
 /**
- * @tsplus getter fncts.Conc isEmpty
+ * @@ getter fncts.Conc isEmpty
  */
 export function isEmpty<A>(self: Conc<A>): boolean {
   concrete(self);
@@ -833,14 +833,14 @@ export function isEmpty<A>(self: Conc<A>): boolean {
 }
 
 /**
- * @tsplus getter fncts.Conc isNonEmpty
+ * @@ getter fncts.Conc isNonEmpty
  */
 export function isNonEmpty<A>(conc: Conc<A>): boolean {
   return !isEmpty(conc);
 }
 
 /**
- * @tsplus pipeable fncts.Conc partition
+ * @@ pipeable fncts.Conc partition
  */
 export function partition<A, B extends A>(p: Refinement<A, B>): (self: Conc<A>) => readonly [Conc<A>, Conc<B>];
 export function partition<A>(p: Predicate<A>): (self: Conc<A>) => readonly [Conc<A>, Conc<A>];
@@ -851,7 +851,7 @@ export function partition<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc partitionMap
+ * @@ pipeable fncts.Conc partitionMap
  */
 export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
   return (self: Conc<A>): readonly [Conc<B>, Conc<C>] => {
@@ -860,7 +860,7 @@ export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc partitionMapWithIndex
+ * @@ pipeable fncts.Conc partitionMapWithIndex
  */
 export function partitionMapWithIndex<A, B, C>(f: (i: number, a: A) => Either<B, C>) {
   return (fa: Conc<A>): readonly [Conc<B>, Conc<C>] => {
@@ -886,7 +886,7 @@ export function partitionMapWithIndex<A, B, C>(f: (i: number, a: A) => Either<B,
 }
 
 /**
- * @tsplus pipeable fncts.Conc partitionWithIndex
+ * @@ pipeable fncts.Conc partitionWithIndex
  */
 export function partitionWithIndex<A, B extends A>(
   p: RefinementWithIndex<number, A, B>,
@@ -917,7 +917,7 @@ export function partitionWithIndex<A>(p: PredicateWithIndex<number, A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc prepend
+ * @@ pipeable fncts.Conc prepend
  */
 export function prepend<B>(a: B) {
   return <A>(self: Conc<A>): Conc<A | B> => {
@@ -927,7 +927,7 @@ export function prepend<B>(a: B) {
 }
 
 /**
- * @tsplus getter fncts.Conc reverse
+ * @@ getter fncts.Conc reverse
  */
 export function reverse<A>(self: Conc<A>): Iterable<A> {
   concrete(self);
@@ -955,14 +955,14 @@ export function reverse<A>(self: Conc<A>): Iterable<A> {
 }
 
 /**
- * @tsplus getter fncts.Conc separate
+ * @@ getter fncts.Conc separate
  */
 export function separate<E, A>(self: Conc<Either<E, A>>): readonly [Conc<E>, Conc<A>] {
   return self.partitionMap(identity);
 }
 
 /**
- * @tsplus pipeable fncts.Conc slice
+ * @@ pipeable fncts.Conc slice
  */
 export function slice(from: number, to: number) {
   return <A>(self: Conc<A>): Conc<A> => {
@@ -974,7 +974,7 @@ export function slice(from: number, to: number) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc splitAt
+ * @@ pipeable fncts.Conc splitAt
  */
 export function splitAt(n: number) {
   return <A>(self: Conc<A>): readonly [Conc<A>, Conc<A>] => {
@@ -985,7 +985,7 @@ export function splitAt(n: number) {
 /**
  * Splits this Conc on the first element that matches this predicate.
  *
- * @tsplus pipeable fncts.Conc splitWhere
+ * @@ pipeable fncts.Conc splitWhere
  */
 export function splitWhere<A>(f: (a: A) => boolean) {
   return (self: Conc<A>): readonly [Conc<A>, Conc<A>] => {
@@ -1013,7 +1013,7 @@ export function splitWhere<A>(f: (a: A) => boolean) {
 }
 
 /**
- * @tsplus getter fncts.Conc tail
+ * @@ getter fncts.Conc tail
  */
 export function tail<A>(conc: Conc<A>): Maybe<Conc<A>> {
   if (conc.isEmpty) {
@@ -1023,7 +1023,7 @@ export function tail<A>(conc: Conc<A>): Maybe<Conc<A>> {
 }
 
 /**
- * @tsplus pipeable fncts.Conc take
+ * @@ pipeable fncts.Conc take
  */
 export function take(n: number) {
   return <A>(self: Conc<A>): Conc<A> => {
@@ -1033,7 +1033,7 @@ export function take(n: number) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc takeWhile
+ * @@ pipeable fncts.Conc takeWhile
  */
 export function takeWhile<A>(p: Predicate<A>) {
   return (self: Conc<A>): Conc<A> => {
@@ -1076,7 +1076,7 @@ export const traverseWithIndex: P.TraversableWithIndex<ConcF>["traverseWithIndex
   self.traverseWithIndex(G)(f);
 
 /**
- * @tsplus getter fncts.Conc traverseWithIndex
+ * @@ getter fncts.Conc traverseWithIndex
  */
 export function _traverseWithIndex<A>(
   self: Conc<A>,
@@ -1098,7 +1098,7 @@ export function _traverseWithIndex<A>(
 }
 
 /**
- * @tsplus getter fncts.Conc traverse
+ * @@ getter fncts.Conc traverse
  */
 export function _traverse<A>(
   self: Conc<A>,
@@ -1111,7 +1111,7 @@ export function _traverse<A>(
 }
 
 /**
- * @tsplus getter fncts.Conc toBuffer
+ * @@ getter fncts.Conc toBuffer
  */
 export function toBuffer(self: Conc<Byte>): Uint8Array {
   concrete(self);
@@ -1119,7 +1119,7 @@ export function toBuffer(self: Conc<Byte>): Uint8Array {
 }
 
 /**
- * @tsplus static fncts.ConcOps unfold
+ * @@ static fncts.ConcOps unfold
  */
 export function unfold<A, B>(b: B, f: (b: B) => Maybe<readonly [A, B]>): Conc<A> {
   const out = builder<A>();
@@ -1137,8 +1137,8 @@ export function unfold<A, B>(b: B, f: (b: B) => Maybe<readonly [A, B]>): Conc<A>
 }
 
 /**
- * @tsplus pipeable fncts.Conc unsafeGet
- * @tsplus pipeable-index fncts.Conc
+ * @@ pipeable fncts.Conc unsafeGet
+ * @@ pipeable-index fncts.Conc
  */
 export function unsafeGet(n: number) {
   return <A>(self: Conc<A>): A => {
@@ -1154,7 +1154,7 @@ export function unsafeGet(n: number) {
  * or iterating over the elements of the Conc in lower level, performance
  * sensitive code unless you really only need the first element of the Conc.
  *
- * @tsplus getter fncts.Conc unsafeHead
+ * @@ getter fncts.Conc unsafeHead
  */
 export function unsafeHead<A>(as: Conc<A>): A {
   concrete(as);
@@ -1166,7 +1166,7 @@ export function unsafeHead<A>(as: Conc<A>): A {
  * in that it will throw an exception if the Conc is empty. Consider using
  * `tail` to explicitly handle the possibility that the Conc is empty
  *
- * @tsplus getter fncts.Conc unsafeTail
+ * @@ getter fncts.Conc unsafeTail
  */
 export function unsafeTail<A>(self: Conc<A>): Conc<A> {
   if (self.length === 0) {
@@ -1176,7 +1176,7 @@ export function unsafeTail<A>(self: Conc<A>): Conc<A> {
 }
 
 /**
- * @tsplus pipeable fncts.Conc unsafeUpdateAt
+ * @@ pipeable fncts.Conc unsafeUpdateAt
  */
 export function unsafeUpdateAt<A1>(i: number, a: A1) {
   return <A>(self: Conc<A>): Conc<A | A1> => {
@@ -1186,7 +1186,7 @@ export function unsafeUpdateAt<A1>(i: number, a: A1) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc updateAt
+ * @@ pipeable fncts.Conc updateAt
  */
 export function updateAt<A1>(i: number, a: A1) {
   return <A>(self: Conc<A>): Maybe<Conc<A | A1>> => {
@@ -1199,7 +1199,7 @@ export function updateAt<A1>(i: number, a: A1) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc zip
+ * @@ pipeable fncts.Conc zip
  */
 export function zip<B>(fb: Conc<B>) {
   return <A>(self: Conc<A>): Conc<readonly [A, B]> => {
@@ -1208,7 +1208,7 @@ export function zip<B>(fb: Conc<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Conc zipWith
+ * @@ pipeable fncts.Conc zipWith
  */
 export function zipWith<A, B, C>(fb: Conc<B>, f: (a: A, b: B) => C) {
   return (self: Conc<A>): Conc<C> => {
@@ -1251,14 +1251,14 @@ export function zipWith<A, B, C>(fb: Conc<B>, f: (a: A, b: B) => C) {
 }
 
 /**
- * @tsplus getter fncts.Conc zipWithIndex
+ * @@ getter fncts.Conc zipWithIndex
  */
 export function zipWithIndex<A>(self: Conc<A>): Conc<readonly [A, number]> {
   return self.zipWithIndexOffset(0);
 }
 
 /**
- * @tsplus pipeable fncts.Conc zipWithIndexOffset
+ * @@ pipeable fncts.Conc zipWithIndexOffset
  */
 export function zipWithIndexOffset(offset: number) {
   return <A>(as: Conc<A>): Conc<readonly [A, number]> => {

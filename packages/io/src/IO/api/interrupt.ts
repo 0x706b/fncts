@@ -11,7 +11,7 @@ const RestoreUninterruptible: InterruptibilityRestorer = (io, __tsplusTrace) => 
 /**
  * Returns an effect that is interrupted as if by the specified fiber.
  *
- * @tsplus static fncts.io.IOOps interruptAs
+ * @@ static fncts.io.IOOps interruptAs
  */
 export function interruptAs(fiberId: FiberId, __tsplusTrace?: string): FIO<never, never> {
   return IO.failCauseNow(Cause.interrupt(fiberId));
@@ -21,7 +21,7 @@ export function interruptAs(fiberId: FiberId, __tsplusTrace?: string): FIO<never
  * Returns an effect that is interrupted as if by the fiber calling this
  * method.
  *
- * @tsplus static fncts.io.IOOps interrupt
+ * @@ static fncts.io.IOOps interrupt
  */
 export const interrupt: IO<never, never, never> = IO.fiberId.flatMap(IO.interruptAs);
 
@@ -36,8 +36,8 @@ export const interrupt: IO<never, never, never> = IO.fiberId.flatMap(IO.interrup
  * interrupted in unexpected places. Do not use this operator unless you know
  * exactly what you are doing. Instead, you should use `uninterruptibleMask`.
  *
- * @tsplus getter fncts.io.IO interruptible
- * @tsplus static fncts.io.IOOps interruptible
+ * @@ getter fncts.io.IO interruptible
+ * @@ static fncts.io.IOOps interruptible
  */
 export function interruptible<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, E, A> {
   const io = new IOPrimitive(IOTag.UpdateRuntimeFlagsWithin) as any;
@@ -55,8 +55,8 @@ export function interruptible<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string
  * Uninterruptible effects may recover from all failure causes (including
  * interruption of an inner effect that has been made interruptible).
  *
- * @tsplus getter fncts.io.IO uninterruptible
- * @tsplus static fncts.io.IOOps uninterruptible
+ * @@ getter fncts.io.IO uninterruptible
+ * @@ static fncts.io.IOOps uninterruptible
  */
 export function uninterruptible<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: string): IO<R, E, A> {
   const io = new IOPrimitive(IOTag.UpdateRuntimeFlagsWithin) as any;
@@ -71,7 +71,7 @@ export function uninterruptible<R, E, A>(self: IO<R, E, A>, __tsplusTrace?: stri
  * can be used to restore the inherited interruptibility from whatever region
  * the effect is composed into.
  *
- * @tsplus static fncts.io.IOOps uninterruptibleMask
+ * @@ static fncts.io.IOOps uninterruptibleMask
  */
 export function uninterruptibleMask<R, E, A>(
   f: (restore: InterruptibilityRestorer) => IO<R, E, A>,
@@ -85,7 +85,7 @@ export function uninterruptibleMask<R, E, A>(
 }
 
 /**
- * @tsplus pipeable fncts.io.IO ensuring
+ * @@ pipeable fncts.io.IO ensuring
  */
 export function ensuring<R1>(finalizer: IO<R1, never, any>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<R | R1, E, A> => {
@@ -107,7 +107,7 @@ export function ensuring<R1>(finalizer: IO<R1, never, any>, __tsplusTrace?: stri
  * be used to restore the inherited interruptibility from whatever region the
  * effect is composed into.
  *
- * @tsplus static fncts.io.IOOps interruptibleMask
+ * @@ static fncts.io.IOOps interruptibleMask
  */
 export function interruptibleMask<R, E, A>(
   k: (restore: InterruptibilityRestorer) => IO<R, E, A>,
@@ -122,7 +122,7 @@ export function interruptibleMask<R, E, A>(
  * Calls the specified function, and runs the effect it returns, if this
  * effect is interrupted.
  *
- * @tsplus pipeable fncts.io.IO onInterrupt
+ * @@ pipeable fncts.io.IO onInterrupt
  */
 export function onInterrupt<R1, E1>(cleanup: Lazy<IO<R1, E1, any>>, __tsplusTrace?: string) {
   return <R, E, A>(ma: IO<R, E, A>): IO<R | R1, E | E1, A> => {
@@ -139,7 +139,7 @@ export function onInterrupt<R1, E1>(cleanup: Lazy<IO<R1, E1, any>>, __tsplusTrac
  * Calls the specified function, and runs the effect it returns, if this
  * effect is interrupted.
  *
- * @tsplus pipeable fncts.io.IO onInterrupt
+ * @@ pipeable fncts.io.IO onInterrupt
  */
 export function onInterruptWith<R1, E1>(
   cleanup: (interruptors: HashSet<FiberId>) => IO<R1, E1, any>,
@@ -156,7 +156,7 @@ export function onInterruptWith<R1, E1>(
 }
 
 /**
- * @tsplus pipeable fncts.io.IO onExit
+ * @@ pipeable fncts.io.IO onExit
  */
 export function onExit<E, A, R1, E1>(cleanup: (exit: Exit<E, A>) => IO<R1, E1, any>, __tsplusTrace?: string) {
   return <R>(self: IO<R, E, A>): IO<R | R1, E | E1, A> => {

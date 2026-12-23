@@ -7,15 +7,15 @@ export interface ReadonlyNonEmptyArrayF extends HKT {
 }
 
 /**
- * @tsplus type fncts.NonEmptyArray
+ * @@ type fncts.NonEmptyArray
  */
 export interface NonEmptyArray<T> extends Array<T> {
   0: T;
 }
 
 /**
- * @tsplus type fncts.ReadonlyNonEmptyArray
- * @tsplus companion fncts.ReadonlyNonEmptyArrayOps
+ * @@ type fncts.ReadonlyNonEmptyArray
+ * @@ companion fncts.ReadonlyNonEmptyArrayOps
  */
 export interface ReadonlyNonEmptyArray<T> extends ReadonlyArray<T> {
   readonly 0: T;

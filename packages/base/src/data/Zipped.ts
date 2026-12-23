@@ -16,21 +16,21 @@ export declare namespace Zipped {
 }
 
 /**
- * @tsplus type fncts.ZippedOps
+ * @@ type fncts.ZippedOps
  */
 export interface ZippedOps {}
 
 export const Zipped: ZippedOps = {};
 
 /**
- * @tsplus static fncts.ZippedOps is
+ * @@ static fncts.ZippedOps is
  */
 export function isZipped(a: unknown): a is Zipped<Array<unknown>> {
   return isArray(a) && ZippedTypeId in a;
 }
 
 /**
- * @tsplus static fncts.ZippedOps __call
+ * @@ static fncts.ZippedOps __call
  */
 export function make<A, B>(a: A, b: B): Zipped.Make<A, B> {
   let zipped: Zipped<any>;

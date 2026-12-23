@@ -7,7 +7,7 @@
  * WARNING: The raced effect will safely interrupt the "loser", but will not
  * resume until the loser has been cleanly terminated.
  *
- * @tsplus pipeable fncts.io.IO race
+ * @@ pipeable fncts.io.IO race
  */
 export function race<R1, E1, A1>(that: IO<R1, E1, A1>) {
   return <R, E, A>(self: IO<R, E, A>): IO<R | R1, E | E1, A | A1> => {
@@ -21,7 +21,7 @@ function disconnect<R, E, A>(io: IO<R, E, A>, interruptStatus: InterruptStatus, 
 }
 
 /**
- * @tsplus pipeable fncts.io.IO raceAwait
+ * @@ pipeable fncts.io.IO raceAwait
  */
 export function raceAwait<R1, E1, A1>(that: IO<R1, E1, A1>) {
   return <R, E, A>(self: IO<R, E, A>): IO<R | R1, E | E1, A | A1> => {

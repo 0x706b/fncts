@@ -27,7 +27,7 @@ export interface EvalF extends HKT {
 }
 
 /**
- * @tsplus type fncts.control.Eval
+ * @@ type fncts.control.Eval
  */
 export interface Eval<A> {
   readonly [EvalTypeId]: EvalTypeId;
@@ -37,7 +37,7 @@ export interface Eval<A> {
 }
 
 /**
- * @tsplus type fncts.control.EvalOps
+ * @@ type fncts.control.EvalOps
  */
 export interface EvalOps {}
 
@@ -74,14 +74,14 @@ export interface FlatMap extends EvalOp<
 type Primitive = Value | Defer | FlatMap;
 
 /**
- * @tsplus optimize remove
+ * @@ optimize remove
  */
 export function concrete(_: Eval<any>): asserts _ is Primitive {
   //
 }
 
 /**
- * @tsplus unify fncts.control.Eval
+ * @@ unify fncts.control.Eval
  */
 export function unifyEval<X extends Eval<any>>(self: X): Eval<[X] extends [Eval<infer A>] ? A : never> {
   return self;

@@ -8,8 +8,8 @@ import { FiberMessage } from "@fncts/io/Fiber";
  * be retrieved using IO.descriptor, and when forking fibers, you can
  * specify a custom scope to fork them on by using the IO#forkIn.
  *
- * @tsplus type fncts.io.FiberScope
- * @tsplus companion fncts.io.FiberScopeOps
+ * @@ type fncts.io.FiberScope
+ * @@ companion fncts.io.FiberScopeOps
  */
 export abstract class FiberScope {
   abstract fiberId: FiberId;

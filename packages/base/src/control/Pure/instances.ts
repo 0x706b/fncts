@@ -3,8 +3,8 @@ import type { PureF } from "./definition.js";
 
 import { map, succeedNow, zip, zipWith } from "./api.js";
 /**
- * @tsplus static fncts.control.PureOps Applicative
- * @tsplus implicit
+ * @@ static fncts.control.PureOps Applicative
+ * @@ implicit
  */
 export const Applicative = HKT.instance<P.Applicative<PureF>>({
   map,

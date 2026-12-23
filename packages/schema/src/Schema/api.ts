@@ -8,14 +8,14 @@ import { ASTTag, concrete, TemplateLiteralSpan } from "../AST.js";
 import { ownKeys } from "../utils.js";
 
 /**
- * @tsplus static fncts.schema.SchemaOps fromAST
+ * @@ static fncts.schema.SchemaOps fromAST
  */
 export function make<A>(ast: AST): Schema<A> {
   return new Schema(ast);
 }
 
 /**
- * @tsplus pipeable fncts.schema.Schema annotate
+ * @@ pipeable fncts.schema.Schema annotate
  */
 export function annotate<V>(annotation: ASTAnnotation<V>, value: V) {
   return <A>(self: Schema<A>): Schema<A> => {
@@ -24,7 +24,7 @@ export function annotate<V>(annotation: ASTAnnotation<V>, value: V) {
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps declaration
+ * @@ static fncts.schema.SchemaOps declaration
  */
 export function declaration(
   typeParameters: Vector<Schema<any>>,
@@ -43,7 +43,7 @@ export function declaration(
 }
 
 /**
- * @tsplus pipeable fncts.schema.Schema filter
+ * @@ pipeable fncts.schema.Schema filter
  */
 export function filter<A, B extends A>(refinement: Refinement<A, B>): (self: Schema<A>) => Schema<B>;
 export function filter<A>(predicate: Predicate<A>): (self: Schema<A>) => Schema<A>;
@@ -55,7 +55,7 @@ export function filter<A>(predicate: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.schema.Schema brand
+ * @@ pipeable fncts.schema.Schema brand
  */
 export function brand<A, K extends string>(validation: Validation<A, K>) {
   return (self: Schema<A>): Schema<A & Brand.Valid<A, K>> => {
@@ -73,96 +73,96 @@ function makeLiteral<Literal extends LiteralValue>(value: Literal): Schema<Liter
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps literal
+ * @@ static fncts.schema.SchemaOps literal
  */
 export function literal<Literals extends ReadonlyArray<LiteralValue>>(...literals: Literals): Schema<Literals[number]> {
   return Schema.union(...literals.map(makeLiteral));
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps never
- * @tsplus implicit
+ * @@ static fncts.schema.SchemaOps never
+ * @@ implicit
  */
 export const never: Schema<never> = Schema.fromAST(AST.neverKeyword);
 
 /**
- * @tsplus static fncts.schema.SchemaOps unknown
- * @tsplus implicit
+ * @@ static fncts.schema.SchemaOps unknown
+ * @@ implicit
  */
 export const unknown: Schema<unknown> = Schema.fromAST(AST.unknownKeyword);
 
 /**
- * @tsplus static fncts.schema.SchemaOps any
+ * @@ static fncts.schema.SchemaOps any
  */
 export const any: Schema<any> = Schema.fromAST(AST.anyKeyword);
 
 /**
- * @tsplus static fncts.schema.SchemaOps undefined
- * @tsplus implicit
+ * @@ static fncts.schema.SchemaOps undefined
+ * @@ implicit
  */
 export const _undefined: Schema<undefined> = Schema.fromAST(AST.undefinedKeyword);
 
 export { _undefined as undefined };
 
 /**
- * @tsplus static fncts.schema.SchemaOps null
- * @tsplus implicit
+ * @@ static fncts.schema.SchemaOps null
+ * @@ implicit
  */
 export const _null: Schema<null> = Schema.fromAST(AST.createLiteral(null));
 
 export { _null as null };
 
 /**
- * @tsplus static fncts.schema.SchemaOps void
- * @tsplus implicit
+ * @@ static fncts.schema.SchemaOps void
+ * @@ implicit
  */
 export const _void: Schema<void> = Schema.fromAST(AST.voidKeyword);
 
 export { _void as void };
 
 /**
- * @tsplus static fncts.schema.SchemaOps string
- * @tsplus implicit
+ * @@ static fncts.schema.SchemaOps string
+ * @@ implicit
  */
 export const string: Schema<string> = Schema.fromAST(AST.stringKeyword);
 
 /**
- * @tsplus static fncts.schema.SchemaOps number
- * @tsplus implicit
+ * @@ static fncts.schema.SchemaOps number
+ * @@ implicit
  */
 export const number: Schema<number> = Schema.fromAST(AST.numberKeyword);
 
 /**
- * @tsplus static fncts.schema.SchemaOps boolean
- * @tsplus implicit
+ * @@ static fncts.schema.SchemaOps boolean
+ * @@ implicit
  */
 export const boolean: Schema<boolean> = Schema.fromAST(AST.booleanKeyword);
 
 /**
- * @tsplus static fncts.schema.SchemaOps bigint
- * @tsplus implicit
+ * @@ static fncts.schema.SchemaOps bigint
+ * @@ implicit
  */
 export const bigint: Schema<bigint> = Schema.fromAST(AST.bigIntKeyword);
 
 /**
- * @tsplus static fncts.schema.SchemaOps symbol
- * @tsplus implicit
+ * @@ static fncts.schema.SchemaOps symbol
+ * @@ implicit
  */
 export const symbol: Schema<symbol> = Schema.fromAST(AST.symbolKeyword);
 
 /**
- * @tsplus static fncts.schema.SchemaOps object
- * @tsplus implicit
+ * @@ static fncts.schema.SchemaOps object
+ * @@ implicit
  */
 export const object: Schema<object> = Schema.fromAST(AST.objectKeyword);
 
 /**
- * @tsplus static fncts.schema.SchemaOps date
+ * @@ static fncts.schema.SchemaOps date
  */
 export const date: Schema<Date> = Schema.object.instanceOf(Date);
 
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const implicitDate: Schema<Date> = Schema.unknown.transformOrFail(
   Schema.date,
@@ -177,8 +177,8 @@ export const implicitDate: Schema<Date> = Schema.unknown.transformOrFail(
 );
 
 /**
- * @tsplus derive fncts.schema.Schema<|> 30
- * @tsplus static fncts.schema.SchemaOps union
+ * @@ derive fncts.schema.Schema<|> 30
+ * @@ static fncts.schema.SchemaOps union
  */
 export function union<A extends ReadonlyArray<unknown>>(
   ...members: {
@@ -189,21 +189,21 @@ export function union<A extends ReadonlyArray<unknown>>(
 }
 
 /**
- * @tsplus getter fncts.schema.Schema nullable
+ * @@ getter fncts.schema.Schema nullable
  */
 export function nullable<A>(self: Schema<A>): Schema<A | null> {
   return Schema.union(Schema.null, self);
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps uniqueSymbol
+ * @@ static fncts.schema.SchemaOps uniqueSymbol
  */
 export function uniqueSymbol<S extends symbol>(symbol: S, annotations?: ASTAnnotationMap): Schema<S> {
   return Schema.fromAST(AST.createUniqueSymbol(symbol, annotations));
 }
 
 /**
- * @tsplus getter fncts.schema.Schema optional
+ * @@ getter fncts.schema.Schema optional
  */
 export function optional<A>(self: Schema<A>): OptionalSchema<A> {
   return Schema.fromAST(
@@ -212,7 +212,7 @@ export function optional<A>(self: Schema<A>): OptionalSchema<A> {
 }
 
 /**
- * @tsplus fluent fncts.schema.Schema isOptional
+ * @@ fluent fncts.schema.Schema isOptional
  */
 export function isOptional<A>(self: Schema<A>): self is OptionalSchema<A> {
   return self.ast.annotations.get(ASTAnnotation.Optional).getOrElse(false);
@@ -221,7 +221,7 @@ export function isOptional<A>(self: Schema<A>): self is OptionalSchema<A> {
 export type OptionalSchemaKeys<T> = { [K in keyof T]: T[K] extends OptionalSchema<any> ? K : never }[keyof T];
 
 /**
- * @tsplus getter fncts.schema.Schema parseOptional
+ * @@ getter fncts.schema.Schema parseOptional
  */
 export function parseOptional<A>(self: Schema<A>): Schema<Maybe<A>> {
   return Schema.fromAST(
@@ -230,7 +230,7 @@ export function parseOptional<A>(self: Schema<A>): Schema<Maybe<A>> {
 }
 
 /**
- * @tsplus fluent fncts.schema.Schema isParseOptional
+ * @@ fluent fncts.schema.Schema isParseOptional
  */
 export function isParseOptional<A>(self: Schema<A>): boolean {
   return self.ast.annotations.get(ASTAnnotation.ParseOptional).getOrElse(false);
@@ -243,7 +243,7 @@ export type Spread<A> = {
   : never;
 
 /**
- * @tsplus static fncts.schema.SchemaOps struct
+ * @@ static fncts.schema.SchemaOps struct
  */
 export function struct<Fields extends Record<PropertyKey, Schema<any>>>(
   fields: Fields,
@@ -324,7 +324,7 @@ export function struct<Fields extends Record<PropertyKey, Schema<any>>>(
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps tuple
+ * @@ static fncts.schema.SchemaOps tuple
  */
 export function tuple<Elements extends ReadonlyArray<Schema<any>>>(
   ...elements: Elements
@@ -335,30 +335,30 @@ export function tuple<Elements extends ReadonlyArray<Schema<any>>>(
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps lazy
+ * @@ static fncts.schema.SchemaOps lazy
  */
 export function lazy<A>(f: () => Schema<A>, annotations?: ASTAnnotationMap): Schema<A> {
   return Schema.fromAST(AST.createLazy(() => f().ast, annotations));
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps array
- * @tsplus getter fncts.schema.Schema array
+ * @@ static fncts.schema.SchemaOps array
+ * @@ getter fncts.schema.Schema array
  */
 export function array<A>(item: Schema<A>): Schema<ReadonlyArray<A>> {
   return Schema.fromAST(AST.createTuple(Vector.empty(), Just(Vector(item.ast)), true));
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps mutableArray
- * @tsplus getter fncts.schema.Schema mutableArray
+ * @@ static fncts.schema.SchemaOps mutableArray
+ * @@ getter fncts.schema.Schema mutableArray
  */
 export function mutableArray<A>(item: Schema<A>): Schema<Array<A>> {
   return Schema.fromAST(AST.createTuple(Vector.empty(), Just(Vector(item.ast)), false));
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps record
+ * @@ static fncts.schema.SchemaOps record
  */
 export function record<K extends string | symbol, V>(
   key: Schema<K>,
@@ -368,7 +368,7 @@ export function record<K extends string | symbol, V>(
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps enum
+ * @@ static fncts.schema.SchemaOps enum
  */
 export function enum_<A extends { [x: string]: string | number }>(enums: A): Schema<A[keyof A]> {
   return Schema.fromAST(
@@ -436,7 +436,7 @@ function combineTemplateLiterals(
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps templateLiteral
+ * @@ static fncts.schema.SchemaOps templateLiteral
  */
 export function templateLiteral<T extends [Schema<any>, ...Array<Schema<any>>]>(
   ...[head, ...tail]: T
@@ -449,8 +449,8 @@ export function templateLiteral<T extends [Schema<any>, ...Array<Schema<any>>]>(
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps keyof
- * @tsplus getter fncts.schema.Schema keyof
+ * @@ static fncts.schema.SchemaOps keyof
+ * @@ getter fncts.schema.Schema keyof
  */
 export function keyof<A>(self: Schema<A>): Schema<keyof A> {
   return Schema.fromAST(self.ast.keyof);
@@ -471,7 +471,7 @@ function isOverlappingIndexSignatures(x: TypeLiteral, y: TypeLiteral): boolean {
 }
 
 /**
- * @tsplus pipeable fncts.schema.Schema extend
+ * @@ pipeable fncts.schema.Schema extend
  */
 export function extend<B>(that: Schema<B>) {
   return <A>(self: Schema<A>): Schema<Spread<A & B>> => {
@@ -502,7 +502,7 @@ export function extend<B>(that: Schema<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.schema.Schema instanceOf
+ * @@ pipeable fncts.schema.Schema instanceOf
  */
 export function instanceOf<A extends abstract new (...args: any) => any>(constructor: A) {
   return (self: Schema<object>): Schema<InstanceType<A>> => {
@@ -513,7 +513,7 @@ export function instanceOf<A extends abstract new (...args: any) => any>(constru
 }
 
 /**
- * @tsplus pipeable fncts.schema.Schema transformOrFail
+ * @@ pipeable fncts.schema.Schema transformOrFail
  */
 export function transformOrFail<A, B>(
   to: Schema<B>,
@@ -526,7 +526,7 @@ export function transformOrFail<A, B>(
 }
 
 /**
- * @tsplus pipeable fncts.schema.Schema transform
+ * @@ pipeable fncts.schema.Schema transform
  */
 export function transform<A, B>(
   to: Schema<B>,
@@ -543,7 +543,7 @@ export function transform<A, B>(
 }
 
 /**
- * @tsplus pipeable fncts.schema.Schema pick
+ * @@ pipeable fncts.schema.Schema pick
  */
 export function pick<A, Keys extends ReadonlyArray<keyof A>>(...keys: Keys) {
   return (self: Schema<A>): Schema<Pick<A, Keys[number]>> => {
@@ -552,7 +552,7 @@ export function pick<A, Keys extends ReadonlyArray<keyof A>>(...keys: Keys) {
 }
 
 /**
- * @tsplus pipeable fncts.schema.Schema omit
+ * @@ pipeable fncts.schema.Schema omit
  */
 export function omit<A, Keys extends ReadonlyArray<keyof A>>(...keys: Keys) {
   return (self: Schema<A>): Schema<Omit<A, Keys[number]>> => {

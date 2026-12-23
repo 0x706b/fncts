@@ -7,7 +7,7 @@ const RANDOM = new PCGRandom((Math.random() * 4294967296) >>> 0);
 let _current = 0;
 
 /**
- * @tsplus static fncts.HashableOps string
+ * @@ static fncts.HashableOps string
  */
 export function hashString(str: string) {
   return optimize(_hashString(str));
@@ -21,7 +21,7 @@ function _hashString(str: string) {
 }
 
 /**
- * @tsplus static fncts.HashableOps number
+ * @@ static fncts.HashableOps number
  */
 export function hashNumber(n: number): number {
   return optimize(_hashNumber(n));
@@ -37,7 +37,7 @@ function _hashNumber(n: number): number {
 }
 
 /**
- * @tsplus static fncts.HashableOps object
+ * @@ static fncts.HashableOps object
  */
 export function hashObject(value: object): number {
   return optimize(_hashObject(value));
@@ -62,7 +62,7 @@ function _hashObject(value: object): number {
 }
 
 /**
- * @tsplus static fncts.HashableOps plainObject
+ * @@ static fncts.HashableOps plainObject
  */
 export function hashPlainObject(o: any) {
   return optimize(_hashPlainObject(o));
@@ -81,7 +81,7 @@ function _hashPlainObject(o: any): number {
 }
 
 /**
- * @tsplus static fncts.HashableOps miscRef
+ * @@ static fncts.HashableOps miscRef
  */
 export function hashMiscRef(o: any) {
   return optimize(_hashMiscRef(o));
@@ -96,7 +96,7 @@ function _hashMiscRef(o: any): number {
 }
 
 /**
- * @tsplus static fncts.HashableOps array
+ * @@ static fncts.HashableOps array
  */
 export function hashArray(arr: Array<any> | ReadonlyArray<any>): number {
   return optimize(_hashArray(arr));
@@ -111,7 +111,7 @@ function _hashArray(arr: Array<any> | ReadonlyArray<any>): number {
 }
 
 /**
- * @tsplus static fncts.HashableOps iterator
+ * @@ static fncts.HashableOps iterator
  */
 export function hashIterator(it: Iterator<any>): number {
   return optimize(_hashIterator(it));
@@ -127,7 +127,7 @@ function _hashIterator(it: Iterator<any>): number {
 }
 
 /**
- * @tsplus static fncts.HashableOps unknown
+ * @@ static fncts.HashableOps unknown
  */
 export function hashUnknown(value: unknown): number {
   return optimize(_hash(value));
@@ -166,7 +166,7 @@ function _hash(arg: any): number {
 }
 
 /**
- * @tsplus static fncts.HashableOps combine
+ * @@ static fncts.HashableOps combine
  */
 export function combineHash(x: number, y: number): number {
   return optimize(_combineHash(x, y));
@@ -177,7 +177,7 @@ function _combineHash(x: number, y: number): number {
 }
 
 /**
- * @tsplus static fncts.HashableOps symbol
+ * @@ static fncts.HashableOps symbol
  */
 export function hashUniqueSymbol(sym: symbol): number {
   return optimize(_hashUniqueSymbol(sym));
@@ -196,7 +196,7 @@ function _hashUniqueSymbol(sym: symbol): number {
 }
 
 /**
- * @tsplus static fncts.HashableOps optimize
+ * @@ static fncts.HashableOps optimize
  */
 export function optimize(n: number): number {
   return (n & 0xbfffffff) | ((n >>> 1) & 0x40000000);

@@ -2,7 +2,7 @@ import type { POptional, POptionalPartiallyApplied } from "@fncts/base/optics/Op
 import type { PTraversal } from "@fncts/base/optics/Traversal";
 
 /**
- * @tsplus fluent global focus 1
+ * @@ fluent global focus 1
  */
 export function focus<S, T, A, B>(self: S, optional: POptional<S, T, A, B>): POptionalPartiallyApplied<T, A, B> {
   return {

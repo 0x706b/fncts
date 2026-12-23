@@ -4,14 +4,14 @@ import type { Semigroup } from "@fncts/base/typeclass/Semigroup";
 import { identity, tuple } from "@fncts/base/data/function";
 
 /**
- * @tsplus type fncts.Semialign
+ * @@ type fncts.Semialign
  */
 export interface Semialign<F extends HKT, FC = HKT.None> extends Functor<F, FC> {
   readonly alignWith: alignWith<F, FC>;
 }
 
 /**
- * @tsplus type fncts.SemialignOps
+ * @@ type fncts.SemialignOps
  */
 export interface SemialignOps {}
 
@@ -50,7 +50,7 @@ export interface align<F extends HKT, FC = HKT.None> {
 }
 
 /**
- * @tsplus static fncts.SemialignOps align
+ * @@ static fncts.SemialignOps align
  */
 export function align<F extends HKT, FC = HKT.None>(
   F: Semialign<F, FC>,
@@ -120,7 +120,7 @@ export interface alignWith<F extends HKT, FC = HKT.None> {
 }
 
 /**
- * @tsplus static fncts.SemialignOps alignWith
+ * @@ static fncts.SemialignOps alignWith
  */
 export function alignWith<F extends HKT, FC = HKT.None>(
   F: Semialign<F, FC>,
@@ -191,7 +191,7 @@ export interface alignCombine<F extends HKT, FC = HKT.None> {
 }
 
 /**
- * @tsplus static fncts.SemialignOps alignCombine
+ * @@ static fncts.SemialignOps alignCombine
  */
 export function alignCombine<F extends HKT, FC = HKT.None>(
   F: Semialign<F, FC>,
@@ -209,7 +209,7 @@ export function alignCombine<F extends HKT, FC = HKT.None>(
     HKT.Intro<F, "E", E, E1>,
     A
   >,
-  /** @tsplus auto */ S: Semigroup<A>,
+  /** @@ auto */ S: Semigroup<A>,
 ) => (
   self: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>,
 ) => HKT.Kind<
@@ -261,7 +261,7 @@ export interface padZip<F extends HKT, FC = HKT.None> {
 }
 
 /**
- * @tsplus pipeable fncts.Kind padZip
+ * @@ pipeable fncts.Kind padZip
  */
 export function padZip<F extends HKT, FC = HKT.None>(
   F: Semialign<F, FC>,
@@ -331,7 +331,7 @@ export interface padZipWith<F extends HKT, FC = HKT.None> {
 }
 
 /**
- * @tsplus static fncts.SemialignOps padZipWith
+ * @@ static fncts.SemialignOps padZipWith
  */
 export function padZipWith<F extends HKT, FC = HKT.None>(
   F: Semialign<F, FC>,
@@ -409,7 +409,7 @@ export interface zipAll<F extends HKT, FC = HKT.None> {
 }
 
 /**
- * @tsplus static fncts.SemialignOps zipAll
+ * @@ static fncts.SemialignOps zipAll
  */
 export function zipAll<F extends HKT, FC = HKT.None>(
   F: Semialign<F, FC>,

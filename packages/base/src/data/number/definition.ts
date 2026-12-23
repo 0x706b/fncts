@@ -1,11 +1,11 @@
 declare global {
   /**
-   * @tsplus type fncts.Number
+   * @@ type fncts.Number
    */
   export interface Number {}
 
   /**
-   * @tsplus type fncts.NumberOps
+   * @@ type fncts.NumberOps
    */
   export interface NumberConstructor {}
 }

@@ -5,8 +5,8 @@ export const TestAnnotationTypeId = Symbol.for("fncts.test.TestAnnotation");
 export type TestAnnotationTypeId = typeof TestAnnotationTypeId;
 
 /**
- * @tsplus type fncts.test.TestAnnotation
- * @tsplus companion fncts.test.TestAnnotationOps
+ * @@ type fncts.test.TestAnnotation
+ * @@ companion fncts.test.TestAnnotationOps
  */
 export class TestAnnotation<V> implements Hashable, Equatable {
   readonly [TestAnnotationTypeId]: TestAnnotationTypeId = TestAnnotationTypeId;

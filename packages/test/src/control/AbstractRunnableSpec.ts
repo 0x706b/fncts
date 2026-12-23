@@ -17,7 +17,7 @@ import { TestAnnotationMap } from "@fncts/test/data/TestAnnotationMap";
 import { RuntimeFailure } from "@fncts/test/data/TestFailure";
 
 /**
- * @tsplus type fncts.test.AbstractRunnableSpec
+ * @@ type fncts.test.AbstractRunnableSpec
  */
 export abstract class AbstractRunnableSpec<R, E> {
   aspects: ReadonlyArray<TestAspect<R | TestEnvironment, any>> = [timeoutWarning((60).seconds)];
@@ -83,8 +83,8 @@ export abstract class AbstractRunnableSpec<R, E> {
 }
 
 /**
- * @tsplus pipeable fncts.test.AbstractRunnableSpec combine
- * @tsplus pipeable-operator fncts.test.AbstractRunnableSpec +
+ * @@ pipeable fncts.test.AbstractRunnableSpec combine
+ * @@ pipeable-operator fncts.test.AbstractRunnableSpec +
  */
 export function combine<R1, E1>(that: AbstractRunnableSpec<R1, E1>) {
   return <R, E>(self: AbstractRunnableSpec<R, E>): AbstractRunnableSpec<R | R1, E | E1> => {

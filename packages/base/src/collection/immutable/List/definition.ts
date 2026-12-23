@@ -18,8 +18,8 @@ export const ListTypeId = Symbol.for("fncts.List");
 export type ListTypeId = typeof ListTypeId;
 
 /**
- * @tsplus type fncts.List.Cons
- * @tsplus companion fncts.ConsOps
+ * @@ type fncts.List.Cons
+ * @@ companion fncts.ConsOps
  */
 export class Cons<A> implements Iterable<A>, Equatable {
   readonly _tag                     = "Cons";
@@ -69,8 +69,8 @@ export class Cons<A> implements Iterable<A>, Equatable {
 }
 
 /**
- * @tsplus type fncts.List.Nil
- * @tsplus companion fncts.NilOps
+ * @@ type fncts.List.Nil
+ * @@ companion fncts.NilOps
  */
 export class Nil<A> implements Iterable<A>, Equatable {
   readonly _tag                     = "Nil";
@@ -93,7 +93,7 @@ export class Nil<A> implements Iterable<A>, Equatable {
 }
 
 /**
- * @tsplus static fncts.ListOps is
+ * @@ static fncts.ListOps is
  */
 export function isList(u: unknown): u is List<unknown> {
   return isObject(u) && ListTypeId in u;
@@ -102,26 +102,26 @@ export function isList(u: unknown): u is List<unknown> {
 export const _Nil = new Nil<never>();
 
 /**
- * @tsplus type fncts.List
+ * @@ type fncts.List
  */
 export type List<A> = Cons<A> | Nil<A>;
 
 /**
- * @tsplus type fncts.ListOps
+ * @@ type fncts.ListOps
  */
 export interface ListOps {}
 
 export const List: ListOps = {};
 
 /**
- * @tsplus fluent fncts.List isEmpty
+ * @@ fluent fncts.List isEmpty
  */
 export function isEmpty<A>(list: List<A>): list is Nil<A> {
   return list._tag === "Nil";
 }
 
 /**
- * @tsplus fluent fncts.List isNonEmpty
+ * @@ fluent fncts.List isNonEmpty
  */
 export function isNonEmpty<A>(list: List<A>): list is Cons<A> {
   return list._tag === "Cons";

@@ -3,7 +3,7 @@ import type * as P from "@fncts/base/typeclass";
 import { PTraversal } from "@fncts/base/optics/Traversal/definition";
 
 /**
- * @tsplus static fncts.optics.PTraversalOps fromTraversable
+ * @@ static fncts.optics.PTraversalOps fromTraversable
  */
 export function fromTraversable<F extends HKT, FC = HKT.None>(T: P.Traversable<F, FC>) {
   return <

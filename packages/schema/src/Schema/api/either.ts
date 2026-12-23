@@ -1,7 +1,7 @@
 import type { EitherJson } from "@fncts/base/json/EitherJson";
 
 /**
- * @tsplus static fncts.schema.SchemaOps either
+ * @@ static fncts.schema.SchemaOps either
  */
 export function either<E, A>(left: Schema<E>, right: Schema<A>): Schema<Either<E, A>> {
   return Schema.declaration(Vector(left, right), eitherParser(true), eitherParser(false)).annotate(
@@ -24,7 +24,7 @@ function eitherJson<E, A>(left: Schema<E>, right: Schema<A>): Schema<EitherJson<
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps eitherFromJson
+ * @@ static fncts.schema.SchemaOps eitherFromJson
  */
 export function eitherFromJson<E, A>(left: Schema<E>, right: Schema<A>): Schema<Either<E, A>> {
   return eitherJson(left, right).transform(
@@ -54,7 +54,7 @@ export function eitherFromJson<E, A>(left: Schema<E>, right: Schema<A>): Schema<
 }
 
 /**
- * @tsplus derive fncts.schema.Schema[fncts.Either]<_> 10
+ * @@ derive fncts.schema.Schema[fncts.Either]<_> 10
  */
 export function deriveEither<A extends Either<any, any>>(
   ...[left, right]: [A] extends [Either<infer _E, infer _A>]

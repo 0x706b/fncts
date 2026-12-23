@@ -8,7 +8,7 @@ export const SubjectTypeId = Symbol.for("fncts.io.Push.Subject");
 export type SubjectTypeId = typeof SubjectTypeId;
 
 /**
- * @tsplus type fncts.io.Push.Subject
+ * @@ type fncts.io.Push.Subject
  */
 export abstract class PSubject<out EnvIn, out EnvOut, in ErrIn, out ErrOut, in In, Out>
   extends Push<EnvOut | Scope, ErrOut, Out>
@@ -29,7 +29,7 @@ export abstract class PSubject<out EnvIn, out EnvOut, in ErrIn, out ErrOut, in I
 export type Subject<R, E, A> = PSubject<R, R, E, E, A, A>;
 
 /**
- * @tsplus type fncts.io.Push.SubjectOps
+ * @@ type fncts.io.Push.SubjectOps
  */
 export interface SubjectOps {}
 

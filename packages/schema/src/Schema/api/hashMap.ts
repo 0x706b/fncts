@@ -6,7 +6,7 @@ import { HashMap } from "@fncts/base/collection/immutable/HashMap";
 import { ASTAnnotation } from "@fncts/schema/ASTAnnotation";
 
 /**
- * @tsplus static fncts.schema.SchemaOps hashMap
+ * @@ static fncts.schema.SchemaOps hashMap
  */
 export function hashMap<K, V>(key: Schema<K>, value: Schema<V>): Schema<HashMap<K, V>> {
   return Schema.declaration(Vector(key, value), hashMapParser(true), hashMapParser(false))
@@ -15,7 +15,7 @@ export function hashMap<K, V>(key: Schema<K>, value: Schema<V>): Schema<HashMap<
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps hashMapFromRecord
+ * @@ static fncts.schema.SchemaOps hashMapFromRecord
  */
 export function hashMapFromRecord<K extends string | symbol, V>(
   key: Schema<K>,
@@ -41,7 +41,7 @@ export function hashMapFromRecord<K extends string | symbol, V>(
 }
 
 /**
- * @tsplus derive fncts.schema.Schema[fncts.HashMap]<_> 10
+ * @@ derive fncts.schema.Schema[fncts.HashMap]<_> 10
  */
 export function deriveHashMap<A extends HashMap<any, any>>(
   // @ts-expect-error

@@ -1,7 +1,7 @@
 import type { MergeStrategy } from "@fncts/io/Channel/api/mergeAllWith";
 
 /**
- * @tsplus pipeable fncts.io.Channel mergeMap
+ * @@ pipeable fncts.io.Channel mergeMap
  */
 export function mergeMap<OutElem, Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1>(
   f: (elem: OutElem) => Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, any>,

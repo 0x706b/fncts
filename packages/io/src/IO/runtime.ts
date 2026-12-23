@@ -102,7 +102,7 @@ export class Runtime<R> {
 }
 
 /**
- * @tsplus static fncts.io.IOOps runtime
+ * @@ static fncts.io.IOOps runtime
  */
 export function runtime<R>(__tsplusTrace?: string): URIO<R, Runtime<R>> {
   return IO.withFiberRuntime<R, never, Runtime<R>>((state, status) =>
@@ -119,26 +119,26 @@ export function runtime<R>(__tsplusTrace?: string): URIO<R, Runtime<R>> {
 export const defaultRuntime = new Runtime(Environment.empty, RuntimeFlags.default, FiberRefs(HashMap()));
 
 /**
- * @tsplus fluent fncts.io.IO unsafeRunFiber
+ * @@ fluent fncts.io.IO unsafeRunFiber
  */
 export const unsafeRunFiber = defaultRuntime.unsafeRunFiber;
 
 /**
- * @tsplus fluent fncts.io.IO unsafeRunPromiseExit
+ * @@ fluent fncts.io.IO unsafeRunPromiseExit
  */
 export const unsafeRunPromiseExit = defaultRuntime.unsafeRunPromiseExit;
 
 /**
- * @tsplus fluent fncts.io.IO unsafeRunPromise
+ * @@ fluent fncts.io.IO unsafeRunPromise
  */
 export const unsafeRunPromise = defaultRuntime.unsafeRunPromise;
 
 /**
- * @tsplus getter fncts.io.IO unsafeRunOrFork
+ * @@ getter fncts.io.IO unsafeRunOrFork
  */
 export const unsafeRunOrFork = defaultRuntime.unsafeRunOrFork;
 
 /**
- * @tsplus getter fncts.io.IO unsafeRun
+ * @@ getter fncts.io.IO unsafeRun
  */
 export const unsafeRun = defaultRuntime.unsafeRun;

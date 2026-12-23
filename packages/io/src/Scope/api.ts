@@ -4,7 +4,7 @@ import { Closeable } from "./definition.js";
 import { ReleaseMap } from "./ReleaseMap.js";
 
 /**
- * @tsplus pipeable fncts.io.Scope addFinalizer
+ * @@ pipeable fncts.io.Scope addFinalizer
  */
 export function addFinalizer(finalizer: Lazy<UIO<any>>, __tsplusTrace?: string) {
   return (self: Scope): UIO<void> => {
@@ -13,14 +13,14 @@ export function addFinalizer(finalizer: Lazy<UIO<any>>, __tsplusTrace?: string) 
 }
 
 /**
- * @tsplus static fncts.io.ScopeOps addFinalizer
+ * @@ static fncts.io.ScopeOps addFinalizer
  */
 export function makeAddFinalizer(finalizer: Lazy<UIO<void>>, __tsplusTrace?: string): IO<Scope, never, void> {
   return IO.serviceWithIO((scope) => scope.addFinalizer(finalizer), Scope.Tag);
 }
 
 /**
- * @tsplus static fncts.io.ScopeOps addFinalizerExit
+ * @@ static fncts.io.ScopeOps addFinalizerExit
  */
 export function makeAddFinalizerExit(
   finalizer: (exit: Exit<any, any>) => UIO<any>,
@@ -30,13 +30,13 @@ export function makeAddFinalizerExit(
 }
 
 /**
- * @tsplus static fncts.io.ScopeOps concurrent
- * @tsplus static fncts.io.Scope.CloseableOps concurrent
+ * @@ static fncts.io.ScopeOps concurrent
+ * @@ static fncts.io.Scope.CloseableOps concurrent
  */
 export const concurrent: UIO<Scope.Closeable> = makeWith(ExecutionStrategy.concurrent);
 
 /**
- * @tsplus pipeable fncts.io.Scope extend
+ * @@ pipeable fncts.io.Scope extend
  */
 export function extend<R, E, A>(io: Lazy<IO<R, E, A>>, __tsplusTrace?: string) {
   return (self: Scope): IO<Exclude<R, Scope>, E, A> => {
@@ -45,7 +45,7 @@ export function extend<R, E, A>(io: Lazy<IO<R, E, A>>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus static fncts.io.ScopeOps global
+ * @@ static fncts.io.ScopeOps global
  */
 export const global: Scope.Closeable = new (class extends Closeable {
   addFinalizerExit(_finalizer: Finalizer): UIO<void> {
@@ -60,21 +60,21 @@ export const global: Scope.Closeable = new (class extends Closeable {
 })();
 
 /**
- * @tsplus static fncts.io.ScopeOps make
- * @tsplus static fncts.io.Scope.CloseableOps make
+ * @@ static fncts.io.ScopeOps make
+ * @@ static fncts.io.Scope.CloseableOps make
  */
 export const make: UIO<Scope.Closeable> = makeWith(ExecutionStrategy.sequential);
 
 /**
- * @tsplus getter fncts.io.Scope fork
+ * @@ getter fncts.io.Scope fork
  */
 export function fork(scope: Scope): UIO<Scope.Closeable> {
   return scope.forkWith(scope.executionStrategy);
 }
 
 /**
- * @tsplus static fncts.io.ScopeOps makeWith
- * @tsplus static fncts.io.Scope.CloseableOps makeWith
+ * @@ static fncts.io.ScopeOps makeWith
+ * @@ static fncts.io.Scope.CloseableOps makeWith
  */
 export function makeWith(executionStrategy0: Lazy<ExecutionStrategy>, __tsplusTrace?: string): UIO<Scope.Closeable> {
   return ReleaseMap.make.map((releaseMap) => {
@@ -102,14 +102,14 @@ export function makeWith(executionStrategy0: Lazy<ExecutionStrategy>, __tsplusTr
 }
 
 /**
- * @tsplus static fncts.io.ScopeOps unsafeMake
+ * @@ static fncts.io.ScopeOps unsafeMake
  */
 export function unsafeMake(__tsplusTrace?: string) {
   return unsafeMakeWith(ExecutionStrategy.sequential);
 }
 
 /**
- * @tsplus static fncts.io.ScopeOps unsafeMakeWith
+ * @@ static fncts.io.ScopeOps unsafeMakeWith
  */
 export function unsafeMakeWith(executionStrategy: ExecutionStrategy, __tsplusTrace?: string): Scope.Closeable {
   const releaseMap = ReleaseMap.unsafeMake();
@@ -134,7 +134,7 @@ export function unsafeMakeWith(executionStrategy: ExecutionStrategy, __tsplusTra
 }
 
 /**
- * @tsplus pipeable fncts.io.Scope.Closeable use
+ * @@ pipeable fncts.io.Scope.Closeable use
  */
 export function use<R, E, A>(io: Lazy<IO<R, E, A>>, __tsplusTrace?: string) {
   return (self: Scope.Closeable): IO<Exclude<R, Scope>, E, A> => {
@@ -143,13 +143,13 @@ export function use<R, E, A>(io: Lazy<IO<R, E, A>>, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus getter fncts.io.Scope awaitClose
+ * @@ getter fncts.io.Scope awaitClose
  */
 export function awaitClose(scope: Scope): UIO<void> {
   return IO.asyncIO((cb) => scope.addFinalizer(IO(() => cb(IO.unit))));
 }
 
 /**
- * @tsplus static fncts.io.ScopeOps awaitClose
+ * @@ static fncts.io.ScopeOps awaitClose
  */
 export const wait: IO<Scope, never, void> = IO.asyncIO((cb) => Scope.addFinalizer(IO(() => cb(IO.unit))));

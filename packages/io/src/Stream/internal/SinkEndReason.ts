@@ -18,12 +18,12 @@ export class UpstreamEnd {
 }
 
 /**
- * @tsplus type fncts.io.Stream.SinkEndReason
+ * @@ type fncts.io.Stream.SinkEndReason
  */
 export type SinkEndReason = ScheduleEnd | UpstreamEnd;
 
 /**
- * @tsplus pipeable fncts.io.Stream.SinkEndReason match
+ * @@ pipeable fncts.io.Stream.SinkEndReason match
  */
 export function matchSinkEndReason<A, B>(cases: {
   ScheduleEnd: (_: ScheduleEnd) => A;

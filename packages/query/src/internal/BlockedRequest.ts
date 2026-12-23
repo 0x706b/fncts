@@ -4,8 +4,8 @@ export const BlockedRequestTypeId = Symbol.for("fncts.query.BlockedRequest");
 export type BlockedRequestTypeId = typeof BlockedRequestTypeId;
 
 /**
- * @tsplus type fncts.query.BlockedRequest
- * @tsplus companion fncts.query.BlockedRequestOps
+ * @@ type fncts.query.BlockedRequest
+ * @@ companion fncts.query.BlockedRequestOps
  */
 export class BlockedRequest<A> {
   readonly [BlockedRequestTypeId]: BlockedRequestTypeId = BlockedRequestTypeId;
@@ -16,7 +16,7 @@ export class BlockedRequest<A> {
 }
 
 /**
- * @tsplus static fncts.query.BlockedRequestOps make
+ * @@ static fncts.query.BlockedRequestOps make
  */
 export function make<A extends Request<any, any>>(
   request: A,

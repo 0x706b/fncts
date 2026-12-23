@@ -2,8 +2,8 @@ export const HeadersTypeId = Symbol.for("fncts.http.Headers");
 export type HeadersTypeId = typeof HeadersTypeId;
 
 /**
- * @tsplus type fncts.http.Headers
- * @tsplus companion fncts.http.HeadersOps
+ * @@ type fncts.http.Headers
+ * @@ companion fncts.http.HeadersOps
  */
 export class Headers {
   readonly [HeadersTypeId]: HeadersTypeId = HeadersTypeId;
@@ -50,19 +50,19 @@ export declare namespace Headers {
 }
 
 /**
- * @tsplus static fncts.http.HeadersOps isHeaders
+ * @@ static fncts.http.HeadersOps isHeaders
  */
 export function isHeaders(u: unknown): u is Headers {
   return isObject(u) && HeadersTypeId in u;
 }
 
 /**
- * @tsplus static fncts.http.HeadersOps empty
+ * @@ static fncts.http.HeadersOps empty
  */
 export const empty = new Headers(HashMap.empty());
 
 /**
- * @tsplus static fncts.http.HeadersOps fromHeaders
+ * @@ static fncts.http.HeadersOps fromHeaders
  */
 export function fromHeaders(headers: globalThis.Headers): Headers {
   const backing = HashMap.empty<string, string>().beginMutation;
@@ -73,7 +73,7 @@ export function fromHeaders(headers: globalThis.Headers): Headers {
 }
 
 /**
- * @tsplus static fncts.http.HeadersOps __call
+ * @@ static fncts.http.HeadersOps __call
  */
 export function make(input: Headers.Input): Headers {
   if (Symbol.iterator in input) {

@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.io.IO ensuringChildren
+ * @@ pipeable fncts.io.IO ensuringChildren
  */
 export function ensuringChildren<R1>(
   children: (_: Conc<Fiber.Runtime<any, any>>) => IO<R1, never, void>,

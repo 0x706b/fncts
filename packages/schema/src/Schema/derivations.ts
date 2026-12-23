@@ -5,7 +5,7 @@ import type { OptionalKeys, RequiredKeys } from "@fncts/typelevel/Object";
 import { ownKeys } from "@fncts/schema/utils";
 
 /**
- * @tsplus derive fncts.schema.Schema<_> 10
+ * @@ derive fncts.schema.Schema<_> 10
  */
 export function deriveValidation<A extends Brand.Valid<any, any>>(
   ...[base, brands]: Check<Brand.IsValidated<A>> extends Check.True
@@ -27,7 +27,7 @@ export function deriveValidation<A extends Brand.Valid<any, any>>(
 }
 
 /**
- * @tsplus derive fncts.schema.Schema<_> 20
+ * @@ derive fncts.schema.Schema<_> 20
  */
 export function deriveLiteral<A extends LiteralValue>(
   ...[value]: Check<Check.IsLiteral<A> & Check.Not<Check.IsUnion<A>>> extends Check.True ? [value: A] : never
@@ -44,7 +44,7 @@ type IndexSignatures<A extends Record<PropertyKey, any>> = Union.ListOf<
 >;
 
 /**
- * @tsplus derive fncts.schema.Schema<_> 20
+ * @@ derive fncts.schema.Schema<_> 20
  */
 export function deriveStruct<A extends Record<string, any>>(
   ...[requiredFields, optionalFields, maybeFields, indexSchema]: Check<Check.IsStruct<A>> extends Check.True
@@ -150,7 +150,7 @@ export function deriveStruct<A extends Record<string, any>>(
 }
 
 /**
- * @tsplus derive fncts.schema.Schema<_> 10
+ * @@ derive fncts.schema.Schema<_> 10
  */
 export function deriveTuple<A extends ReadonlyArray<any>>(
   ...[components]: Check<Check.IsTuple<A>> extends Check.True ? [components: { [K in keyof A]: Schema<A[K]> }] : never
@@ -159,7 +159,7 @@ export function deriveTuple<A extends ReadonlyArray<any>>(
 }
 
 /**
- * @tsplus derive fncts.schema.Schema lazy
+ * @@ derive fncts.schema.Schema lazy
  */
 export function deriveLazy<A>(f: (_: Schema<A>) => Schema<A>): Schema<A> {
   let cached: AST | undefined;
@@ -173,7 +173,7 @@ export function deriveLazy<A>(f: (_: Schema<A>) => Schema<A>): Schema<A> {
 }
 
 /**
- * @tsplus derive fncts.schema.Schema[fncts.ReadonlyArray]<_> 10
+ * @@ derive fncts.schema.Schema[fncts.ReadonlyArray]<_> 10
  */
 export function deriveReadonlyArray<A extends ReadonlyArray<any>>(
   ...[element]: [A] extends [ReadonlyArray<infer _A>]
@@ -186,7 +186,7 @@ export function deriveReadonlyArray<A extends ReadonlyArray<any>>(
 }
 
 /**
- * @tsplus derive fncts.schema.Schema[fncts.Array]<_> 10
+ * @@ derive fncts.schema.Schema[fncts.Array]<_> 10
  */
 export function deriveArray<A extends Array<any>>(
   ...[element]: [A] extends [Array<infer _A>]
@@ -199,7 +199,7 @@ export function deriveArray<A extends Array<any>>(
 }
 
 /**
- * @tsplus derive fncts.schema.Schema<_> 15
+ * @@ derive fncts.schema.Schema<_> 15
  */
 export function deriveRecord<A extends Record<string | symbol, any>>(
   ...[keySchema, valueSchema]: [A] extends [Record<infer X, infer Y>]

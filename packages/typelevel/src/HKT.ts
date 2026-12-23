@@ -89,7 +89,7 @@ export namespace HKT {
   }
 
   /**
-   * @tsplus type fncts.HKT.FK1
+   * @@ type fncts.HKT.FK1
    */
   export interface FK1<F, A> {
     readonly _F: F;
@@ -344,7 +344,7 @@ export namespace HKT {
    */
 
   /**
-   * @tsplus macro identity
+   * @@ macro identity
    */
   export function instance<F>(_: Omit<F, typeof URI | typeof CURI | "_F" | "_G" | "_CF" | "_CG">): F {
     // @ts-expect-error: typelevel utility
@@ -353,7 +353,7 @@ export namespace HKT {
 }
 
 /**
- * @tsplus unify fncts.HKT.FK1
+ * @@ unify fncts.HKT.FK1
  */
 export function unifyFK1<X extends HKT.FK1<any, any>>(
   _: X,

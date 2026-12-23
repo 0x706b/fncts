@@ -11,7 +11,7 @@ function makeWith<Value, Patch>(
 }
 
 /**
- * @tsplus static fncts.io.FiberRefOps make
+ * @@ static fncts.io.FiberRefOps make
  */
 export function make<A>(
   initial: A,

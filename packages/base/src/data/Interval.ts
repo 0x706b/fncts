@@ -1,6 +1,6 @@
 /**
- * @tsplus type fncts.io.Schedule.Interval
- * @tsplus companion fncts.io.Schedule.IntervalOps
+ * @@ type fncts.io.Schedule.Interval
+ * @@ companion fncts.io.Schedule.IntervalOps
  */
 export class Interval {
   constructor(
@@ -10,33 +10,33 @@ export class Interval {
 }
 
 /**
- * @tsplus static fncts.io.Schedule.IntervalOps after
+ * @@ static fncts.io.Schedule.IntervalOps after
  */
 export function after(start: number): Interval {
   return Interval(start, Number.MAX_SAFE_INTEGER);
 }
 
 /**
- * @tsplus static fncts.io.Schedule.IntervalOps before
+ * @@ static fncts.io.Schedule.IntervalOps before
  */
 export function before(end: number): Interval {
   return Interval(Number.MIN_SAFE_INTEGER, end);
 }
 
 /**
- * @tsplus static fncts.io.Schedule.IntervalOps empty
+ * @@ static fncts.io.Schedule.IntervalOps empty
  */
 export const empty: Interval = new Interval(Number.MIN_SAFE_INTEGER, Number.MIN_SAFE_INTEGER);
 
 /**
- * @tsplus getter fncts.io.Schedule.Interval isEmpty
+ * @@ getter fncts.io.Schedule.Interval isEmpty
  */
 export function isEmpty(self: Interval): boolean {
   return self.startMilliseconds >= self.endMilliseconds;
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule.Interval intersect
+ * @@ pipeable fncts.io.Schedule.Interval intersect
  */
 export function intersect_(that: Interval) {
   return (self: Interval): Interval => {
@@ -47,8 +47,8 @@ export function intersect_(that: Interval) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule.Interval lt
- * @tsplus pipeable-operator fncts.io.Schedule.Interval <
+ * @@ pipeable fncts.io.Schedule.Interval lt
+ * @@ pipeable-operator fncts.io.Schedule.Interval <
  */
 export function lt(that: Interval) {
   return (self: Interval): boolean => {
@@ -57,7 +57,7 @@ export function lt(that: Interval) {
 }
 
 /**
- * @tsplus static fncts.io.Schedule.IntervalOps __call
+ * @@ static fncts.io.Schedule.IntervalOps __call
  */
 export function makeInterval(start: number, end: number): Interval {
   if (start <= end) return new Interval(start, end);
@@ -65,7 +65,7 @@ export function makeInterval(start: number, end: number): Interval {
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule.Interval max
+ * @@ pipeable fncts.io.Schedule.Interval max
  */
 export function max(that: Interval) {
   return (self: Interval): Interval => {
@@ -76,7 +76,7 @@ export function max(that: Interval) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule.Interval min
+ * @@ pipeable fncts.io.Schedule.Interval min
  */
 export function min(that: Interval) {
   return (self: Interval): Interval => {
@@ -90,21 +90,21 @@ export function min(that: Interval) {
 }
 
 /**
- * @tsplus getter fncts.io.Schedule.Interval isNonEmpty
+ * @@ getter fncts.io.Schedule.Interval isNonEmpty
  */
 export function isNonEmpty(self: Interval): boolean {
   return !self.isEmpty;
 }
 
 /**
- * @tsplus getter fncts.io.Schedule.Interval size
+ * @@ getter fncts.io.Schedule.Interval size
  */
 export function size(self: Interval): Duration {
   return Duration.fromInterval(self.startMilliseconds, self.endMilliseconds);
 }
 
 /**
- * @tsplus pipeable fncts.io.Schedule.Interval union
+ * @@ pipeable fncts.io.Schedule.Interval union
  */
 export function union(that: Interval) {
   return (self: Interval): Maybe<Interval> => {

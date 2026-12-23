@@ -36,7 +36,7 @@ export class LiveAnnotations extends Annotations {
 }
 
 /**
- * @tsplus static fncts.test.AnnotationsOps Live
+ * @@ static fncts.test.AnnotationsOps Live
  */
 export const live = Layer.scoped(
   FiberRef.make(TestAnnotationMap.empty).map((fiberRef) => new LiveAnnotations(fiberRef)),

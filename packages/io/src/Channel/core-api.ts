@@ -8,7 +8,7 @@ import { ChannelPrimitive, ChannelTag } from "./definition.js";
  * Returns a new channel that is the sequential composition of this channel and the specified
  * channel. The returned channel terminates with a tuple of the terminal values of both channels.
  *
- * @tsplus pipeable fncts.io.Channel cross
+ * @@ pipeable fncts.io.Channel cross
  */
 export function cross<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>(
   that: Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>,
@@ -31,7 +31,7 @@ export function cross<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone
 /**
  * End a channel with the specified result
  *
- * @tsplus static fncts.io.ChannelOps end
+ * @@ static fncts.io.ChannelOps end
  */
 export function end<OutDone>(result: Lazy<OutDone>): Channel<never, unknown, unknown, unknown, never, never, OutDone> {
   const op = new ChannelPrimitive(ChannelTag.Done);
@@ -42,7 +42,7 @@ export function end<OutDone>(result: Lazy<OutDone>): Channel<never, unknown, unk
 /**
  * End a channel with the specified result
  *
- * @tsplus static fncts.io.ChannelOps endNow
+ * @@ static fncts.io.ChannelOps endNow
  */
 export function endNow<OutDone>(result: OutDone): Channel<never, unknown, unknown, unknown, never, never, OutDone> {
   return Channel.end(result);
@@ -51,7 +51,7 @@ export function endNow<OutDone>(result: OutDone): Channel<never, unknown, unknow
 /**
  * Halt a channel with the specified cause
  *
- * @tsplus static fncts.io.ChannelOps failCause
+ * @@ static fncts.io.ChannelOps failCause
  */
 export function failCause<E>(result: Lazy<Cause<E>>): Channel<never, unknown, unknown, unknown, E, never, never> {
   const op = new ChannelPrimitive(ChannelTag.Halt);
@@ -62,7 +62,7 @@ export function failCause<E>(result: Lazy<Cause<E>>): Channel<never, unknown, un
 /**
  * Halt a channel with the specified cause
  *
- * @tsplus static fncts.io.ChannelOps failCauseNow
+ * @@ static fncts.io.ChannelOps failCauseNow
  */
 export function failCauseNow<E>(result: Cause<E>): Channel<never, unknown, unknown, unknown, E, never, never> {
   return Channel.failCause(result);
@@ -74,7 +74,7 @@ export function failCauseNow<E>(result: Cause<E>): Channel<never, unknown, unkno
  * The result is a channel that will first perform the functions of this channel, before
  * performing the functions of the created channel (including yielding its terminal value).
  *
- * @tsplus pipeable fncts.io.Channel flatMap
+ * @@ pipeable fncts.io.Channel flatMap
  */
 export function flatMap<OutDone, Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone2>(
   f: (d: OutDone) => Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone2>,
@@ -108,7 +108,7 @@ export function flatMap<OutDone, Env1, InErr1, InElem1, InDone1, OutErr1, OutEle
  * returned channel is created by applying the specified function to the terminal value of this
  * channel.
  *
- * @tsplus pipeable fncts.io.Channel map
+ * @@ pipeable fncts.io.Channel map
  */
 export function map<OutDone, OutDone2>(f: (out: OutDone) => OutDone2) {
   return <Env, InErr, InElem, InDone, OutErr, OutElem>(
@@ -121,7 +121,7 @@ export function map<OutDone, OutDone2>(f: (out: OutDone) => OutDone2) {
 /**
  * End a channel with the specified result
  *
- * @tsplus static fncts.io.ChannelOps succeed
+ * @@ static fncts.io.ChannelOps succeed
  */
 export function succeed<Z>(z: Lazy<Z>): Channel<never, unknown, unknown, unknown, never, never, Z> {
   return Channel.end(z);
@@ -130,7 +130,7 @@ export function succeed<Z>(z: Lazy<Z>): Channel<never, unknown, unknown, unknown
 /**
  * End a channel with the specified result
  *
- * @tsplus static fncts.io.ChannelOps succeedNow
+ * @@ static fncts.io.ChannelOps succeedNow
  */
 export function succeedNow<Z>(z: Z): Channel<never, unknown, unknown, unknown, never, never, Z> {
   return Channel.end(z);
@@ -140,7 +140,7 @@ export function succeedNow<Z>(z: Z): Channel<never, unknown, unknown, unknown, n
  * Returns a new channel that is the sequential composition of this channel and the specified
  * channel. The returned channel terminates with the terminal value of this channel.
  *
- * @tsplus pipeable fncts.io.Channel zipLeft
+ * @@ pipeable fncts.io.Channel zipLeft
  */
 export function zipLeft<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>(
   that: Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>,
@@ -164,8 +164,8 @@ export function zipLeft<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDo
  * Returns a new channel that is the sequential composition of this channel and the specified
  * channel. The returned channel terminates with the terminal value of the other channel.
  *
- * @tsplus pipeable fncts.io.Channel zipRight
- * @tsplus pipeable-operator fncts.io.Channel >
+ * @@ pipeable fncts.io.Channel zipRight
+ * @@ pipeable-operator fncts.io.Channel >
  */
 export function zipRight<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>(
   that: Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>,

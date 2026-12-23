@@ -12,8 +12,8 @@ type IOTypeId = typeof IOTypeId;
 /**
  * Tag Encodes capabilities of reading and writing a service T into a generic environment
  *
- * @tsplus type fncts.Tag
- * @tsplus companion fncts.TagOps
+ * @@ type fncts.Tag
+ * @@ companion fncts.TagOps
  */
 export class Tag<in out T, in out Identifier = T> implements Hashable, Equatable {
   readonly _ioOpCode                  = null;
@@ -47,7 +47,7 @@ export function isTag(u: unknown): u is Tag<unknown> {
 }
 
 /**
- * @tsplus unify fncts.Tag
+ * @@ unify fncts.Tag
  */
 export function unifyIO<X extends Tag<any, any>>(self: X): X {
   return self;

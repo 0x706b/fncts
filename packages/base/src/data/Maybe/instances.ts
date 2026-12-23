@@ -5,17 +5,17 @@ import { filter, filterMap, flatMap, foldLeft, foldRight, map, partition, partit
 import { just } from "./constructors.js";
 
 /**
- * @tsplus static fncts.MaybeOps Functor
+ * @@ static fncts.MaybeOps Functor
  */
 export const Functor = HKT.instance<P.Functor<MaybeF>>({ map });
 
 /**
- * @tsplus static fncts.MaybeOps Apply
+ * @@ static fncts.MaybeOps Apply
  */
 export const Apply = HKT.instance<P.Apply<MaybeF>>({ ...Functor, zip, zipWith });
 
 /**
- * @tsplus static fncts.MaybeOps Applicative
+ * @@ static fncts.MaybeOps Applicative
  */
 export const Applicative = HKT.instance<P.Applicative<MaybeF>>({
   ...Apply,
@@ -23,7 +23,7 @@ export const Applicative = HKT.instance<P.Applicative<MaybeF>>({
 });
 
 /**
- * @tsplus static fncts.MaybeOps Monad
+ * @@ static fncts.MaybeOps Monad
  */
 export const Monad = HKT.instance<P.Monad<MaybeF>>({
   ...Applicative,
@@ -31,7 +31,7 @@ export const Monad = HKT.instance<P.Monad<MaybeF>>({
 });
 
 /**
- * @tsplus static fncts.MaybeOps Foldable
+ * @@ static fncts.MaybeOps Foldable
  */
 export const Foldable = HKT.instance<P.Foldable<MaybeF>>({
   foldLeft,
@@ -39,7 +39,7 @@ export const Foldable = HKT.instance<P.Foldable<MaybeF>>({
 });
 
 /**
- * @tsplus static fncts.MaybeOps Filterable
+ * @@ static fncts.MaybeOps Filterable
  */
 export const Filterable = HKT.instance<P.Filterable<MaybeF>>({
   ...Functor,
@@ -50,7 +50,7 @@ export const Filterable = HKT.instance<P.Filterable<MaybeF>>({
 });
 
 /**
- * @tsplus derive fncts.Guard[fncts.Maybe]<_> 10
+ * @@ derive fncts.Guard[fncts.Maybe]<_> 10
  */
 export function deriveGuard<A extends Maybe<any>>(
   ...[guard]: [A] extends [Maybe<infer A>] ? [guard: Guard<A>] : never

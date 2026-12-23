@@ -9,7 +9,7 @@ export interface foldMapPartiallyApplied<A> {
 }
 
 /**
- * @tsplus type fncts.optics.Fold
+ * @@ type fncts.optics.Fold
  */
 export interface Fold<S, A> {
   readonly foldMap: foldMap<S, A>;
@@ -20,7 +20,7 @@ export interface FoldPartiallyApplied<A> {
 }
 
 /**
- * @tsplus type fncts.optics.FoldOps
+ * @@ type fncts.optics.FoldOps
  */
 export interface FoldOps {}
 
@@ -31,7 +31,7 @@ export interface FoldMin<S, A> {
 }
 
 /**
- * @tsplus static fncts.optics.FoldOps __call
+ * @@ static fncts.optics.FoldOps __call
  */
 export function makeFold<S, A>(F: FoldMin<S, A>): Fold<S, A> {
   return {

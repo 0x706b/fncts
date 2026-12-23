@@ -1,7 +1,7 @@
 import { Iterable } from "@fncts/base/collection/Iterable/definition";
 
 /**
- * @tsplus static fncts.IterableOps make
+ * @@ static fncts.IterableOps make
  */
 export function makeIterable<A>(iterator: () => Iterator<A>): Iterable<A> {
   return {
@@ -10,7 +10,7 @@ export function makeIterable<A>(iterator: () => Iterator<A>): Iterable<A> {
 }
 
 /**
- * @tsplus static fncts.IterableOps empty
+ * @@ static fncts.IterableOps empty
  */
 export function empty<A>(): Iterable<A> {
   return Iterable.make<A>(() => ({
@@ -21,7 +21,7 @@ export function empty<A>(): Iterable<A> {
 }
 
 /**
- * @tsplus static fncts.IterableOps single
+ * @@ static fncts.IterableOps single
  */
 export function single<A>(a: A): Iterable<A> {
   return Iterable.make<A>(() => {
@@ -45,7 +45,7 @@ export function single<A>(a: A): Iterable<A> {
 }
 
 /**
- * @tsplus static fncts.IterableOps makeBy
+ * @@ static fncts.IterableOps makeBy
  */
 export function makeBy<A>(n: number, f: (i: number) => A): Iterable<A> {
   return Iterable.make<A>(() => {
@@ -66,7 +66,7 @@ export function makeBy<A>(n: number, f: (i: number) => A): Iterable<A> {
 }
 
 /**
- * @tsplus static fncts.IterableOps range
+ * @@ static fncts.IterableOps range
  */
 export function range(start: number, end: number): Iterable<number> {
   return makeBy(end - start + 1, (i) => start + i);

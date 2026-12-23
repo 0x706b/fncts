@@ -8,8 +8,8 @@ export type RouteTypeId = typeof RouteTypeId;
 export type PathInput = `/${string}` | "*";
 
 /**
- * @tsplus type fncts.http.Route
- * @tsplus companion fncts.http.RouteOps
+ * @@ type fncts.http.Route
+ * @@ companion fncts.http.RouteOps
  */
 export abstract class Route<R, E> {
   readonly [RouteTypeId]: RouteTypeId = RouteTypeId;
@@ -28,8 +28,8 @@ export const RouteContextTypeId = Symbol.for("fncts.http.RouteContextTypeId");
 export type RouteContextTypeId = typeof RouteContextTypeId;
 
 /**
- * @tsplus type fncts.http.RouteContext
- * @tsplus companion fncts.http.RouteContextOps
+ * @@ type fncts.http.RouteContext
+ * @@ companion fncts.http.RouteContextOps
  */
 export abstract class RouteContext {
   readonly [RouteContextTypeId]: RouteContextTypeId = RouteContextTypeId;
@@ -39,6 +39,6 @@ export abstract class RouteContext {
 }
 
 /**
- * @tsplus static fncts.http.RouteContextOps Tag
+ * @@ static fncts.http.RouteContextOps Tag
  */
 export const RouteContextTag = Tag<RouteContext>();

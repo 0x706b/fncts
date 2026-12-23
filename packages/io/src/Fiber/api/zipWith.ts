@@ -5,7 +5,7 @@ import { SyntheticFiber } from "@fncts/io/Fiber/definition";
  * the specified combiner function. Both joins and interruptions are performed
  * in sequential order from left to right.
  *
- * @tsplus pipeable fncts.io.Fiber zipWith
+ * @@ pipeable fncts.io.Fiber zipWith
  */
 export function zipWith<A, E1, B, C>(that: Fiber<E1, B>, f: (a: A, b: B) => C, __tsplusTrace?: string) {
   return <E>(self: Fiber<E, A>): Fiber<E | E1, C> => {

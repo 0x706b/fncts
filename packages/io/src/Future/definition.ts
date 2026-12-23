@@ -7,8 +7,8 @@ export const FutureVariance = Symbol.for("fncts.io.Future.Variance");
 export type FutureVariance = typeof FutureVariance;
 
 /**
- * @tsplus type fncts.io.Future
- * @tsplus companion fncts.io.FutureOps
+ * @@ type fncts.io.Future
+ * @@ companion fncts.io.FutureOps
  */
 export class Future<in out E, in out A> {
   readonly [FutureTypeId]: FutureTypeId = FutureTypeId;

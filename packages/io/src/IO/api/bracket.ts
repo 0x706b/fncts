@@ -18,8 +18,8 @@
  * if the `use` IO succeeds. If this fail-fast behavior is not desired,
  * errors produced by the `release` IO can be caught and ignored.
  *
- * @tsplus fluent fncts.io.IO bracket
- * @tsplus static fncts.io.IOOps bracket
+ * @@ fluent fncts.io.IO bracket
+ * @@ static fncts.io.IOOps bracket
  */
 export function bracket<R, E, A, R1, E1, A1, R2, E2, A2>(
   acquire: Lazy<IO<R, E, A>>,

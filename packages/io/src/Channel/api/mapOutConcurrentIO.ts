@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.io.Channel mapOutConcurrentIO
+ * @@ pipeable fncts.io.Channel mapOutConcurrentIO
  */
 export function mapOutConcurrentIO<OutElem, Env1, OutErr1, OutElem1>(
   n: number,

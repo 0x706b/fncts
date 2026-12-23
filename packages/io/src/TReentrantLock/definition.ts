@@ -14,8 +14,8 @@
  * allows this structure to be composed into more complicated concurrent
  * structures that are consumed from effectful code.
  *
- * @tsplus type fncts.io.TReentrantLock
- * @tsplus companion fncts.io.TReentrantLockOps
+ * @@ type fncts.io.TReentrantLock
+ * @@ companion fncts.io.TReentrantLockOps
  */
 export class TReentrantLock {
   constructor(readonly data: TRef<LockState>) {}
@@ -31,8 +31,8 @@ export const enum LockTag {
   ReadLock,
 }
 /**
- * @tsplus type fncts.io.TReentrantLock.WriteLock
- * @tsplus companion fncts.io.TReentrantLock.WriteLockOps
+ * @@ type fncts.io.TReentrantLock.WriteLock
+ * @@ companion fncts.io.TReentrantLock.WriteLockOps
  */
 export class WriteLock implements Lock {
   readonly _tag = LockTag.WriteLock;
@@ -49,8 +49,8 @@ export class WriteLock implements Lock {
   }
 }
 /**
- * @tsplus type fncts.io.TReentrantLock.ReadLock
- * @tsplus companion fncts.io.TReentrantLock.ReadLockOps
+ * @@ type fncts.io.TReentrantLock.ReadLock
+ * @@ companion fncts.io.TReentrantLock.ReadLockOps
  */
 export class ReadLock implements Lock {
   readonly _tag = LockTag.ReadLock;

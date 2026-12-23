@@ -9,8 +9,8 @@ function alloc(len: number): number {
 }
 
 /**
- * @tsplus type fncts.MutableArrayDeque
- * @tsplus companion fncts.MutableArrayDeque
+ * @@ type fncts.MutableArrayDeque
+ * @@ companion fncts.MutableArrayDeque
  */
 export class ArrayDeque<A> {
   constructor(

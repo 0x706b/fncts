@@ -21,8 +21,8 @@ export interface IOF extends HKT {
 }
 
 /**
- * @tsplus type fncts.io.IO
- * @tsplus companion fncts.io.IOOps
+ * @@ type fncts.io.IO
+ * @@ companion fncts.io.IOOps
  */
 export abstract class IO<R, E, A> {
   readonly [IOTypeId]: IOTypeId = IOTypeId;
@@ -56,17 +56,17 @@ declare module "@fncts/base/data/Tag/definition" {
 }
 
 /**
- * @tsplus type fncts.io.IOAspects
+ * @@ type fncts.io.IOAspects
  */
 export interface IOAspects {}
 
 /**
- * @tsplus static fncts.io.IOOps $
+ * @@ static fncts.io.IOOps $
  */
 export const IOAspects: IOAspects = {};
 
 /**
- * @tsplus unify fncts.io.IO
+ * @@ unify fncts.io.IO
  */
 export function unifyIO<X extends IO<any, any, any>>(
   self: X,
@@ -236,8 +236,8 @@ export type Primitive =
   | Tag<any>;
 
 /**
- * @tsplus static fncts.io.IOOps concrete
- * @tsplus macro identity
+ * @@ static fncts.io.IOOps concrete
+ * @@ macro identity
  */
 export function concrete(io: IO<any, any, any>): Primitive {
   return io as Primitive;

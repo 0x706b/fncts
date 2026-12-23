@@ -4,7 +4,7 @@ import { Live } from "@fncts/test/control/Live";
 import { Data, Start, TestClock } from "@fncts/test/control/TestClock/definition";
 
 /**
- * @tsplus static fncts.test.TestClockOps make
+ * @@ static fncts.test.TestClockOps make
  */
 export function make(data: Data): Layer<Live | Annotations, never, TestClock> {
   return Layer.scoped(
@@ -24,12 +24,12 @@ export function make(data: Data): Layer<Live | Annotations, never, TestClock> {
 }
 
 /**
- * @tsplus static fncts.test.TestClockOps Live
+ * @@ static fncts.test.TestClockOps Live
  */
 export const live: Layer<Live | Annotations, never, TestClock> = TestClock.make(new Data(0, Nil()));
 
 /**
- * @tsplus static fncts.test.TestClockOps adjust
+ * @@ static fncts.test.TestClockOps adjust
  */
 export function adjust(duration: number): IO<TestClock, never, void> {
   return IO.serviceWithIO((service: TestClock) => service.adjust(duration), TestClock.Tag);

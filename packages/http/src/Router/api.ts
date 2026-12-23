@@ -9,7 +9,7 @@ import { Router } from "./definition.js";
 import { RouterInternal } from "./internal.js";
 
 /**
- * @tsplus static fncts.http.RouterOps empty
+ * @@ static fncts.http.RouterOps empty
  */
 export const empty: Router<never, never> = new RouterInternal(Conc.empty(), Conc.empty());
 
@@ -20,8 +20,8 @@ export function route(method: Method | "*") {
 }
 
 /**
- * @tsplus pipeable fncts.http.Router get
- * @tsplus static fncts.http.RouterOps get
+ * @@ pipeable fncts.http.Router get
+ * @@ static fncts.http.RouterOps get
  */
 export const get: <R1, E1>(
   path: PathInput,
@@ -29,48 +29,48 @@ export const get: <R1, E1>(
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("GET");
 
 /**
- * @tsplus pipeable fncts.http.Router post
- * @tsplus static fncts.http.RouterOps post
+ * @@ pipeable fncts.http.Router post
+ * @@ static fncts.http.RouterOps post
  */
 export const post: <R1, E1>(
   path: PathInput,
   handler: Route.Handler<R1, E1>,
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("POST");
 /**
- * @tsplus pipeable fncts.http.Router put
- * @tsplus static fncts.http.RouterOps put
+ * @@ pipeable fncts.http.Router put
+ * @@ static fncts.http.RouterOps put
  */
 export const put: <R1, E1>(
   path: PathInput,
   handler: Route.Handler<R1, E1>,
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("PUT");
 /**
- * @tsplus pipeable fncts.http.Router patch
- * @tsplus static fncts.http.RouterOps patch
+ * @@ pipeable fncts.http.Router patch
+ * @@ static fncts.http.RouterOps patch
  */
 export const patch: <R1, E1>(
   path: PathInput,
   handler: Route.Handler<R1, E1>,
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("PATCH");
 /**
- * @tsplus pipeable fncts.http.Router del
- * @tsplus static fncts.http.RouterOps del
+ * @@ pipeable fncts.http.Router del
+ * @@ static fncts.http.RouterOps del
  */
 export const del: <R1, E1>(
   path: PathInput,
   handler: Route.Handler<R1, E1>,
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("DELETE");
 /**
- * @tsplus pipeable fncts.http.Router head
- * @tsplus static fncts.http.RouterOps head
+ * @@ pipeable fncts.http.Router head
+ * @@ static fncts.http.RouterOps head
  */
 export const head: <R1, E1>(
   path: PathInput,
   handler: Route.Handler<R1, E1>,
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("HEAD");
 /**
- * @tsplus pipeable fncts.http.Router options
- * @tsplus static fncts.http.RouterOps options
+ * @@ pipeable fncts.http.Router options
+ * @@ static fncts.http.RouterOps options
  */
 export const options: <R1, E1>(
   path: PathInput,
@@ -78,8 +78,8 @@ export const options: <R1, E1>(
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("OPTIONS");
 
 /**
- * @tsplus pipeable fncts.http.Router use
- * @tsplus static fncts.http.RouterOps use
+ * @@ pipeable fncts.http.Router use
+ * @@ static fncts.http.RouterOps use
  */
 export function use<R, E, R1, E1>(f: (self: Route.Handler<R, E>) => HttpApp.Default<R1, E1>, __tsplusTrace?: string) {
   return (self: Router<R, E>): Router<Router.ExcludeProvided<R1>, E1> =>
@@ -90,7 +90,7 @@ export function use<R, E, R1, E1>(f: (self: Route.Handler<R, E>) => HttpApp.Defa
 }
 
 /**
- * @tsplus static fncts.http.RouterOps from
+ * @@ static fncts.http.RouterOps from
  */
 export function from<R extends Route<any, any>>(
   routes: Iterable<R>,
@@ -102,7 +102,7 @@ export function from<R extends Route<any, any>>(
 }
 
 /**
- * @tsplus static fncts.http.RouterOps routes
+ * @@ static fncts.http.RouterOps routes
  */
 export function routes<Rs extends Array<Route<any, any>>>(
   ...routes: Rs
@@ -114,7 +114,7 @@ export function routes<Rs extends Array<Route<any, any>>>(
 }
 
 /**
- * @tsplus pipeable fncts.http.Router append
+ * @@ pipeable fncts.http.Router append
  */
 export function append<R1, E1>(route: Route<R1, E1>) {
   return <R, E>(self: Router<R, E>): Router<R | Router.ExcludeProvided<R1>, E | E1> => {
@@ -123,7 +123,7 @@ export function append<R1, E1>(route: Route<R1, E1>) {
 }
 
 /**
- * @tsplus pipeable fncts.http.Router concat
+ * @@ pipeable fncts.http.Router concat
  */
 export function concat<R1, E1>(that: Router<R1, E1>) {
   return <R, E>(self: Router<R, E>): Router<R | R1, E | E1> =>
@@ -135,7 +135,7 @@ function removeTrailingSlash(path: PathInput): PathInput {
 }
 
 /**
- * @tsplus pipeable fncts.http.Router prefixAll
+ * @@ pipeable fncts.http.Router prefixAll
  */
 export function prefixAll(prefix: PathInput) {
   return <R, E>(self: Router<R, E>): Router<R, E> => {
@@ -156,14 +156,14 @@ export function prefixAll(prefix: PathInput) {
 }
 
 /**
- * @tsplus pipeable fncts.http.Router mount
+ * @@ pipeable fncts.http.Router mount
  */
 export function mount<R1, E1>(path: `/${string}`, that: Router<R1, E1>) {
   return <R, E>(self: Router<R, E>): Router<R | R1, E | E1> => self.concat(that.prefixAll(path));
 }
 
 /**
- * @tsplus pipeable fncts.http.Router catchAll
+ * @@ pipeable fncts.http.Router catchAll
  */
 export function catchAll<E, R1, E1>(f: (e: E) => Route.Handler<R1, E1>, __tsplusTrace?: string) {
   return <R>(self: Router<R, E>): Router<R | Router.ExcludeProvided<R1>, E1> =>
@@ -171,7 +171,7 @@ export function catchAll<E, R1, E1>(f: (e: E) => Route.Handler<R1, E1>, __tsplus
 }
 
 /**
- * @tsplus pipeable fncts.http.Router catchAllCause
+ * @@ pipeable fncts.http.Router catchAllCause
  */
 export function catchAllCause<E, R1, E1>(f: (e: Cause<E>) => Route.Handler<R1, E1>, __tsplusTrace?: string) {
   return <R>(self: Router<R, E>): Router<R | Router.ExcludeProvided<R1>, E1> =>
@@ -179,7 +179,7 @@ export function catchAllCause<E, R1, E1>(f: (e: Cause<E>) => Route.Handler<R1, E
 }
 
 /**
- * @tsplus pipeable fncts.http.Router provideService
+ * @@ pipeable fncts.http.Router provideService
  */
 export function provideService<T>(service: T, tag: Tag<T>, __tsplusTrace?: string) {
   return <R, E>(self: Router<R, E>): Router<Exclude<R, T>, E> =>

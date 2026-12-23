@@ -1,5 +1,5 @@
 /**
- * @tsplus static fncts.observable.ObservableOps fromCallback
+ * @@ static fncts.observable.ObservableOps fromCallback
  */
 export function fromCallback<A extends ReadonlyArray<unknown>, R extends ReadonlyArray<unknown>>(
   callbackFunc: (...args: [...A, (...res: R) => void]) => void,
@@ -8,7 +8,7 @@ export function fromCallback<A extends ReadonlyArray<unknown>, R extends Readonl
 }
 
 /**
- * @tsplus static fncts.observable.ObservableOps fromNodeCallback
+ * @@ static fncts.observable.ObservableOps fromNodeCallback
  */
 export function fromNodeCallback<E, A extends ReadonlyArray<unknown>, R extends ReadonlyArray<unknown>>(
   callbackFunc: (...args: [...A, (err: E, ...res: R) => void]) => void,

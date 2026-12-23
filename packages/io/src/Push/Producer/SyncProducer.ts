@@ -8,8 +8,8 @@ export const enum SyncProducerTag {
 }
 
 /**
- * @tsplus type fncts.io.Push.SyncProducer
- * @tsplus companion fncts.io.Push.SyncProducerOps
+ * @@ type fncts.io.Push.SyncProducer
+ * @@ companion fncts.io.Push.SyncProducerOps
  */
 export type SyncProducer<A> = Success<A> | FromSync<A> | FromArray<A> | FromIterable<A>;
 
@@ -34,28 +34,28 @@ export class FromIterable<A> {
 }
 
 /**
- * @tsplus static fncts.io.Push.SyncProducerOps Success
+ * @@ static fncts.io.Push.SyncProducerOps Success
  */
 export function success<A>(source: A): SyncProducer<A> {
   return new Success(source);
 }
 
 /**
- * @tsplus static fncts.io.Push.SyncProducerOps fromSync
+ * @@ static fncts.io.Push.SyncProducerOps fromSync
  */
 export function fromSync<A>(f: Lazy<A>): SyncProducer<A> {
   return new FromSync(f);
 }
 
 /**
- * @tsplus static fncts.io.Push.SyncProducerOps fromArray
+ * @@ static fncts.io.Push.SyncProducerOps fromArray
  */
 export function fromArray<A extends ReadonlyArray<any>>(array: A): SyncProducer<A[number]> {
   return new FromArray(array);
 }
 
 /**
- * @tsplus static fncts.io.Push.SyncProducerOps fromIterable
+ * @@ static fncts.io.Push.SyncProducerOps fromIterable
  */
 export function fromIterable<A>(iterable: Iterable<A>): SyncProducer<A> {
   return new FromIterable(iterable);
@@ -77,7 +77,7 @@ export function syncOnce<A>(f: () => A): UIO<A> {
 }
 
 /**
- * @tsplus fluent fncts.io.Push.SyncProducer runSink
+ * @@ fluent fncts.io.Push.SyncProducer runSink
  */
 export function runSink<R, E, A>(self: SyncProducer<A>, sink: Push.UnsafeSink<R, E, A>): IO<R, never, unknown> {
   switch (self._tag) {

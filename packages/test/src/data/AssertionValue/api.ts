@@ -3,7 +3,7 @@ import { showWithOptions } from "@fncts/base/data/Showable";
 import { AssertionValue } from "./definition.js";
 
 /**
- * @tsplus pipeable fncts.test.data.AssertionValue label
+ * @@ pipeable fncts.test.data.AssertionValue label
  */
 export function label(string: string) {
   return <A>(self: AssertionValue<A>): AssertionValue<A> => {
@@ -18,7 +18,7 @@ export function label(string: string) {
 }
 
 /**
- * @tsplus pipeable fncts.test.data.AssertionValue isSameAssertionAs
+ * @@ pipeable fncts.test.data.AssertionValue isSameAssertionAs
  */
 export function isSameAssertionAs<A>(that: AssertionValue<A>) {
   return (self: AssertionValue<A>): boolean => {
@@ -27,7 +27,7 @@ export function isSameAssertionAs<A>(that: AssertionValue<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.data.AssertionValue showValue
+ * @@ pipeable fncts.test.data.AssertionValue showValue
  */
 export function showValue(offset = 0) {
   return <A>(self: AssertionValue<A>): string => {
@@ -36,14 +36,14 @@ export function showValue(offset = 0) {
 }
 
 /**
- * @tsplus getter fncts.test.data.AssertionValue printAssertion
+ * @@ getter fncts.test.data.AssertionValue printAssertion
  */
 export function printAssertion<A>(self: AssertionValue<A>): string {
   return self.assertion.value.rendered;
 }
 
 /**
- * @tsplus pipeable fncts.test.data.AssertionValue withContext
+ * @@ pipeable fncts.test.data.AssertionValue withContext
  */
 export function withContext(expr: Maybe<string>, sourceLocation: Maybe<string>) {
   return <A>(self: AssertionValue<A>): AssertionValue<A> => {

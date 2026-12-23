@@ -3,8 +3,8 @@ import type { PRef } from "../definition.js";
 /**
  * Transforms the `set` value of the `Ref` with the specified function.
  *
- * @tsplus pipeable fncts.io.Ref contramap
- * @tsplus pipeable fncts.io.Ref.Synchronized contramap
+ * @@ pipeable fncts.io.Ref contramap
+ * @@ pipeable fncts.io.Ref.Synchronized contramap
  */
 export function contramap<A, C>(f: (_: C) => A, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, B>(self: PRef<RA, RB, EA, EB, A, B>): PRef<RA, RB, EA, EB, C, B> => {
@@ -16,8 +16,8 @@ export function contramap<A, C>(f: (_: C) => A, __tsplusTrace?: string) {
  * Transforms the `set` value of the `Ref` with the specified fallible
  * function.
  *
- * @tsplus pipeable fncts.io.Ref contramapEither
- * @tsplus pipeable fncts.io.Ref.Synchronized contramapEither
+ * @@ pipeable fncts.io.Ref contramapEither
+ * @@ pipeable fncts.io.Ref.Synchronized contramapEither
  */
 export function contramapEither<A, EC, C>(f: (_: C) => Either<EC, A>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, B>(self: PRef<RA, RB, EA, EB, A, B>): PRef<RA, RB, EC | EA, EB, C, B> => {
@@ -29,8 +29,8 @@ export function contramapEither<A, EC, C>(f: (_: C) => Either<EC, A>, __tsplusTr
  * Transforms both the `set` and `get` values of the `Ref` with the
  * specified functions.
  *
- * @tsplus pipeable fncts.io.Ref dimap
- * @tsplus pipeable fncts.io.Ref.Synchronized dimap
+ * @@ pipeable fncts.io.Ref dimap
+ * @@ pipeable fncts.io.Ref.Synchronized dimap
  */
 export function dimap<A, B, C, D>(f: (_: C) => A, g: (_: B) => D, __tsplusTrace?: string) {
   return <RA, RB, EA, EB>(self: PRef<RA, RB, EA, EB, A, B>): PRef<RA, RB, EA, EB, C, D> => {
@@ -45,8 +45,8 @@ export function dimap<A, B, C, D>(f: (_: C) => A, g: (_: B) => D, __tsplusTrace?
  * Transforms both the `set` and `get` values of the `Ref` with the
  * specified fallible functions.
  *
- * @tsplus pipeable fncts.io.Ref dimapEither
- * @tsplus pipeable fncts.io.Ref.Synchronized dimapEither
+ * @@ pipeable fncts.io.Ref dimapEither
+ * @@ pipeable fncts.io.Ref.Synchronized dimapEither
  */
 export function dimapEither<A, B, C, EC, D, ED>(
   f: (_: C) => Either<EC, A>,
@@ -67,8 +67,8 @@ export function dimapEither<A, B, C, EC, D, ED>(
  * Transforms both the `set` and `get` errors of the `Ref` with the
  * specified functions.
  *
- * @tsplus pipeable fncts.io.Ref dimapError
- * @tsplus pipeable fncts.io.Ref.Synchronized dimapError
+ * @@ pipeable fncts.io.Ref dimapError
+ * @@ pipeable fncts.io.Ref.Synchronized dimapError
  */
 export function dimapError<EA, EB, EC, ED>(f: (_: EA) => EC, g: (_: EB) => ED, __tsplusTrace?: string) {
   return <RA, RB, A, B>(ref: PRef<RA, RB, EA, EB, A, B>): PRef<RA, RB, EC, ED, A, B> => {
@@ -80,8 +80,8 @@ export function dimapError<EA, EB, EC, ED>(f: (_: EA) => EC, g: (_: EB) => ED, _
  * Transforms the `get` value of the `Ref` with the specified fallible
  * function.
  *
- * @tsplus pipeable fncts.io.Ref mapEither
- * @tsplus pipeable fncts.io.Ref.Synchronized mapEither
+ * @@ pipeable fncts.io.Ref mapEither
+ * @@ pipeable fncts.io.Ref.Synchronized mapEither
  */
 export function mapEither<B, EC, C>(f: (_: B) => Either<EC, C>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, A>(ref: PRef<RA, RB, EA, EB, A, B>): PRef<RA, RB, EA, EC | EB, A, C> => {
@@ -92,8 +92,8 @@ export function mapEither<B, EC, C>(f: (_: B) => Either<EC, C>, __tsplusTrace?: 
 /**
  * Transforms the `get` value of the `Ref` with the specified function.
  *
- * @tsplus pipeable fncts.io.Ref map
- * @tsplus pipeable fncts.io.Ref.Synchronized map
+ * @@ pipeable fncts.io.Ref map
+ * @@ pipeable fncts.io.Ref.Synchronized map
  */
 export function map<B, C>(f: (_: B) => C, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, A>(ref: PRef<RA, RB, EA, EB, A, B>): PRef<RA, RB, EA, EB, A, C> => {

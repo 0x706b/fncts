@@ -3,7 +3,7 @@ interface FinalizerN extends HKT {
 }
 
 /**
- * @tsplus type fncts.io.Managed.Finalizer
+ * @@ type fncts.io.Managed.Finalizer
  */
 export interface Finalizer extends Newtype<
   {
@@ -13,13 +13,13 @@ export interface Finalizer extends Newtype<
 > {}
 
 /**
- * @tsplus type fncts.io.Managed.FinalizerOps
+ * @@ type fncts.io.Managed.FinalizerOps
  */
 export interface FinalizerOps extends Newtype.Iso<FinalizerN> {}
 
 export const Finalizer: FinalizerOps = Newtype<FinalizerN>();
 
 /**
- * @tsplus static fncts.io.Managed.FinalizerOps noop
+ * @@ static fncts.io.Managed.FinalizerOps noop
  */
 export const noop: Finalizer = Finalizer.get(() => IO.unit);

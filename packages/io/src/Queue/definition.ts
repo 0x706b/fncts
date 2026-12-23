@@ -17,12 +17,12 @@ export type QueueTypeId = typeof QueueTypeId;
  * type `EA`. The dequeueing operations may utilize an environment of type `RB` and may fail
  * with errors of type `EB`.
  *
- * @tsplus type fncts.io.Queue
+ * @@ type fncts.io.Queue
  */
 export interface PQueue<RA, RB, EA, EB, A, B> extends PEnqueue<RA, RB, EA, EB, A, B>, PDequeue<RA, RB, EA, EB, A, B> {}
 
 /**
- * @tsplus type fncts.io.Queue
+ * @@ type fncts.io.Queue
  */
 export interface PQueueCommon<RA, RB, EA, EB, A, B> {
   readonly [QueueTypeId]: QueueTypeId;
@@ -37,23 +37,23 @@ export interface PQueueCommon<RA, RB, EA, EB, A, B> {
 }
 
 /**
- * @tsplus type fncts.io.Queue
- * @tsplus type fncts.io.Queue.Enqueue
+ * @@ type fncts.io.Queue
+ * @@ type fncts.io.Queue.Enqueue
  */
 export interface PEnqueue<RA, RB, EA, EB, A, B> extends PQueueCommon<RA, RB, EA, EB, A, B> {
   readonly [EnqueueTypeId]: EnqueueTypeId;
 }
 
 /**
- * @tsplus type fncts.io.Queue
- * @tsplus type fncts.io.Queue.Dequeue
+ * @@ type fncts.io.Queue
+ * @@ type fncts.io.Queue.Dequeue
  */
 export interface PDequeue<RA, RB, EA, EB, A, B> extends PQueueCommon<RA, RB, EA, EB, A, B> {
   readonly [DequeueTypeId]: DequeueTypeId;
 }
 
 /**
- * @tsplus type fncts.io.QueueOps
+ * @@ type fncts.io.QueueOps
  */
 export interface QueueOps {}
 
@@ -168,7 +168,7 @@ export abstract class QueueInternal<RA, RB, EA, EB, A, B>
  * A `Queue<A>` is a lightweight, asynchronous queue into which
  * values of type `A` can be enqueued and dequeued.
  *
- * @tsplus type fncts.io.Queue
+ * @@ type fncts.io.Queue
  */
 export interface Queue<A> extends PQueue<never, never, never, never, A, A> {}
 

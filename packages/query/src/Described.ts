@@ -4,8 +4,8 @@
  * the value, so values that are equal should have the same description and
  * values that are not equal should have different descriptions.
  *
- * @tsplus type fncts.query.Described
- * @tsplus companion fncts.query.DescribedOps
+ * @@ type fncts.query.Described
+ * @@ companion fncts.query.DescribedOps
  */
 export class Described<A> {
   constructor(
@@ -15,7 +15,7 @@ export class Described<A> {
 }
 
 /**
- * @tsplus pipeable global described
+ * @@ pipeable global described
  */
 export function described(description: string) {
   return <A>(value: A): Described<A> => {

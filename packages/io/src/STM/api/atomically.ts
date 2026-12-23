@@ -5,8 +5,8 @@ import { TryCommitTag } from "@fncts/io/STM/internal/TryCommit";
 import { TxnId } from "@fncts/io/TxnId";
 
 /**
- * @tsplus static fncts.io.STMOps atomically
- * @tsplus getter fncts.io.STM commit
+ * @@ static fncts.io.STMOps atomically
+ * @@ getter fncts.io.STM commit
  */
 export function atomically<R, E, A>(stm: STM<R, E, A>, __tsplusTrace?: string): IO<R, E, A> {
   return IO.environmentWithIO((r: Environment<R>) =>

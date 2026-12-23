@@ -23,7 +23,7 @@ interface ReleaseMapN extends HKT {
 }
 
 /**
- * @tsplus type fncts.io.Scope.ReleaseMap
+ * @@ type fncts.io.Scope.ReleaseMap
  */
 export interface ReleaseMap extends Newtype<
   {
@@ -33,7 +33,7 @@ export interface ReleaseMap extends Newtype<
 > {}
 
 /**
- * @tsplus type fncts.io.Scope.ReleaseMapOps
+ * @@ type fncts.io.Scope.ReleaseMapOps
  */
 export interface ReleaseMapOps extends Newtype.Iso<ReleaseMapN> {}
 

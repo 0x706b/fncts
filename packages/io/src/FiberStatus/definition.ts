@@ -7,7 +7,7 @@ export const enum FiberStatusTag {
 }
 
 /**
- * @tsplus companion fncts.FiberStatus.DoneOps
+ * @@ companion fncts.FiberStatus.DoneOps
  */
 export class Done {
   readonly _tag       = FiberStatusTag.Done;
@@ -16,7 +16,7 @@ export class Done {
 }
 
 /**
- * @tsplus companion fncts.FiberStatus.RunningOps
+ * @@ companion fncts.FiberStatus.RunningOps
  */
 export class Running {
   readonly _tag = FiberStatusTag.Running;
@@ -28,7 +28,7 @@ export class Running {
 }
 
 /**
- * @tsplus companion fncts.FiberStatus.SuspendedOps
+ * @@ companion fncts.FiberStatus.SuspendedOps
  */
 export class Suspended {
   readonly _tag = FiberStatusTag.Suspended;
@@ -41,12 +41,12 @@ export class Suspended {
 }
 
 /**
- * @tsplus type fncts.FiberStatus
+ * @@ type fncts.FiberStatus
  */
 export type FiberStatus = Done | Running | Suspended;
 
 /**
- * @tsplus type fncts.FiberStatusOps
+ * @@ type fncts.FiberStatusOps
  */
 export interface FiberStatusOps {}
 

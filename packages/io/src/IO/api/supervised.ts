@@ -1,5 +1,5 @@
 /**
- * @tsplus fluent fncts.io.IO supervised
+ * @@ fluent fncts.io.IO supervised
  */
 export function supervised<R, E, A>(
   self: IO<R, E, A>,

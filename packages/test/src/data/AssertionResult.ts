@@ -9,19 +9,19 @@ export class FailureDetailsResult {
 }
 
 /**
- * @tsplus type fncts.test.data.AssertionResult
+ * @@ type fncts.test.data.AssertionResult
  */
 export type AssertionResult = FailureDetailsResult;
 
 /**
- * @tsplus type fncts.test.data.AssertionResultOps
+ * @@ type fncts.test.data.AssertionResultOps
  */
 export interface AssertionResultOps {}
 
 export const AssertionResult: AssertionResultOps = {};
 
 /**
- * @tsplus static fncts.test.data.AssertionResultOps FailureDetailsResult
+ * @@ static fncts.test.data.AssertionResultOps FailureDetailsResult
  */
 export function failureDetailsResult(
   failureDetails: FailureDetails,

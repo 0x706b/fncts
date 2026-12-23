@@ -6,7 +6,7 @@ export interface ShareConfig<R, E, A, R1 = never, E1 = never, R2 = never, E2 = n
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable share
+ * @@ pipeable fncts.observable.Observable share
  */
 export function share<R, E, A, R1 = never, E1 = never, R2 = never, E2 = never, R3 = never, E3 = never>(
   options: ShareConfig<R, E, A, R1, E1, R2, E2, R3, E3> = {},

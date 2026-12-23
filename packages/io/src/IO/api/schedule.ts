@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.io.IO scheduleFrom
+ * @@ pipeable fncts.io.IO scheduleFrom
  */
 export function scheduleFrom<A extends A1, R1, A1, B>(
   a: Lazy<A>,
@@ -22,7 +22,7 @@ export function scheduleFrom<A extends A1, R1, A1, B>(
 }
 
 /**
- * @tsplus pipeable fncts.io.IO schedule
+ * @@ pipeable fncts.io.IO schedule
  */
 export function schedule<R1, B>(schedule: Lazy<Schedule<R1, any, B>>, __tsplusTrace?: string) {
   return <R, E, A>(io: IO<R, E, A>): IO<R | R1, E, B> => {

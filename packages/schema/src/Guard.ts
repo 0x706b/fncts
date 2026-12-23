@@ -6,7 +6,7 @@ import { ASTTag, concrete, getSearchTree } from "./AST.js";
 import { parserFor } from "./Parser.js";
 
 /**
- * @tsplus getter fncts.schema.Schema is
+ * @@ getter fncts.schema.Schema is
  */
 export function is<A>(schema: Schema<A>) {
   return (input: unknown): input is A => {

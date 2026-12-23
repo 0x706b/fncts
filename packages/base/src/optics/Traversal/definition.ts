@@ -6,7 +6,7 @@ import { Fold } from "@fncts/base/optics/Fold";
 import { PSetter } from "@fncts/base/optics/Setter";
 
 /**
- * @tsplus type fncts.optics.PTraversal
+ * @@ type fncts.optics.PTraversal
  */
 export interface PTraversal<S, T, A, B> extends PSetter<S, T, A, B>, Fold<S, A> {
   modifyA: <F extends HKT, FC = HKT.None>(
@@ -33,14 +33,14 @@ export interface PTraversalMin<S, T, A, B> {
 }
 
 /**
- * @tsplus type fncts.optics.PTraversalOps
+ * @@ type fncts.optics.PTraversalOps
  */
 export interface PTraversalOps {}
 
 export const PTraversal: PTraversalOps = {};
 
 /**
- * @tsplus static fncts.optics.PTraversalOps __call
+ * @@ static fncts.optics.PTraversalOps __call
  */
 export function makePTraversal<S, T, A, B>(F: PTraversalMin<S, T, A, B>): PTraversal<S, T, A, B> {
   return {
@@ -60,17 +60,17 @@ export function makePTraversal<S, T, A, B>(F: PTraversalMin<S, T, A, B>): PTrave
 }
 
 /**
- * @tsplus type fncts.optics.Traversal
+ * @@ type fncts.optics.Traversal
  */
 export interface Traversal<S, A> extends PTraversal<S, S, A, A> {}
 
 /**
- * @tsplus type fncts.optics.TraversalOps
+ * @@ type fncts.optics.TraversalOps
  */
 export interface TraversalOps extends PTraversalOps {}
 
 /**
- * @tsplus static fncts.optics.TraversalOps __call
+ * @@ static fncts.optics.TraversalOps __call
  */
 export function makeTraversal<S, A>(F: PTraversalMin<S, S, A, A>): Traversal<S, A> {
   return PTraversal(F);

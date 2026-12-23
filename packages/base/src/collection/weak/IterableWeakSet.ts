@@ -1,5 +1,5 @@
 /**
- * @tsplus type fncts.IterableWeakSet
+ * @@ type fncts.IterableWeakSet
  */
 export class IterableWeakSet<A extends object> implements Iterable<A>, Set<A> {
   private weakMap = new WeakMap<

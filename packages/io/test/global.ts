@@ -2,7 +2,7 @@ import type {} from "@fncts/base/global";
 import type {} from "@fncts/io/global";
 
 /**
- * @tsplus global
+ * @@ global
  */
 import {
   completes,
@@ -23,10 +23,10 @@ import {
   strictEqualTo,
 } from "@fncts/test/control/Assertion";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Live } from "@fncts/test/control/Live";
 /**
- * @tsplus global
+ * @@ global
  */
 import { it, suite, test } from "@fncts/test/vitest";

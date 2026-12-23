@@ -1,6 +1,6 @@
 /**
- * @tsplus type fncts.io.Clock
- * @tsplus companion fncts.io.ClockOps
+ * @@ type fncts.io.Clock
+ * @@ companion fncts.io.ClockOps
  */
 export abstract class Clock {
   abstract readonly currentTime: UIO<number>;
@@ -8,7 +8,7 @@ export abstract class Clock {
 }
 
 /**
- * @tsplus static fncts.io.ClockOps Tag
- * @tsplus implicit
+ * @@ static fncts.io.ClockOps Tag
+ * @@ implicit
  */
 export const ClockTag = Tag<Clock>("fncts.io.Clock");

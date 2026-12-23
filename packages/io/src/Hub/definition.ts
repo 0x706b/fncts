@@ -17,7 +17,7 @@ export type HubTypeId = typeof HubTypeId;
  * messages can require an environment of type `RB` and fail with an error of
  * type `EB`.
  *
- * @tsplus type fncts.io.Hub
+ * @@ type fncts.io.Hub
  */
 export interface PHub<RA, RB, EA, EB, A, B> extends PEnqueue<RA, RB, EA, EB, A, B> {
   readonly [HubTypeId]: HubTypeId;
@@ -32,12 +32,12 @@ export interface PHub<RA, RB, EA, EB, A, B> extends PEnqueue<RA, RB, EA, EB, A, 
 }
 
 /**
- * @tsplus type fncts.io.Hub
+ * @@ type fncts.io.Hub
  */
 export interface Hub<A> extends PHub<never, never, never, never, A, A> {}
 
 /**
- * @tsplus type fncts.io.HubOps
+ * @@ type fncts.io.HubOps
  */
 export interface HubOps {}
 
@@ -129,7 +129,7 @@ export abstract class PHubInternal<RA, RB, EA, EB, A, B>
 }
 
 /**
- * @tsplus macro remove
+ * @@ macro remove
  */
 export function concrete<RA, RB, EA, EB, A, B>(
   _: PHub<RA, RB, EA, EB, A, B>,

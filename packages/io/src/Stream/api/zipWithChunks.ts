@@ -80,7 +80,7 @@ function handleSuccess<A1, A2, A3>(
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream zipWithChunks
+ * @@ pipeable fncts.io.Stream zipWithChunks
  */
 export function zipWithChunks<A, R1, E1, B, C>(
   that: Stream<R1, E1, B>,

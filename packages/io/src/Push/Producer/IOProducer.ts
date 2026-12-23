@@ -28,13 +28,13 @@ export class Scheduled<R, E, A, R1, O> {
 }
 
 /**
- * @tsplus type fncts.io.Push.IOProducer
- * @tsplus companion fncts.io.Push.IOProducerOps
+ * @@ type fncts.io.Push.IOProducer
+ * @@ companion fncts.io.Push.IOProducerOps
  */
 export type IOProducer<R, E, A> = FromIO<R, E, A> | FromScheduled<R, E, any, any, A> | Scheduled<R, E, A, any, any>;
 
 /**
- * @tsplus fluent fncts.io.Push.IOProducer runSink
+ * @@ fluent fncts.io.Push.IOProducer runSink
  */
 export function runSink<R, E, A, R1>(
   self: IOProducer<R, E, A>,
@@ -56,7 +56,7 @@ export function runSink<R, E, A, R1>(
 }
 
 /**
- * @tsplus fluent fncts.io.Push.IOProducer runIO
+ * @@ fluent fncts.io.Push.IOProducer runIO
  */
 export function runIO<R, E, A, R1, E1, A1>(
   self: IOProducer<R, E, A>,

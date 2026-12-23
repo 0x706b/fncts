@@ -10,8 +10,8 @@ export const MergeDecisionTypeId = Symbol.for("fncts.io.Channel.MergeDecision");
 export type MergeDecisionTypeId = typeof MergeDecisionTypeId;
 
 /**
- * @tsplus type fncts.io.Channel.MergeDecision
- * @tsplus companion fncts.io.Channel.MergeDecisionOps
+ * @@ type fncts.io.Channel.MergeDecision
+ * @@ companion fncts.io.Channel.MergeDecisionOps
  */
 export abstract class MergeDecision<R, E0, Z0, E, Z> {
   readonly [MergeDecisionTypeId]: MergeDecisionTypeId = MergeDecisionTypeId;
@@ -25,7 +25,7 @@ export abstract class MergeDecision<R, E0, Z0, E, Z> {
 }
 
 /**
- * @tsplus unify fncts.io.Channel.MergeDecision
+ * @@ unify fncts.io.Channel.MergeDecision
  */
 export function unifyMergeDecision<X extends MergeDecision<any, any, any, any, any>>(
   _: X,
@@ -40,8 +40,8 @@ export function unifyMergeDecision<X extends MergeDecision<any, any, any, any, a
 }
 
 /**
- * @tsplus fluent fncts.io.Channel.MergeDecision concrete
- * @tsplus macro remove
+ * @@ fluent fncts.io.Channel.MergeDecision concrete
+ * @@ macro remove
  */
 export function concrete<R, E0, Z0, E, Z>(
   _: MergeDecision<R, E0, Z0, E, Z>,
@@ -64,21 +64,21 @@ export class Await<R, E0, Z0, E, Z> extends MergeDecision<R, E0, Z0, E, Z> {
 }
 
 /**
- * @tsplus static fncts.io.Channel.MergeDecisionOps Done
+ * @@ static fncts.io.Channel.MergeDecisionOps Done
  */
 export function done<R, E, Z>(io: IO<R, E, Z>): MergeDecision<R, unknown, unknown, E, Z> {
   return new Done(io);
 }
 
 /**
- * @tsplus static fncts.io.Channel.MergeDecisionOps Await
+ * @@ static fncts.io.Channel.MergeDecisionOps Await
  */
 export function wait<R, E0, Z0, E, Z>(f: (exit: Exit<E0, Z0>) => IO<R, E, Z>): MergeDecision<R, E0, Z0, E, Z> {
   return new Await(f);
 }
 
 /**
- * @tsplus static fncts.io.Channel.MergeDecisionOps AwaitConst
+ * @@ static fncts.io.Channel.MergeDecisionOps AwaitConst
  */
 export function awaitConst<R, E, Z>(io: IO<R, E, Z>): MergeDecision<R, unknown, unknown, E, Z> {
   return new Await(() => io);

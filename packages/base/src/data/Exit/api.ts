@@ -4,7 +4,7 @@ import { identity, tuple } from "../function.js";
 import { ExitTag } from "./definition.js";
 
 /**
- * @tsplus pipeable fncts.Exit ap
+ * @@ pipeable fncts.Exit ap
  */
 export function ap<E, A>(that: Exit<E, A>) {
   return <G, B>(self: Exit<G, (a: A) => B>): Exit<E | G, B> => {
@@ -13,7 +13,7 @@ export function ap<E, A>(that: Exit<E, A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Exit bimap
+ * @@ pipeable fncts.Exit bimap
  */
 export function bimap<E1, A, E2, B>(f: (e: E1) => E2, g: (a: A) => B) {
   return (self: Exit<E1, A>): Exit<E2, B> => {
@@ -22,7 +22,7 @@ export function bimap<E1, A, E2, B>(f: (e: E1) => E2, g: (a: A) => B) {
 }
 
 /**
- * @tsplus getter fncts.Exit causeOrNull
+ * @@ getter fncts.Exit causeOrNull
  */
 export function causeOrNull<E, A>(self: Exit<E, A>): Cause<E> | null {
   if (self.isFailure()) {
@@ -33,7 +33,7 @@ export function causeOrNull<E, A>(self: Exit<E, A>): Cause<E> | null {
 }
 
 /**
- * @tsplus static fncts.ExitOps collectAll
+ * @@ static fncts.ExitOps collectAll
  */
 export function collectAll<E, A>(exits: Conc<Exit<E, A>>): Maybe<Exit<E, Conc<A>>> {
   return exits.head.map((head) =>
@@ -44,8 +44,8 @@ export function collectAll<E, A>(exits: Conc<Exit<E, A>>): Maybe<Exit<E, Conc<A>
 }
 
 /**
- * @tsplus getter fncts.Conc collectAllConcurrent
- * @tsplus static fncts.ExitOps collectAllConcurrent
+ * @@ getter fncts.Conc collectAllConcurrent
+ * @@ static fncts.ExitOps collectAllConcurrent
  */
 export function collectAllConcurrent<E, A>(exits: Conc<Exit<E, A>>): Maybe<Exit<E, Conc<A>>> {
   return exits.head.map((head) =>
@@ -56,7 +56,7 @@ export function collectAllConcurrent<E, A>(exits: Conc<Exit<E, A>>): Maybe<Exit<
 }
 
 /**
- * @tsplus pipeable fncts.Exit flatMap
+ * @@ pipeable fncts.Exit flatMap
  */
 export function flatMap<A, G, B>(f: (a: A) => Exit<G, B>) {
   return <E>(ma: Exit<E, A>): Exit<E | G, B> => {
@@ -65,7 +65,7 @@ export function flatMap<A, G, B>(f: (a: A) => Exit<G, B>) {
 }
 
 /**
- * @tsplus getter fncts.Exit flatten
+ * @@ getter fncts.Exit flatten
  */
 export function flatten<E, G, A>(mma: Exit<E, Exit<G, A>>): Exit<E | G, A> {
   return mma.flatMap(identity);
@@ -74,7 +74,7 @@ export function flatten<E, G, A>(mma: Exit<E, Exit<G, A>>): Exit<E | G, A> {
 /**
  * Returns the Exit's Success value if it exists, or throws the pretty-printed Cause if it doesn't
  *
- * @tsplus getter fncts.Exit getOrThrow
+ * @@ getter fncts.Exit getOrThrow
  */
 export function getOrThrow<E, A>(self: Exit<E, A>): A {
   if (self.isFailure()) {
@@ -84,7 +84,7 @@ export function getOrThrow<E, A>(self: Exit<E, A>): A {
 }
 
 /**
- * @tsplus pipeable fncts.Exit map
+ * @@ pipeable fncts.Exit map
  */
 export function map<A, B>(f: (a: A) => B) {
   return <E>(fa: Exit<E, A>): Exit<E, B> => {
@@ -93,7 +93,7 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Exit mapError
+ * @@ pipeable fncts.Exit mapError
  */
 export function mapError<E1, E2>(f: (e: E1) => E2) {
   return <A>(self: Exit<E1, A>): Exit<E2, A> => {
@@ -102,7 +102,7 @@ export function mapError<E1, E2>(f: (e: E1) => E2) {
 }
 
 /**
- * @tsplus pipeable fncts.Exit mapErrorCause
+ * @@ pipeable fncts.Exit mapErrorCause
  */
 export function mapErrorCause<E1, E2>(f: (e: Cause<E1>) => Cause<E2>) {
   return <A>(self: Exit<E1, A>): Exit<E2, A> => {
@@ -111,7 +111,7 @@ export function mapErrorCause<E1, E2>(f: (e: Cause<E1>) => Cause<E2>) {
 }
 
 /**
- * @tsplus pipeable fncts.Exit match
+ * @@ pipeable fncts.Exit match
  */
 export function match<E, A, B, C>(onFailure: (e: Cause<E>) => B, onSuccess: (a: A) => C) {
   return (exit: Exit<E, A>): B | C => {
@@ -129,7 +129,7 @@ export function match<E, A, B, C>(onFailure: (e: Cause<E>) => B, onSuccess: (a: 
 /**
  * Returns the Exit's Success value if it exists
  *
- * @tsplus getter fncts.Exit value
+ * @@ getter fncts.Exit value
  */
 export function value<E, A>(self: Exit<E, A>): A | undefined {
   if (self.isFailure()) {
@@ -139,7 +139,7 @@ export function value<E, A>(self: Exit<E, A>): A | undefined {
 }
 
 /**
- * @tsplus pipeable fncts.Exit zip
+ * @@ pipeable fncts.Exit zip
  */
 export function zip<EB, B>(that: Exit<EB, B>) {
   return <EA, A>(self: Exit<EA, A>): Exit<EA | EB, readonly [A, B]> => {
@@ -148,7 +148,7 @@ export function zip<EB, B>(that: Exit<EB, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Exit zipConcurrent
+ * @@ pipeable fncts.Exit zipConcurrent
  */
 export function zipConcurrent<EB, B>(that: Exit<EB, B>) {
   return <EA, A>(self: Exit<EA, A>): Exit<EA | EB, readonly [A, B]> => {
@@ -157,7 +157,7 @@ export function zipConcurrent<EB, B>(that: Exit<EB, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Exit zipLeft
+ * @@ pipeable fncts.Exit zipLeft
  */
 export function zipLeft<G, B>(that: Exit<G, B>) {
   return <E, A>(self: Exit<E, A>): Exit<E | G, A> => {
@@ -166,7 +166,7 @@ export function zipLeft<G, B>(that: Exit<G, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Exit zipLeftConcurrent
+ * @@ pipeable fncts.Exit zipLeftConcurrent
  */
 export function zipLeftConcurrent<G, B>(that: Exit<G, B>) {
   return <E, A>(self: Exit<E, A>): Exit<E | G, A> => {
@@ -175,7 +175,7 @@ export function zipLeftConcurrent<G, B>(that: Exit<G, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Exit zipRight
+ * @@ pipeable fncts.Exit zipRight
  */
 export function zipRight<G, B>(that: Exit<G, B>) {
   return <E, A>(self: Exit<E, A>): Exit<E | G, B> => {
@@ -184,7 +184,7 @@ export function zipRight<G, B>(that: Exit<G, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Exit zipRightConcurrent
+ * @@ pipeable fncts.Exit zipRightConcurrent
  */
 export function zipRightConcurrent<G, B>(that: Exit<G, B>) {
   return <E, A>(self: Exit<E, A>): Exit<E | G, B> => {
@@ -193,7 +193,7 @@ export function zipRightConcurrent<G, B>(that: Exit<G, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Exit zipWith
+ * @@ pipeable fncts.Exit zipWith
  */
 export function zipWith<A, EB, B, C>(fb: Exit<EB, B>, f: (a: A, b: B) => C) {
   return <EA>(fa: Exit<EA, A>): Exit<EA | EB, C> => {
@@ -202,7 +202,7 @@ export function zipWith<A, EB, B, C>(fb: Exit<EB, B>, f: (a: A, b: B) => C) {
 }
 
 /**
- * @tsplus pipeable fncts.Exit zipWithCause
+ * @@ pipeable fncts.Exit zipWithCause
  */
 export function zipWithCause<E, A, G, B, C>(
   fb: Exit<G, B>,
@@ -236,7 +236,7 @@ export function zipWithCause<E, A, G, B, C>(
 }
 
 /**
- * @tsplus pipeable fncts.Exit zipWithConcurrent
+ * @@ pipeable fncts.Exit zipWithConcurrent
  */
 export function zipWithConcurrent<A, EB, B, C>(fb: Exit<EB, B>, f: (a: A, b: B) => C) {
   return <EA>(fa: Exit<EA, A>): Exit<EA | EB, C> => {

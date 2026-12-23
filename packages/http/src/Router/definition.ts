@@ -10,8 +10,8 @@ export const RouterTypeId = Symbol.for("fncts.http.Router");
 export type RouterTypeId = typeof RouterTypeId;
 
 /**
- * @tsplus type fncts.http.Router
- * @tsplus companion fncts.http.RouterOps
+ * @@ type fncts.http.Router
+ * @@ companion fncts.http.RouterOps
  */
 export abstract class Router<R, E>
   extends External<Exclude<R, RouteContext>, E | RouteNotFound, ServerResponse>

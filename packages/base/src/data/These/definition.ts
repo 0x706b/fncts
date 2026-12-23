@@ -8,7 +8,7 @@ export const TheseTypeId = Symbol.for("fncts.data.These");
 export type TheseTypeId = typeof TheseTypeId;
 
 /**
- * @tsplus type fncts.These.Left
+ * @@ type fncts.These.Left
  */
 export class Left<E> {
   readonly [TheseTypeId]: TheseTypeId = TheseTypeId;
@@ -17,7 +17,7 @@ export class Left<E> {
 }
 
 /**
- * @tsplus type fncts.These.Right
+ * @@ type fncts.These.Right
  */
 export class Right<A> {
   readonly [TheseTypeId]: TheseTypeId = TheseTypeId;
@@ -26,7 +26,7 @@ export class Right<A> {
 }
 
 /**
- * @tsplus type fncts.These.Both
+ * @@ type fncts.These.Both
  */
 export class Both<E, A> {
   readonly [TheseTypeId]: TheseTypeId = TheseTypeId;
@@ -38,19 +38,19 @@ export class Both<E, A> {
 }
 
 /**
- * @tsplus type fncts.These
+ * @@ type fncts.These
  */
 export type These<E, A> = Left<E> | Right<A> | Both<E, A>;
 
 /**
- * @tsplus type fncts.TheseOps
+ * @@ type fncts.TheseOps
  */
 export interface TheseOps {}
 
 export const These: TheseOps = {};
 
 /**
- * @tsplus static fncts.TheseOps isThese
+ * @@ static fncts.TheseOps isThese
  */
 export function isThese(u: unknown): u is These<unknown, unknown> {
   return isObject(u) && TheseTypeId in u;

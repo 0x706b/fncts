@@ -1,7 +1,7 @@
 import { Sized } from "./definition.js";
 
 /**
- * @tsplus static fncts.test.SizedOps Live
+ * @@ static fncts.test.SizedOps Live
  */
 export function Live(size: number): Layer<never, never, Sized> {
   return Layer.scoped(

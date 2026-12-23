@@ -83,7 +83,7 @@ export class MemoMap {
 }
 
 /**
- * @tsplus fluent fncts.io.Layer isFresh
+ * @@ fluent fncts.io.Layer isFresh
  */
 export function isFresh<R, E, A>(self: Layer<R, E, A>): self is Fresh<R, E, A> {
   self.concrete();
@@ -97,14 +97,14 @@ export function makeMemoMap(__tsplusTrace?: string): UIO<MemoMap> {
 }
 
 /**
- * @tsplus getter fncts.io.Layer build
+ * @@ getter fncts.io.Layer build
  */
 export function build<R, E, A>(self: Layer<R, E, A>, __tsplusTrace?: string): IO<R | Scope, E, Environment<A>> {
   return IO.serviceWithIO((scope: Scope) => self.build(scope), Scope.Tag);
 }
 
 /**
- * @tsplus pipeable fncts.io.Layer build
+ * @@ pipeable fncts.io.Layer build
  */
 export function build_(scope: Scope, __tsplusTrace?: string) {
   return <R, E, A>(self: Layer<R, E, A>): IO<R, E, Environment<A>> => {
@@ -117,7 +117,7 @@ export function build_(scope: Scope, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.io.Layer scope
+ * @@ pipeable fncts.io.Layer scope
  */
 export function scope(scope: Scope, __tsplusTrace?: string) {
   return <R, E, A>(layer: Layer<R, E, A>): IO<never, never, (_: MemoMap) => IO<R, E, Environment<A>>> => {

@@ -1,7 +1,7 @@
 import { Semigroup } from "@fncts/base/typeclass/Semigroup/definition";
 
 /**
- * @tsplus static fncts.SemigroupOps min
+ * @@ static fncts.SemigroupOps min
  */
 export function min<A>(O: Ord<A>): Semigroup<A> {
   return Semigroup({
@@ -10,7 +10,7 @@ export function min<A>(O: Ord<A>): Semigroup<A> {
 }
 
 /**
- * @tsplus static fncts.SemigroupOps max
+ * @@ static fncts.SemigroupOps max
  */
 export function max<A>(O: Ord<A>): Semigroup<A> {
   return Semigroup({

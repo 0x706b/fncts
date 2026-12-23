@@ -1,14 +1,14 @@
 import type { ArrayInt } from "@fncts/base/util/rand";
 
 /**
- * @tsplus static fncts.io.RandomOps Tag
- * @tsplus implicit
+ * @@ static fncts.io.RandomOps Tag
+ * @@ implicit
  */
 export const RandomTag = Tag<Random>("fncts.io.Random");
 
 /**
- * @tsplus type fncts.io.Random
- * @tsplus companion fncts.io.RandomOps
+ * @@ type fncts.io.Random
+ * @@ companion fncts.io.RandomOps
  */
 export abstract class Random {
   abstract readonly nextDouble: UIO<number>;

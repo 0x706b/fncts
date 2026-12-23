@@ -5,7 +5,7 @@ import { MergeDecision } from "../Channel/internal/MergeDecision.js";
 /**
  * Like {@link zip}, but keeps only the result from this sink
  *
- * @tsplus pipeable fncts.io.Sink zipLeft
+ * @@ pipeable fncts.io.Sink zipLeft
  */
 export function zipLeft<In, L, R1, E1, In1 extends In, L1 extends L, Z1>(
   that: Lazy<Sink<R1, E1, In1, L1, Z1>>,
@@ -19,7 +19,7 @@ export function zipLeft<In, L, R1, E1, In1 extends In, L1 extends L, Z1>(
 /**
  * Like {@link zipConcurrent}, but keeps only the result from this sink
  *
- * @tsplus pipeable fncts.io.Sink zipLeftConcurrent
+ * @@ pipeable fncts.io.Sink zipLeftConcurrent
  */
 export function zipLeftConcurrent<In, L, R1, E1, In1 extends In, L1 extends L, Z1>(
   that: Lazy<Sink<R1, E1, In1, L1, Z1>>,
@@ -33,7 +33,7 @@ export function zipLeftConcurrent<In, L, R1, E1, In1 extends In, L1 extends L, Z
 /**
  * Like {@link zip}, but keeps only the result from the `that` sink
  *
- * @tsplus pipeable fncts.io.Sink zipRight
+ * @@ pipeable fncts.io.Sink zipRight
  */
 export function zipRight<In, L, R1, E1, In1 extends In, L1 extends L, Z1>(
   that: Lazy<Sink<R1, E1, In1, L1, Z1>>,
@@ -47,7 +47,7 @@ export function zipRight<In, L, R1, E1, In1 extends In, L1 extends L, Z1>(
 /**
  * Like {@link zipConcurrent}, but keeps only the result from the `that` sink
  *
- * @tsplus pipeable fncts.io.Sink zipRightConcurrent
+ * @@ pipeable fncts.io.Sink zipRightConcurrent
  */
 export function zipRightConcurrent<In, L, R1, E1, In1 extends In, L1 extends L, Z1>(
   that: Lazy<Sink<R1, E1, In1, L1, Z1>>,
@@ -61,7 +61,7 @@ export function zipRightConcurrent<In, L, R1, E1, In1 extends In, L1 extends L, 
 /**
  * Replaces this sink's result with the provided value.
  *
- * @tsplus pipeable fncts.io.Sink as
+ * @@ pipeable fncts.io.Sink as
  */
 export function as<Z1>(z: Lazy<Z1>, __tsplusTrace?: string) {
   return <R, E, In, L, Z>(self: Sink<R, E, In, L, Z>): Sink<R, E, In, L, Z1> => {
@@ -72,7 +72,7 @@ export function as<Z1>(z: Lazy<Z1>, __tsplusTrace?: string) {
 /**
  * Repeatedly runs the sink and accumulates its results into a chunk
  *
- * @tsplus pipeable fncts.io.Sink collectAll
+ * @@ pipeable fncts.io.Sink collectAll
  */
 export function collectAll(__tsplusTrace?: string) {
   return <R, E, In extends L, L, Z>(self: Sink<R, E, In, L, Z>): Sink<R, E, In, L, Conc<Z>> => {
@@ -89,7 +89,7 @@ export function collectAll(__tsplusTrace?: string) {
  * `p`. The sink's results will be accumulated using the stepping function
  * `f`.
  *
- * @tsplus pipeable fncts.io.Sink collectAllWhileWith
+ * @@ pipeable fncts.io.Sink collectAllWhileWith
  */
 export function collectAllWhileWith<Z, S>(z: Lazy<S>, p: Predicate<Z>, f: (s: S, z: Z) => S, __tsplusTrace?: string) {
   return <R, E, In extends L, L>(self: Sink<R, E, In, L, Z>): Sink<R, E, In, L, S> => {
@@ -128,7 +128,7 @@ export function collectAllWhileWith<Z, S>(z: Lazy<S>, p: Predicate<Z>, f: (s: S,
  * Collects the leftovers from the stream when the sink succeeds and returns
  * them as part of the sink's result
  *
- * @tsplus getter fncts.io.Sink collectLeftover
+ * @@ getter fncts.io.Sink collectLeftover
  */
 export function collectLeftover<R, E, In, L, Z>(
   self: Sink<R, E, In, L, Z>,
@@ -140,7 +140,7 @@ export function collectLeftover<R, E, In, L, Z>(
 /**
  * Transforms this sink's input elements.
  *
- * @tsplus pipeable fncts.io.Sink contramap
+ * @@ pipeable fncts.io.Sink contramap
  */
 export function contramap<In, In1>(f: (inp: In1) => In, __tsplusTrace?: string) {
   return <R, E, L, Z>(self: Sink<R, E, In, L, Z>): Sink<R, E, In1, L, Z> => {
@@ -151,7 +151,7 @@ export function contramap<In, In1>(f: (inp: In1) => In, __tsplusTrace?: string) 
 /**
  * Transforms this sink's input chunks. `f` must preserve chunking-invariance
  *
- * @tsplus pipeable fncts.io.Sink contramapChunks
+ * @@ pipeable fncts.io.Sink contramapChunks
  */
 export function contramapChunks<In, In1>(f: (chunk: Conc<In1>) => Conc<In>, __tsplusTrace?: string) {
   return <R, E, L, Z>(self: Sink<R, E, In, L, Z>): Sink<R, E, In1, L, Z> => {
@@ -168,7 +168,7 @@ export function contramapChunks<In, In1>(f: (chunk: Conc<In1>) => Conc<In>, __ts
  * Effectfully transforms this sink's input chunks. `f` must preserve
  * chunking-invariance
  *
- * @tsplus pipeable fncts.io.Sink contramapChunksIO
+ * @@ pipeable fncts.io.Sink contramapChunksIO
  */
 export function contramapChunksIO<In, R1, E1, In1>(
   f: (chunk: Conc<In1>) => IO<R1, E1, Conc<In>>,
@@ -187,7 +187,7 @@ export function contramapChunksIO<In, R1, E1, In1>(
 /**
  * Effectfully transforms this sink's input elements.
  *
- * @tsplus pipeable fncts.io.Sink contramapIO
+ * @@ pipeable fncts.io.Sink contramapIO
  */
 export function contramapIO<In, R1, E1, In1>(f: (inp: In1) => IO<R1, E1, In>, __tsplusTrace?: string) {
   return <R, E, L, Z>(self: Sink<R, E, In, L, Z>): Sink<R | R1, E | E1, In1, L, Z> => {
@@ -199,7 +199,7 @@ export function contramapIO<In, R1, E1, In1>(f: (inp: In1) => IO<R1, E1, In>, __
  * Transforms both inputs and result of this sink using the provided
  * functions.
  *
- * @tsplus pipeable fncts.io.Sink dimap
+ * @@ pipeable fncts.io.Sink dimap
  */
 export function dimap<In, Z, In1, Z1>(f: (inp: In1) => In, g: (z: Z) => Z1, __tsplusTrace?: string) {
   return <R, E, L>(self: Sink<R, E, In, L, Z>): Sink<R, E, In1, L, Z1> => {
@@ -211,7 +211,7 @@ export function dimap<In, Z, In1, Z1>(f: (inp: In1) => In, g: (z: Z) => Z1, __ts
  * Transforms both input chunks and result of this sink using the provided
  * functions.
  *
- * @tsplus pipeable fncts.io.Sink dimapChunks
+ * @@ pipeable fncts.io.Sink dimapChunks
  */
 export function dimapChunks<In, Z, In1, Z1>(
   f: (chunk: Conc<In1>) => Conc<In>,
@@ -227,7 +227,7 @@ export function dimapChunks<In, Z, In1, Z1>(
  * Effectfully transforms both input chunks and result of this sink using the
  * provided functions. `f` and `g` must preserve chunking-invariance
  *
- * @tsplus pipeable fncts.io.Sink dimapChunksIO
+ * @@ pipeable fncts.io.Sink dimapChunksIO
  */
 export function dimapChunksIO<In, Z, R1, E1, In1, R2, E2, Z1>(
   f: (chunk: Conc<In1>) => IO<R1, E1, Conc<In>>,
@@ -243,7 +243,7 @@ export function dimapChunksIO<In, Z, R1, E1, In1, R2, E2, Z1>(
  * Effectfully transforms both inputs and result of this sink using the
  * provided functions.
  *
- * @tsplus pipeable fncts.io.Sink dimapIO
+ * @@ pipeable fncts.io.Sink dimapIO
  */
 export function dimapIO<In, Z, R1, E1, In1, R2, E2, Z1>(
   f: (inp: In1) => IO<R1, E1, In>,
@@ -259,7 +259,7 @@ export function dimapIO<In, Z, R1, E1, In1, R2, E2, Z1>(
  * Returns a lazily constructed sink that may require effects for its
  * creation.
  *
- * @tsplus static fncts.io.SinkOps defer
+ * @@ static fncts.io.SinkOps defer
  */
 export function defer<R, E, In, L, Z>(sink: Lazy<Sink<R, E, In, L, Z>>, __tsplusTrace?: string): Sink<R, E, In, L, Z> {
   return new Sink(Channel.defer(sink().channel));
@@ -274,14 +274,14 @@ const drainLoop: Channel<never, never, Conc<unknown>, unknown, never, Conc<never
 /**
  * A sink that ignores all of its inputs.
  *
- * @tsplus static fncts.io.SinkOps drain
+ * @@ static fncts.io.SinkOps drain
  */
 export const drain: Sink<never, never, unknown, never, void> = new Sink(drainLoop);
 
 /**
  * Drops incoming elements until the predicate `p` is satisfied.
  *
- * @tsplus static fncts.io.SinkOps dropUntil
+ * @@ static fncts.io.SinkOps dropUntil
  */
 export function makeDropUntil<In>(p: Predicate<In>, __tsplusTrace?: string): Sink<never, never, In, In, void> {
   const loop: Channel<never, never, Conc<In>, any, never, Conc<In>, void> = Channel.readWith(
@@ -303,7 +303,7 @@ export function makeDropUntil<In>(p: Predicate<In>, __tsplusTrace?: string): Sin
 /**
  * Drops incoming elements until the effectful predicate `p` is satisfied.
  *
- * @tsplus static fncts.io.SinkOps dropUntilIO
+ * @@ static fncts.io.SinkOps dropUntilIO
  */
 export function makeDropUntilIO<R, E, In>(
   p: (inp: In) => IO<R, E, boolean>,
@@ -325,7 +325,7 @@ export function makeDropUntilIO<R, E, In>(
 /**
  * Drops incoming elements as long as the predicate `p` is satisfied.
  *
- * @tsplus static fncts.io.SinkOps dropWhile
+ * @@ static fncts.io.SinkOps dropWhile
  */
 export function makeDropWhile<Err, In>(
   predicate: Predicate<In>,
@@ -351,7 +351,7 @@ export function makeDropWhile<Err, In>(
  * Drops incoming elements as long as the effectful predicate `p` is
  * satisfied.
  *
- * @tsplus static fncts.io.SinkOps dropWhileIO
+ * @@ static fncts.io.SinkOps dropWhileIO
  */
 export function dropWhileIO<R, E, In>(
   p: (inp: In) => IO<R, E, boolean>,
@@ -373,7 +373,7 @@ export function dropWhileIO<R, E, In>(
 /**
  * Accesses the whole environment of the sink.
  *
- * @tsplus static fncts.io.SinkOps environment
+ * @@ static fncts.io.SinkOps environment
  */
 export function environment<R>(__tsplusTrace?: string): Sink<R, never, unknown, never, Environment<R>> {
   return Sink.fromIO(IO.environment<R>());
@@ -382,7 +382,7 @@ export function environment<R>(__tsplusTrace?: string): Sink<R, never, unknown, 
 /**
  * Accesses the environment of the sink.
  *
- * @tsplus static fncts.io.SinkOps environmentWith
+ * @@ static fncts.io.SinkOps environmentWith
  */
 export function environmentWith<R, Z>(
   f: (r: Environment<R>) => Z,
@@ -394,7 +394,7 @@ export function environmentWith<R, Z>(
 /**
  * Accesses the environment of the sink in the context of an effect.
  *
- * @tsplus static fncts.io.SinkOps environmentWithIO
+ * @@ static fncts.io.SinkOps environmentWithIO
  */
 export function environmentWithIO<R, R1, E, Z>(
   f: (r: Environment<R>) => IO<R1, E, Z>,
@@ -406,7 +406,7 @@ export function environmentWithIO<R, R1, E, Z>(
 /**
  * Accesses the environment of the sink in the context of a sink.
  *
- * @tsplus static fncts.io.SinkOps environmentWithSink
+ * @@ static fncts.io.SinkOps environmentWithSink
  */
 export function environmentWithSink<R, R1, E, In, L, Z>(
   f: (r: Environment<R>) => Sink<R1, E, In, L, Z>,
@@ -418,7 +418,7 @@ export function environmentWithSink<R, R1, E, In, L, Z>(
 /**
  * A sink that always fails with the specified error.
  *
- * @tsplus static fncts.io.SinkOps fail
+ * @@ static fncts.io.SinkOps fail
  */
 export function fail<E>(e: Lazy<E>, __tsplusTrace?: string): Sink<never, E, unknown, never, never> {
   return new Sink(Channel.fail(e));
@@ -427,7 +427,7 @@ export function fail<E>(e: Lazy<E>, __tsplusTrace?: string): Sink<never, E, unkn
 /**
  * Creates a sink halting with a specified cause.
  *
- * @tsplus static fncts.io.SinkOps failCause
+ * @@ static fncts.io.SinkOps failCause
  */
 export function failCause<E>(cause: Lazy<Cause<E>>, __tsplusTrace?: string): Sink<never, E, unknown, never, never> {
   return new Sink(Channel.failCause(cause));
@@ -436,7 +436,7 @@ export function failCause<E>(cause: Lazy<Cause<E>>, __tsplusTrace?: string): Sin
 /**
  * Creates a sink halting with a specified cause.
  *
- * @tsplus static fncts.io.SinkOps failCauseNow
+ * @@ static fncts.io.SinkOps failCauseNow
  */
 export function failCauseNow<E>(cause: Cause<E>, __tsplusTrace?: string): Sink<never, E, unknown, never, never> {
   return new Sink(Channel.failCauseNow(cause));
@@ -445,7 +445,7 @@ export function failCauseNow<E>(cause: Cause<E>, __tsplusTrace?: string): Sink<n
 /**
  * A sink that always fails with the specified error.
  *
- * @tsplus static fncts.io.SinkOps failNow
+ * @@ static fncts.io.SinkOps failNow
  */
 export function failNow<E>(e: E, __tsplusTrace?: string): Sink<never, E, unknown, never, never> {
   return new Sink(Channel.failNow(e));
@@ -454,7 +454,7 @@ export function failNow<E>(e: E, __tsplusTrace?: string): Sink<never, E, unknown
 /**
  * Filters the sink's input with the given predicate
  *
- * @tsplus static fncts.io.SinkOps filterInput
+ * @@ static fncts.io.SinkOps filterInput
  */
 export function filterInput<R, E, In, L, Z>(
   self: Sink<R, E, In, L, Z>,
@@ -467,7 +467,7 @@ export function filterInput<R, E, In, L, Z>(
 /**
  * Filters the sink's input with the given IO predicate
  *
- * @tsplus static fncts.io.SinkOps filterInputIO
+ * @@ static fncts.io.SinkOps filterInputIO
  */
 export function filterInputIO<R, E, In, L, Z, R1, E1>(
   self: Sink<R, E, In, L, Z>,
@@ -480,7 +480,7 @@ export function filterInputIO<R, E, In, L, Z, R1, E1>(
 /**
  * Creates a sink that produces values until one verifies the predicate `f`.
  *
- * @tsplus pipeable fncts.io.Sink findIO
+ * @@ pipeable fncts.io.Sink findIO
  */
 export function findIO<Z, R1, E1>(f: (z: Z) => IO<R1, E1, boolean>, __tsplusTrace?: string) {
   return <R, E, In extends L, L>(self: Sink<R, E, In, L, Z>): Sink<R | R1, E | E1, In, L, Maybe<Z>> => {
@@ -523,7 +523,7 @@ export function findIO<Z, R1, E1>(f: (z: Z) => IO<R1, E1, boolean>, __tsplusTrac
  *
  * This function essentially runs sinks in sequence.
  *
- * @tsplus pipeable fncts.io.Sink flatMap
+ * @@ pipeable fncts.io.Sink flatMap
  */
 export function flatMap<In, Z, R1, E1, In1 extends In, L1, Z1>(
   f: (z: Z) => Sink<R1, E1, In1, L1, Z1>,
@@ -537,8 +537,8 @@ export function flatMap<In, Z, R1, E1, In1 extends In, L1, Z1>(
 /**
  * Creates a sink from a {@link Channel}
  *
- * @tsplus static fncts.io.SinkOps fromChannel
- * @tsplus static fncts.io.SinkOps __call
+ * @@ static fncts.io.SinkOps fromChannel
+ * @@ static fncts.io.SinkOps __call
  */
 export function fromChannel<R, E, In, L, Z>(
   channel: Channel<R, never, Conc<In>, unknown, E, Conc<L>, Z>,
@@ -550,7 +550,7 @@ export function fromChannel<R, E, In, L, Z>(
 /**
  * Creates a sink from a chunk processing function.
  *
- * @tsplus static fncts.io.SinkOps fromPush
+ * @@ static fncts.io.SinkOps fromPush
  */
 export function fromPush<R, E, In, L, Z, R1>(
   push: IO<R, never, (_: Maybe<Conc<In>>) => IO<R1, readonly [Either<E, Z>, Conc<L>], void>>,
@@ -589,7 +589,7 @@ function fromPushPull<R, E, In, L, Z>(
 /**
  * Create a sink which enqueues each element into the specified queue.
  *
- * @tsplus static fncts.io.SinkOps fromQueue
+ * @@ static fncts.io.SinkOps fromQueue
  */
 export function fromQueue<In>(
   queue: Lazy<Queue.Enqueue<In>>,
@@ -602,7 +602,7 @@ export function fromQueue<In>(
  * Create a sink which enqueues each element into the specified queue. The
  * queue will be shutdown once the stream is closed.
  *
- * @tsplus static fncts.io.SinkOps fromQueueWithShutdown
+ * @@ static fncts.io.SinkOps fromQueueWithShutdown
  */
 export function fromQueueWithShutdown<In>(
   queue: Lazy<Queue.Enqueue<In>>,
@@ -618,7 +618,7 @@ export function fromQueueWithShutdown<In>(
 /**
  * Create a sink which publishes each element to the specified hub.
  *
- * @tsplus static fncts.io.SinkOps fromHub
+ * @@ static fncts.io.SinkOps fromHub
  */
 export function fromHub<In>(hub: Lazy<Hub<In>>, __tsplusTrace?: string): Sink<never, never, In, never, void> {
   return Sink.fromQueue(hub);
@@ -628,7 +628,7 @@ export function fromHub<In>(hub: Lazy<Hub<In>>, __tsplusTrace?: string): Sink<ne
  * Create a sink which publishes each element to the specified hub. The hub
  * will be shutdown once the stream is closed.
  *
- * @tsplus static fncts.io.SinkOps fromHubWithShutdown
+ * @@ static fncts.io.SinkOps fromHubWithShutdown
  */
 export function fromHubWithShutdown<In>(
   hub: Lazy<Hub<In>>,
@@ -640,7 +640,7 @@ export function fromHubWithShutdown<In>(
 /**
  * Creates a single-value sink produced from an effect
  *
- * @tsplus static fncts.io.SinkOps fromIO
+ * @@ static fncts.io.SinkOps fromIO
  */
 export function fromIO<R, E, Z>(b: Lazy<IO<R, E, Z>>, __tsplusTrace?: string): Sink<R, E, unknown, never, Z> {
   return new Sink(Channel.fromIO(b));
@@ -649,7 +649,7 @@ export function fromIO<R, E, Z>(b: Lazy<IO<R, E, Z>>, __tsplusTrace?: string): S
 /**
  * Creates a sink halting with the specified unchecked value.
  *
- * @tsplus static fncts.io.SinkOps halt
+ * @@ static fncts.io.SinkOps halt
  */
 export function halt(defect: Lazy<unknown>, __tsplusTrace?: string): Sink<never, never, unknown, never, never> {
   return Sink.failCause(Cause.halt(defect()));
@@ -658,7 +658,7 @@ export function halt(defect: Lazy<unknown>, __tsplusTrace?: string): Sink<never,
 /**
  * Creates a sink halting with the specified unchecked value.
  *
- * @tsplus static fncts.io.SinkOps haltNow
+ * @@ static fncts.io.SinkOps haltNow
  */
 export function haltNow(defect: unknown, __tsplusTrace?: string): Sink<never, never, unknown, never, never> {
   return Sink.failCauseNow(Cause.halt(defect));
@@ -667,7 +667,7 @@ export function haltNow(defect: unknown, __tsplusTrace?: string): Sink<never, ne
 /**
  * Creates a sink containing the first value.
  *
- * @tsplus static fncts.io.SinkOps head
+ * @@ static fncts.io.SinkOps head
  */
 export function head<In>(__tsplusTrace?: string): Sink<never, never, In, In, Maybe<In>> {
   return Sink.fold(
@@ -684,7 +684,7 @@ export function head<In>(__tsplusTrace?: string): Sink<never, never, In, In, May
 /**
  * Drains the remaining elements from the stream after the sink finishes
  *
- * @tsplus getter fncts.io.Sink ignoreLeftover
+ * @@ getter fncts.io.Sink ignoreLeftover
  */
 export function ignoreLeftover<R, E, In, L, Z>(
   self: Sink<R, E, In, L, Z>,
@@ -696,7 +696,7 @@ export function ignoreLeftover<R, E, In, L, Z>(
 /**
  * Creates a sink containing the last value.
  *
- * @tsplus static fncts.io.SinkOps last
+ * @@ static fncts.io.SinkOps last
  */
 export function last<In>(__tsplusTrace?: string): Sink<never, never, In, In, Maybe<In>> {
   return Sink.foldLeft(Nothing<In>(), (_, inp) => Just(inp));
@@ -706,7 +706,7 @@ export function last<In>(__tsplusTrace?: string): Sink<never, never, In, In, May
  * Creates a sink that does not consume any input but provides the given chunk
  * as its leftovers
  *
- * @tsplus static fncts.io.SinkOps leftover
+ * @@ static fncts.io.SinkOps leftover
  */
 export function leftover<L>(c: Lazy<Conc<L>>, __tsplusTrace?: string): Sink<never, never, unknown, L, void> {
   return new Sink(Channel.write(c));
@@ -715,7 +715,7 @@ export function leftover<L>(c: Lazy<Conc<L>>, __tsplusTrace?: string): Sink<neve
 /**
  * Logs the specified message at the current log level.
  *
- * @tsplus static fncts.io.SinkOps log
+ * @@ static fncts.io.SinkOps log
  */
 export function log(message: Lazy<string>, __tsplusTrace?: string): Sink<never, never, unknown, never, void> {
   return Sink.fromIO(IO.log(message));
@@ -724,7 +724,7 @@ export function log(message: Lazy<string>, __tsplusTrace?: string): Sink<never, 
 /**
  * A sink that collects all of its inputs into a chunk.
  *
- * @tsplus static fncts.io.SinkOps collectAll
+ * @@ static fncts.io.SinkOps collectAll
  */
 export function makeCollectAll<In>(__tsplusTrace?: string): Sink<never, never, In, never, Conc<In>> {
   return new Sink(collectLoop<In>(Conc.empty()));
@@ -745,7 +745,7 @@ function collectLoop<A>(
  * A sink that collects first `n` elements into a chunk. Note that the chunk
  * is preallocated and must fit in memory.
  *
- * @tsplus static fncts.io.SinkOps collectAllN
+ * @@ static fncts.io.SinkOps collectAllN
  */
 export function makeCollectAllN<In>(n: Lazy<number>, __tsplusTrace?: string): Sink<never, never, In, In, Conc<In>> {
   return Sink.fromIO(IO.succeed(new ConcBuilder<In>())).flatMap((builder) =>
@@ -758,7 +758,7 @@ export function makeCollectAllN<In>(n: Lazy<number>, __tsplusTrace?: string): Si
 /**
  * A sink that executes the provided effectful function for every element fed to it.
  *
- * @tsplus static fncts.io.SinkOps foreach
+ * @@ static fncts.io.SinkOps foreach
  */
 export function makeForeach<R, Err, In>(
   f: (inp: In) => IO<R, Err, any>,
@@ -771,7 +771,7 @@ export function makeForeach<R, Err, In>(
  * A sink that executes the provided effectful function for every chunk fed to
  * it.
  *
- * @tsplus static fncts.io.SinkOps foreachChunk
+ * @@ static fncts.io.SinkOps foreachChunk
  */
 export function makeForeachChunk<R, E, In>(
   f: (inp: Conc<In>) => IO<R, E, void>,
@@ -789,7 +789,7 @@ export function makeForeachChunk<R, E, In>(
  * A sink that executes the provided effectful function for every element fed to it
  * until `f` evaluates to `false`.
  *
- * @tsplus static fncts.io.SinkOps foreachWhile
+ * @@ static fncts.io.SinkOps foreachWhile
  */
 export function makeForeachWhile<R, Err, In>(
   f: (_: In) => IO<R, Err, boolean>,
@@ -823,7 +823,7 @@ function foreachWhileLoop<R, Err, In>(
  * A sink that executes the provided effectful function for every chunk fed to
  * it until `f` evaluates to `false`.
  *
- * @tsplus static fncts.io.SinkOps foreachChunkWhile
+ * @@ static fncts.io.SinkOps foreachChunkWhile
  */
 export function makeForeachChunkWhile<R, E, In>(
   f: (chunk: Conc<In>) => IO<R, E, boolean>,
@@ -841,7 +841,7 @@ export function makeForeachChunkWhile<R, E, In>(
  * A sink that folds its inputs with the provided function, termination
  * predicate and initial state.
  *
- * @tsplus static fncts.io.SinkOps fold
+ * @@ static fncts.io.SinkOps fold
  */
 export function makeFold<In, S>(
   z: Lazy<S>,
@@ -853,7 +853,7 @@ export function makeFold<In, S>(
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function foldChunkSplit<S, In>(
   contFn: (s: S) => boolean,
@@ -906,7 +906,7 @@ function foldReader<S, In>(
  *
  * Like {@link foldWeighted}, but with a constant cost function of 1.
  *
- * @tsplus static fncts.io.SinkOps foldUntil
+ * @@ static fncts.io.SinkOps foldUntil
  */
 export function makeFoldUntil<In, S>(
   z: Lazy<S>,
@@ -931,7 +931,7 @@ export function makeFoldUntil<In, S>(
  * initial value and at the end of processing of each chunk. `f` and `contFn`
  * must preserve chunking-invariance.
  *
- * @tsplus static fncts.io.SinkOps foldChunks
+ * @@ static fncts.io.SinkOps foldChunks
  */
 export function makeFoldChunks<In, S>(
   z: Lazy<S>,
@@ -968,7 +968,7 @@ function foldChunksReader<In, S>(
  * for the initial value and at the end of processing of each chunk. `f` and
  * `contFn` must preserve chunking-invariance.
  *
- * @tsplus static fncts.io.SinkOps foldChunksIO
+ * @@ static fncts.io.SinkOps foldChunksIO
  */
 export function makeFoldChunksIO<Env, Err, In, S>(
   z: Lazy<S>,
@@ -999,7 +999,7 @@ function foldChunksIOReader<Env, Err, In, S>(
 /**
  * A sink that folds its inputs with the provided function and initial state.
  *
- * @tsplus static fncts.io.SinkOps foldLeft
+ * @@ static fncts.io.SinkOps foldLeft
  */
 export function makeFoldLeft<In, S>(
   z: Lazy<S>,
@@ -1013,7 +1013,7 @@ export function makeFoldLeft<In, S>(
  * A sink that folds its input chunks with the provided function and initial
  * state. `f` must preserve chunking-invariance.
  *
- * @tsplus static fncts.io.SinkOps foldLeftChunks
+ * @@ static fncts.io.SinkOps foldLeftChunks
  */
 export function makeFoldLeftChunks<In, S>(
   z: Lazy<S>,
@@ -1027,7 +1027,7 @@ export function makeFoldLeftChunks<In, S>(
  * A sink that effectfully folds its input chunks with the provided function
  * and initial state. `f` must preserve chunking-invariance.
  *
- * @tsplus static fncts.io.SinkOps foldLeftChunksIO
+ * @@ static fncts.io.SinkOps foldLeftChunksIO
  */
 export function makeFoldLeftChunksIO<R, E, In, S>(
   z: Lazy<S>,
@@ -1041,7 +1041,7 @@ export function makeFoldLeftChunksIO<R, E, In, S>(
  * A sink that effectfully folds its inputs with the provided function and
  * initial state.
  *
- * @tsplus static fncts.io.SinkOps foldLeftIO
+ * @@ static fncts.io.SinkOps foldLeftIO
  */
 export function makeFoldLeftIO<R, E, In, S>(
   z: Lazy<S>,
@@ -1055,7 +1055,7 @@ export function makeFoldLeftIO<R, E, In, S>(
  * A sink that effectfully folds its inputs with the provided function,
  * termination predicate and initial state.
  *
- * @tsplus static fncts.io.SinkOps foldIO
+ * @@ static fncts.io.SinkOps foldIO
  */
 export function makeFoldIO<R, E, In, S>(
   z: Lazy<S>,
@@ -1117,7 +1117,7 @@ function foldIOReader<R, E, In, S>(
  *
  * Like {@link makeFoldWeightedIO}, but with a constant cost function of 1.
  *
- * @tsplus static fncts.io.SinkOps foldUntilIO
+ * @@ static fncts.io.SinkOps foldUntilIO
  */
 export function makeFoldUntilIO<R, E, In, S>(
   z: Lazy<S>,
@@ -1149,7 +1149,7 @@ export function makeFoldUntilIO<R, E, In, S>(
  * The {@link makeFoldWeightedDecomposeIO} allows the decompose function to return a
  * `IO` value, and consequently it allows the sink to fail.
  *
- * @tsplus static fncts.io.SinkOps foldWeightedDecompose
+ * @@ static fncts.io.SinkOps foldWeightedDecompose
  */
 export function makeFoldWeightedDecompose<In, S>(
   z: Lazy<S>,
@@ -1161,7 +1161,7 @@ export function makeFoldWeightedDecompose<In, S>(
 ): Sink<never, never, In, In, S> {
   return Sink.defer(() => {
     /**
-     * @tsplus tailRec
+     * @@ tailRec
      */
     function fold(
       inp: Conc<In>,
@@ -1229,7 +1229,7 @@ export function makeFoldWeightedDecompose<In, S>(
  * chunk or a single-valued chunk. In these cases, there is no other choice
  * than to yield a value that will cross the threshold.
  *
- * @tsplus static fncts.io.SinkOps foldWeightedDecomposeIO
+ * @@ static fncts.io.SinkOps foldWeightedDecomposeIO
  */
 export function makeFoldWeightedDecomposeIO<R, E, In, S, R1, E1, R2, E2>(
   z: Lazy<S>,
@@ -1308,7 +1308,7 @@ export function makeFoldWeightedDecomposeIO<R, E, In, S, R1, E1, R2, E2>(
  *   sink to cross the `max` cost. See {@link makeFoldWeightedDecompose} for a variant
  *   that can handle these cases.
  *
- * @tsplus static fncts.io.SinkOps foldWeighted
+ * @@ static fncts.io.SinkOps foldWeighted
  */
 export function makeFoldWeighted<In, S>(
   z: Lazy<S>,
@@ -1330,7 +1330,7 @@ export function makeFoldWeighted<In, S>(
  *   sink to cross the `max` cost. See {@link makeFoldWeightedDecomposeIO} for a
  *   variant that can handle these cases.
  *
- * @tsplus static fncts.io.SinkOps foldWeightedIO
+ * @@ static fncts.io.SinkOps foldWeightedIO
  */
 export function makeFoldWeightedIO<R, E, In, S, R1, E1>(
   z: Lazy<S>,
@@ -1345,7 +1345,7 @@ export function makeFoldWeightedIO<R, E, In, S, R1, E1>(
 /**
  * Transforms this sink's result.
  *
- * @tsplus pipeable fncts.io.Sink map
+ * @@ pipeable fncts.io.Sink map
  */
 export function map<Z, Z1>(f: (z: Z) => Z1, __tsplusTrace?: string) {
   return <R, E, In, L>(self: Sink<R, E, In, L, Z>): Sink<R, E, In, L, Z1> => {
@@ -1356,7 +1356,7 @@ export function map<Z, Z1>(f: (z: Z) => Z1, __tsplusTrace?: string) {
 /**
  * Transforms the errors emitted by this sink using `f`.
  *
- * @tsplus pipeable fncts.io.Sink mapError
+ * @@ pipeable fncts.io.Sink mapError
  */
 export function mapError<E, E1>(f: (e: E) => E1, __tsplusTrace?: string) {
   return <R, In, L, Z>(self: Sink<R, E, In, L, Z>): Sink<R, E1, In, L, Z> => {
@@ -1367,7 +1367,7 @@ export function mapError<E, E1>(f: (e: E) => E1, __tsplusTrace?: string) {
 /**
  * Effectfully transforms this sink's result.
  *
- * @tsplus pipeable fncts.io.Sink mapIO
+ * @@ pipeable fncts.io.Sink mapIO
  */
 export function mapIO<Z, R1, E1, Z1>(f: (z: Z) => IO<R1, E1, Z1>, __tsplusTrace?: string) {
   return <R, E, In, L>(self: Sink<R, E, In, L, Z>): Sink<R | R1, E | E1, In, L, Z1> => {
@@ -1382,7 +1382,7 @@ export function mapIO<Z, R1, E1, Z1>(f: (z: Z) => IO<R1, E1, Z1>, __tsplusTrace?
  *
  * This function essentially runs sinks in sequence.
  *
- * @tsplus pipeable fncts.io.Sink matchSink
+ * @@ pipeable fncts.io.Sink matchSink
  */
 export function matchSink<E, In, Z, R1, E1, In1 extends In, L1, Z1, R2, E2, In2 extends In, L2, Z2>(
   onFailure: (e: E) => Sink<R1, E1, In1, L1, Z1>,
@@ -1414,7 +1414,7 @@ export function matchSink<E, In, Z, R1, E1, In1 extends In, L1, Z1, R2, E2, In2 
 /**
  * Switch to another sink in case of failure
  *
- * @tsplus pipeable fncts.io.Sink orElse
+ * @@ pipeable fncts.io.Sink orElse
  */
 export function orElse<R1, E1, In1, L1, Z1>(that: Lazy<Sink<R1, E1, In1, L1, Z1>>, __tsplusTrace?: string) {
   return <R, E, In, L, Z>(self: Sink<R, E, In, L, Z>): Sink<R | R1, E | E1, In & In1, L | L1, Z | Z1> => {
@@ -1426,7 +1426,7 @@ export function orElse<R1, E1, In1, L1, Z1>(that: Lazy<Sink<R1, E1, In1, L1, Z1>
  * Provides the sink with its required environment, which eliminates its
  * dependency on `R`.
  *
- * @tsplus pipeable fncts.io.Sink provideEnvironment
+ * @@ pipeable fncts.io.Sink provideEnvironment
  */
 export function provideEnvironment<R>(r: Lazy<Environment<R>>, __tsplusTrace?: string) {
   return <E, In, L, Z>(self: Sink<R, E, In, L, Z>): Sink<never, E, In, L, Z> => {
@@ -1438,7 +1438,7 @@ export function provideEnvironment<R>(r: Lazy<Environment<R>>, __tsplusTrace?: s
  * Runs both sinks in parallel on the input, returning the result or the
  * error from the one that finishes first.
  *
- * @tsplus pipeable fncts.io.Sink race
+ * @@ pipeable fncts.io.Sink race
  */
 export function race<R1, E1, In1, L1, Z1>(that: Lazy<Sink<R1, E1, In1, L1, Z1>>, __tsplusTrace?: string) {
   return <R, E, In, L, Z>(self: Sink<R, E, In, L, Z>): Sink<R | R1, E | E1, In & In1, L | L1, Z | Z1> => {
@@ -1450,7 +1450,7 @@ export function race<R1, E1, In1, L1, Z1>(that: Lazy<Sink<R1, E1, In1, L1, Z1>>,
  * Runs both sinks in parallel on the input, returning the result or the error
  * from the one that finishes first.
  *
- * @tsplus pipeable fncts.io.Sink raceBoth
+ * @@ pipeable fncts.io.Sink raceBoth
  */
 export function raceBoth<R1, E1, In1, L1, Z1>(
   that: Lazy<Sink<R1, E1, In1, L1, Z1>>,
@@ -1471,7 +1471,7 @@ export function raceBoth<R1, E1, In1, L1, Z1>(
  * Runs both sinks in parallel on the input, using the specified merge
  * function as soon as one result or the other has been computed.
  *
- * @tsplus pipeable fncts.io.Sink raceWith
+ * @@ pipeable fncts.io.Sink raceWith
  */
 export function raceWith<R, E, Z, R1, E1, In1, L1, Z1, E2, Z2, E3, Z3>(
   that: Lazy<Sink<R1, E1, In1, L1, Z1>>,
@@ -1505,20 +1505,20 @@ export function raceWith<R, E, Z, R1, E1, In1, L1, Z1, E2, Z2, E3, Z3>(
 /**
  * Accesses the specified service in the environment of the effect.
  *
- * @tsplus static fncts.io.SinkOps service
+ * @@ static fncts.io.SinkOps service
  */
-export function service<S>(/** @tsplus auto */ tag: Tag<S>): Sink<S, never, unknown, never, S> {
+export function service<S>(/** @@ auto */ tag: Tag<S>): Sink<S, never, unknown, never, S> {
   return Sink.serviceWith(Function.identity);
 }
 
 /**
  * Accesses the specified service in the environment of the sink.
  *
- * @tsplus static fncts.io.SinkOps serviceWith
+ * @@ static fncts.io.SinkOps serviceWith
  */
 export function serviceWith<S, Z>(
   f: (service: S) => Z,
-  /** @tsplus auto */ tag: Tag<S>,
+  /** @@ auto */ tag: Tag<S>,
 ): Sink<S, never, unknown, never, Z> {
   return Sink.fromIO(IO.serviceWith(f, tag));
 }
@@ -1527,11 +1527,11 @@ export function serviceWith<S, Z>(
  * Accesses the specified service in the environment of the sink in the
  * context of an effect.
  *
- * @tsplus static fncts.io.SinkOps serviceWithIO
+ * @@ static fncts.io.SinkOps serviceWithIO
  */
 export function serviceWithIO<S, R, E, Z>(
   f: (service: S) => IO<R, E, Z>,
-  /** @tsplus auto */ tag: Tag<S>,
+  /** @@ auto */ tag: Tag<S>,
 ): Sink<S | R, E, unknown, never, Z> {
   return Sink.fromIO(IO.serviceWithIO(f, tag));
 }
@@ -1540,11 +1540,11 @@ export function serviceWithIO<S, R, E, Z>(
  * Accesses the specified service in the environment of the sink in the
  * context of a sink.
  *
- * @tsplus static fncts.io.SinkOps serviceWithSink
+ * @@ static fncts.io.SinkOps serviceWithSink
  */
 export function serviceWithSink<S, R, E, In, L, Z>(
   f: (service: S) => Sink<R, E, In, L, Z>,
-  /** @tsplus auto */ tag: Tag<S>,
+  /** @@ auto */ tag: Tag<S>,
 ): Sink<S | R, E, In, L, Z> {
   return new Sink(
     Channel.unwrap(
@@ -1561,7 +1561,7 @@ export function serviceWithSink<S, R, E, In, L, Z>(
  * consumes elements until an element after the first satisfies the specified
  * predicate.
  *
- * @tsplus pipeable fncts.io.Sink splitWhere
+ * @@ pipeable fncts.io.Sink splitWhere
  */
 export function splitWhere<In>(p: Predicate<In>, __tsplusTrace?: string) {
   return <R, E, L extends In, Z>(self: Sink<R, E, In, L, Z>): Sink<R, E, In, In, Z> => {
@@ -1615,7 +1615,7 @@ function splitter<R, E, In>(
 /**
  * A sink that immediately ends with the specified value.
  *
- * @tsplus static fncts.io.SinkOps succeed
+ * @@ static fncts.io.SinkOps succeed
  */
 export function succeed<Z>(z: Lazy<Z>, __tsplusTrace?: string): Sink<never, never, unknown, never, Z> {
   return new Sink(Channel.succeed(z));
@@ -1624,7 +1624,7 @@ export function succeed<Z>(z: Lazy<Z>, __tsplusTrace?: string): Sink<never, neve
 /**
  * A sink that immediately ends with the specified value.
  *
- * @tsplus static fncts.io.SinkOps succeedNow
+ * @@ static fncts.io.SinkOps succeedNow
  */
 export function succeedNow<Z>(z: Z, __tsplusTrace?: string): Sink<never, never, unknown, never, Z> {
   return new Sink(Channel.succeedNow(z));
@@ -1634,7 +1634,7 @@ export function succeedNow<Z>(z: Z, __tsplusTrace?: string): Sink<never, never, 
  * Summarize a sink by running an effect when the sink starts and again when
  * it completes
  *
- * @tsplus pipeable fncts.io.Sink summarized
+ * @@ pipeable fncts.io.Sink summarized
  */
 export function summarized<R1, E1, B, C>(summary: Lazy<IO<R1, E1, B>>, f: (b1: B, b2: B) => C, __tsplusTrace?: string) {
   return <R, E, In, L, Z>(self: Sink<R, E, In, L, Z>): Sink<R | R1, E | E1, In, L, readonly [Z, C]> => {
@@ -1651,7 +1651,7 @@ export function summarized<R1, E1, B, C>(summary: Lazy<IO<R1, E1, B>>, f: (b1: B
 }
 
 /**
- * @tsplus getter fncts.io.Sink timed
+ * @@ getter fncts.io.Sink timed
  */
 export function timed<R, E, In, L, Z>(
   self: Sink<R, E, In, L, Z>,
@@ -1663,7 +1663,7 @@ export function timed<R, E, In, L, Z>(
 /**
  * Creates a sink produced from an effect.
  *
- * @tsplus static fncts.io.SinkOps unwrap
+ * @@ static fncts.io.SinkOps unwrap
  */
 export function unwrap<R, E, R1, E1, In, L, Z>(
   io: Lazy<IO<R, E, Sink<R1, E1, In, L, Z>>>,
@@ -1675,7 +1675,7 @@ export function unwrap<R, E, R1, E1, In, L, Z>(
 /**
  * Creates a sink produced from a scoped effect.
  *
- * @tsplus static fncts.io.SinkOps unwrapScoped
+ * @@ static fncts.io.SinkOps unwrapScoped
  */
 export function unwrapScoped<R, E, R1, E1, In, L, Z>(
   scoped: Lazy<IO<R, E, Sink<R1, E1, In, L, Z>>>,
@@ -1689,7 +1689,7 @@ export function unwrapScoped<R, E, R1, E1, In, L, Z>(
  * the provided sink until it yields a result, finally combining the two
  * results into a tuple.
  *
- * @tsplus pipeable fncts.io.Sink zip
+ * @@ pipeable fncts.io.Sink zip
  */
 export function zip<In, L, R1, E1, In1 extends In, L1 extends L, Z1>(
   that: Lazy<Sink<R1, E1, In1, L1, Z1>>,
@@ -1704,7 +1704,7 @@ export function zip<In, L, R1, E1, In1 extends In, L1 extends L, Z1>(
  * Runs both sinks in parallel on the input and combines the results in a
  * tuple.
  *
- * @tsplus pipeable fncts.io.Sink zipConcurrent
+ * @@ pipeable fncts.io.Sink zipConcurrent
  */
 export function zipConcurrent<In, L, R1, E1, In1 extends In, L1 extends L, Z1>(
   that: Lazy<Sink<R1, E1, In1, L1, Z1>>,
@@ -1720,7 +1720,7 @@ export function zipConcurrent<In, L, R1, E1, In1 extends In, L1 extends L, Z1>(
  * the provided sink until it yields a result, finally combining the two
  * results with `f`.
  *
- * @tsplus pipeable fncts.io.Sink zipWith
+ * @@ pipeable fncts.io.Sink zipWith
  */
 export function zipWith<In, L, Z, R1, E1, In1 extends In, L1 extends L, Z1, Z2>(
   that: Lazy<Sink<R1, E1, In1, L1, Z1>>,
@@ -1736,7 +1736,7 @@ export function zipWith<In, L, Z, R1, E1, In1 extends In, L1 extends L, Z1, Z2>(
  * Runs both sinks in parallel on the input and combines the results using the
  * provided function.
  *
- * @tsplus pipeable fncts.io.Sink zipWithConcurrent
+ * @@ pipeable fncts.io.Sink zipWithConcurrent
  */
 export function zipWithConcurrent<Z, R1, E1, In1, L1, Z1, Z2>(
   that: Lazy<Sink<R1, E1, In1, L1, Z1>>,

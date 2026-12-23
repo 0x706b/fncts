@@ -4,7 +4,7 @@ import { identity } from "@fncts/base/data/function";
 import { POptional } from "@fncts/base/optics/Optional";
 
 /**
- * @tsplus type fncts.optics.PPrism
+ * @@ type fncts.optics.PPrism
  */
 export interface PPrism<S, T, A, B> extends POptional<S, T, A, B> {
   readonly reverseGet: reverseGet<T, B>;
@@ -15,7 +15,7 @@ export interface PPrismPartiallyApplied<T, A, B> extends POptionalPartiallyAppli
 }
 
 /**
- * @tsplus type fncts.optics.PPrismOps
+ * @@ type fncts.optics.PPrismOps
  */
 export interface PPrismOps {}
 
@@ -27,7 +27,7 @@ export interface PPrismMin<S, T, A, B> {
 }
 
 /**
- * @tsplus static fncts.optics.PPrismOps __call
+ * @@ static fncts.optics.PPrismOps __call
  */
 export function makePPrism<S, T, A, B>(F: PPrismMin<S, T, A, B>): PPrism<S, T, A, B> {
   return {
@@ -40,19 +40,19 @@ export function makePPrism<S, T, A, B>(F: PPrismMin<S, T, A, B>): PPrism<S, T, A
 }
 
 /**
- * @tsplus type fncts.optics.Prism
+ * @@ type fncts.optics.Prism
  */
 export interface Prism<S, A> extends PPrism<S, S, A, A> {}
 
 /**
- * @tsplus type fncts.optics.PrismOps
+ * @@ type fncts.optics.PrismOps
  */
 export interface PrismOps extends PPrismOps {}
 
 export const Prism: PrismOps = {};
 
 /**
- * @tsplus static fncts.optics.PrismOps __call
+ * @@ static fncts.optics.PrismOps __call
  */
 export function makePrism<S, A>(F: PPrismMin<S, S, A, A>): Prism<S, A> {
   return PPrism(F);

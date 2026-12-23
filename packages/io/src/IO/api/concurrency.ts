@@ -6,14 +6,14 @@ export const Concurrency: FiberRef<Maybe<number>> = FiberRef.unsafeMake(Nothing(
  * Retrieves the maximum number of fibers for concurrent operators or `Nothing` if
  * it is unbounded.
  *
- * @tsplus static fncts.io.IOOps concurrency
+ * @@ static fncts.io.IOOps concurrency
  */
 export const concurrency: UIO<Maybe<number>> = Concurrency.get;
 /**
  * Retrieves the current maximum number of fibers for concurrent operators and
  * uses it to run the specified effect.
  *
- * @tsplus static fncts.io.IOOps concurrencyWith
+ * @@ static fncts.io.IOOps concurrencyWith
  */
 export function concurrencyWith<R, E, A>(
   f: (concurrency: Maybe<number>) => IO<R, E, A>,
@@ -25,7 +25,7 @@ export function concurrencyWith<R, E, A>(
  * Runs the specified effect with the specified maximum number of fibers for
  * concurrent operators.
  *
- * @tsplus pipeable fncts.io.IO withConcurrency
+ * @@ pipeable fncts.io.IO withConcurrency
  */
 export function withConcurrency(n: number, __tsplusTrace?: string) {
   return <R, E, A>(ma: IO<R, E, A>): IO<R, E, A> => {
@@ -36,7 +36,7 @@ export function withConcurrency(n: number, __tsplusTrace?: string) {
  * Runs the specified effect with an unbounded maximum number of fibers for
  * concurrent operators.
  *
- * @tsplus getter fncts.io.IO withConcurrencyUnbounded
+ * @@ getter fncts.io.IO withConcurrencyUnbounded
  */
 export function withConcurrencyUnbounded<R, E, A>(ma: IO<R, E, A>, __tsplusTrace?: string): IO<R, E, A> {
   return IO.defer(Concurrency.locally(Nothing())(ma));
@@ -52,7 +52,7 @@ const MakeConcurrent =
 const MakeConcurrentUnbounded: ConcurrencyRestorer = (io) => io.withConcurrencyUnbounded;
 
 /**
- * @tsplus static fncts.io.IOOps withConcurrencyMask
+ * @@ static fncts.io.IOOps withConcurrencyMask
  */
 export function withConcurrencyMask<R, E, A>(n: number, f: (restore: ConcurrencyRestorer) => IO<R, E, A>): IO<R, E, A> {
   return Concurrency.getWith((concurrency) =>
@@ -64,7 +64,7 @@ export function withConcurrencyMask<R, E, A>(n: number, f: (restore: Concurrency
 }
 
 /**
- * @tsplus static fncts.io.IOOps withConcurrencyUnboundedMask
+ * @@ static fncts.io.IOOps withConcurrencyUnboundedMask
  */
 export function withConcurrencyUnboundedMask<R, E, A>(f: (restore: ConcurrencyRestorer) => IO<R, E, A>): IO<R, E, A> {
   return Concurrency.getWith((concurrency) =>

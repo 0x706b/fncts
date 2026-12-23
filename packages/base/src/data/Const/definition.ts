@@ -1,5 +1,5 @@
 /**
- * @tsplus type fncts.ConstF
+ * @@ type fncts.ConstF
  */
 export interface ConstF extends HKT {
   type: Const<this["E"], this["A"]>;
@@ -10,8 +10,8 @@ export interface ConstF extends HKT {
 }
 
 /**
- * @tsplus type fncts.Const
- * @tsplus companion fncts.ConstOps
+ * @@ type fncts.Const
+ * @@ companion fncts.ConstOps
  */
 export class Const<E, A> {
   readonly _E!: () => E;

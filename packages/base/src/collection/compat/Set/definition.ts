@@ -1,6 +1,6 @@
 declare global {
   /**
-   * @tsplus type fncts.Set
+   * @@ type fncts.Set
    */
   interface Set<T> {}
 }

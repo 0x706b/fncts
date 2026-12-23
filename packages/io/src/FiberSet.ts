@@ -2,8 +2,8 @@ export const FiberSetTypeId = Symbol.for("fncts.io.FiberSet");
 export type FiberSetTypeId = typeof FiberSetTypeId;
 
 /**
- * @tsplus type fncts.io.FiberSet
- * @tsplus companion fncts.io.FiberSetOps
+ * @@ type fncts.io.FiberSet
+ * @@ companion fncts.io.FiberSetOps
  */
 export class FiberSet<E, A> implements Iterable<Fiber<E, A>> {
   readonly [FiberSetTypeId]: FiberSetTypeId = FiberSetTypeId;
@@ -18,14 +18,14 @@ export class FiberSet<E, A> implements Iterable<Fiber<E, A>> {
 }
 
 /**
- * @tsplus static fncts.io.FiberSetOps unsafeMake
+ * @@ static fncts.io.FiberSetOps unsafeMake
  */
 export function unsafeMake<E, A>(backing: Set<Fiber.Runtime<E, A>>, future: Future<unknown, never>): FiberSet<E, A> {
   return new FiberSet(backing, future);
 }
 
 /**
- * @tsplus static fncts.io.FiberSetOps make
+ * @@ static fncts.io.FiberSetOps make
  */
 export function make<E, A>(): IO<Scope, never, FiberSet<E, A>> {
   return IO.acquireRelease(
@@ -35,7 +35,7 @@ export function make<E, A>(): IO<Scope, never, FiberSet<E, A>> {
 }
 
 /**
- * @tsplus static fncts.io.FiberSetOps makeRuntime
+ * @@ static fncts.io.FiberSetOps makeRuntime
  */
 export function makeRuntime<R, E, A>(): IO<
   Scope | R,
@@ -46,7 +46,7 @@ export function makeRuntime<R, E, A>(): IO<
 }
 
 /**
- * @tsplus pipeable fncts.io.FiberSet unsafeAdd
+ * @@ pipeable fncts.io.FiberSet unsafeAdd
  */
 export function unsafeAdd<XE extends E, XA extends A, E, A>(fiber: Fiber.Runtime<XE, XA>) {
   return (self: FiberSet<E, A>): void => {
@@ -64,14 +64,14 @@ export function unsafeAdd<XE extends E, XA extends A, E, A>(fiber: Fiber.Runtime
 }
 
 /**
- * @tsplus pipeable fncts.io.FiberSet add
+ * @@ pipeable fncts.io.FiberSet add
  */
 export function add<XE extends E, XA extends A, E, A>(fiber: Fiber.Runtime<XE, XA>) {
   return (self: FiberSet<E, A>): UIO<void> => IO(self.unsafeAdd(fiber));
 }
 
 /**
- * @tsplus pipeable fncts.io.FiberSet runtime
+ * @@ pipeable fncts.io.FiberSet runtime
  */
 export function runtime<R = never>() {
   return <E, A>(
@@ -89,7 +89,7 @@ export function runtime<R = never>() {
 }
 
 /**
- * @tsplus pipeable fncts.io.FiberSet run
+ * @@ pipeable fncts.io.FiberSet run
  */
 export function run<R, XE extends E, XA extends A, E, A>(io: IO<R, XE, XA>) {
   return (self: FiberSet<E, A>): IO<R, never, Fiber.Runtime<XE, XA>> => {
@@ -98,21 +98,21 @@ export function run<R, XE extends E, XA extends A, E, A>(io: IO<R, XE, XA>) {
 }
 
 /**
- * @tsplus getter fncts.io.FiberSet size
+ * @@ getter fncts.io.FiberSet size
  */
 export function size<E, A>(self: FiberSet<E, A>): UIO<number> {
   return IO(self.backing.size);
 }
 
 /**
- * @tsplus getter fncts.io.FiberSet join
+ * @@ getter fncts.io.FiberSet join
  */
 export function join<E, A>(self: FiberSet<E, A>): FIO<E, never> {
   return (self.future as Future<E, never>).await;
 }
 
 /**
- * @tsplus getter fncts.io.FiberSet clear
+ * @@ getter fncts.io.FiberSet clear
  */
 export function clear<E, A>(self: FiberSet<E, A>): UIO<void> {
   return IO.foreach(self.backing, (fiber) => fiber.interruptFork) > IO(self.backing.clear());

@@ -3,7 +3,7 @@ interface DictionaryN extends HKT {
 }
 
 /**
- * @tsplus type fncts.Dictionary
+ * @@ type fncts.Dictionary
  */
 export interface Dictionary<A> extends Newtype<
   {
@@ -13,7 +13,7 @@ export interface Dictionary<A> extends Newtype<
 > {}
 
 /**
- * @tsplus type fncts.DictionaryOps
+ * @@ type fncts.DictionaryOps
  */
 export interface DictionaryOps extends NewtypeIso<DictionaryN> {}
 

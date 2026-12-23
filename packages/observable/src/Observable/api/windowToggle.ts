@@ -1,7 +1,7 @@
 import { arrayRemove } from "@fncts/observable/internal/util";
 
 /**
- * @tsplus pipeable fncts.observable.Observable windowToggle
+ * @@ pipeable fncts.observable.Observable windowToggle
  */
 export function windowToggle<R1, E1, B, R2, E2>(
   openings: ObservableInput<R1, E1, B>,

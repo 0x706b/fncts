@@ -1,5 +1,5 @@
 /**
- * @tsplus static fncts.query.QueryOps collectAllBatched
+ * @@ static fncts.query.QueryOps collectAllBatched
  */
 export function collectAllBatched<R, E, A>(
   self: Iterable<Query<R, E, A>>,

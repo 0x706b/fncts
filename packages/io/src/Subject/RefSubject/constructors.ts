@@ -8,8 +8,8 @@ export interface RefSubjectOptions<A> {
 }
 
 /**
- * @tsplus static fncts.io.RefSubject.PRefSubjectOps fromIO
- * @tsplus static fncts.io.RefSubject.RefSubjectOps fromIO
+ * @@ static fncts.io.RefSubject.PRefSubjectOps fromIO
+ * @@ static fncts.io.RefSubject.RefSubjectOps fromIO
  */
 export function fromIO<R, E, A>(
   initial: IO<R, E, A>,

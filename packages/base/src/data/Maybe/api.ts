@@ -5,7 +5,7 @@ import { identity } from "../function.js";
 import { MaybeTag } from "./definition.js";
 
 /**
- * @tsplus pipeable fncts.Maybe ap
+ * @@ pipeable fncts.Maybe ap
  */
 export function ap<A>(fa: Maybe<A>) {
   return <B>(self: Maybe<(a: A) => B>): Maybe<B> => {
@@ -16,9 +16,9 @@ export function ap<A>(fa: Maybe<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Maybe elem
+ * @@ pipeable fncts.Maybe elem
  */
-export function elem<A>(elem: A, /** @tsplus auto */ E: Eq<A>) {
+export function elem<A>(elem: A, /** @@ auto */ E: Eq<A>) {
   return (self: Maybe<A>): boolean => {
     self.concrete();
     return self._tag === MaybeTag.Just ? E.equals(elem)(self.value) : false;
@@ -26,7 +26,7 @@ export function elem<A>(elem: A, /** @tsplus auto */ E: Eq<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Maybe filter
+ * @@ pipeable fncts.Maybe filter
  */
 export function filter<A>(p: Predicate<A>): (self: Maybe<A>) => Maybe<A>;
 export function filter<A, B extends A>(p: Refinement<A, B>): (self: Maybe<A>) => Maybe<B>;
@@ -37,7 +37,7 @@ export function filter<A>(p: Predicate<A>) {
   };
 }
 /**
- * @tsplus pipeable fncts.Maybe filter
+ * @@ pipeable fncts.Maybe filter
  */
 export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
   return (self: Maybe<A>): Maybe<B> => {
@@ -48,7 +48,7 @@ export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
  * Applies `f` to the value contained in `Maybe` if it is `Just` and returns the result,
  * otherwise returns `Nothing`.
  *
- * @tsplus pipeable fncts.Maybe flatMap
+ * @@ pipeable fncts.Maybe flatMap
  */
 export function flatMap<A, B>(f: (a: A) => Maybe<B>) {
   return (self: Maybe<A>): Maybe<B> => {
@@ -58,14 +58,14 @@ export function flatMap<A, B>(f: (a: A) => Maybe<B>) {
 }
 
 /**
- * @tsplus getter fncts.Maybe flatten
+ * @@ getter fncts.Maybe flatten
  */
 export function flatten<A>(self: Maybe<Maybe<A>>): Maybe<A> {
   return self.flatMap(identity);
 }
 
 /**
- * @tsplus pipeable fncts.Maybe foldLeft
+ * @@ pipeable fncts.Maybe foldLeft
  */
 export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
   return (self: Maybe<A>): B => {
@@ -75,16 +75,16 @@ export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Maybe foldMap
+ * @@ pipeable fncts.Maybe foldMap
  */
-export function foldMap<A, M>(f: (a: A) => M, /** @tsplus auto */ M: Monoid<M>) {
+export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: Monoid<M>) {
   return (self: Maybe<A>): M => {
     self.concrete();
     return self._tag === MaybeTag.Just ? f(self.value) : M.nat;
   };
 }
 /**
- * @tsplus pipeable fncts.Maybe foldRight
+ * @@ pipeable fncts.Maybe foldRight
  */
 export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
   return (self: Maybe<A>): B => {
@@ -95,7 +95,7 @@ export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
 /**
  * Extracts the value from `Maybe` if it exists, or returns the result of `orElse`.
  *
- * @tsplus pipeable fncts.Maybe getOrElse
+ * @@ pipeable fncts.Maybe getOrElse
  */
 export function getOrElse<B>(orElse: Lazy<B>) {
   return <A>(self: Maybe<A>): A | B => {
@@ -105,7 +105,7 @@ export function getOrElse<B>(orElse: Lazy<B>) {
 }
 
 /**
- * @tsplus getter fncts.Maybe getOrThrow
+ * @@ getter fncts.Maybe getOrThrow
  */
 export function getOrThrow<A>(self: Maybe<A>): A {
   self.concrete();
@@ -120,7 +120,7 @@ export function getOrThrow<A>(self: Maybe<A>): A {
 /**
  * Applies `f` to the value contained in `Maybe` if it is `Just`, otherwise returns `Nothing`.
  *
- * @tsplus pipeable fncts.Maybe map
+ * @@ pipeable fncts.Maybe map
  */
 export function map<A, B>(f: (a: A) => B) {
   return (self: Maybe<A>): Maybe<B> => {
@@ -132,7 +132,7 @@ export function map<A, B>(f: (a: A) => B) {
 /**
  * `flatMap(fromNullable)`
  *
- * @tsplus pipeable fncts.Maybe mapNullable
+ * @@ pipeable fncts.Maybe mapNullable
  */
 export function mapNullable<A, B>(f: (a: A) => Nullable<B>) {
   return (self: Maybe<A>): Maybe<NonNullable<B>> => {
@@ -141,7 +141,7 @@ export function mapNullable<A, B>(f: (a: A) => Nullable<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Maybe orElse
+ * @@ pipeable fncts.Maybe orElse
  */
 export function orElse<B>(fb: Lazy<Maybe<B>>) {
   return <A>(self: Maybe<A>): Maybe<A | B> => {
@@ -150,7 +150,7 @@ export function orElse<B>(fb: Lazy<Maybe<B>>) {
   };
 }
 /**
- * @tsplus pipeable fncts.Maybe partition
+ * @@ pipeable fncts.Maybe partition
  */
 export function partition<A>(p: Predicate<A>): (self: Maybe<A>) => readonly [Maybe<A>, Maybe<A>];
 export function partition<A, B extends A>(p: Refinement<A, B>): (self: Maybe<A>) => readonly [Maybe<A>, Maybe<B>];
@@ -162,7 +162,7 @@ export function partition<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Maybe partitionMap
+ * @@ pipeable fncts.Maybe partitionMap
  */
 export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
   return (self: Maybe<A>): readonly [Maybe<B>, Maybe<C>] => {
@@ -179,7 +179,7 @@ export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
 }
 
 /**
- * @tsplus pipeable fncts.Maybe some
+ * @@ pipeable fncts.Maybe some
  */
 export function some<A>(p: Predicate<A>) {
   return (self: Maybe<A>): boolean => {
@@ -191,14 +191,14 @@ export function some<A>(p: Predicate<A>) {
 /**
  * Extracts the value from `Maybe` if it is `Just`, otherwise returns `undefined`
  *
- * @tsplus getter fncts.Maybe value
+ * @@ getter fncts.Maybe value
  */
 export function toUndefined<A>(self: Maybe<A>): A | undefined {
   return self.match(() => undefined, identity);
 }
 
 /**
- * @tsplus pipeable fncts.Maybe zip
+ * @@ pipeable fncts.Maybe zip
  */
 export function zip<B>(that: Maybe<B>) {
   return <A>(self: Maybe<A>): Maybe<Zipped.Make<A, B>> => {
@@ -207,7 +207,7 @@ export function zip<B>(that: Maybe<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Maybe zipWith
+ * @@ pipeable fncts.Maybe zipWith
  */
 export function zipWith<A, B, C>(fb: Maybe<B>, f: (a: A, b: B) => C) {
   return (self: Maybe<A>): Maybe<C> => {

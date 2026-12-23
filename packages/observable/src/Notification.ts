@@ -27,40 +27,40 @@ export class Complete {
 const COMPLETE = new Complete();
 
 /**
- * @tsplus type fncts.observable.Notification
+ * @@ type fncts.observable.Notification
  */
 export type Notification<E, A> = Next<A> | Fail<E> | Complete;
 
 /**
- * @tsplus type fncts.observable.NotificationOps
+ * @@ type fncts.observable.NotificationOps
  */
 export interface NotificationOps {}
 
 export const Notification: NotificationOps = {};
 
 /**
- * @tsplus static fncts.observable.NotificationOps next
+ * @@ static fncts.observable.NotificationOps next
  */
 export function next<E = never, A = never>(value: A): Notification<E, A> {
   return new Next(value);
 }
 
 /**
- * @tsplus static fncts.observable.NotificationOps error
+ * @@ static fncts.observable.NotificationOps error
  */
 export function error<E = never, A = never>(error: Cause<E>): Notification<E, A> {
   return new Fail(error);
 }
 
 /**
- * @tsplus static fncts.observable.NotificationOps complete
+ * @@ static fncts.observable.NotificationOps complete
  */
 export function complete<E = never, A = never>(): Notification<E, A> {
   return COMPLETE;
 }
 
 /**
- * @tsplus pipeable fncts.observable.Notification match
+ * @@ pipeable fncts.observable.Notification match
  */
 export function match<E, A, B, C, F>(onNext: (a: A) => B, onFail: (e: Cause<E>) => C, onComplete: () => F) {
   return <D>(fa: Notification<E, A>): B | C | D | F => {
@@ -76,7 +76,7 @@ export function match<E, A, B, C, F>(onNext: (a: A) => B, onFail: (e: Cause<E>) 
 }
 
 /**
- * @tsplus pipeable fncts.observable.Notification observe
+ * @@ pipeable fncts.observable.Notification observe
  */
 export function observe<E, A>(observer: Partial<Observer<E, A>>) {
   return (notification: Notification<E, A>): void => {

@@ -18,29 +18,29 @@ export class Registered {
 }
 
 /**
- * @tsplus type fncts.CancellerState
+ * @@ type fncts.CancellerState
  */
 export type CancellerState = Empty | Pending | Registered;
 
 /**
- * @tsplus type fncts.CancellerStateOps
+ * @@ type fncts.CancellerStateOps
  */
 export interface CancellerStateOps {}
 
 export const CancellerState: CancellerStateOps = {};
 
 /**
- * @tsplus static fncts.CancellerStateOps empty
+ * @@ static fncts.CancellerStateOps empty
  */
 export const empty = new Empty();
 
 /**
- * @tsplus static fncts.CancellerStateOps pending
+ * @@ static fncts.CancellerStateOps pending
  */
 export const pending = new Pending();
 
 /**
- * @tsplus static fncts.CancellerStateOps registered
+ * @@ static fncts.CancellerStateOps registered
  */
 export function registered(asyncCanceller: IO<any, any, any>): CancellerState {
   return new Registered(asyncCanceller);

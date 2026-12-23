@@ -9,8 +9,8 @@ import { concrete } from "../definition.js";
  * combinators implemented in terms of `match` will be more ergonomic but this
  * method is extremely useful for implementing new combinators.
  *
- * @tsplus pipeable fncts.io.Ref match
- * @tsplus pipeable fncts.io.Ref.Synchronized match
+ * @@ pipeable fncts.io.Ref match
+ * @@ pipeable fncts.io.Ref.Synchronized match
  */
 export function match<EA, EB, A, B, EC, ED, C, D>(
   ea: (_: EA) => EC,

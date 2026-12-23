@@ -2,22 +2,22 @@ import { MaybeTag } from "@fncts/base/data/Maybe";
 import { FiberRefs } from "@fncts/io/FiberRefs/definition";
 
 /**
- * @tsplus getter fncts.io.FiberRefs fiberRefs
+ * @@ getter fncts.io.FiberRefs fiberRefs
  */
 export function fiberRefs(self: FiberRefs): HashSet<FiberRef<unknown>> {
   return self.unFiberRefs.keySet;
 }
 
 /**
- * @tsplus macro identity
- * @tsplus static fncts.io.FiberRefsOps __call
+ * @@ macro identity
+ * @@ static fncts.io.FiberRefsOps __call
  */
 export function make(fiberRefLocals: HashMap<FiberRef<unknown>, Cons<readonly [FiberId.Runtime, unknown]>>): FiberRefs {
   return FiberRefs.get(fiberRefLocals);
 }
 
 /**
- * @tsplus pipeable fncts.io.FiberRefs forkAs
+ * @@ pipeable fncts.io.FiberRefs forkAs
  */
 export function forkAs(childId: FiberId.Runtime) {
   return (self: FiberRefs): FiberRefs => {
@@ -35,14 +35,14 @@ export function forkAs(childId: FiberId.Runtime) {
 }
 
 /**
- * @tsplus fluent fncts.io.FiberRefs get
+ * @@ fluent fncts.io.FiberRefs get
  */
 export function get<A>(self: FiberRefs, fiberRef: FiberRef<A>): Maybe<A> {
   return self.unFiberRefs.get(fiberRef).map((_) => _.head[1] as A);
 }
 
 /**
- * @tsplus fluent fncts.io.FiberRefs getOrDefault
+ * @@ fluent fncts.io.FiberRefs getOrDefault
  */
 export function getOrDefault<A>(self: FiberRefs, fiberRef: FiberRef<A>): A {
   const v = self.unFiberRefs.get(fiberRef);
@@ -55,7 +55,7 @@ export function getOrDefault<A>(self: FiberRefs, fiberRef: FiberRef<A>): A {
 }
 
 /**
- * @tsplus fluent fncts.io.FiberRefs updateAs
+ * @@ fluent fncts.io.FiberRefs updateAs
  */
 export function updateAs<A>(self: FiberRefs, fiberId: FiberId.Runtime, fiberRef: FiberRef<A>, value: A): FiberRefs {
   const oldStack = self.unFiberRefs.get(fiberRef).getOrElse(List.empty<readonly [FiberId.Runtime, unknown]>());
@@ -71,22 +71,22 @@ export function updateAs<A>(self: FiberRefs, fiberId: FiberId.Runtime, fiberRef:
 }
 
 /**
- * @tsplus fluent fncts.io.FiberRefs delete
+ * @@ fluent fncts.io.FiberRefs delete
  */
 export function remove(self: FiberRefs, fiberRef: FiberRef<any>): FiberRefs {
   return FiberRefs(self.unFiberRefs.remove(fiberRef));
 }
 
 /**
- * @tsplus getter fncts.io.FiberRefs unFiberRefs
- * @tsplus macro identity
+ * @@ getter fncts.io.FiberRefs unFiberRefs
+ * @@ macro identity
  */
 export function unFiberRefs(self: FiberRefs): HashMap<FiberRef<any>, Cons<readonly [FiberId.Runtime, unknown]>> {
   return FiberRefs.reverseGet(self);
 }
 
 /**
- * @tsplus pipeable fncts.io.FiberRefs join
+ * @@ pipeable fncts.io.FiberRefs join
  */
 export function join(fiberId: FiberId.Runtime, that: FiberRefs) {
   return (self: FiberRefs): FiberRefs => {
@@ -134,7 +134,7 @@ function compareFiberId(left: FiberId.Runtime, right: FiberId.Runtime): number {
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function findAncestor(
   ref: FiberRef<any>,

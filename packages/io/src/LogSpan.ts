@@ -1,6 +1,6 @@
 /**
- * @tsplus type fncts.LogSpan
- * @tsplus companion fncts.LogSpanOps
+ * @@ type fncts.LogSpan
+ * @@ companion fncts.LogSpanOps
  */
 export class LogSpan {
   constructor(
@@ -10,7 +10,7 @@ export class LogSpan {
 }
 
 /**
- * @tsplus pipeable fncts.LogSpan render
+ * @@ pipeable fncts.LogSpan render
  */
 export function render(now: number) {
   return (self: LogSpan): string => {

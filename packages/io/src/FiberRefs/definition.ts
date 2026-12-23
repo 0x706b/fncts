@@ -3,7 +3,7 @@ export interface FiberRefsN extends HKT {
 }
 
 /**
- * @tsplus type fncts.io.FiberRefs
+ * @@ type fncts.io.FiberRefs
  */
 export interface FiberRefs extends Newtype<
   { readonly FiberRefs: unique symbol },
@@ -11,7 +11,7 @@ export interface FiberRefs extends Newtype<
 > {}
 
 /**
- * @tsplus type fncts.io.FiberRefsOps
+ * @@ type fncts.io.FiberRefsOps
  */
 export interface FiberRefsOps extends NewtypeIso<FiberRefsN> {}
 

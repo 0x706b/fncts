@@ -1,5 +1,5 @@
 /**
- * @tsplus type fncts.Newtype
+ * @@ type fncts.Newtype
  */
 export interface Newtype<URI, A, C = HKT.None> {
   readonly _URI: URI;
@@ -12,7 +12,7 @@ export declare namespace Newtype {
 }
 
 /**
- * @tsplus type fncts.NewtypeOps
+ * @@ type fncts.NewtypeOps
  */
 export interface NewtypeOps {}
 
@@ -24,7 +24,7 @@ export interface NewtypeHKT extends HKT {
 
 export interface NewtypeIso<N extends NewtypeHKT, C = N["type"]["_C"]> {
   /**
-   * @tsplus macro identity
+   * @@ macro identity
    */
   get: <
     K extends HKT.GetExtends<C, "K", any>,
@@ -40,7 +40,7 @@ export interface NewtypeIso<N extends NewtypeHKT, C = N["type"]["_C"]> {
     _: HKT.Kind<N, N["type"]["_C"], K, Q, W, X, I, S, R, E, A>["_A"],
   ) => HKT.Kind<N, HKT.None, K, Q, W, X, I, S, R, E, A>;
   /**
-   * @tsplus macro identity
+   * @@ macro identity
    */
   reverseGet: <
     K extends HKT.GetExtends<C, "K", any>,
@@ -58,7 +58,7 @@ export interface NewtypeIso<N extends NewtypeHKT, C = N["type"]["_C"]> {
 }
 
 /**
- * @tsplus static fncts.NewtypeOps __call
+ * @@ static fncts.NewtypeOps __call
  */
 export const newtype = <N extends NewtypeHKT>(): NewtypeIso<N> => ({
   get: unsafeCoerce,

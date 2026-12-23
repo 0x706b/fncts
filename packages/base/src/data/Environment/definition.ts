@@ -7,8 +7,8 @@ export const EnvironmentTypeId = Symbol.for("fncts.Environment");
 export type EnvironmentTypeId = typeof EnvironmentTypeId;
 
 /**
- * @tsplus type fncts.Environment
- * @tsplus companion fncts.EnvironmentOps
+ * @@ type fncts.Environment
+ * @@ companion fncts.EnvironmentOps
  */
 export class Environment<R> implements Hashable, Equatable {
   readonly [EnvironmentTypeId]: EnvironmentTypeId = EnvironmentTypeId;

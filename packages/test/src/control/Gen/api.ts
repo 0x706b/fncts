@@ -34,7 +34,7 @@ import { Gen } from "./definition.js";
 const gapSize = 0xdfff + 1 - 0xd800;
 
 /**
- * @tsplus static fncts.test.GenOps anything
+ * @@ static fncts.test.GenOps anything
  */
 export function anything<C extends ObjectConstraints>(
   constraints: C = {} as C,
@@ -117,17 +117,17 @@ export function anything<C extends ObjectConstraints>(
 }
 
 /**
- * @tsplus static fncts.test.GenOps size
+ * @@ static fncts.test.GenOps size
  */
 export const size: Gen<Sized, number> = Gen.fromIO(Sized.size);
 
 /**
- * @tsplus static fncts.test.GenOps uniform
+ * @@ static fncts.test.GenOps uniform
  */
 export const uniform: Gen<never, number> = Gen.fromIOSample(Random.nextDouble.map(Sample.shrinkFractional(0.0)));
 
 /**
- * @tsplus static fncts.test.GenOps alphaNumericChar
+ * @@ static fncts.test.GenOps alphaNumericChar
  */
 export const alphaNumericChar: Gen<never, string> = Gen.weighted(
   [Gen.char({ min: 48, max: 57 }), 10],
@@ -136,27 +136,27 @@ export const alphaNumericChar: Gen<never, string> = Gen.weighted(
 );
 
 /**
- * @tsplus static fncts.test.GenOps alphaNumericStringWith
+ * @@ static fncts.test.GenOps alphaNumericStringWith
  */
 export function alphaNumericStringWith(constraints: LengthConstraints = {}): Gen<Sized, string> {
   return alphaNumericChar.string(constraints);
 }
 
 /**
- * @tsplus static fncts.test.GenOps alphaNumericString
+ * @@ static fncts.test.GenOps alphaNumericString
  */
 export const alphaNumericString: Gen<Sized, string> = alphaNumericChar.string();
 
 /**
- * @tsplus static fncts.test.GenOps array
- * @tsplus getter fncts.test.Gen array
+ * @@ static fncts.test.GenOps array
+ * @@ getter fncts.test.Gen array
  */
 export function array<R, A>(self: Gen<R, A>): Gen<R | Sized, ReadonlyArray<A>> {
   return self.arrayWith();
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen arrayWith
+ * @@ pipeable fncts.test.Gen arrayWith
  */
 export function arrayWith(constraints: LengthConstraints = {}) {
   return <R, A>(g: Gen<R, A>): Gen<R | Sized, ReadonlyArray<A>> => {
@@ -168,7 +168,7 @@ export function arrayWith(constraints: LengthConstraints = {}) {
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen arrayN
+ * @@ pipeable fncts.test.Gen arrayN
  */
 export function arrayN(n: number) {
   return <R, A>(self: Gen<R, A>): Gen<R, ReadonlyArray<A>> => {
@@ -177,7 +177,7 @@ export function arrayN(n: number) {
 }
 
 /**
- * @tsplus static fncts.test.GenOps arrayInt64
+ * @@ static fncts.test.GenOps arrayInt64
  */
 export function arrayInt64(min: ArrayInt64, max: ArrayInt64): Gen<never, ArrayInt64> {
   return new Gen(
@@ -193,41 +193,41 @@ export function arrayInt64(min: ArrayInt64, max: ArrayInt64): Gen<never, ArrayIn
 }
 
 /**
- * @tsplus static fncts.test.GenOps asciiChar
+ * @@ static fncts.test.GenOps asciiChar
  */
 export const asciiChar: Gen<never, string> = _char(0x00, 0x7f, indexToPrintableIndex);
 
 /**
- * @tsplus static fncts.test.GenOps asciiStringWith
+ * @@ static fncts.test.GenOps asciiStringWith
  */
 export function asciiStringWith(constraints?: LengthConstraints): Gen<Sized, string> {
   return asciiChar.string(constraints);
 }
 
 /**
- * @tsplus static fncts.test.GenOps asciiString
+ * @@ static fncts.test.GenOps asciiString
  */
 export const asciiString: Gen<Sized, string> = asciiStringWith();
 
 /**
- * @tsplus static fncts.test.GenOps base64Char
+ * @@ static fncts.test.GenOps base64Char
  */
 export const base64Char: Gen<never, string> = _char(0, 63, base64ToCharCode);
 
 /**
- * @tsplus static fncts.test.GenOps base64String
+ * @@ static fncts.test.GenOps base64String
  */
 export const base64String: Gen<Sized, string> = Gen.base64StringWith();
 
 /**
- * @tsplus static fncts.test.GenOps base64StringWith
+ * @@ static fncts.test.GenOps base64StringWith
  */
 export function base64StringWith(constraints: LengthConstraints = {}): Gen<Sized, string> {
   return base64Char.string(constraints);
 }
 
 /**
- * @tsplus static fncts.test.GenOps bigInt
+ * @@ static fncts.test.GenOps bigInt
  */
 export const bigInt: Gen<never, bigint> = Gen.fromIOSample(
   Random.nextBigIntBetween(BigInt(-1) << BigInt(255), (BigInt(1) << BigInt(255)) - BigInt(1)).map(
@@ -236,31 +236,31 @@ export const bigInt: Gen<never, bigint> = Gen.fromIOSample(
 );
 
 /**
- * @tsplus static fncts.test.GenOps boolean
+ * @@ static fncts.test.GenOps boolean
  */
 export const boolean: Gen<never, boolean> = Gen.defer(Gen.oneOf(Gen.constant(true), Gen.constant(false)));
 
 /**
- * @tsplus static fncts.test.GenOps bounded
+ * @@ static fncts.test.GenOps bounded
  */
 export function bounded<R, A>(min: number, max: number, f: (n: number) => Gen<R, A>): Gen<R, A> {
   return Gen.intWith({ min, max }).flatMap(f);
 }
 
 /**
- * @tsplus static fncts.test.GenOps char
+ * @@ static fncts.test.GenOps char
  */
 export function char(constraints: Required<NumberConstraints>): Gen<never, string> {
   return _char(constraints.min, constraints.max, identity);
 }
 
 /**
- * @tsplus static fncts.test.GenOps char16
+ * @@ static fncts.test.GenOps char16
  */
 export const char16: Gen<never, string> = _char(0x0000, 0xffff, indexToPrintableIndex);
 
 /**
- * @tsplus pipeable fncts.test.Gen conc
+ * @@ pipeable fncts.test.Gen conc
  */
 export function concWith(constraints: LengthConstraints = {}) {
   return <R, A>(self: Gen<R, A>): Gen<R | Sized, Conc<A>> => {
@@ -272,15 +272,15 @@ export function concWith(constraints: LengthConstraints = {}) {
 }
 
 /**
- * @tsplus getter fncts.test.Gen conc
- * @tsplus static fncts.test.GenOps conc
+ * @@ getter fncts.test.Gen conc
+ * @@ static fncts.test.GenOps conc
  */
 export function conc<R, A>(self: Gen<R, A>): Gen<R | Sized, Conc<A>> {
   return self.conc();
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen concN
+ * @@ pipeable fncts.test.Gen concN
  */
 export function concN(n: number) {
   return <R, A>(g: Gen<R, A>): Gen<R, Conc<A>> => {
@@ -291,26 +291,26 @@ export function concN(n: number) {
 }
 
 /**
- * @tsplus static fncts.test.GenOps constant
+ * @@ static fncts.test.GenOps constant
  */
 export function constant<A>(a: A): Gen<never, A> {
   return new Gen(Stream.succeedNow(Just(Sample.noShrink(a))));
 }
 
 /**
- * @tsplus static fncts.test.GenOps defer
+ * @@ static fncts.test.GenOps defer
  */
 export function defer<R, A>(gen: Lazy<Gen<R, A>>): Gen<R, A> {
   return Gen.fromIO(IO.succeed(gen)).flatten;
 }
 
 /**
- * @tsplus static fncts.test.GenOps double
+ * @@ static fncts.test.GenOps double
  */
 export const double: Gen<never, number> = Gen.fromIOSample(Random.nextDouble.map(Sample.shrinkFractional(0)));
 
 /**
- * @tsplus static fncts.test.GenOps doubleWith
+ * @@ static fncts.test.GenOps doubleWith
  */
 export function doubleWith(constraints: NumberConstraints & FloatConstraints = {}): Gen<never, number> {
   const {
@@ -341,17 +341,17 @@ export function doubleWith(constraints: NumberConstraints & FloatConstraints = {
 }
 
 /**
- * @tsplus static fncts.test.GenOps empty
+ * @@ static fncts.test.GenOps empty
  */
 export const empty: Gen<never, never> = new Gen(Stream.empty);
 
 /**
- * @tsplus static fncts.test.GenOps exponential
+ * @@ static fncts.test.GenOps exponential
  */
 export const exponential: Gen<never, number> = Gen.uniform.map((n) => -Math.log(1 - n));
 
 /**
- * @tsplus pipeable fncts.test.Gen filter
+ * @@ pipeable fncts.test.Gen filter
  */
 export function filter<A, B extends A>(p: Refinement<A, B>): <R>(fa: Gen<R, A>) => Gen<R, B>;
 export function filter<A>(p: Predicate<A>): <R>(fa: Gen<R, A>) => Gen<R, A>;
@@ -362,7 +362,7 @@ export function filter<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen filterNot
+ * @@ pipeable fncts.test.Gen filterNot
  */
 export function filterNot<A>(p: Predicate<A>) {
   return <R>(fa: Gen<R, A>): Gen<R, A> => {
@@ -371,7 +371,7 @@ export function filterNot<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen flatMap
+ * @@ pipeable fncts.test.Gen flatMap
  */
 export function flatMap<A, R1, B>(f: (a: A) => Gen<R1, B>) {
   return <R>(ma: Gen<R, A>): Gen<R | R1, B> => {
@@ -386,28 +386,28 @@ export function flatMap<A, R1, B>(f: (a: A) => Gen<R1, B>) {
 }
 
 /**
- * @tsplus getter fncts.test.Gen flatten
+ * @@ getter fncts.test.Gen flatten
  */
 export function flatten<R, R1, A>(mma: Gen<R, Gen<R1, A>>): Gen<R | R1, A> {
   return mma.flatMap(identity);
 }
 
 /**
- * @tsplus static fncts.test.GenOps fromIO
+ * @@ static fncts.test.GenOps fromIO
  */
 export function fromIO<R, A>(effect: IO<R, never, A>): Gen<R, A> {
   return Gen.fromIOSample(effect.map(Sample.noShrink));
 }
 
 /**
- * @tsplus static fncts.test.GenOps fromIOSample
+ * @@ static fncts.test.GenOps fromIOSample
  */
 export function fromIOSample<R, A>(effect: IO<R, never, Sample<R, A>>): Gen<R, A> {
   return new Gen(Stream.fromIO(effect.map(Maybe.just)));
 }
 
 /**
- * @tsplus static fncts.test.GenOps floatWith
+ * @@ static fncts.test.GenOps floatWith
  */
 export function floatWith(constraints: NumberConstraints & FloatConstraints = {}): Gen<never, number> {
   const {
@@ -439,41 +439,41 @@ export function floatWith(constraints: NumberConstraints & FloatConstraints = {}
 }
 
 /**
- * @tsplus static fncts.test.GenOps float
+ * @@ static fncts.test.GenOps float
  */
 export const float: Gen<never, number> = floatWith();
 
 /**
- * @tsplus static fncts.test.GenOps fullUnicodeChar
+ * @@ static fncts.test.GenOps fullUnicodeChar
  */
 export const fullUnicodeChar: Gen<never, string> = _char(0x0000, 0x10ffff - gapSize, unicodeToCharCode);
 
 /**
- * @tsplus static fncts.test.GenOps fullUnicodeString
+ * @@ static fncts.test.GenOps fullUnicodeString
  */
 export function fullUnicodeString(constraints: LengthConstraints = {}): Gen<Sized, string> {
   return fullUnicodeChar.string(constraints);
 }
 
 /**
- * @tsplus static fncts.test.GenOps hexChar
+ * @@ static fncts.test.GenOps hexChar
  */
 export const hexChar: Gen<never, string> = _char(0, 15, hexToCharCode);
 
 /**
- * @tsplus static fncts.test.GenOps hexString
+ * @@ static fncts.test.GenOps hexString
  */
 export function hexString(constraints: LengthConstraints = {}): Gen<Sized, string> {
   return hexChar.string(constraints);
 }
 
 /**
- * @tsplus static fncts.test.GenOps int
+ * @@ static fncts.test.GenOps int
  */
 export const int: Gen<never, number> = Gen.fromIOSample(Random.nextInt.map(Sample.shrinkIntegral(0)));
 
 /**
- * @tsplus static fncts.test.GenOps intWith
+ * @@ static fncts.test.GenOps intWith
  */
 export function intWith(constraints: NumberConstraints = {}): Gen<never, number> {
   return Gen.fromIOSample(
@@ -490,7 +490,7 @@ export function intWith(constraints: NumberConstraints = {}): Gen<never, number>
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen map
+ * @@ pipeable fncts.test.Gen map
  */
 export function map<A, B>(f: (a: A) => B) {
   return <R>(self: Gen<R, A>): Gen<R, B> => {
@@ -499,7 +499,7 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen mapIO
+ * @@ pipeable fncts.test.Gen mapIO
  */
 export function mapIO<A, R1, B>(f: (a: A) => IO<R1, never, B>) {
   return <R>(self: Gen<R, A>): Gen<R | R1, B> => {
@@ -515,7 +515,7 @@ export function mapIO<A, R1, B>(f: (a: A) => IO<R1, never, B>) {
 }
 
 /**
- * @tsplus static fncts.test.GenOps medium
+ * @@ static fncts.test.GenOps medium
  */
 export function medium<R, A>(f: (n: number) => Gen<R, A>, min = 0): Gen<R | Sized, A> {
   return Gen.size
@@ -525,7 +525,7 @@ export function medium<R, A>(f: (n: number) => Gen<R, A>, min = 0): Gen<R | Size
 }
 
 /**
- * @tsplus static fncts.test.GenOps memo
+ * @@ static fncts.test.GenOps memo
  */
 export function memo<R, A>(builder: (maxDepth: number) => Gen<R, A>): (maxDepth?: number) => Gen<R, A> {
   const previous: {
@@ -545,14 +545,14 @@ export function memo<R, A>(builder: (maxDepth: number) => Gen<R, A>): (maxDepth?
 }
 
 /**
- * @tsplus static fncts.test.GenOps nat
+ * @@ static fncts.test.GenOps nat
  */
 export function nat(max = 0x7fffffff): Gen<unknown, number> {
   return Gen.intWith({ min: 0, max: clamp(max, 0, max) });
 }
 
 /**
- * @tsplus static fncts.test.GenOps oneOf
+ * @@ static fncts.test.GenOps oneOf
  */
 export function oneOf<A extends ReadonlyArray<Gen<any, any>>>(...gens: A): Gen<_R<A[number]>, _A<A[number]>> {
   if (gens.isEmpty()) return Gen.empty;
@@ -560,7 +560,7 @@ export function oneOf<A extends ReadonlyArray<Gen<any, any>>>(...gens: A): Gen<_
 }
 
 /**
- * @tsplus static fncts.test.GenOps partial
+ * @@ static fncts.test.GenOps partial
  */
 export function partial<P extends Record<string, Gen<any, any>>>(
   properties: P,
@@ -577,12 +577,12 @@ export function partial<P extends Record<string, Gen<any, any>>>(
 }
 
 /**
- * @tsplus static fncts.test.GenOps printableChar
+ * @@ static fncts.test.GenOps printableChar
  */
 export const printableChar: Gen<never, string> = Gen.char({ min: 0x20, max: 0x7e });
 
 /**
- * @tsplus pipeable fncts.test.Gen reshrink
+ * @@ pipeable fncts.test.Gen reshrink
  */
 export function reshrink<A, R1, B>(f: (a: A) => Sample<R1, B>) {
   return <R>(gen: Gen<R, A>): Gen<R | R1, B> => {
@@ -595,14 +595,14 @@ export function reshrink<A, R1, B>(f: (a: A) => Sample<R1, B>) {
 }
 
 /**
- * @tsplus static fncts.test.GenOps sized
+ * @@ static fncts.test.GenOps sized
  */
 export function sized<R, A>(f: (size: number) => Gen<R, A>): Gen<R | Sized, A> {
   return Gen.size.flatMap(f);
 }
 
 /**
- * @tsplus static fncts.test.GenOps small
+ * @@ static fncts.test.GenOps small
  */
 export function small<R, A>(f: (size: number) => Gen<R, A>, min = 0): Gen<R | Sized, A> {
   return Gen.size
@@ -612,14 +612,14 @@ export function small<R, A>(f: (size: number) => Gen<R, A>, min = 0): Gen<R | Si
 }
 
 /**
- * @tsplus static fncts.test.GenOps string16
+ * @@ static fncts.test.GenOps string16
  */
 export function string16(constraints: LengthConstraints = {}): Gen<Sized, string> {
   return char16.string(constraints);
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen string
+ * @@ pipeable fncts.test.Gen string
  */
 export function string(constraints: LengthConstraints = {}) {
   return <R>(char: Gen<R, string>): Gen<R | Sized, string> => {
@@ -631,7 +631,7 @@ export function string(constraints: LengthConstraints = {}) {
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen stringN
+ * @@ pipeable fncts.test.Gen stringN
  */
 export function stringN(n: number) {
   return <R>(char: Gen<R, string>): Gen<R, string> => {
@@ -640,7 +640,7 @@ export function stringN(n: number) {
 }
 
 /**
- * @tsplus static fncts.test.GenOps struct
+ * @@ static fncts.test.GenOps struct
  */
 export function struct<P extends Record<string, Gen<any, any>>>(
   properties: P,
@@ -657,14 +657,14 @@ export function struct<P extends Record<string, Gen<any, any>>>(
 }
 
 /**
- * @tsplus static fncts.test.GenOps unfoldGen
+ * @@ static fncts.test.GenOps unfoldGen
  */
 export function unfoldGen<S, R, A>(s: S, f: (s: S) => Gen<R, readonly [S, A]>): Gen<R | Sized, Conc<A>> {
   return Gen.small((n) => Gen.unfoldGenN(n, s, f));
 }
 
 /**
- * @tsplus static fncts.test.GenOps unfoldGenN
+ * @@ static fncts.test.GenOps unfoldGenN
  */
 export function unfoldGenN<S, R, A>(n: number, s: S, f: (s: S) => Gen<R, readonly [S, A]>): Gen<R, Conc<A>> {
   if (n <= 0) return Gen.constant(Conc());
@@ -672,19 +672,19 @@ export function unfoldGenN<S, R, A>(n: number, s: S, f: (s: S) => Gen<R, readonl
 }
 
 /**
- * @tsplus static fncts.test.GenOps unicodeChar
+ * @@ static fncts.test.GenOps unicodeChar
  */
 export const unicodeChar: Gen<never, string> = _char(0x0000, 0xffff - gapSize, unicodeToCharCode);
 
 /**
- * @tsplus static fncts.test.GenOps unicodeString
+ * @@ static fncts.test.GenOps unicodeString
  */
 export function unicodeString(constraints: LengthConstraints = {}): Gen<Sized, string> {
   return unicodeChar.string(constraints);
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen uniqueArray
+ * @@ pipeable fncts.test.Gen uniqueArray
  */
 export function uniqueArray<A>(constraints: LengthConstraints & EqConstraint<A> = {}) {
   return <R>(gen: Gen<R, A>): Gen<Sized | R, ReadonlyArray<A>> => {
@@ -693,7 +693,7 @@ export function uniqueArray<A>(constraints: LengthConstraints & EqConstraint<A> 
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen uniqueConc
+ * @@ pipeable fncts.test.Gen uniqueConc
  */
 export function uniqueConc<A>(constraints: LengthConstraints & EqConstraint<A> = {}) {
   return <R>(self: Gen<R, A>): Gen<Sized | R, Conc<A>> => {
@@ -706,9 +706,9 @@ export function uniqueConc<A>(constraints: LengthConstraints & EqConstraint<A> =
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen uniqueConcN
+ * @@ pipeable fncts.test.Gen uniqueConcN
  */
-export function uniqueConcN<A>(n: number, /** @tsplus auto */ E: Eq<A>) {
+export function uniqueConcN<A>(n: number, /** @@ auto */ E: Eq<A>) {
   return <R>(self: Gen<R, A>): Gen<R, Conc<A>> => {
     return Conc.replicate(n, self).foldLeft(Gen.constant(Conc.empty()) as Gen<R, Conc<A>>, (gen, a) =>
       gen.zipWith(a, (as, a) => (as.elem(a, E) ? as : as.append(a))),
@@ -717,14 +717,14 @@ export function uniqueConcN<A>(n: number, /** @tsplus auto */ E: Eq<A>) {
 }
 
 /**
- * @tsplus static fncts.test.GenOps unwrap
+ * @@ static fncts.test.GenOps unwrap
  */
 export function unwrap<R, R1, A>(effect: URIO<R, Gen<R1, A>>): Gen<R | R1, A> {
   return Gen.fromIO(effect).flatten;
 }
 
 /**
- * @tsplus static fncts.test.GenOps weighted
+ * @@ static fncts.test.GenOps weighted
  */
 export function weighted<R, A>(...gens: ReadonlyArray<readonly [Gen<R, A>, number]>): Gen<R, A> {
   const sum   = gens.map(([, weight]) => weight).foldLeft(0, (b, a) => b + a);
@@ -743,7 +743,7 @@ export function weighted<R, A>(...gens: ReadonlyArray<readonly [Gen<R, A>, numbe
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen zipWith
+ * @@ pipeable fncts.test.Gen zipWith
  */
 export function zipWith<A, R1, B, C>(that: Gen<R1, B>, f: (a: A, b: B) => C) {
   return <R>(self: Gen<R, A>): Gen<R | R1, C> => {
@@ -752,7 +752,7 @@ export function zipWith<A, R1, B, C>(that: Gen<R1, B>, f: (a: A, b: B) => C) {
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen zip
+ * @@ pipeable fncts.test.Gen zip
  */
 export function zip<R1, B>(that: Gen<R1, B>) {
   return <R, A>(self: Gen<R, A>): Gen<R | R1, readonly [A, B]> => {
@@ -761,7 +761,7 @@ export function zip<R1, B>(that: Gen<R1, B>) {
 }
 
 /**
- * @tsplus static fncts.test.GenOps tuple
+ * @@ static fncts.test.GenOps tuple
  */
 export function tuple<A extends [...Gen<any, any>[]]>(
   ...components: A
@@ -775,7 +775,7 @@ export function tuple<A extends [...Gen<any, any>[]]>(
 }
 
 /**
- * @tsplus static fncts.test.GenOps record
+ * @@ static fncts.test.GenOps record
  */
 export function record<R, R1, A>(
   key: Gen<R, string>,
@@ -788,7 +788,7 @@ export function record<R, R1, A>(
 }
 
 /**
- * @tsplus static fncts.test.GenOps date
+ * @@ static fncts.test.GenOps date
  */
 export function date(constraints: DateConstraints = {}): Gen<never, Date> {
   const min = constraints.min ? constraints.min.getTime() : -8_640_000_000_000_000;
@@ -808,42 +808,42 @@ function typedArray<A>(
 }
 
 /**
- * @tsplus static fncts.test.GenOps int8Array
+ * @@ static fncts.test.GenOps int8Array
  */
 export function int8Array(constraints: LengthConstraints & NumberConstraints = {}): Gen<Sized, Int8Array> {
   return typedArray(constraints, -128, 127, Int8Array);
 }
 
 /**
- * @tsplus static fncts.test.GenOps int16Array
+ * @@ static fncts.test.GenOps int16Array
  */
 export function int16Array(constraints: LengthConstraints & NumberConstraints = {}): Gen<Sized, Int16Array> {
   return typedArray(constraints, -32768, 32767, Int16Array);
 }
 
 /**
- * @tsplus static fncts.test.GenOps int32Array
+ * @@ static fncts.test.GenOps int32Array
  */
 export function int32Array(constraints: LengthConstraints & NumberConstraints = {}): Gen<Sized, Int32Array> {
   return typedArray(constraints, -0x80000000, 0x7fffffff, Int32Array);
 }
 
 /**
- * @tsplus static fncts.test.GenOps uint8Array
+ * @@ static fncts.test.GenOps uint8Array
  */
 export function uint8Array(constraints: LengthConstraints & NumberConstraints = {}): Gen<Sized, Uint8Array> {
   return typedArray(constraints, 0, 255, Uint8Array);
 }
 
 /**
- * @tsplus static fncts.test.GenOps uint16Array
+ * @@ static fncts.test.GenOps uint16Array
  */
 export function uint16Array(constraints: LengthConstraints & NumberConstraints = {}): Gen<Sized, Uint16Array> {
   return typedArray(constraints, 0, 65535, Uint16Array);
 }
 
 /**
- * @tsplus static fncts.test.GenOps uint32Array
+ * @@ static fncts.test.GenOps uint32Array
  */
 export function uint32Array(constraints: LengthConstraints & NumberConstraints = {}): Gen<Sized, Uint32Array> {
   return typedArray(constraints, 0, 0xffffffff, Uint32Array);

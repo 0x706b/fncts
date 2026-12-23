@@ -1,5 +1,5 @@
 /**
- * @tsplus static fncts.query.QueryOps collectAllConcurrent
+ * @@ static fncts.query.QueryOps collectAllConcurrent
  */
 export function collectAllConcurrent<R, E, A>(
   self: Iterable<Query<R, E, A>>,

@@ -9,8 +9,8 @@ export const enum SupervisorPatchTag {
 }
 
 /**
- * @tsplus type fncts.io.SupervisorPatch
- * @tsplus companion fncts.io.SupervisorPatchOps
+ * @@ type fncts.io.SupervisorPatch
+ * @@ companion fncts.io.SupervisorPatchOps
  */
 export abstract class SupervisorPatch {
   readonly [SupervisorPatchTypeId]: SupervisorPatchTypeId = SupervisorPatchTypeId;
@@ -47,19 +47,19 @@ export class RemoveSupervisor extends SupervisorPatch {
 export type Concrete = AddSupervisor | Combine | Empty | RemoveSupervisor;
 
 /**
- * @tsplus macro remove
+ * @@ macro remove
  */
 export function concrete(_: SupervisorPatch): asserts _ is Concrete {
   //
 }
 
 /**
- * @tsplus static fncts.io.SupervisorPatchOps empty
+ * @@ static fncts.io.SupervisorPatchOps empty
  */
 export const empty: SupervisorPatch = new Empty();
 
 /**
- * @tsplus pipeable fncts.io.SupervisorPatch combine
+ * @@ pipeable fncts.io.SupervisorPatch combine
  */
 export function combine(second: SupervisorPatch) {
   return (first: SupervisorPatch): SupervisorPatch => {
@@ -68,7 +68,7 @@ export function combine(second: SupervisorPatch) {
 }
 
 /**
- * @tsplus static fncts.io.SupervisorPatchOps diff
+ * @@ static fncts.io.SupervisorPatchOps diff
  */
 export function diff(oldValue: Supervisor<any>, newValue: Supervisor<any>): SupervisorPatch {
   if (oldValue === newValue) return new Empty();
@@ -85,7 +85,7 @@ export function diff(oldValue: Supervisor<any>, newValue: Supervisor<any>): Supe
   }
 }
 
-/** @tsplus tailRec */
+/** @@ tailRec */
 function applyLoop(supervisor: Supervisor<any>, patches: List<SupervisorPatch>): Supervisor<any> {
   if (patches.isEmpty()) {
     return supervisor;
@@ -106,7 +106,7 @@ function applyLoop(supervisor: Supervisor<any>, patches: List<SupervisorPatch>):
 }
 
 /**
- * @tsplus pipeable fncts.io.SupervisorPatch __call
+ * @@ pipeable fncts.io.SupervisorPatch __call
  */
 export function apply(supervisor: Supervisor<any>) {
   return (self: SupervisorPatch): Supervisor<any> => {

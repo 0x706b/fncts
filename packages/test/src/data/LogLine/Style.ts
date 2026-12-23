@@ -17,7 +17,7 @@ export interface Primary {
 }
 
 /**
- * @tsplus static fncts.test.data.StyleOps Primary
+ * @@ static fncts.test.data.StyleOps Primary
  */
 export const Primary: Style = {
   _tag: StyleTag.Primary,
@@ -28,7 +28,7 @@ export interface Default {
 }
 
 /**
- * @tsplus static fncts.test.data.StyleOps Default
+ * @@ static fncts.test.data.StyleOps Default
  */
 export const Default: Style = {
   _tag: StyleTag.Default,
@@ -39,7 +39,7 @@ export interface Warning {
 }
 
 /**
- * @tsplus static fncts.test.data.StyleOps Warning
+ * @@ static fncts.test.data.StyleOps Warning
  */
 export const Warning: Style = {
   _tag: StyleTag.Warning,
@@ -50,7 +50,7 @@ export interface Error {
 }
 
 /**
- * @tsplus static fncts.test.data.StyleOps Error
+ * @@ static fncts.test.data.StyleOps Error
  */
 export const Error: Style = {
   _tag: StyleTag.Error,
@@ -61,7 +61,7 @@ export interface Info {
 }
 
 /**
- * @tsplus static fncts.test.data.StyleOps Info
+ * @@ static fncts.test.data.StyleOps Info
  */
 export const Info: Style = {
   _tag: StyleTag.Info,
@@ -72,7 +72,7 @@ export interface Detail {
 }
 
 /**
- * @tsplus static fncts.test.data.StyleOps Detail
+ * @@ static fncts.test.data.StyleOps Detail
  */
 export const Detail: Style = {
   _tag: StyleTag.Detail,
@@ -83,7 +83,7 @@ export interface Dimmed {
 }
 
 /**
- * @tsplus static fncts.test.data.StyleOps Dimmed
+ * @@ static fncts.test.data.StyleOps Dimmed
  */
 export const Dimmed: Style = {
   _tag: StyleTag.Dimmed,
@@ -95,7 +95,7 @@ export interface Bold {
 }
 
 /**
- * @tsplus static fncts.test.data.StyleOps Bold
+ * @@ static fncts.test.data.StyleOps Bold
  */
 export function Bold(fr: Fragment): Style {
   return {
@@ -110,7 +110,7 @@ export interface Underlined {
 }
 
 /**
- * @tsplus static fncts.test.data.StyleOps Underlined
+ * @@ static fncts.test.data.StyleOps Underlined
  */
 export function Underlined(fr: Fragment): Style {
   return {
@@ -126,7 +126,7 @@ export interface Ansi {
 }
 
 /**
- * @tsplus static fncts.test.data.StyleOps Ansi
+ * @@ static fncts.test.data.StyleOps Ansi
  */
 export function Ansi(fr: Fragment, ansiColor: string): Style {
   return {
@@ -137,12 +137,12 @@ export function Ansi(fr: Fragment, ansiColor: string): Style {
 }
 
 /**
- * @tsplus type fncts.test.data.StyleOps
+ * @@ type fncts.test.data.StyleOps
  */
 export type Style = Primary | Default | Warning | Error | Info | Detail | Dimmed | Bold | Underlined | Ansi;
 
 /**
- * @tsplus type fncts.test.data.StyleOps
+ * @@ type fncts.test.data.StyleOps
  */
 export interface StyleOps {}
 

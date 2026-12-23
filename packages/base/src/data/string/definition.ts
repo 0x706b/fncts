@@ -1,11 +1,11 @@
 declare global {
   /**
-   * @tsplus type fncts.String
+   * @@ type fncts.String
    */
   export interface String {}
 
   /**
-   * @tsplus type fncts.StringOps
+   * @@ type fncts.StringOps
    */
   export interface StringConstructor {}
 }

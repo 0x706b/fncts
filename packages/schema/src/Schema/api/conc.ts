@@ -8,7 +8,7 @@ export function conc<A>(value: Schema<A>): Schema<Conc<A>> {
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps concFromArray
+ * @@ static fncts.schema.SchemaOps concFromArray
  */
 export function concFromArray<A>(value: Schema<A>): Schema<Conc<A>> {
   return Schema.array(value).transform(
@@ -19,7 +19,7 @@ export function concFromArray<A>(value: Schema<A>): Schema<Conc<A>> {
 }
 
 /**
- * @tsplus derive fncts.schema.Schema[fncts.Conc]<_> 10
+ * @@ derive fncts.schema.Schema[fncts.Conc]<_> 10
  */
 export function deriveConc<A extends Conc<any>>(
   ...[value]: [A] extends [Conc<infer _A>]

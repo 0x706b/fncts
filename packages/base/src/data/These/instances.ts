@@ -1,7 +1,7 @@
 import { TheseJson } from "@fncts/base/json/TheseJson";
 
 /**
- * @tsplus derive fncts.Guard[fncts.These]<_> 10
+ * @@ derive fncts.Guard[fncts.These]<_> 10
  */
 export function deriveGuard<A extends These<any, any>>(
   ...[left, right]: [A] extends [These<infer E, infer A>] ? [left: Guard<E>, right: Guard<A>] : never

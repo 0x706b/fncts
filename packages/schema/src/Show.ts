@@ -32,14 +32,14 @@ function goMemo(ast: AST, verbose: boolean): string {
 }
 
 /**
- * @tsplus pipeable fncts.schema.Schema show
+ * @@ pipeable fncts.schema.Schema show
  */
 export function show(verbose: boolean = false) {
   return <A>(self: Schema<A>): string => goMemo(self.ast, verbose);
 }
 
 /**
- * @tsplus pipeable fncts.schema.AST show
+ * @@ pipeable fncts.schema.AST show
  */
 export function showAST(verbose: boolean = false) {
   return (self: AST): string => goMemo(self, verbose);

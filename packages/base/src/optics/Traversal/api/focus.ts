@@ -3,7 +3,7 @@ import type { PSetter } from "@fncts/base/optics/Setter";
 import type { PTraversal, PTraversalPartiallyApplied } from "@fncts/base/optics/Traversal";
 
 /**
- * @tsplus fluent global focus 2
+ * @@ fluent global focus 2
  */
 export function focus<S, T, A, B>(self: S, traversal: PTraversal<S, T, A, B>): PTraversalPartiallyApplied<T, A, B> {
   return {

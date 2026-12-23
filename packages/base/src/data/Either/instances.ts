@@ -6,14 +6,14 @@ import { concrete, Either, EitherTag, Right } from "@fncts/base/data/Either/defi
 import * as P from "../../typeclass.js";
 
 /**
- * @tsplus implicit
+ * @@ implicit
  */
 export const Functor = HKT.instance<P.Functor<EitherF>>({
   map,
 });
 
 /**
- * @tsplus static fncts.EitherOps getEq
+ * @@ static fncts.EitherOps getEq
  */
 export function getEq<E, A>(EE: P.Eq<E>, EA: P.Eq<A>): P.Eq<Either<E, A>> {
   return P.Eq({
@@ -35,7 +35,7 @@ export function getEq<E, A>(EE: P.Eq<E>, EA: P.Eq<A>): P.Eq<Either<E, A>> {
 }
 
 /**
- * @tsplus derive fncts.Eq[fncts.Either]<_> 10
+ * @@ derive fncts.Eq[fncts.Either]<_> 10
  */
 export function deriveEq<A extends Either<any, any>>(
   ...[left, right]: [A] extends [Either<infer E, infer A>] ? [left: P.Eq<E>, right: P.Eq<A>] : never
@@ -44,9 +44,9 @@ export function deriveEq<A extends Either<any, any>>(
 }
 
 /**
- * @tsplus static fncts.EitherOps getFilterable
+ * @@ static fncts.EitherOps getFilterable
  */
-export function getFilerable<E>(/** @tsplus auto */ ME: P.Monoid<E>): P.Filterable<EitherF, HKT.Fix<"E", E>> {
+export function getFilerable<E>(/** @@ auto */ ME: P.Monoid<E>): P.Filterable<EitherF, HKT.Fix<"E", E>> {
   return HKT.instance<P.Filterable<EitherF, HKT.Fix<"E", E>>>({
     ...Functor,
     partitionMap: (f) => (fa) => {
@@ -97,7 +97,7 @@ export function getFilerable<E>(/** @tsplus auto */ ME: P.Monoid<E>): P.Filterab
 }
 
 /**
- * @tsplus derive fncts.Guard[fncts.Either]<_> 10
+ * @@ derive fncts.Guard[fncts.Either]<_> 10
  */
 export function deriveGuard<A extends Either<any, any>>(
   ...[left, right]: [A] extends [Either<infer E, infer A>] ? [left: Guard<E>, right: Guard<A>] : never

@@ -16,7 +16,7 @@ export interface SubscriberOverrides<E, A> {
 }
 
 /**
- * @tsplus type fncts.observable.Subscriber
+ * @@ type fncts.observable.Subscriber
  */
 export class Subscriber<E, A> extends Subscription implements Observer<E, A> {
   readonly [SubscriberTypeId]: SubscriberTypeId = SubscriberTypeId;

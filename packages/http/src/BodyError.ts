@@ -7,8 +7,8 @@ export const enum BodyErrorTag {
 }
 
 /**
- * @tsplus type fncts.http.BodyError
- * @tsplus concrete fncts.http.BodyErrorOps
+ * @@ type fncts.http.BodyError
+ * @@ concrete fncts.http.BodyErrorOps
  */
 export abstract class BodyError {
   readonly [BodyErrorTypeId]: BodyErrorTypeId = BodyErrorTypeId;
@@ -31,7 +31,7 @@ export class SchemaError extends BodyError {
 export type Concrete = JsonError | SchemaError;
 
 /**
- * @tsplus fluent fncts.http.BodyError concrete
+ * @@ fluent fncts.http.BodyError concrete
  */
 export function concrete(self: BodyError): asserts self is Concrete {
   //

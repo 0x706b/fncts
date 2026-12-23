@@ -1,8 +1,8 @@
 import type { TraceElement } from "../TraceElement.js";
 
 /**
- * @tsplus type fncts.Trace
- * @tsplus companion fncts.TraceOps
+ * @@ type fncts.Trace
+ * @@ companion fncts.TraceOps
  */
 export class Trace {
   constructor(

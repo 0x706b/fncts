@@ -28,7 +28,7 @@ function unifyInterrupt(interrupt: Interrupt): Unified {
 }
 
 /**
- * @tsplus tailRec
+ * @@ tailRec
  */
 function unifyLoop<E>(
   causes: List<Cause<E>>,
@@ -60,7 +60,7 @@ function unifyLoop<E>(
 }
 
 /**
- * @tsplus getter fncts.Cause unified
+ * @@ getter fncts.Cause unified
  */
 export function unified<E>(self: Cause<E>): List<Unified> {
   return unifyLoop(Cons(self, Nil()), FiberId.none, false, Nil()).reverse;

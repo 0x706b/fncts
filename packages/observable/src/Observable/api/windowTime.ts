@@ -8,7 +8,7 @@ interface WindowRecord<R, E, A> {
 }
 
 /**
- * @tsplus pipeable fncts.observable.Observable windowTime
+ * @@ pipeable fncts.observable.Observable windowTime
  */
 export function windowTime(
   windowTimeSpan: number,

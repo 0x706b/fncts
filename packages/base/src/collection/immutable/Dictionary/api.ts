@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.Dictionary foldLeft
+ * @@ pipeable fncts.Dictionary foldLeft
  */
 export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
   return (self: Dictionary<A>): B => {
@@ -8,7 +8,7 @@ export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Dictionary foldLeftWithIndex
+ * @@ pipeable fncts.Dictionary foldLeftWithIndex
  */
 export function foldLeftWithIndex<A, B>(b: B, f: (k: string, b: B, a: A) => B) {
   return (self: Dictionary<A>): B => {
@@ -24,7 +24,7 @@ export function foldLeftWithIndex<A, B>(b: B, f: (k: string, b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Dictionary get
+ * @@ pipeable fncts.Dictionary get
  */
 export function get(key: string) {
   return <A>(self: Dictionary<A>): Maybe<A> => {
@@ -33,7 +33,7 @@ export function get(key: string) {
 }
 
 /**
- * @tsplus pipeable fncts.Dictionary set
+ * @@ pipeable fncts.Dictionary set
  */
 export function set<A>(key: string, value: A) {
   return (self: Dictionary<A>): Dictionary<A> => {
@@ -42,7 +42,7 @@ export function set<A>(key: string, value: A) {
 }
 
 /**
- * @tsplus pipeable fncts.Dictionary remove
+ * @@ pipeable fncts.Dictionary remove
  */
 export function remove(key: string) {
   return <A>(self: Dictionary<A>): Dictionary<A> => {
@@ -53,7 +53,7 @@ export function remove(key: string) {
 }
 
 /**
- * @tsplus pipeable fncts.Dictionary update
+ * @@ pipeable fncts.Dictionary update
  */
 export function update<A>(key: string, f: (a: Maybe<A>) => Maybe<A>) {
   return (self: Dictionary<A>): Dictionary<A> => {
@@ -65,14 +65,14 @@ export function update<A>(key: string, f: (a: Maybe<A>) => Maybe<A>) {
 }
 
 /**
- * @tsplus getter fncts.Dictionary keys
+ * @@ getter fncts.Dictionary keys
  */
 export function keys<A>(self: Dictionary<A>): ReadonlyArray<string> {
   return unsafeCoerce(Object.keys(self.toRecord));
 }
 
 /**
- * @tsplus pipeable fncts.Dictionary map
+ * @@ pipeable fncts.Dictionary map
  */
 export function map<A, B>(f: (a: A) => B) {
   return (self: Dictionary<A>): Dictionary<B> => {
@@ -81,7 +81,7 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Dictionary mapWithIndex
+ * @@ pipeable fncts.Dictionary mapWithIndex
  */
 export function mapWithIndex<A, B>(f: (k: string, a: A) => B) {
   return (self: Dictionary<A>): Dictionary<B> => {
@@ -97,23 +97,23 @@ export function mapWithIndex<A, B>(f: (k: string, a: A) => B) {
 }
 
 /**
- * @tsplus static fncts.DictionaryOps __call
- * @tsplus macro identity
+ * @@ static fncts.DictionaryOps __call
+ * @@ macro identity
  */
 export function fromRecord<A>(self: Record<string, A>): Dictionary<A> {
   return Dictionary.get(self);
 }
 
 /**
- * @tsplus getter fncts.Dictionary toRecord
- * @tsplus macro identity
+ * @@ getter fncts.Dictionary toRecord
+ * @@ macro identity
  */
 export function toRecord<A>(self: Dictionary<A>): Record<string, A> {
   return Dictionary.reverseGet(self);
 }
 
 /**
- * @tsplus pipeable fncts.Dictionary unsafeGet
+ * @@ pipeable fncts.Dictionary unsafeGet
  */
 export function unsafeGet(key: string) {
   return <A>(self: Dictionary<A>): A | undefined => {

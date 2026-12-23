@@ -2,8 +2,8 @@ export const CountdownLatchTypeId = Symbol.for("fncts.io.CountdownLatch");
 export type CountdownLatchTypeId = typeof CountdownLatchTypeId;
 
 /**
- * @tsplus type fncts.io.CountdownLatch
- * @tsplus companion fncts.io.CountdownLatchOps
+ * @@ type fncts.io.CountdownLatch
+ * @@ companion fncts.io.CountdownLatchOps
  */
 export class CountdownLatch {
   readonly [CountdownLatchTypeId]: CountdownLatchTypeId = CountdownLatchTypeId;
@@ -43,8 +43,8 @@ export class CountdownLatch {
 }
 
 /**
- * @tsplus static fncts.io.CountdownLatchOps make
- * @tsplus static fncts.io.CountdownLatchOps __call
+ * @@ static fncts.io.CountdownLatchOps make
+ * @@ static fncts.io.CountdownLatchOps __call
  */
 export function make(n: number): UIO<CountdownLatch> {
   return Do((Δ) => {

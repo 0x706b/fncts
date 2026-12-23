@@ -13,7 +13,7 @@ import { Color, Leaf, Node } from "@fncts/base/collection/immutable/SortedMap/no
 import { Stack } from "@fncts/base/internal/Stack";
 
 /**
- * @tsplus pipeable fncts.SortedMap find
+ * @@ pipeable fncts.SortedMap find
  */
 export function find<K>(key: K, direction: 0 | 1 = 0) {
   return <V>(m: SortedMap<K, V>): SortedMapIterable<K, V> => {
@@ -49,7 +49,7 @@ export function find<K>(key: K, direction: 0 | 1 = 0) {
 /**
  * Iterates through the elements of the map inorder, performing the given function for each element
  *
- * @tsplus pipeable fncts.SortedMap forEach
+ * @@ pipeable fncts.SortedMap forEach
  */
 export function forEach<K, V>(visit: (key: K, value: V) => void) {
   return (self: SortedMap<K, V>): void => {
@@ -63,7 +63,7 @@ export function forEach<K, V>(visit: (key: K, value: V) => void) {
 }
 
 /**
- * @tsplus pipeable fncts.SortedMap forEachBetween
+ * @@ pipeable fncts.SortedMap forEachBetween
  */
 export function forEachBetween<K, V>(min: K, max: K, visit: (k: K, v: V) => void) {
   return (self: SortedMap<K, V>): void => {
@@ -77,7 +77,7 @@ export function forEachBetween<K, V>(min: K, max: K, visit: (k: K, v: V) => void
 }
 
 /**
- * @tsplus pipeable fncts.SortedMap forEachLte
+ * @@ pipeable fncts.SortedMap forEachLte
  */
 export function forEachLte<K, V>(max: K, visit: (k: K, v: V) => void) {
   return (self: SortedMap<K, V>): void => {
@@ -91,7 +91,7 @@ export function forEachLte<K, V>(max: K, visit: (k: K, v: V) => void) {
 }
 
 /**
- * @tsplus pipeable fncts.SortedMap forEachLt
+ * @@ pipeable fncts.SortedMap forEachLt
  */
 export function forEachLt<K, V>(max: K, visit: (k: K, v: V) => void) {
   return (self: SortedMap<K, V>): void => {
@@ -105,7 +105,7 @@ export function forEachLt<K, V>(max: K, visit: (k: K, v: V) => void) {
 }
 
 /**
- * @tsplus pipeable fncts.SortedMap forEachGte
+ * @@ pipeable fncts.SortedMap forEachGte
  */
 export function forEachGte<K, V>(min: K, visit: (k: K, v: V) => void) {
   return (self: SortedMap<K, V>): void => {
@@ -119,7 +119,7 @@ export function forEachGte<K, V>(min: K, visit: (k: K, v: V) => void) {
 }
 
 /**
- * @tsplus pipeable fncts.SortedMap forEachGt
+ * @@ pipeable fncts.SortedMap forEachGt
  */
 export function forEachGt<K, V>(min: K, visit: (k: K, v: V) => void) {
   return (self: SortedMap<K, V>): void => {
@@ -135,7 +135,7 @@ export function forEachGt<K, V>(min: K, visit: (k: K, v: V) => void) {
 /**
  * Searches the map for a given key, returning it's value, if it exists
  *
- * @tsplus pipeable fncts.SortedMap get
+ * @@ pipeable fncts.SortedMap get
  */
 export function get<K>(key: K) {
   return <V>(self: SortedMap<K, V>): Maybe<V> => {
@@ -164,7 +164,7 @@ export function get<K>(key: K) {
 /**
  * Searches the map and returns the first value in sorted order that is > key, if it exists
  *
- * @tsplus pipeable fncts.SortedMap getGt
+ * @@ pipeable fncts.SortedMap getGt
  */
 export function getGt<K>(key: K) {
   return <V>(self: SortedMap<K, V>): Maybe<V> => {
@@ -190,7 +190,7 @@ export function getGt<K>(key: K) {
 /**
  * Searches the map and returns the first value in sorted order that is < key, if it exists
  *
- * @tsplus pipeable fncts.SortedMap getLt
+ * @@ pipeable fncts.SortedMap getLt
  */
 export function getLt<K>(key: K) {
   return <V>(self: SortedMap<K, V>): Maybe<V> => {
@@ -215,7 +215,7 @@ export function getLt<K>(key: K) {
 /**
  * Searches the map and returns the first value in sorted order that is <= key, if it exists
  *
- * @tsplus pipeable fncts.SortedMap getLte
+ * @@ pipeable fncts.SortedMap getLte
  */
 export function getLte<K>(key: K) {
   return <V>(self: SortedMap<K, V>): Maybe<V> => {
@@ -238,7 +238,7 @@ export function getLte<K>(key: K) {
 /**
  * Searches the map and returns the first value in sorted order that is >= key, if it exists
  *
- * @tsplus pipeable fncts.SortedMap getGte
+ * @@ pipeable fncts.SortedMap getGte
  */
 export function getGte<K>(key: K) {
   return <V>(self: SortedMap<K, V>): Maybe<V> => {
@@ -266,7 +266,7 @@ export function getGte<K>(key: K) {
  * This function inserts duplicate keys. For one that combines duplicate key's values,
  * see `insertWith`
  *
- * @tsplus pipeable fncts.SortedMap set
+ * @@ pipeable fncts.SortedMap set
  */
 export function set<K, V>(key: K, value: V) {
   return (self: SortedMap<K, V>): SortedMap<K, V> => {
@@ -295,9 +295,9 @@ export function set<K, V>(key: K, value: V) {
  * Inserts an element into the correct position in the map, combining the values of keys of equal ordering
  * with a `Semigroup` instance
  *
- * @tsplus pipeable fncts.SortedMap setWith
+ * @@ pipeable fncts.SortedMap setWith
  */
-export function setWith<K, V>(key: K, value: V, /** @tsplus auto */ S: Semigroup<V>) {
+export function setWith<K, V>(key: K, value: V, /** @@ auto */ S: Semigroup<V>) {
   return (self: SortedMap<K, V>): SortedMap<K, V> => {
     if (isEmptyNode(self.root)) {
       return new SortedMap(self.ord, new Node(Color.R, Leaf, key, value, Leaf, 1));
@@ -343,28 +343,28 @@ export function setWith<K, V>(key: K, value: V, /** @tsplus auto */ S: Semigroup
 }
 
 /**
- * @tsplus getter fncts.SortedMap isEmpty
+ * @@ getter fncts.SortedMap isEmpty
  */
 export function isEmpty<K, V>(self: SortedMap<K, V>): boolean {
   return self.root === Leaf;
 }
 
 /**
- * @tsplus getter fncts.SortedMap isNonEmpty
+ * @@ getter fncts.SortedMap isNonEmpty
  */
 export function isNonEmpty<K, V>(self: SortedMap<K, V>): boolean {
   return self.root !== Leaf;
 }
 
 /**
- * @tsplus static fncts.SortedMapOps make
+ * @@ static fncts.SortedMapOps make
  */
-export function make<K, V>(/** @tsplus auto */ ord: Ord<K>) {
+export function make<K, V>(/** @@ auto */ ord: Ord<K>) {
   return new SortedMap<K, V>(ord, null);
 }
 
 /**
- * @tsplus pipeable fncts.SortedMap has
+ * @@ pipeable fncts.SortedMap has
  */
 export function has<K>(key: K) {
   return <V>(self: SortedMap<K, V>): boolean => {
@@ -375,7 +375,7 @@ export function has<K>(key: K) {
 /**
  * Removes an element from the map
  *
- * @tsplus pipeable fncts.SortedMap remove
+ * @@ pipeable fncts.SortedMap remove
  */
 export function remove<K>(key: K) {
   return <V>(self: SortedMap<K, V>): SortedMap<K, V> => {
@@ -385,7 +385,7 @@ export function remove<K>(key: K) {
 }
 
 /**
- * @tsplus pipeable fncts.SortedMap visitFull
+ * @@ pipeable fncts.SortedMap visitFull
  */
 export function visitFull<K, V, A>(visit: (key: K, value: V) => Maybe<A>) {
   return (self: SortedMap<K, V>): Maybe<A> => {
@@ -412,7 +412,7 @@ export function visitFull<K, V, A>(visit: (key: K, value: V) => Maybe<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.SortedMap visitLte
+ * @@ pipeable fncts.SortedMap visitLte
  */
 export function visitLte<K, V, A>(max: K, visit: (k: K, v: V) => Maybe<A>) {
   return (self: SortedMap<K, V>): Maybe<A> => {
@@ -443,7 +443,7 @@ export function visitLte<K, V, A>(max: K, visit: (k: K, v: V) => Maybe<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.SortedMap visitLt
+ * @@ pipeable fncts.SortedMap visitLt
  */
 export function visitLt<K, V, A>(max: K, visit: (k: K, v: V) => Maybe<A>) {
   return (self: SortedMap<K, V>): Maybe<A> => {
@@ -474,7 +474,7 @@ export function visitLt<K, V, A>(max: K, visit: (k: K, v: V) => Maybe<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.SortedMap visitGte
+ * @@ pipeable fncts.SortedMap visitGte
  */
 export function visitGte<K, V, A>(min: K, visit: (k: K, v: V) => Maybe<A>) {
   return (self: SortedMap<K, V>): Maybe<A> => {
@@ -508,7 +508,7 @@ export function visitGte<K, V, A>(min: K, visit: (k: K, v: V) => Maybe<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.SortedMap visitGt
+ * @@ pipeable fncts.SortedMap visitGt
  */
 export function visitGt<K, V, A>(min: K, visit: (k: K, v: V) => Maybe<A>) {
   return (self: SortedMap<K, V>): Maybe<A> => {
@@ -542,7 +542,7 @@ export function visitGt<K, V, A>(min: K, visit: (k: K, v: V) => Maybe<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.SortedMap visitBetween
+ * @@ pipeable fncts.SortedMap visitBetween
  */
 export function visitBetween<K, V, A>(min: K, max: K, visit: (k: K, v: V) => Maybe<A>) {
   return (self: SortedMap<K, V>): Maybe<A> => {
@@ -578,7 +578,7 @@ export function visitBetween<K, V, A>(min: K, max: K, visit: (k: K, v: V) => May
 }
 
 /**
- * @tsplus getter fncts.SortedMap size
+ * @@ getter fncts.SortedMap size
  */
 export function size<K, V>(self: SortedMap<K, V>): number {
   return self.root?.count ?? 0;

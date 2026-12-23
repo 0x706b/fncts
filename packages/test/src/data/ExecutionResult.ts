@@ -56,7 +56,7 @@ export const Other: ResultType = {
 export type ResultType = Test | Suite | Other;
 
 /**
- * @tsplus type fncts.test.ExecutionResult
+ * @@ type fncts.test.ExecutionResult
  */
 export class ExecutionResult {
   constructor(
@@ -83,7 +83,7 @@ export function rendered(
 }
 
 /**
- * @tsplus pipeable-operator fncts.test.ExecutionResult &&
+ * @@ pipeable-operator fncts.test.ExecutionResult &&
  */
 export function and(that: ExecutionResult) {
   return (self: ExecutionResult): ExecutionResult => {
@@ -114,7 +114,7 @@ export function and(that: ExecutionResult) {
 }
 
 /**
- * @tsplus pipeable-operator fncts.test.ExecutionResult ||
+ * @@ pipeable-operator fncts.test.ExecutionResult ||
  */
 export function or(that: ExecutionResult) {
   return (self: ExecutionResult): ExecutionResult => {
@@ -145,7 +145,7 @@ export function or(that: ExecutionResult) {
 }
 
 /**
- * @tsplus getter fncts.test.ExecutionResult invert
+ * @@ getter fncts.test.ExecutionResult invert
  */
 export function invert(self: ExecutionResult): ExecutionResult {
   return matchTag_(self.status, {

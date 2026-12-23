@@ -1,6 +1,6 @@
 /**
- * @tsplus type fncts.test.Sample
- * @tsplus companion fncts.test.SampleOps
+ * @@ type fncts.test.Sample
+ * @@ companion fncts.test.SampleOps
  */
 export class Sample<R, A> {
   constructor(

@@ -1,7 +1,7 @@
 import { State } from "../../State.js";
 
 /**
- * @tsplus static fncts.io.IOOps stateful
+ * @@ static fncts.io.IOOps stateful
  */
 export function stateful<S, R, E, A>(
   s: S,

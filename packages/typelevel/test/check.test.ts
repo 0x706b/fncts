@@ -21,21 +21,21 @@ type Cases = [
 ];
 
 /**
- * @tsplus type test.CheckGuard
- * @tsplus derive nominal
+ * @@ type test.CheckGuard
+ * @@ derive nominal
  */
 export interface TestGuard<A> {
   readonly is: (value: unknown) => value is A;
 }
 
-/** @tsplus derive test.CheckGuard<_> 15 */
+/** @@ derive test.CheckGuard<_> 15 */
 export declare function recordRule<A extends Record<string, any>>(
   ...args: Check<Check.IsRecord<A>> extends Check.True
     ? [key: TestGuard<keyof A>, value: TestGuard<A[keyof A]>, requiredKeys: { [K in keyof A]: 0 }]
     : never
 ): TestGuard<A>;
 
-/** @tsplus derive test.CheckGuard<_> 15 */
+/** @@ derive test.CheckGuard<_> 15 */
 export declare function dictionaryRule<A extends Record<string, any>>(
   ...args: Check<Check.IsDictionary<A>> extends Check.True ? [value: TestGuard<A[keyof A]>] : never
 ): TestGuard<A>;

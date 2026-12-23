@@ -1,12 +1,12 @@
 import * as P from "@fncts/base/typeclass";
 
 /**
- * @tsplus type fncts.TExit
+ * @@ type fncts.TExit
  */
 export type TExit<E, A> = Fail<E> | Succeed<A> | Retry | Halt | Interrupt;
 
 /**
- * @tsplus type fncts.TExitOps
+ * @@ type fncts.TExitOps
  */
 export interface TExitOps {}
 
@@ -29,7 +29,7 @@ export type FailTypeId = typeof FailTypeId;
 const _failHash = Hashable.string("fncts.TExit.Fail");
 
 /**
- * @tsplus static fncts.TExitOps isTExit
+ * @@ static fncts.TExitOps isTExit
  */
 export function isTExit(u: unknown): u is TExit<unknown, unknown> {
   return isObject(u) && TExitTypeId in u;
@@ -48,7 +48,7 @@ export class Fail<E> {
 }
 
 /**
- * @tsplus fluent fncts.TExit isFail
+ * @@ fluent fncts.TExit isFail
  */
 export function isFail<E, A>(self: TExit<E, A>): self is Fail<E> {
   return self._tag === TExitTag.Fail;
@@ -69,7 +69,7 @@ export class Succeed<A> {
 }
 
 /**
- * @tsplus fluent fncts.TExit isSucceed
+ * @@ fluent fncts.TExit isSucceed
  */
 export function isSucceed<E, A>(self: TExit<E, A>): self is Succeed<A> {
   return self._tag === TExitTag.Succeed;
@@ -90,7 +90,7 @@ export class Halt {
 }
 
 /**
- * @tsplus fluent fncts.TExit isHalt
+ * @@ fluent fncts.TExit isHalt
  */
 export function isHalt<E, A>(self: TExit<E, A>): self is Halt {
   return self._tag === TExitTag.Halt;
@@ -111,7 +111,7 @@ export class Interrupt {
 }
 
 /**
- * @tsplus fluent fncts.TExit isInterrupt
+ * @@ fluent fncts.TExit isInterrupt
  */
 export function isInterrupt<E, A>(self: TExit<E, A>): self is Interrupt {
   return self._tag === TExitTag.Interrupt;
@@ -131,7 +131,7 @@ export class Retry {
 }
 
 /**
- * @tsplus fluent fncts.TExit isRetry
+ * @@ fluent fncts.TExit isRetry
  */
 export function isRetry<E, A>(self: TExit<E, A>): self is Retry {
   return self._tag === TExitTag.Retry;

@@ -17,14 +17,14 @@ export type Concrete<E, A> = Empty | Link<E, A> | Done<E, A>;
 export type ConcretePending<E, A> = Empty | Link<E, A>;
 
 /**
- * @tsplus fluent fncts.io.Future.State concrete
- * @tsplus macro remove
+ * @@ fluent fncts.io.Future.State concrete
+ * @@ macro remove
  */
 export function concrete<E, A>(self: State<E, A>): asserts self is Concrete<E, A> {}
 
 /**
- * @tsplus fluent fncts.io.Future.State concretePending
- * @tsplus macro remove
+ * @@ fluent fncts.io.Future.State concretePending
+ * @@ macro remove
  */
 export function concretePending<E, A>(self: Pending<E, A>): asserts self is ConcretePending<E, A> {}
 
@@ -43,7 +43,7 @@ export class Empty extends Pending<never, never> {
 }
 
 /**
- * @tsplus static fncts.io.Future.State Empty
+ * @@ static fncts.io.Future.State Empty
  */
 export const _Empty = new Empty();
 
@@ -122,7 +122,7 @@ export class Done<E, A> {
 }
 
 /**
- * @tsplus type fncts.io.Future.State
- * @tsplus companion fncts.io.Future.State
+ * @@ type fncts.io.Future.State
+ * @@ companion fncts.io.Future.State
  */
 export type State<E, A> = Done<E, A> | Pending<E, A>;

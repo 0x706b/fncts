@@ -11,8 +11,8 @@ export class ConsoleData extends CaseClass<{
 }> {}
 
 /**
- * @tsplus type fncts.test.TestConsole
- * @tsplus companion fncts.test.TestConsoleOps
+ * @@ type fncts.test.TestConsole
+ * @@ companion fncts.test.TestConsoleOps
  */
 export class TestConsole implements Console {
   constructor(
@@ -69,6 +69,6 @@ export class TestConsole implements Console {
   }
 }
 /**
- * @tsplus static fncts.test.TestConsoleOps Tag
+ * @@ static fncts.test.TestConsoleOps Tag
  */
 export const TestConsoleTag = Tag<TestConsole>("fncts.test.TestConsole");

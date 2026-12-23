@@ -1,5 +1,5 @@
 /**
- * @tsplus static fncts.io.IOOps descriptorWith
+ * @@ static fncts.io.IOOps descriptorWith
  */
 export function descriptorWith<R, E, A>(f: (descriptor: FiberDescriptor) => IO<R, E, A>): IO<R, E, A> {
   return IO.withFiberRuntime((fiber, status) => {
@@ -9,6 +9,6 @@ export function descriptorWith<R, E, A>(f: (descriptor: FiberDescriptor) => IO<R
 }
 
 /**
- * @tsplus static fncts.io.IOOps descriptor
+ * @@ static fncts.io.IOOps descriptor
  */
 export const descriptor: UIO<FiberDescriptor> = IO.descriptorWith((descriptor) => IO.succeedNow(descriptor));

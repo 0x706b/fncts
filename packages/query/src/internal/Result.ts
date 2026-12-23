@@ -9,8 +9,8 @@ export const ResultVariance = Symbol.for("fncts.query.Result.Variance");
 export type ResultVariance = typeof ResultVariance;
 
 /**
- * @tsplus type fncts.query.Result
- * @tsplus companion fncts.query.ResultOps
+ * @@ type fncts.query.Result
+ * @@ companion fncts.query.ResultOps
  */
 export abstract class Result<R, E, A> {
   readonly [ResultTypeId]: ResultTypeId = ResultTypeId;
@@ -58,28 +58,28 @@ function concrete<R, E, A>(_: Result<R, E, A>): asserts _ is Concrete<R, E, A> {
 }
 
 /**
- * @tsplus static fncts.query.ResultOps blocked
+ * @@ static fncts.query.ResultOps blocked
  */
 export function blocked<R, E, A>(blockedRequests: BlockedRequests<R>, cont: Continue<R, E, A>): Result<R, E, A> {
   return new Blocked(blockedRequests, cont);
 }
 
 /**
- * @tsplus static fncts.query.ResultOps done
+ * @@ static fncts.query.ResultOps done
  */
 export function done<A>(value: A): Result<never, never, A> {
   return new Done(value);
 }
 
 /**
- * @tsplus static fncts.query.ResultOps fail
+ * @@ static fncts.query.ResultOps fail
  */
 export function fail<E>(cause: Cause<E>): Result<never, E, never> {
   return new Fail(cause);
 }
 
 /**
- * @tsplus pipeable fncts.query.Result matchType
+ * @@ pipeable fncts.query.Result matchType
  */
 export function matchType<R, E, A, B, C, D>(cases: {
   Blocked: (blockedRequests: BlockedRequests<R>, cont: Continue<R, E, A>) => B;
@@ -103,7 +103,7 @@ export function matchType<R, E, A, B, C, D>(cases: {
 }
 
 /**
- * @tsplus pipeable fncts.query.Result match
+ * @@ pipeable fncts.query.Result match
  */
 export function match<E, A, B, C>(failure: (e: E) => B, success: (a: A) => C) {
   return <R>(self: Result<R, E, A>): Result<R, never, B | C> => {
@@ -116,7 +116,7 @@ export function match<E, A, B, C>(failure: (e: E) => B, success: (a: A) => C) {
 }
 
 /**
- * @tsplus pipeable fncts.query.Result map
+ * @@ pipeable fncts.query.Result map
  */
 export function map<A, B>(f: (a: A) => B, __tsplusTrace?: string) {
   return <R, E>(self: Result<R, E, A>): Result<R, E, B> => {
@@ -129,7 +129,7 @@ export function map<A, B>(f: (a: A) => B, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.query.Result mapDataSources
+ * @@ pipeable fncts.query.Result mapDataSources
  */
 export function mapDataSources<R1>(f: DataSourceAspect<R1>) {
   return <R, E, A>(self: Result<R, E, A>): Result<R | R1, E, A> => {
@@ -142,7 +142,7 @@ export function mapDataSources<R1>(f: DataSourceAspect<R1>) {
 }
 
 /**
- * @tsplus pipeable fncts.query.Result mapError
+ * @@ pipeable fncts.query.Result mapError
  */
 export function mapError<E, E1>(f: (e: E) => E1, __tsplusTrace?: string) {
   return <R, A>(self: Result<R, E, A>): Result<R, E1, A> => {
@@ -155,7 +155,7 @@ export function mapError<E, E1>(f: (e: E) => E1, __tsplusTrace?: string) {
 }
 
 /**
- * @tsplus pipeable fncts.query.Result mapErrorCause
+ * @@ pipeable fncts.query.Result mapErrorCause
  */
 export function mapErrorCause<E, E1>(f: (cause: Cause<E>) => Cause<E1>, __tsplusTrace?: string) {
   return <R, A>(self: Result<R, E, A>): Result<R, E1, A> => {
@@ -168,7 +168,7 @@ export function mapErrorCause<E, E1>(f: (cause: Cause<E>) => Cause<E1>, __tsplus
 }
 
 /**
- * @tsplus static fncts.query.ResultOps collectAllConcurrent
+ * @@ static fncts.query.ResultOps collectAllConcurrent
  */
 export function collectAllConcurrent<R, E, A>(
   self: Iterable<Result<R, E, A>>,
@@ -212,7 +212,7 @@ export function collectAllConcurrent<R, E, A>(
 }
 
 /**
- * @tsplus pipeable fncts.query.Result contramapEnvironment
+ * @@ pipeable fncts.query.Result contramapEnvironment
  */
 export function contramapEnvironment<R0, R>(
   f: Described<(_: Environment<R0>) => Environment<R>>,
@@ -228,7 +228,7 @@ export function contramapEnvironment<R0, R>(
 }
 
 /**
- * @tsplus static fncts.query.ResultOps fromEither
+ * @@ static fncts.query.ResultOps fromEither
  */
 export function fromEither<E, A>(either: Either<E, A>): Result<never, E, A> {
   return either.match(
@@ -238,7 +238,7 @@ export function fromEither<E, A>(either: Either<E, A>): Result<never, E, A> {
 }
 
 /**
- * @tsplus static fncts.query.ResultOps fromExit
+ * @@ static fncts.query.ResultOps fromExit
  */
 export function fromExit<E, A>(exit: Exit<E, A>): Result<never, E, A> {
   return exit.match(Result.fail, Result.done);

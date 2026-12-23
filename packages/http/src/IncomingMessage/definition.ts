@@ -5,8 +5,8 @@ export const IncomingMessageTypeId = Symbol.for("fncts.http.IncomingMessage");
 export type IncomingMessageTypeId = typeof IncomingMessageTypeId;
 
 /**
- * @tsplus type fncts.http.IncomingMessage
- * @tsplus companion fncts.http.IncomingMessageOps
+ * @@ type fncts.http.IncomingMessage
+ * @@ companion fncts.http.IncomingMessageOps
  */
 export abstract class IncomingMessage<E> {
   readonly [IncomingMessageTypeId]: IncomingMessageTypeId = IncomingMessageTypeId;

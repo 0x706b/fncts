@@ -6,8 +6,8 @@ export const ServerResponseTypeId = Symbol.for("fncts.http.ServerResponse");
 export type ServerResponseTypeId = typeof ServerResponseTypeId;
 
 /**
- * @tsplus type fncts.http.ServerResponse
- * @tsplus companion fncts.http.ServerResponseOps
+ * @@ type fncts.http.ServerResponse
+ * @@ companion fncts.http.ServerResponseOps
  */
 export class ServerResponse {
   readonly [ServerResponseTypeId]: ServerResponseTypeId = ServerResponseTypeId;

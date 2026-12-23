@@ -1,7 +1,7 @@
 import { Composite, isComposite, isNone } from "./definition.js";
 
 /**
- * @tsplus pipeable fncts.FiberId combine
+ * @@ pipeable fncts.FiberId combine
  */
 export function combine(id1: FiberId) {
   return (id0: FiberId): FiberId => {
@@ -26,7 +26,7 @@ export function combine(id1: FiberId) {
 }
 
 /**
- * @tsplus getter fncts.FiberId ids
+ * @@ getter fncts.FiberId ids
  */
 export function ids(self: FiberId): HashSet<number> {
   switch (self._tag) {
@@ -40,7 +40,7 @@ export function ids(self: FiberId): HashSet<number> {
 }
 
 /**
- * @tsplus getter fncts.FiberId threadName
+ * @@ getter fncts.FiberId threadName
  */
 export function threadName(self: FiberId): string {
   return `fncts-fiber-${self.ids.map((n) => n.toString()).join(",")}`;

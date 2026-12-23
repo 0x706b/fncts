@@ -2,7 +2,7 @@ import type { Foldable } from "@fncts/base/typeclass/Foldable";
 import type { Monoid } from "@fncts/base/typeclass/Monoid";
 
 /**
- * @tsplus type fncts.FoldableWithIndex
+ * @@ type fncts.FoldableWithIndex
  */
 export interface FoldableWithIndex<F extends HKT, FC = HKT.None> extends Foldable<F, FC> {
   foldLeftWithIndex: <K, A, B>(
@@ -16,20 +16,20 @@ export interface FoldableWithIndex<F extends HKT, FC = HKT.None> extends Foldabl
 }
 
 /**
- * @tsplus type fncts.FoldableWithIndexOps
+ * @@ type fncts.FoldableWithIndexOps
  */
 export interface FoldableWithIndexOps {}
 
 export const FoldableWithIndex: FoldableWithIndexOps = {};
 
 /**
- * @tsplus static fncts.FoldableWithIndexOps foldMapWithIndex
+ * @@ static fncts.FoldableWithIndexOps foldMapWithIndex
  */
 export function foldMapWithIndex<F extends HKT, FC = HKT.None>(
   F: FoldableWithIndex<F, FC>,
 ): <K, A, M>(
   f: (k: HKT.IndexFor<F, K>, a: A) => M,
-  /** @tsplus auto */ M: Monoid<M>,
+  /** @@ auto */ M: Monoid<M>,
 ) => <Q, W, X, I, S, R, E>(fa: HKT.Kind<F, FC, K, Q, W, X, I, S, R, E, A>) => M {
   return (f, M) => F.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(f(i, a))(b));
 }

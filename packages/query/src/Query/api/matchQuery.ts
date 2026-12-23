@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.query.Query matchQuery
+ * @@ pipeable fncts.query.Query matchQuery
  */
 export function matchQuery<E, A, R1, E1, B, R2, E2, C>(
   failure: (e: E) => Query<R1, E1, B>,

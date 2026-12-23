@@ -8,8 +8,8 @@ export const FiberRefTypeId = Symbol.for("fncts.io.FiberRef");
 export type FiberRefTypeId = typeof FiberRefTypeId;
 
 /**
- * @tsplus type fncts.io.FiberRef
- * @tsplus companion fncts.io.FiberRefOps
+ * @@ type fncts.io.FiberRef
+ * @@ companion fncts.io.FiberRefOps
  */
 export abstract class FiberRef<Value> {
   readonly [FiberRefTypeId]: FiberRefTypeId = FiberRefTypeId;
@@ -30,7 +30,7 @@ const FiberRefCounterId = Symbol.for("fncts.io.FiberRef.FiberRefCounter");
 const fiberRefCounter = globalValue(FiberRefCounterId, () => new AtomicNumber(0));
 
 /**
- * @tsplus type fncts.io.FiberRef
+ * @@ type fncts.io.FiberRef
  */
 export class FiberRefInternal<Value, Patch> extends FiberRef<Value> implements Hashable, Equatable {
   declare readonly _Patch: Patch;
@@ -64,7 +64,7 @@ export function isFiberRef(u: unknown): u is FiberRef<unknown> {
 type Concrete<Value, Patch> = FiberRefInternal<Value, Patch>;
 
 /**
- * @tsplus macro remove
+ * @@ macro remove
  */
 export function concrete<A, P>(_: FiberRef.WithPatch<A, P>): asserts _ is Concrete<A, P>;
 export function concrete<A>(_: FiberRef<A>): asserts _ is Concrete<A, unknown>;

@@ -1,5 +1,5 @@
 /**
- * @tsplus type fncts.Functor
+ * @@ type fncts.Functor
  */
 export interface Functor<F extends HKT, FC = HKT.None> extends HKT.Typeclass<F, FC> {
   readonly map: <A, B>(
@@ -10,14 +10,14 @@ export interface Functor<F extends HKT, FC = HKT.None> extends HKT.Typeclass<F, 
 }
 
 /**
- * @tsplus type fncts.FunctorOps
+ * @@ type fncts.FunctorOps
  */
 export interface FunctorOps {}
 
 export const Functor: FunctorOps = {};
 
 /**
- * @tsplus static fncts.FunctorOps as
+ * @@ static fncts.FunctorOps as
  */
 export function as<F extends HKT, FC = HKT.None>(
   F: Functor<F, FC>,

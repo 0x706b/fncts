@@ -21,7 +21,7 @@ type Frame = MatchFrame | ApplyFrame;
  * Runs this computation with the specified initial state, returning either a
  * failure or the updated state and the result
  *
- * @tsplus pipeable fncts.control.Pure unsafeRunAll
+ * @@ pipeable fncts.control.Pure unsafeRunAll
  */
 export function unsafeRunAll<S1>(s: S1) {
   return <W, S2, E, A>(ma: Pure<W, S1, S2, never, E, A>): readonly [Conc<W>, Exit<E, readonly [S2, A]>] => {
@@ -211,7 +211,7 @@ export function unsafeRunAll<S1>(s: S1) {
  * Runs this computation with the specified initial state, returning both
  * the updated state and the result.
  *
- * @tsplus pipeable fncts.control.Pure unsafeRun
+ * @@ pipeable fncts.control.Pure unsafeRun
  */
 export function unsafeRun<S1>(s: S1) {
   return <W, S2, A>(ma: Pure<W, S1, S2, never, never, A>): readonly [S2, A] => {
@@ -224,7 +224,7 @@ export function unsafeRun<S1>(s: S1) {
 /**
  * Runs this computation, returning the result.
  *
- * @tsplus getter fncts.control.Pure unsafeRunResult
+ * @@ getter fncts.control.Pure unsafeRunResult
  */
 export function unsafeRunResult<W, A>(ma: Pure<W, unknown, unknown, never, never, A>): A {
   return ma.unsafeRun({})[1];
@@ -233,7 +233,7 @@ export function unsafeRunResult<W, A>(ma: Pure<W, unknown, unknown, never, never
 /**
  * Runs this computation with the given environment, returning the result.
  *
- * @tsplus pipeable fncts.control.Pure unsafeRunReader
+ * @@ pipeable fncts.control.Pure unsafeRunReader
  */
 export function unsafeRunReader<R>(r: Environment<R>) {
   return <W, A>(ma: Pure<W, unknown, never, R, never, A>): A => {
@@ -245,7 +245,7 @@ export function unsafeRunReader<R>(r: Environment<R>) {
  * Runs this computation with the specified initial state, returning the
  * updated state and discarding the result.
  *
- * @tsplus pipeable fncts.control.Pure unsafeRunState
+ * @@ pipeable fncts.control.Pure unsafeRunState
  */
 export function unsafeRunState<S1>(s: S1) {
   return <W, S2, A>(ma: Pure<W, S1, S2, never, never, A>): S2 => {
@@ -257,7 +257,7 @@ export function unsafeRunState<S1>(s: S1) {
  * Runs this computation with the specified initial state, returning the
  * result and discarding the updated state.
  *
- * @tsplus pipeable fncts.control.Pure unsafeRunStateResult
+ * @@ pipeable fncts.control.Pure unsafeRunStateResult
  */
 export function unsafeRunStateResult<S1>(s: S1) {
   return <W, S2, A>(ma: Pure<W, S1, S2, never, never, A>): A => {
@@ -273,7 +273,7 @@ export function unsafeRunStateResult<S1>(s: S1) {
 /**
  * Runs this computation returning either the result or error
  *
- * @tsplus getter fncts.control.Pure unsafeRunExit
+ * @@ getter fncts.control.Pure unsafeRunExit
  */
 export function unsafeRunExit<E, A>(ma: Pure<never, unknown, unknown, never, E, A>): Exit<E, A> {
   return ma.unsafeRunAll({} as never)[1].map(([_, a]) => a);
@@ -281,7 +281,7 @@ export function unsafeRunExit<E, A>(ma: Pure<never, unknown, unknown, never, E, 
 
 /**
  *
- * @tsplus getter fncts.control.Pure unsafeRunWriter
+ * @@ getter fncts.control.Pure unsafeRunWriter
  */
 export function unsafeRunWriter<W, A>(ma: Pure<W, unknown, unknown, never, never, A>): readonly [Conc<W>, A] {
   const [w, exit] = ma.unsafeRunAll({});

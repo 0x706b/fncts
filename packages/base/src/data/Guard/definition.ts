@@ -9,8 +9,8 @@ export const GuardTypeId = Symbol.for("fncts.Guard");
 export type GuardTypeId = typeof GuardTypeId;
 
 /**
- * @tsplus type fncts.Guard
- * @tsplus companion fncts.GuardOps
+ * @@ type fncts.Guard
+ * @@ companion fncts.GuardOps
  */
 export class Guard<A> {
   readonly [GuardTypeId]: GuardTypeId = GuardTypeId;
@@ -21,7 +21,7 @@ export class Guard<A> {
 }
 
 /**
- * @tsplus static fncts.GuardOps __call
+ * @@ static fncts.GuardOps __call
  */
 export function makeGuard<A>(refinement: Refinement<unknown, A>): Guard<A> {
   return new Guard(refinement);

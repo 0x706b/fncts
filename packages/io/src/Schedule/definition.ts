@@ -31,8 +31,8 @@ export type ScheduleVariance = typeof ScheduleVariance;
  * and the companion object for `Schedule` contains all common types of
  * schedules, both for performing retrying, as well as performing repetition.
  *
- * @tsplus type fncts.io.Schedule
- * @tsplus companion fncts.io.ScheduleOps
+ * @@ type fncts.io.Schedule
+ * @@ companion fncts.io.ScheduleOps
  */
 export abstract class Schedule<Env, In, Out> {
   declare [ScheduleVariance]: {
@@ -52,7 +52,7 @@ export abstract class Schedule<Env, In, Out> {
 
 export declare namespace Schedule {
   /**
-   * @tsplus type fncts.io.Schedule
+   * @@ type fncts.io.Schedule
    */
   export interface WithState<State, Env, In, Out> extends Schedule<Env, In, Out> {
     readonly _State: State;

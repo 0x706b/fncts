@@ -1,8 +1,8 @@
 import type { Request } from "@fncts/query/Request";
 
 /**
- * @tsplus type fncts.query.Cache
- * @tsplus companion fncts.query.CacheOps
+ * @@ type fncts.query.Cache
+ * @@ companion fncts.query.CacheOps
  */
 export abstract class Cache {
   abstract get<E, A>(request: Request<E, A>, __tsplusTrace?: string): FIO<void, Ref<Maybe<Either<E, A>>>>;

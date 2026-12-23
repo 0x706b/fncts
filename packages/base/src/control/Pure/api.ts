@@ -3,7 +3,7 @@ import { PurePrimitive, PureTag } from "@fncts/base/control/Pure/definition";
 import { identity, tuple } from "../../data/function.js";
 
 /**
- * @tsplus getter fncts.control.Pure absolve
+ * @@ getter fncts.control.Pure absolve
  */
 export function absolve<W, S1, S2, R, E, E1, A>(
   fa: Pure<W, S1, S2, R, E, Either<E1, A>>,
@@ -12,7 +12,7 @@ export function absolve<W, S1, S2, R, E, E1, A>(
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure ap
+ * @@ pipeable fncts.control.Pure ap
  */
 export function ap<W, S, A, R1, E1>(fb: Pure<W, S, S, R1, E1, A>) {
   return <R, E, B>(self: Pure<W, S, S, R, E, (a: A) => B>): Pure<W, S, S, R & R1, E | E1, B> => {
@@ -21,7 +21,7 @@ export function ap<W, S, A, R1, E1>(fb: Pure<W, S, S, R1, E1, A>) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure zipLeft
+ * @@ pipeable fncts.control.Pure zipLeft
  */
 export function zipLeft<W, S, R1, E1, B>(fb: Pure<W, S, S, R1, E1, B>) {
   return <R, E, A>(fa: Pure<W, S, S, R, E, A>): Pure<W, S, S, R & R1, E | E1, A> => {
@@ -30,7 +30,7 @@ export function zipLeft<W, S, R1, E1, B>(fb: Pure<W, S, S, R1, E1, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure zipRight
+ * @@ pipeable fncts.control.Pure zipRight
  */
 export function zipRight<W, S, R1, E1, B>(fb: Pure<W, S, S, R1, E1, B>) {
   return <R, E, A>(fa: Pure<W, S, S, R, E, A>): Pure<W, S, S, R & R1, E | E1, B> => {
@@ -39,7 +39,7 @@ export function zipRight<W, S, R1, E1, B>(fb: Pure<W, S, S, R1, E1, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure bimap
+ * @@ pipeable fncts.control.Pure bimap
  */
 export function bimap<E, A, G, B>(f: (e: E) => G, g: (a: A) => B) {
   return <W, S1, S2, R>(pab: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, G, B> => {
@@ -53,7 +53,7 @@ export function bimap<E, A, G, B>(f: (e: E) => G, g: (a: A) => B) {
 /**
  * Recovers from all errors.
  *
- * @tsplus pipeable fncts.control.Pure catchAll
+ * @@ pipeable fncts.control.Pure catchAll
  */
 export function catchAll<W, S1, E, S3, R1, E1, B>(onFailure: (e: E) => Pure<W, S1, S3, R1, E1, B>) {
   return <S2, R, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S3, R | R1, E1, A | B> => {
@@ -62,7 +62,7 @@ export function catchAll<W, S1, E, S3, R1, E1, B>(onFailure: (e: E) => Pure<W, S
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure catchJust
+ * @@ pipeable fncts.control.Pure catchJust
  */
 export function catchJust<W, S1, E, S3, R1, E1, B>(f: (e: E) => Maybe<Pure<W, S1, S3, R1, E1, B>>) {
   return <S2, R, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2 | S3, R | R1, E | E1, A | B> => {
@@ -71,7 +71,7 @@ export function catchJust<W, S1, E, S3, R1, E1, B>(f: (e: E) => Maybe<Pure<W, S1
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure flatMap
+ * @@ pipeable fncts.control.Pure flatMap
  */
 export function flatMap<S2, A, W1, S3, R1, E1, B>(f: (a: A) => Pure<W1, S2, S3, R1, E1, B>) {
   return <W, S1, R, E>(ma: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S3, R1 & R, E1 | E, B> => {
@@ -83,7 +83,7 @@ export function flatMap<S2, A, W1, S3, R1, E1, B>(f: (a: A) => Pure<W1, S2, S3, 
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure contramapEnvironment
+ * @@ pipeable fncts.control.Pure contramapEnvironment
  */
 export function contramapEnvironment<R0, R>(f: (r0: Environment<R0>) => Environment<R>) {
   return <W, S1, S2, E, A>(ma: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R0, E, A> => {
@@ -95,7 +95,7 @@ export function contramapEnvironment<R0, R>(f: (r0: Environment<R0>) => Environm
  * Transforms the initial state of this computation` with the specified
  * function.
  *
- * @tsplus pipeable fncts.control.Pure contramapState
+ * @@ pipeable fncts.control.Pure contramapState
  */
 export function contramapState<S0, S1>(f: (s: S0) => S1) {
   return <W, S2, R, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S0, S2, R, E, A> => {
@@ -104,7 +104,7 @@ export function contramapState<S0, S1>(f: (s: S0) => S1) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure cross
+ * @@ pipeable fncts.control.Pure cross
  */
 export function cross<W, S, R1, E1, B>(fb: Pure<W, S, S, R1, E1, B>) {
   return <R, E, A>(fa: Pure<W, S, S, R, E, A>): Pure<W, S, S, R & R1, E | E1, readonly [A, B]> => {
@@ -113,7 +113,7 @@ export function cross<W, S, R1, E1, B>(fb: Pure<W, S, S, R1, E1, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure crossWith
+ * @@ pipeable fncts.control.Pure crossWith
  */
 export function crossWith<W, S, A, R1, E1, B, C>(fb: Pure<W, S, S, R1, E1, B>, f: (a: A, b: B) => C) {
   return <R, E>(fa: Pure<W, S, S, R, E, A>): Pure<W, S, S, R & R1, E | E1, C> => {
@@ -122,7 +122,7 @@ export function crossWith<W, S, A, R1, E1, B, C>(fb: Pure<W, S, S, R1, E1, B>, f
 }
 
 /**
- * @tsplus static fncts.control.PureOps defer
+ * @@ static fncts.control.PureOps defer
  */
 export function defer<W, S1, S2, R, E, A>(
   ma: Lazy<Pure<W, S1, S2, R, E, A>>,
@@ -138,14 +138,14 @@ export function defer<W, S1, S2, R, E, A>(
  * `Either`. The resulting computation cannot fail, because the failure case
  * has been exposed as part of the `Either` success case.
  *
- * @tsplus getter fncts.control.Pure either
+ * @@ getter fncts.control.Pure either
  */
 export function either<W, S1, S2, R, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S1 | S2, R, never, Either<E, A>> {
   return fa.match(Either.left, Either.right);
 }
 
 /**
- * @tsplus static fncts.control.PureOps environment
+ * @@ static fncts.control.PureOps environment
  */
 export function environment<R>(): Pure<never, unknown, never, R, never, Environment<R>> {
   const z = new PurePrimitive(PureTag.Access) as any;
@@ -154,7 +154,7 @@ export function environment<R>(): Pure<never, unknown, never, R, never, Environm
 }
 
 /**
- * @tsplus static fncts.control.PureOps environmentWith
+ * @@ static fncts.control.PureOps environmentWith
  */
 export function environmentWith<R0, A>(f: (r: Environment<R0>) => A): Pure<never, unknown, never, R0, never, A> {
   const z = new PurePrimitive(PureTag.Access) as any;
@@ -163,7 +163,7 @@ export function environmentWith<R0, A>(f: (r: Environment<R0>) => A): Pure<never
 }
 
 /**
- * @tsplus static fncts.control.PureOps environmentWithPure
+ * @@ static fncts.control.PureOps environmentWithPure
  */
 export function environmentWithPure<R0, W, S1, S2, R, E, A>(
   f: (r: Environment<R0>) => Pure<W, S1, S2, R, E, A>,
@@ -176,28 +176,28 @@ export function environmentWithPure<R0, W, S1, S2, R, E, A>(
 /**
  * Erases the current log
  *
- * @tsplus getter fncts.control.Pure erase
+ * @@ getter fncts.control.Pure erase
  */
 export function erase<W, S1, S2, R, E, A>(wa: Pure<W, S1, S2, R, E, A>): Pure<never, S1, S2, R, E, A> {
   return wa.mapLog(() => Conc.empty());
 }
 
 /**
- * @tsplus static fncts.control.PureOps fail
+ * @@ static fncts.control.PureOps fail
  */
 export function fail<E>(e: Lazy<E>, __tsplusTrace?: string): Pure<never, unknown, never, never, E, never> {
   return Pure.failCause(Cause.fail(e()));
 }
 
 /**
- * @tsplus static fncts.control.PureOps failNow
+ * @@ static fncts.control.PureOps failNow
  */
 export function failNow<E>(e: E, __tsplusTrace?: string): Pure<never, unknown, never, never, E, never> {
   return Pure.failCauseNow(Cause.fail(e));
 }
 
 /**
- * @tsplus static fncts.control.PureOps failCause
+ * @@ static fncts.control.PureOps failCause
  */
 export function failCause<E>(
   cause: Lazy<Cause<E>>,
@@ -207,7 +207,7 @@ export function failCause<E>(
 }
 
 /**
- * @tsplus static fncts.control.PureOps failCauseNow
+ * @@ static fncts.control.PureOps failCauseNow
  */
 export function failCauseNow<E>(cause: Cause<E>, __tsplusTrace?: string): Pure<never, unknown, never, never, E, never> {
   const z = new PurePrimitive(PureTag.Fail) as any;
@@ -216,7 +216,7 @@ export function failCauseNow<E>(cause: Cause<E>, __tsplusTrace?: string): Pure<n
 }
 
 /**
- * @tsplus getter fncts.control.Pure flatten
+ * @@ getter fncts.control.Pure flatten
  */
 export function flatten<W, S1, S2, R, E, A, W1, S3, R1, E1>(
   mma: Pure<W, S1, S2, R, E, Pure<W1, S2, S3, R1, E1, A>>,
@@ -227,42 +227,42 @@ export function flatten<W, S1, S2, R, E, A, W1, S3, R1, E1>(
 /**
  * Constructs a computation that returns the initial state unchanged.
  *
- * @tsplus static fncts.control.PureOps get
+ * @@ static fncts.control.PureOps get
  */
 export function get<S>(): Pure<never, S, S, never, never, S> {
   return Pure.modify((s) => [s, s]);
 }
 
 /**
- * @tsplus static fncts.control.PureOps gets
+ * @@ static fncts.control.PureOps gets
  */
 export function gets<S, A>(f: (s: S) => A): Pure<never, S, S, never, never, A> {
   return Pure.modify((s) => [f(s), s]);
 }
 
 /**
- * @tsplus static fncts.control.PureOps getsPure
+ * @@ static fncts.control.PureOps getsPure
  */
 export function getsPure<S, W, R, E, A>(f: (s: S) => Pure<W, S, S, R, E, A>): Pure<W, S, S, R, E, A> {
   return Pure.get<S>().flatMap(f);
 }
 
 /**
- * @tsplus static fncts.control.PureOps halt
+ * @@ static fncts.control.PureOps halt
  */
 export function halt(defect: Lazy<unknown>, __tsplusTrace?: string): Pure<never, unknown, never, never, never, never> {
   return Pure.failCause(Cause.halt(defect()));
 }
 
 /**
- * @tsplus static fncts.control.PureOps haltNow
+ * @@ static fncts.control.PureOps haltNow
  */
 export function haltNow(defect: unknown, __tsplusTrace?: string): Pure<never, unknown, never, never, never, never> {
   return Pure.failCauseNow(Cause.halt(defect));
 }
 
 /**
- * @tsplus getter fncts.control.Pure listen
+ * @@ getter fncts.control.Pure listen
  */
 export function listen<W, S1, S2, R, E, A>(wa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, E, readonly [A, Conc<W>]> {
   return wa.matchLogCausePure(
@@ -272,7 +272,7 @@ export function listen<W, S1, S2, R, E, A>(wa: Pure<W, S1, S2, R, E, A>): Pure<W
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure listens
+ * @@ pipeable fncts.control.Pure listens
  */
 export function listens<W, B>(f: (log: Conc<W>) => B) {
   return <S1, S2, R, E, A>(wa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, E, readonly [A, B]> => {
@@ -281,7 +281,7 @@ export function listens<W, B>(f: (log: Conc<W>) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure map
+ * @@ pipeable fncts.control.Pure map
  */
 export function map<A, B>(f: (a: A) => B) {
   return <W, S1, S2, R, E>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, E, B> => {
@@ -290,7 +290,7 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure mapError
+ * @@ pipeable fncts.control.Pure mapError
  */
 export function mapError<E, G>(f: (e: E) => G) {
   return <W, S1, S2, R, A>(pab: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, G, A> => {
@@ -301,7 +301,7 @@ export function mapError<E, G>(f: (e: E) => G) {
 /**
  * Modifies the current log with the specified function
  *
- * @tsplus pipeable fncts.control.Pure mapLog
+ * @@ pipeable fncts.control.Pure mapLog
  */
 export function mapLog<W, W1>(f: (ws: Conc<W>) => Conc<W1>) {
   return <S1, S2, R, E, A>(wa: Pure<W, S1, S2, R, E, A>): Pure<W1, S1, S2, R, E, A> => {
@@ -315,7 +315,7 @@ export function mapLog<W, W1>(f: (ws: Conc<W>) => Conc<W1>) {
 /**
  * Modifies the current state with the specified function
  *
- * @tsplus pipeable fncts.control.Pure mapState
+ * @@ pipeable fncts.control.Pure mapState
  */
 export function mapState<S2, S3>(f: (s: S2) => S3) {
   return <W, S1, R, E, A>(ma: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S3, R, E, A> => {
@@ -328,7 +328,7 @@ export function mapState<S2, S3>(f: (s: S2) => S3) {
  * a computation that does not fail, but succeeds with the value of the left
  * or right function passed to `match`.
  *
- * @tsplus pipeable fncts.control.Pure match
+ * @@ pipeable fncts.control.Pure match
  */
 export function match<E, A, B, C>(onFailure: (e: E) => B, onSuccess: (a: A) => C) {
   return <W, S1, S2, R>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, never, B | C> => {
@@ -343,7 +343,7 @@ export function match<E, A, B, C>(onFailure: (e: E) => B, onSuccess: (a: A) => C
  * Recovers from errors by accepting one computation to execute for the case
  * of an error, and one computation to execute for the case of success.
  *
- * @tsplus pipeable fncts.control.Pure matchPure
+ * @@ pipeable fncts.control.Pure matchPure
  */
 export function matchPure<S5, S2, E, A, W1, S3, R1, E1, B, W2, S4, R2, E2, C>(
   onFailure: (e: E) => Pure<W1, S5, S3, R1, E1, B>,
@@ -355,7 +355,7 @@ export function matchPure<S5, S2, E, A, W1, S3, R1, E1, B, W2, S4, R2, E2, C>(
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure matchCausePure
+ * @@ pipeable fncts.control.Pure matchCausePure
  */
 export function matchCausePure<S2, E, A, W1, S0, S3, R1, E1, B, W2, S4, R2, E2, C>(
   onFailure: (e: Cause<E>) => Pure<W1, S0, S3, R1, E1, B>,
@@ -370,7 +370,7 @@ export function matchCausePure<S2, E, A, W1, S0, S3, R1, E1, B, W2, S4, R2, E2, 
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure matchLogPure
+ * @@ pipeable fncts.control.Pure matchLogPure
  */
 export function matchLogPure<W, S5, S2, E, A, W1, S3, R1, E1, B, W2, S4, R2, E2, C>(
   onFailure: (ws: Conc<W>, e: E) => Pure<W1, S5, S3, R1, E1, B>,
@@ -392,7 +392,7 @@ export function matchLogPure<W, S5, S2, E, A, W1, S3, R1, E1, B, W2, S4, R2, E2,
  *
  * @note the log is cleared after being provided
  *
- * @tsplus pipeable fncts.control.Pure matchLogCausePure
+ * @@ pipeable fncts.control.Pure matchLogCausePure
  */
 export function matchLogCausePure<W, S2, E, A, W1, S0, S3, R1, E1, B, W2, S4, R2, E2, C>(
   onFailure: (ws: Conc<W>, e: Cause<E>) => Pure<W1, S0, S3, R1, E1, B>,
@@ -410,7 +410,7 @@ export function matchLogCausePure<W, S2, E, A, W1, S0, S3, R1, E1, B, W2, S4, R2
 /**
  * Constructs a computation from the specified modify function
  *
- * @tsplus static fncts.control.PureOps modify
+ * @@ static fncts.control.PureOps modify
  */
 export function modify<S1, S2, A>(f: (s: S1) => readonly [A, S2]): Pure<never, S1, S2, never, never, A> {
   const z = new PurePrimitive(PureTag.Modify) as any;
@@ -421,7 +421,7 @@ export function modify<S1, S2, A>(f: (s: S1) => readonly [A, S2]): Pure<never, S
 /**
  * Constructs a computation that may fail from the specified modify function.
  *
- * @tsplus static fncts.control.PureOps modifyEither
+ * @@ static fncts.control.PureOps modifyEither
  */
 export function modifyEither<S1, S2, E, A>(
   f: (s: S1) => Either<E, readonly [A, S2]>,
@@ -432,7 +432,7 @@ export function modifyEither<S1, S2, E, A>(
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure orElse
+ * @@ pipeable fncts.control.Pure orElse
  */
 export function orElse<S1, W1, S3, R1, E1, A1>(fb: Lazy<Pure<W1, S1, S3, R1, E1, A1>>) {
   return <W, S2, R, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S2 | S3, R | R1, E | E1, A | A1> => {
@@ -444,7 +444,7 @@ export function orElse<S1, W1, S3, R1, E1, A1>(fb: Lazy<Pure<W1, S1, S3, R1, E1,
  * Executes this computation and returns its value, if it succeeds, but
  * otherwise executes the specified computation.
  *
- * @tsplus pipeable fncts.control.Pure orElseEither
+ * @@ pipeable fncts.control.Pure orElseEither
  */
 export function orElseEither<W, S3, S4, R1, E1, A1>(that: Lazy<Pure<W, S3, S4, R1, E1, A1>>) {
   return <S1, S2, R, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S1 & S3, S2 | S4, R | R1, E1, Either<A, A1>> => {
@@ -456,7 +456,7 @@ export function orElseEither<W, S3, S4, R1, E1, A1>(that: Lazy<Pure<W, S3, S4, R
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure provideEnvironment
+ * @@ pipeable fncts.control.Pure provideEnvironment
  */
 export function provideEnvironment<R>(r: Environment<R>) {
   return <W, S1, S2, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, never, E, A> => {
@@ -470,7 +470,7 @@ export function provideEnvironment<R>(r: Environment<R>) {
 /**
  * Constructs a computation that sets the state to the specified value.
  *
- * @tsplus static fncts.control.PureOps put
+ * @@ static fncts.control.PureOps put
  */
 export function put<S>(s: S): Pure<never, unknown, S, never, never, void> {
   return Pure.modify(() => [undefined, s]);
@@ -480,7 +480,7 @@ export function put<S>(s: S): Pure<never, unknown, S, never, never, void> {
  * Repeats this computation the specified number of times (or until the first failure)
  * passing the updated state to each successive repetition.
  *
- * @tsplus pipeable fncts.control.Pure repeatN
+ * @@ pipeable fncts.control.Pure repeatN
  */
 export function repeatN(n: number) {
   return <W, S1, S2 extends S1, R, E, A>(ma: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, E, A> => {
@@ -492,7 +492,7 @@ export function repeatN(n: number) {
  * Repeats this computation until its value satisfies the specified predicate
  * (or until the first failure) passing the updated state to each successive repetition.
  *
- * @tsplus pipeable fncts.control.Pure repeatUntil
+ * @@ pipeable fncts.control.Pure repeatUntil
  */
 export function repeatUntil<A>(p: Predicate<A>) {
   return <W, S1, S2 extends S1, R, E>(ma: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, E, A> => {
@@ -501,7 +501,7 @@ export function repeatUntil<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus static fncts.control.PureOps succeed
+ * @@ static fncts.control.PureOps succeed
  */
 export function succeed<A, W = never, S1 = unknown, S2 = never>(
   effect: Lazy<A>,
@@ -513,7 +513,7 @@ export function succeed<A, W = never, S1 = unknown, S2 = never>(
 }
 
 /**
- * @tsplus static fncts.control.PureOps succeedNow
+ * @@ static fncts.control.PureOps succeedNow
  */
 export function succeedNow<A, W = never, S1 = unknown, S2 = never>(
   a: A,
@@ -525,7 +525,7 @@ export function succeedNow<A, W = never, S1 = unknown, S2 = never>(
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure tap
+ * @@ pipeable fncts.control.Pure tap
  */
 export function tap<S2, A, W1, S3, R1, E1, B>(f: (a: A) => Pure<W1, S2, S3, R1, E1, B>) {
   return <W, S1, R, E>(ma: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S3, R1 & R, E1 | E, A> => {
@@ -534,14 +534,14 @@ export function tap<S2, A, W1, S3, R1, E1, B>(f: (a: A) => Pure<W1, S2, S3, R1, 
 }
 
 /**
- * @tsplus static fncts.control.PureOps tell
+ * @@ static fncts.control.PureOps tell
  */
 export function tell<W>(w: W): Pure<W, unknown, never, never, never, void> {
   return Pure.tellAll(Conc.single(w));
 }
 
 /**
- * @tsplus static fncts.control.PureOps tellAll
+ * @@ static fncts.control.PureOps tellAll
  */
 export function tellAll<W>(ws: Conc<W>): Pure<W, unknown, never, never, never, void> {
   const z = new PurePrimitive(PureTag.Tell) as any;
@@ -552,7 +552,7 @@ export function tellAll<W>(ws: Conc<W>): Pure<W, unknown, never, never, never, v
 /**
  * Like `map`, but also allows the state to be modified.
  *
- * @tsplus pipeable fncts.control.Pure transform
+ * @@ pipeable fncts.control.Pure transform
  */
 export function transform<S2, A, S3, B>(f: (s: S2, a: A) => readonly [B, S3]) {
   return <W, S1, R, E>(ma: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S3, R, E, B> => {
@@ -561,21 +561,21 @@ export function transform<S2, A, S3, B>(f: (s: S2, a: A) => readonly [B, S3]) {
 }
 
 /**
- * @tsplus static fncts.control.PureOps unit
+ * @@ static fncts.control.PureOps unit
  */
 export const unit: Pure<never, unknown, never, never, never, void> = Pure.succeedNow(undefined);
 
 /**
  * Constructs a computation from the specified update function.
  *
- * @tsplus static fncts.control.PureOps update
+ * @@ static fncts.control.PureOps update
  */
 export function update<S1, S2>(f: (s: S1) => S2): Pure<never, S1, S2, never, never, void> {
   return Pure.modify((s) => [undefined, f(s)]);
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure write
+ * @@ pipeable fncts.control.Pure write
  */
 export function write<W1>(w: W1) {
   return <W, S1, S2, R, E, A>(ma: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S2, R, E, A> => {
@@ -584,7 +584,7 @@ export function write<W1>(w: W1) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure writeAll
+ * @@ pipeable fncts.control.Pure writeAll
  */
 export function writeAll<W1>(log: Conc<W1>) {
   return <W, S1, S2, R, E, A>(ma: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S2, R, E, A> => {
@@ -593,7 +593,7 @@ export function writeAll<W1>(log: Conc<W1>) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure zip
+ * @@ pipeable fncts.control.Pure zip
  */
 export function zip<S2, W1, S3, Q, D, B>(fb: Pure<W1, S2, S3, Q, D, B>) {
   return <W, S1, R, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S3, Q & R, D | E, Zipped.Make<A, B>> => {
@@ -602,7 +602,7 @@ export function zip<S2, W1, S3, Q, D, B>(fb: Pure<W1, S2, S3, Q, D, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure zipFirst
+ * @@ pipeable fncts.control.Pure zipFirst
  */
 export function zipFirst<S2, W1, S3, Q, D, B>(fb: Pure<W1, S2, S3, Q, D, B>) {
   return <W, S1, R, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S3, Q & R, D | E, A> => {
@@ -611,7 +611,7 @@ export function zipFirst<S2, W1, S3, Q, D, B>(fb: Pure<W1, S2, S3, Q, D, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure zipSecond
+ * @@ pipeable fncts.control.Pure zipSecond
  */
 export function zipSecond<S2, W1, S3, Q, D, B>(fb: Pure<W1, S2, S3, Q, D, B>) {
   return <W, S1, R, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S3, Q & R, D | E, B> => {
@@ -620,7 +620,7 @@ export function zipSecond<S2, W1, S3, Q, D, B>(fb: Pure<W1, S2, S3, Q, D, B>) {
 }
 
 /**
- * @tsplus pipeable fncts.control.Pure zipWith
+ * @@ pipeable fncts.control.Pure zipWith
  */
 export function zipWith<S2, A, W1, S3, R1, E1, B, C>(fb: Pure<W1, S2, S3, R1, E1, B>, f: (a: A, b: B) => C) {
   return <W, S1, R, E>(fa: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S3, R1 & R, E1 | E, C> => {

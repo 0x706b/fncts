@@ -1,8 +1,8 @@
 import type { Sample } from "../Sample.js";
 
 /**
- * @tsplus type fncts.test.Gen
- * @tsplus companion fncts.test.GenOps
+ * @@ type fncts.test.Gen
+ * @@ companion fncts.test.GenOps
  */
 export class Gen<R, A> {
   declare _R: () => R;

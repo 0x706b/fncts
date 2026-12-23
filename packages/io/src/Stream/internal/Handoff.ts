@@ -3,8 +3,8 @@ import type { SinkEndReason } from "./SinkEndReason.js";
 import { tuple } from "@fncts/base/data/function";
 
 /**
- * @tsplus type fncts.io.Stream.Handoff
- * @tsplus companion fncts.io.Stream.HandoffOps
+ * @@ type fncts.io.Stream.Handoff
+ * @@ companion fncts.io.Stream.HandoffOps
  */
 export class Handoff<A> {
   constructor(readonly ref: Ref<State<A>>) {}
@@ -36,7 +36,7 @@ export class Full<A> {
 export type State<A> = Empty | Full<A>;
 
 /**
- * @tsplus static fncts.io.Stream.HandoffOps __call
+ * @@ static fncts.io.Stream.HandoffOps __call
  */
 export function make<A>(): UIO<Handoff<A>> {
   return Future.make<never, void>()
@@ -45,7 +45,7 @@ export function make<A>(): UIO<Handoff<A>> {
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream.Handoff offer
+ * @@ pipeable fncts.io.Stream.Handoff offer
  */
 export function offer<A>(a: A) {
   return (handoff: Handoff<A>): UIO<void> => {
@@ -64,7 +64,7 @@ export function offer<A>(a: A) {
 }
 
 /**
- * @tsplus getter fncts.io.Stream.Handoff take
+ * @@ getter fncts.io.Stream.Handoff take
  */
 export function take<A>(handoff: Handoff<A>): UIO<A> {
   return Future.make<never, void>().flatMap(
@@ -81,7 +81,7 @@ export function take<A>(handoff: Handoff<A>): UIO<A> {
 }
 
 /**
- * @tsplus getter fncts.io.Stream.Handoff poll
+ * @@ getter fncts.io.Stream.Handoff poll
  */
 export function poll<A>(handoff: Handoff<A>): UIO<Maybe<A>> {
   return Future.make<never, void>().flatMap(
@@ -128,39 +128,39 @@ export class End {
 }
 
 /**
- * @tsplus type fncts.io.Stream.HandoffSignal
+ * @@ type fncts.io.Stream.HandoffSignal
  */
 export type HandoffSignal<E, A> = Emit<A> | Halt<E> | End;
 
 /**
- * @tsplus type fncts.io.Stream.HandoffSignalOps
+ * @@ type fncts.io.Stream.HandoffSignalOps
  */
 export interface HandoffSignalOps {}
 export const HandoffSignal: HandoffSignalOps = {};
 
 /**
- * @tsplus static fncts.io.Stream.HandoffSignalOps Emit
+ * @@ static fncts.io.Stream.HandoffSignalOps Emit
  */
 export function emit<A>(els: Conc<A>): HandoffSignal<never, A> {
   return new Emit(els);
 }
 
 /**
- * @tsplus static fncts.io.Stream.HandoffSignalOps Halt
+ * @@ static fncts.io.Stream.HandoffSignalOps Halt
  */
 export function halt<E>(error: Cause<E>): HandoffSignal<E, never> {
   return new Halt(error);
 }
 
 /**
- * @tsplus static fncts.io.Stream.HandoffSignalOps End
+ * @@ static fncts.io.Stream.HandoffSignalOps End
  */
 export function end(reason: SinkEndReason): HandoffSignal<never, never> {
   return new End(reason);
 }
 
 /**
- * @tsplus pipeable fncts.io.Stream.HandoffSignal match
+ * @@ pipeable fncts.io.Stream.HandoffSignal match
  */
 export function matchSignal<E, A, B, D, F>(cases: {
   Emit: (_: Emit<A>) => B;

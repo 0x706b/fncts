@@ -10,7 +10,7 @@
  * interrupt signal, allowing a fast return, with interruption performed
  * in the background.
  *
- * @tsplus pipeable fncts.io.IO raceFirst
+ * @@ pipeable fncts.io.IO raceFirst
  */
 export function raceFirst<R1, E1, A1>(that: IO<R1, E1, A1>, __tsplusTrace?: string) {
   return <R, E, A>(ma: IO<R, E, A>): IO<R | R1, E | E1, A | A1> => {

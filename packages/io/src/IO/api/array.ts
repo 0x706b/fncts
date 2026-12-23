@@ -1,5 +1,5 @@
 /**
- * @tsplus fluent fncts.ReadonlyArray mapIOWithIndexDiscard
+ * @@ fluent fncts.ReadonlyArray mapIOWithIndexDiscard
  */
 export function foreachArrayWithIndexDiscard<A, R, E>(
   array: ReadonlyArray<A>,
@@ -15,14 +15,14 @@ export function foreachArrayWithIndexDiscard<A, R, E>(
 }
 
 /**
- * @tsplus fluent fncts.ReadonlyArray mapIODiscard
+ * @@ fluent fncts.ReadonlyArray mapIODiscard
  */
 export function foreachArrayDiscard<A, R, E>(array: ReadonlyArray<A>, f: (a: A) => IO<R, E, unknown>): IO<R, E, void> {
   return array.mapIOWithIndexDiscard((_, a) => f(a));
 }
 
 /**
- * @tsplus fluent fncts.ReadonlyArray mapIOWithIndex
+ * @@ fluent fncts.ReadonlyArray mapIOWithIndex
  */
 export function foreachArrayWithIndex<A, R, E, B>(
   array: ReadonlyArray<A>,
@@ -42,7 +42,7 @@ export function foreachArrayWithIndex<A, R, E, B>(
 }
 
 /**
- * @tsplus fluent fncts.ReadonlyArray mapIO
+ * @@ fluent fncts.ReadonlyArray mapIO
  */
 export function foreachArray<A, R, E, B>(array: ReadonlyArray<A>, f: (a: A) => IO<R, E, B>): IO<R, E, Conc<B>> {
   return array.mapIOWithIndex((_, a) => f(a));

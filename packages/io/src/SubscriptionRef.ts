@@ -31,14 +31,14 @@ export class SubscriptionRefInternal<A> extends PSynchronizedInternal<never, nev
 }
 
 /**
- * @tsplus type fncts.io.SubscriptionRef
+ * @@ type fncts.io.SubscriptionRef
  */
 export interface SubscriptionRef<A> extends PRef.Synchronized<never, never, never, never, A, A> {
   readonly [SubscriptionRefTypeId]: SubscriptionRefTypeId;
 }
 
 /**
- * @tsplus type fncts.io.SubscriptionRefOps
+ * @@ type fncts.io.SubscriptionRefOps
  */
 export interface SubscriptionRefOps {}
 
@@ -49,8 +49,8 @@ export function concrete<A>(_: SubscriptionRef<A>): asserts _ is SubscriptionRef
 }
 
 /**
- * @tsplus static fncts.io.SubscriptionRefOps make
- * @tsplus static fncts.io.SubscriptionRefOps __call
+ * @@ static fncts.io.SubscriptionRefOps make
+ * @@ static fncts.io.SubscriptionRefOps __call
  */
 export function make<A>(value: Lazy<A>): UIO<SubscriptionRef<A>> {
   return Do((Δ) => {

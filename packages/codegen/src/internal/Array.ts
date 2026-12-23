@@ -1,13 +1,13 @@
 declare global {
-  /** @tsplus type fncts.ReadonlyArray */
+  /** @@ type fncts.ReadonlyArray */
   export interface ReadonlyArray<T> {}
-  /** @tsplus type fncts.Array */
+  /** @@ type fncts.Array */
   export interface Array<T> {}
 }
 
 /**
- * @tsplus pipeable fncts.Array groupBy
- * @tsplus pipeable fncts.ReadonlyArray groupBy
+ * @@ pipeable fncts.Array groupBy
+ * @@ pipeable fncts.ReadonlyArray groupBy
  */
 export function groupBy<A, K extends PropertyKey>(f: (a: A) => K) {
   return (self: ReadonlyArray<A>): Record<K, ReadonlyArray<A>> => {

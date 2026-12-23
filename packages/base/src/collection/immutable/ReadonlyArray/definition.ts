@@ -1,16 +1,16 @@
 declare global {
   /**
-   * @tsplus type fncts.ReadonlyArray
+   * @@ type fncts.ReadonlyArray
    */
   export interface ReadonlyArray<T> {}
 
   /**
-   * @tsplus type fncts.Array
+   * @@ type fncts.Array
    */
   export interface Array<T> {}
 
   /**
-   * @tsplus type fncts.ArrayOps
+   * @@ type fncts.ArrayOps
    */
   export interface ArrayConstructor {}
 }

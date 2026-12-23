@@ -49,13 +49,13 @@ const warning =
   "manually advance the time.";
 
 /**
- * @tsplus static fncts.test.TestClockOps Tag
+ * @@ static fncts.test.TestClockOps Tag
  */
 export const TestClockTag = Tag<TestClock>("fncts.test.TestClock");
 
 /**
- * @tsplus type fncts.test.TestClock
- * @tsplus companion fncts.test.TestClockOps
+ * @@ type fncts.test.TestClock
+ * @@ companion fncts.test.TestClockOps
  */
 export class TestClock extends Clock {
   constructor(

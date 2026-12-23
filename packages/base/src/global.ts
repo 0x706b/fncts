@@ -1,133 +1,133 @@
 /**
- * @tsplus global
+ * @@ global
  */
 import type {} from "@fncts/base";
 
 /**
- * @tsplus global
+ * @@ global
  */
 import { Conc, ConcBuilder } from "@fncts/base/collection/immutable/Conc";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Dictionary } from "@fncts/base/collection/immutable/Dictionary/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { HashMap } from "@fncts/base/collection/immutable/HashMap/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { HashSet } from "@fncts/base/collection/immutable/HashSet/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Cons, List, Nil } from "@fncts/base/collection/immutable/List/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Queue as ImmutableQueue } from "@fncts/base/collection/immutable/Queue/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import {} from "@fncts/base/collection/immutable/ReadonlyArray/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import {
   NonEmptyArray,
   ReadonlyNonEmptyArray,
 } from "@fncts/base/collection/immutable/ReadonlyNonEmptyArray/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { RoseTree } from "@fncts/base/collection/immutable/RoseTree";
 /**
- * @tsplus global
+ * @@ global
  */
 import { SortedMap } from "@fncts/base/collection/immutable/SortedMap/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Vector } from "@fncts/base/collection/immutable/Vector";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Iterable } from "@fncts/base/collection/Iterable/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { HashMap as MutableHashMap } from "@fncts/base/collection/mutable/HashMap";
 /**
- * @tsplus global
+ * @@ global
  */
 import { HashSet as MutableHashSet } from "@fncts/base/collection/mutable/HashSet";
 /**
- * @tsplus global
+ * @@ global
  */
 import { ListBuffer } from "@fncts/base/collection/mutable/ListBuffer";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Eval } from "@fncts/base/control/Eval/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { LazyValue } from "@fncts/base/control/LazyValue";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Pure } from "@fncts/base/control/Pure/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Byte } from "@fncts/base/data/Byte";
 /**
- * @tsplus global
+ * @@ global
  */
 import { CaseClass } from "@fncts/base/data/CaseClass";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Cause } from "@fncts/base/data/Cause/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Const } from "@fncts/base/data/Const/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Datum } from "@fncts/base/data/Datum/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { DatumEither } from "@fncts/base/data/DatumEither/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Duration } from "@fncts/base/data/Duration/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Either } from "@fncts/base/data/Either/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Environment } from "@fncts/base/data/Environment/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { EnvironmentPatch } from "@fncts/base/data/EnvironmentPatch";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Eq } from "@fncts/base/data/Eq/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Equatable } from "@fncts/base/data/Equatable";
 /**
- * @tsplus global
+ * @@ global
  */
 import {
   ArrayIndexOutOfBoundsError,
@@ -141,119 +141,119 @@ import {
   NoSuchElementError,
 } from "@fncts/base/data/exceptions";
 /**
- * @tsplus global
+ * @@ global
  */
 import { ExecutionStrategy } from "@fncts/base/data/ExecutionStrategy";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Exit } from "@fncts/base/data/Exit/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { FiberId } from "@fncts/base/data/FiberId/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { unsafeCoerce } from "@fncts/base/data/function/api";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Lazy } from "@fncts/base/data/function/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Guard } from "@fncts/base/data/Guard";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Hashable } from "@fncts/base/data/Hashable";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Identity } from "@fncts/base/data/Identity/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Interval } from "@fncts/base/data/Interval";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Intervals } from "@fncts/base/data/Intervals";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Just, Maybe, MaybeTag, Nothing } from "@fncts/base/data/Maybe/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Newtype, NewtypeIso } from "@fncts/base/data/Newtype";
 /**
- * @tsplus global
+ * @@ global
  */
 import {} from "@fncts/base/data/number/definition";
 import {} from "@fncts/base/data/object/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import {} from "@fncts/base/data/object/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Ord } from "@fncts/base/data/Ord/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Ordering } from "@fncts/base/data/Ordering";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Predicate, PredicateWithIndex } from "@fncts/base/data/Predicate/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Refinement, RefinementWithIndex } from "@fncts/base/data/Refinement/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import {} from "@fncts/base/data/string/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Struct } from "@fncts/base/data/Struct/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Tag } from "@fncts/base/data/Tag/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { These } from "@fncts/base/data/These";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Trace } from "@fncts/base/data/Trace/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { TraceElement } from "@fncts/base/data/TraceElement/definition";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Zipped } from "@fncts/base/data/Zipped";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Stack } from "@fncts/base/internal/Stack";
 /**
- * @tsplus global
+ * @@ global
  */
 import { Has } from "@fncts/base/typeclass/Has";
 /**
- * @tsplus global
+ * @@ global
  */
 import { hasTypeId, isByte, isObject } from "@fncts/base/util/predicates";
 /**
- * @tsplus global
+ * @@ global
  */
 import { HKT } from "@fncts/typelevel/HKT";

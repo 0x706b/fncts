@@ -31,7 +31,7 @@ export interface Semimonoidal<F extends HKT, FC = HKT.None> extends HKT.Typeclas
 }
 
 /**
- * @tsplus type fncts.SemimonoidalOps
+ * @@ type fncts.SemimonoidalOps
  */
 export interface SemimonoidalOps {}
 

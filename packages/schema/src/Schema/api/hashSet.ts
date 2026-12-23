@@ -10,7 +10,7 @@ export function hashSet<A>(value: Schema<A>): Schema<HashSet<A>> {
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps hashSetFromArray
+ * @@ static fncts.schema.SchemaOps hashSetFromArray
  */
 export function hashSetFromArray<A>(value: Schema<A>): Schema<HashSet<A>> {
   return Schema.array(value).transform(
@@ -33,7 +33,7 @@ export function hashSetFromArray<A>(value: Schema<A>): Schema<HashSet<A>> {
 }
 
 /**
- * @tsplus derive fncts.schema.Schema[fncts.HashSet]<_> 10
+ * @@ derive fncts.schema.Schema[fncts.HashSet]<_> 10
  */
 export function deriveHashSet<A extends HashSet<any>>(
   ...[value]: [A] extends [HashSet<infer V>]

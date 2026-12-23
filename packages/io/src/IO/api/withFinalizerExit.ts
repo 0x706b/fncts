@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.io.IO withFinalizerExit
+ * @@ pipeable fncts.io.IO withFinalizerExit
  */
 export function withFinalizerExit<A, R1>(
   finalizer: (a: A, exit: Exit<any, any>) => URIO<R1, any>,

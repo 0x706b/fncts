@@ -50,7 +50,7 @@ export function traverseResult<A>(value: A, assertResult: AssertResult<A>, asser
 }
 
 /**
- * @tsplus pipeable global assert
+ * @@ pipeable global assert
  */
 export function assert<A>(assertion: Assertion<A>) {
   return (value: A): TestResult => {
@@ -59,7 +59,7 @@ export function assert<A>(assertion: Assertion<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.io.IO assertIO
+ * @@ pipeable fncts.io.IO assertIO
  */
 export function assertIO<A>(assertion: AssertionIO<A>) {
   return <R, E>(io: IO<R, E, A>): IO<R, E, TestResult> => {
@@ -87,7 +87,7 @@ export function test(label: string, assertion: Lazy<TestResult>): Spec<never, ne
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen check
+ * @@ pipeable fncts.test.Gen check
  */
 export function check<A>(test: (a: A) => TestResult) {
   return <R>(rv: Gen<R, A>): IO<R | TestConfig, never, TestResult> => {
@@ -98,7 +98,7 @@ export function check<A>(test: (a: A) => TestResult) {
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen check
+ * @@ pipeable fncts.test.Gen check
  */
 export function checkIO<A, R1, E>(test: (a: A) => IO<R1, E, TestResult>) {
   return <R>(rv: Gen<R, A>): IO<R | R1 | TestConfig, E, TestResult> => {
@@ -107,7 +107,7 @@ export function checkIO<A, R1, E>(test: (a: A) => IO<R1, E, TestResult>) {
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen checkAllConcurrently
+ * @@ pipeable fncts.test.Gen checkAllConcurrently
  */
 export function checkAllConcurrently<A>(concurrency: number, test: (a: A) => TestResult) {
   return <R>(rv: Gen<R, A>): IO<R | TestConfig, never, TestResult> => {
@@ -116,7 +116,7 @@ export function checkAllConcurrently<A>(concurrency: number, test: (a: A) => Tes
 }
 
 /**
- * @tsplus pipeable fncts.test.Gen checkAllConcurrently
+ * @@ pipeable fncts.test.Gen checkAllConcurrently
  */
 export function checkAllIOConcurrently<A, R1, E>(concurrency: number, test: (a: A) => IO<R1, E, TestResult>) {
   return <R>(rv: Gen<R, A>): IO<R | R1 | TestConfig, E, TestResult> => {

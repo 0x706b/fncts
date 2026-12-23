@@ -3,34 +3,34 @@ import type { Fragment } from "./Fragment.js";
 import { Line } from "./Line.js";
 
 /**
- * @tsplus type fncts.test.data.Message
- * @tsplus companion fncts.test.data.MessageOps
+ * @@ type fncts.test.data.Message
+ * @@ companion fncts.test.data.MessageOps
  */
 export class Message {
   constructor(readonly lines: Vector<Line> = Vector.empty()) {}
 }
 
 /**
- * @tsplus static fncts.test.data.MessageOps empty
+ * @@ static fncts.test.data.MessageOps empty
  */
 export const empty: Message = new Message(Vector.empty());
 
 /**
- * @tsplus static fncts.test.data.MessageOps __call
+ * @@ static fncts.test.data.MessageOps __call
  */
 export function makeMessage(lines: Vector<Line> = Vector.empty()): Message {
   return new Message(lines);
 }
 
 /**
- * @tsplus operator fncts.test.data.Message +
+ * @@ operator fncts.test.data.Message +
  */
 export function appendFragment(self: Message, fragment: Fragment): Message {
   return self | Message(Vector(Line(Vector(fragment))));
 }
 
 /**
- * @tsplus operator fncts.test.data.Message +
+ * @@ operator fncts.test.data.Message +
  */
 export function prependFragment(fragment: Fragment, self: Message): Message {
   const lines = self.lines;
@@ -42,14 +42,14 @@ export function prependFragment(fragment: Fragment, self: Message): Message {
 }
 
 /**
- * @tsplus operator fncts.test.data.Message +
+ * @@ operator fncts.test.data.Message +
  */
 export function concat(self: Message, that: Message): Message {
   return Message(self.lines.concat(that.lines));
 }
 
 /**
- * @tsplus operator fncts.test.data.Message |
+ * @@ operator fncts.test.data.Message |
  */
 export function combine(self: Message, that: Message): Message {
   const last = self.lines.last;
@@ -62,7 +62,7 @@ export function combine(self: Message, that: Message): Message {
 }
 
 /**
- * @tsplus pipeable fncts.test.data.Message drop
+ * @@ pipeable fncts.test.data.Message drop
  */
 export function drop(n: number) {
   return (self: Message): Message => {
@@ -71,7 +71,7 @@ export function drop(n: number) {
 }
 
 /**
- * @tsplus pipeable fncts.test.data.Message map
+ * @@ pipeable fncts.test.data.Message map
  */
 export function map(f: (line: Line) => Line) {
   return (self: Message): Message => {
@@ -80,7 +80,7 @@ export function map(f: (line: Line) => Line) {
 }
 
 /**
- * @tsplus pipeable fncts.test.data.Message withOffset
+ * @@ pipeable fncts.test.data.Message withOffset
  */
 export function withOffset(offset: number) {
   return (self: Message): Message => {
@@ -89,7 +89,7 @@ export function withOffset(offset: number) {
 }
 
 /**
- * @tsplus pipeable fncts.test.data.Message intersperse
+ * @@ pipeable fncts.test.data.Message intersperse
  */
 export function intersperse(line: Line) {
   return (self: Message): Message => {

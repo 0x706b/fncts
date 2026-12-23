@@ -1,5 +1,5 @@
 /**
- * @tsplus static fncts.query.QueryOps foreachConcurrent
+ * @@ static fncts.query.QueryOps foreachConcurrent
  */
 export function foreachConcurrent<A, R, E, B>(
   self: Iterable<A>,

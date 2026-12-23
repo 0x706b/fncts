@@ -3,14 +3,14 @@ export interface Hash<A> {
 }
 
 /**
- * @tsplus type fncts.Hash
+ * @@ type fncts.Hash
  */
 export interface HashOps {}
 
 export const Hash: HashOps = {};
 
 /**
- * @tsplus static fncts.Hash __call
+ * @@ static fncts.Hash __call
  */
 export function mkHash<A>(F: Hash<A>): Hash<A> {
   return F;

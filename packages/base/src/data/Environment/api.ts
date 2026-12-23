@@ -1,15 +1,15 @@
 import { ServiceNotFoundError } from "@fncts/base/data/Environment/ServiceNotFoundError";
 
 /**
- * @tsplus pipeable fncts.Environment add
+ * @@ pipeable fncts.Environment add
  */
 export function add<H extends S, S = H>(
   service: H,
-  /** @tsplus auto */ tag: Tag<S>,
+  /** @@ auto */ tag: Tag<S>,
 ): <R>(self: Environment<R>) => Environment<R | S>;
 export function add<H extends S, S = H, I = S>(
   service: H,
-  /** @tsplus auto */ tag: Tag<S, I>,
+  /** @@ auto */ tag: Tag<S, I>,
 ): <R>(self: Environment<R>) => Environment<R | I>;
 export function add<H extends S, S = H>(service: H, tag: Tag<S>) {
   return <R>(self: Environment<R>): Environment<R | S> => {
@@ -18,14 +18,14 @@ export function add<H extends S, S = H>(service: H, tag: Tag<S>) {
 }
 
 /**
- * @tsplus static fncts.EnvironmentOps empty
+ * @@ static fncts.EnvironmentOps empty
  */
 export const empty = Environment();
 
 type Tags<R> = R extends infer S ? Tag<any, S> : never;
 
 /**
- * @tsplus pipeable fncts.Environment get
+ * @@ pipeable fncts.Environment get
  */
 export function get<R, T extends Tags<R>>(tag: T) {
   return (self: Environment<R>): Tag.Service<T> => {
@@ -34,7 +34,7 @@ export function get<R, T extends Tags<R>>(tag: T) {
 }
 
 /**
- * @tsplus pipeable fncts.Environment getMaybe
+ * @@ pipeable fncts.Environment getMaybe
  */
 export function getMaybe<S, I>(tag: Tag<S, I>) {
   return <R>(self: Environment<R>): Maybe<S> => {
@@ -43,15 +43,15 @@ export function getMaybe<S, I>(tag: Tag<S, I>) {
 }
 
 /**
- * @tsplus static fncts.EnvironmentOps __call
+ * @@ static fncts.EnvironmentOps __call
  */
 export function make(): Environment<never> {
   return new Environment(HashMap.empty(), HashMap.empty());
 }
 
 /**
- * @tsplus pipeable-operator fncts.Environment +
- * @tsplus pipeable fncts.Environment union
+ * @@ pipeable-operator fncts.Environment +
+ * @@ pipeable fncts.Environment union
  */
 export function union<R1>(that: Environment<R1>) {
   return <R>(self: Environment<R>): Environment<R & R1> => {
@@ -60,7 +60,7 @@ export function union<R1>(that: Environment<R1>) {
 }
 
 /**
- * @tsplus pipeable fncts.Environment unsafeGet
+ * @@ pipeable fncts.Environment unsafeGet
  */
 export function unsafeGet<S, I>(tag: Tag<S, I>) {
   return <R>(self: Environment<R>): S => {
@@ -87,7 +87,7 @@ export function unsafeGet<S, I>(tag: Tag<S, I>) {
 }
 
 /**
- * @tsplus pipeable fncts.Environment update
+ * @@ pipeable fncts.Environment update
  */
 export function update<R, S extends R>(f: (s: S) => S, tag: Tag<S>) {
   return (self: Environment<R>): Environment<R> => {

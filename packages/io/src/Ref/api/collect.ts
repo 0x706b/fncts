@@ -7,8 +7,8 @@ import { identity } from "@fncts/base/data/function";
  * function, returning a `Ref` with a `get` value that succeeds with the
  * result of the partial function if it is defined or else fails with `None`.
  *
- * @tsplus pipeable fncts.io.Ref collect
- * @tsplus pipeable fncts.io.Ref.Synchronized collect
+ * @@ pipeable fncts.io.Ref collect
+ * @@ pipeable fncts.io.Ref.Synchronized collect
  */
 export function collect<B, C>(pf: (_: B) => Maybe<C>, __tsplusTrace?: string) {
   return <RA, RB, EA, EB, A>(ref: PRef<RA, RB, EA, EB, A, B>): PRef<RA, RB, EA, Maybe<EB>, A, C> => {

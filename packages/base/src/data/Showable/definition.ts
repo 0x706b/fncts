@@ -3,7 +3,7 @@ import type { ShowComputationExternal } from "@fncts/base/data/Showable/show";
 export const showableSymbol = Symbol("fncts.Showable");
 
 /**
- * @tsplus static fncts.builtin.SymbolOps showable
+ * @@ static fncts.builtin.SymbolOps showable
  */
 export const _showable: typeof showableSymbol = showableSymbol;
 
@@ -16,7 +16,7 @@ export function isShowable(value: unknown): value is Showable {
 }
 
 /**
- * @tsplus type ShowableOps
+ * @@ type ShowableOps
  */
 export interface ShowableOps {}
 

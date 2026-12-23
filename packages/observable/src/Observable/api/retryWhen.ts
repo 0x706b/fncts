@@ -1,5 +1,5 @@
 /**
- * @tsplus pipeable fncts.observable.Observable retryWhen
+ * @@ pipeable fncts.observable.Observable retryWhen
  */
 export function retryWhen<E, R1, E1>(
   notifier: (errors: Observable<never, never, Cause<E>>) => Observable<R1, E1, any>,

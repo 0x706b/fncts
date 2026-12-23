@@ -1,8 +1,8 @@
 import type { Check } from "@fncts/typelevel";
 
 /**
- * @tsplus static fncts.schema.SchemaOps maybe
- * @tsplus getter fncts.schema.Schema maybe
+ * @@ static fncts.schema.SchemaOps maybe
+ * @@ getter fncts.schema.Schema maybe
  */
 export function maybe<A>(value: Schema<A>): Schema<Maybe<A>> {
   return Schema.declaration(Vector(value), maybeParser(true), maybeParser(false)).annotate(
@@ -12,8 +12,8 @@ export function maybe<A>(value: Schema<A>): Schema<Maybe<A>> {
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps maybeFromNullable
- * @tsplus getter fncts.schema.Schema maybeFromNullable
+ * @@ static fncts.schema.SchemaOps maybeFromNullable
+ * @@ getter fncts.schema.Schema maybeFromNullable
  */
 export function maybeFromNullable<A>(value: Schema<A>): Schema<Maybe<A>> {
   return Schema.union(Schema.undefined, value.nullable).transform(value.maybe, Maybe.fromNullable, (input) =>
@@ -22,7 +22,7 @@ export function maybeFromNullable<A>(value: Schema<A>): Schema<Maybe<A>> {
 }
 
 /**
- * @tsplus derive fncts.schema.Schema[fncts.Maybe]<_> 10
+ * @@ derive fncts.schema.Schema[fncts.Maybe]<_> 10
  */
 export function deriveMaybe<A extends Maybe<any>>(
   ...[value]: [A] extends [Maybe<infer _A>]

@@ -2,8 +2,8 @@ export const ScopeTypeId = Symbol.for("fncts.io.Scope");
 export type ScopeTypeId = typeof ScopeTypeId;
 
 /**
- * @tsplus type fncts.io.Scope
- * @tsplus companion fncts.io.ScopeOps
+ * @@ type fncts.io.Scope
+ * @@ companion fncts.io.ScopeOps
  */
 export abstract class Scope {
   readonly [ScopeTypeId]: ScopeTypeId = ScopeTypeId;
@@ -13,8 +13,8 @@ export abstract class Scope {
 }
 
 /**
- * @tsplus type fncts.io.Scope.Closeable
- * @tsplus companion fncts.io.Scope.CloseableOps
+ * @@ type fncts.io.Scope.Closeable
+ * @@ companion fncts.io.Scope.CloseableOps
  */
 export abstract class Closeable extends Scope {
   abstract close(exit: Lazy<Exit<any, any>>): UIO<void>;
@@ -27,6 +27,6 @@ export declare namespace Scope {
 }
 
 /**
- * @tsplus static fncts.io.ScopeOps Tag
+ * @@ static fncts.io.ScopeOps Tag
  */
 export const ScopeTag = Tag<Scope>("fncts.io.Scope");

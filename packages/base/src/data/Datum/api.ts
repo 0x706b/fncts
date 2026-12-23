@@ -8,8 +8,8 @@ import { Zipped } from "@fncts/base/data/Zipped";
 const _Initial = new Initial();
 
 /**
- * @tsplus static fncts.DatumOps initial
- * @tsplus static fncts.Datum.InitialOps __call
+ * @@ static fncts.DatumOps initial
+ * @@ static fncts.Datum.InitialOps __call
  */
 export function initial<A = never>(): Datum<A> {
   return _Initial;
@@ -18,9 +18,9 @@ export function initial<A = never>(): Datum<A> {
 const _Pending = new Pending();
 
 /**
- * @tsplus pipeable fncts.Datum elem
+ * @@ pipeable fncts.Datum elem
  */
-export function elem<A>(a: A, /** @tsplus auto */ E: Eq<A>) {
+export function elem<A>(a: A, /** @@ auto */ E: Eq<A>) {
   return (self: Datum<A>): boolean => {
     return self.match({
       Initial: () => false,
@@ -32,7 +32,7 @@ export function elem<A>(a: A, /** @tsplus auto */ E: Eq<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Datum extend
+ * @@ pipeable fncts.Datum extend
  */
 export function extend<A, B>(f: (wa: Datum<A>) => B) {
   return (self: Datum<A>): Datum<B> => {
@@ -41,7 +41,7 @@ export function extend<A, B>(f: (wa: Datum<A>) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Datum filter
+ * @@ pipeable fncts.Datum filter
  */
 export function filter<A, B extends A>(p: Refinement<A, B>): (self: Datum<A>) => Datum<B>;
 export function filter<A>(p: Predicate<A>): (self: Datum<A>) => Datum<A>;
@@ -57,7 +57,7 @@ export function filter<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Datum filterMap
+ * @@ pipeable fncts.Datum filterMap
  */
 export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
   return (self: Datum<A>): Datum<B> => {
@@ -79,7 +79,7 @@ export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Datum flatMap
+ * @@ pipeable fncts.Datum flatMap
  */
 export function flatMap<A, B>(f: (a: A) => Datum<B>) {
   return (self: Datum<A>): Datum<B> => {
@@ -95,7 +95,7 @@ export function flatMap<A, B>(f: (a: A) => Datum<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Datum foldLeft
+ * @@ pipeable fncts.Datum foldLeft
  */
 export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
   return (self: Datum<A>): B => {
@@ -109,9 +109,9 @@ export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Datum foldMap
+ * @@ pipeable fncts.Datum foldMap
  */
-export function foldMap<A, M>(f: (a: A) => M, /** @tsplus auto */ M: P.Monoid<M>) {
+export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: P.Monoid<M>) {
   return (self: Datum<A>): M => {
     return self.match({
       Initial: () => M.nat,
@@ -123,7 +123,7 @@ export function foldMap<A, M>(f: (a: A) => M, /** @tsplus auto */ M: P.Monoid<M>
 }
 
 /**
- * @tsplus pipeable fncts.Datum foldRight
+ * @@ pipeable fncts.Datum foldRight
  */
 export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
   return (self: Datum<A>): B => {
@@ -137,7 +137,7 @@ export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Datum getOrElse
+ * @@ pipeable fncts.Datum getOrElse
  */
 export function getOrElse<B>(b: Lazy<B>) {
   return <A>(self: Datum<A>): A | B => {
@@ -151,54 +151,54 @@ export function getOrElse<B>(b: Lazy<B>) {
 }
 
 /**
- * @tsplus fluent fncts.Datum isEmpty
+ * @@ fluent fncts.Datum isEmpty
  */
 export function isEmpty<A>(self: Datum<A>): self is Initial | Pending {
   return self.isInitial() || self.isPending();
 }
 
 /**
- * @tsplus fluent fncts.Datum isInitial
+ * @@ fluent fncts.Datum isInitial
  */
 export function isInitial<A>(self: Datum<A>): self is Initial {
   return self._tag === DatumTag.Initial;
 }
 
 /**
- * @tsplus fluent fncts.Datum isLoading
+ * @@ fluent fncts.Datum isLoading
  */
 export function isLoading<A>(self: Datum<A>): self is Pending | Refresh<A> {
   return self.isPending() || self.isRefresh();
 }
 
 /**
- * @tsplus fluent fncts.Datum isNonEmpty
+ * @@ fluent fncts.Datum isNonEmpty
  */
 export function isNonEmpty<A>(self: Datum<A>): self is Refresh<A> | Replete<A> {
   return self.isRefresh() || self.isReplete();
 }
 /**
- * @tsplus fluent fncts.Datum isPending
+ * @@ fluent fncts.Datum isPending
  */
 export function isPending<A>(self: Datum<A>): self is Pending {
   return self._tag === DatumTag.Pending;
 }
 /**
- * @tsplus fluent fncts.Datum isRefresh
+ * @@ fluent fncts.Datum isRefresh
  */
 export function isRefresh<A>(self: Datum<A>): self is Refresh<A> {
   return self._tag === DatumTag.Refresh;
 }
 
 /**
- * @tsplus fluent fncts.Datum isReplete
+ * @@ fluent fncts.Datum isReplete
  */
 export function isReplete<A>(self: Datum<A>): self is Replete<A> {
   return self._tag === DatumTag.Replete;
 }
 
 /**
- * @tsplus pipeable fncts.Datum map
+ * @@ pipeable fncts.Datum map
  */
 export function map<A, B>(f: (a: A) => B) {
   return (self: Datum<A>): Datum<B> => {
@@ -215,7 +215,7 @@ export function map<A, B>(f: (a: A) => B) {
 }
 
 /**
- * @tsplus pipeable fncts.Datum match
+ * @@ pipeable fncts.Datum match
  */
 export function match<A, B, C, D, E>(cases: {
   Initial: () => B;
@@ -238,7 +238,7 @@ export function match<A, B, C, D, E>(cases: {
 }
 
 /**
- * @tsplus pipeable fncts.Datum match2
+ * @@ pipeable fncts.Datum match2
  */
 export function match2<A, B, C>(onEmpty: (isLoading: boolean) => B, onValue: (a: A, isLoading: boolean) => C) {
   return (self: Datum<A>): B | C => {
@@ -256,7 +256,7 @@ export function match2<A, B, C>(onEmpty: (isLoading: boolean) => B, onValue: (a:
 }
 
 /**
- * @tsplus pipeable fncts.Datum orElse
+ * @@ pipeable fncts.Datum orElse
  */
 export function orElse<B>(that: Lazy<Datum<B>>) {
   return <A>(self: Datum<A>): Datum<A | B> => {
@@ -270,7 +270,7 @@ export function orElse<B>(that: Lazy<Datum<B>>) {
 }
 
 /**
- * @tsplus pipeable fncts.Datum partition
+ * @@ pipeable fncts.Datum partition
  */
 export function partition<A, B extends A>(p: Refinement<A, B>): (self: Datum<A>) => [Datum<A>, Datum<B>];
 export function partition<A>(p: Predicate<A>): (self: Datum<A>) => [Datum<A>, Datum<A>];
@@ -281,7 +281,7 @@ export function partition<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus pipeable fncts.Datum partitionMap
+ * @@ pipeable fncts.Datum partitionMap
  */
 export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
   return (self: Datum<A>): [Datum<B>, Datum<C>] => {
@@ -303,31 +303,31 @@ export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
 }
 
 /**
- * @tsplus static fncts.DatumOps pending
- * @tsplus static fncts.Datum.PendingOps __call
+ * @@ static fncts.DatumOps pending
+ * @@ static fncts.Datum.PendingOps __call
  */
 export function pending<A = never>(): Datum<A> {
   return _Pending;
 }
 
 /**
- * @tsplus static fncts.DatumOps refresh
- * @tsplus static fncts.Datum.RefreshOps __call
+ * @@ static fncts.DatumOps refresh
+ * @@ static fncts.Datum.RefreshOps __call
  */
 export function refresh<A>(value: A): Datum<A> {
   return new Refresh(value);
 }
 
 /**
- * @tsplus static fncts.DatumOps replete
- * @tsplus static fncts.Datum.RepleteOps __call
+ * @@ static fncts.DatumOps replete
+ * @@ static fncts.Datum.RepleteOps __call
  */
 export function replete<A>(value: A): Datum<A> {
   return new Replete(value);
 }
 
 /**
- * @tsplus pipeable fncts.Datum some
+ * @@ pipeable fncts.Datum some
  */
 export function some<A>(p: Predicate<A>) {
   return (self: Datum<A>): boolean => {
@@ -341,7 +341,7 @@ export function some<A>(p: Predicate<A>) {
 }
 
 /**
- * @tsplus getter fncts.Datum toPending
+ * @@ getter fncts.Datum toPending
  */
 export function toPending<A>(self: Datum<A>): Datum<A> {
   switch (self._tag) {
@@ -356,14 +356,14 @@ export function toPending<A>(self: Datum<A>): Datum<A> {
 }
 
 /**
- * @tsplus getter fncts.Datum toReplete
+ * @@ getter fncts.Datum toReplete
  */
 export function toReplete<A>(self: Datum<A>): Datum<A> {
   return self.isEmpty() ? self : Replete(self.value);
 }
 
 /**
- * @tsplus getter fncts.Datum traverse
+ * @@ getter fncts.Datum traverse
  */
 export function traverse_<A>(self: Datum<A>) {
   return <G extends HKT, GC = HKT.None>(G: P.Applicative<G, GC>) =>
@@ -379,7 +379,7 @@ export function traverse_<A>(self: Datum<A>) {
 }
 
 /**
- * @tsplus getter fncts.Datum value
+ * @@ getter fncts.Datum value
  */
 export function value<A>(self: Datum<A>): A | undefined {
   return self.isNonEmpty() ? self.value : undefined;
@@ -388,7 +388,7 @@ export function value<A>(self: Datum<A>): A | undefined {
 export const traverse: P.Traversable<DatumF>["traverse"] = (G) => (f) => (self) => self.traverse(G)(f);
 
 /**
- * @tsplus pipeable fncts.Datum zip
+ * @@ pipeable fncts.Datum zip
  */
 export function zip<B>(that: Datum<B>) {
   return <A>(self: Datum<A>): Datum<Zipped.Make<A, B>> => {
@@ -397,7 +397,7 @@ export function zip<B>(that: Datum<B>) {
 }
 
 /**
- * @tsplus pipeable fncts.Datum zipWith
+ * @@ pipeable fncts.Datum zipWith
  */
 export function zipWith<A, B, C>(that: Datum<B>, f: (a: A, b: B) => C) {
   return (self: Datum<A>): Datum<C> => {

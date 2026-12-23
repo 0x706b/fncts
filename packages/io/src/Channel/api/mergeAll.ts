@@ -1,7 +1,7 @@
 import type { MergeStrategy } from "@fncts/io/Channel/api/mergeAllWith";
 
 /**
- * @tsplus pipeable fncts.io.Channel mergeAll
+ * @@ pipeable fncts.io.Channel mergeAll
  */
 export function mergeAll(n: number, bufferSize = 16, mergeStrategy: MergeStrategy = "BackPressure") {
   return <Env, InErr, InElem, InDone, OutErr, Env1, InErr1, InElem1, InDone1, OutErr1, OutElem>(

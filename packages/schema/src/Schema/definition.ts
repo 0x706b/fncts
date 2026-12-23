@@ -12,8 +12,8 @@ export interface SchemaF extends HKT {
 }
 
 /**
- * @tsplus type fncts.schema.Schema
- * @tsplus companion fncts.schema.SchemaOps
+ * @@ type fncts.schema.Schema
+ * @@ companion fncts.schema.SchemaOps
  */
 export class Schema<in out A> {
   readonly [SchemaTypeId]: SchemaTypeId = SchemaTypeId;
@@ -32,7 +32,7 @@ export declare namespace Schema {
 }
 
 /**
- * @tsplus static fncts.schema.SchemaOps isSchema
+ * @@ static fncts.schema.SchemaOps isSchema
  */
 export function isSchema(u: unknown): u is Schema<unknown> {
   return isObject(u) && SchemaTypeId in u;
