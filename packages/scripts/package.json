@@ -33,6 +33,7 @@
   },
   "dependencies": {
     "@babel/core": "^8.0.9",
+    "glob": "^13.0.7",
     "typescript": "6.0.3"
   }
 }

@@ -60,3 +60,13 @@ minimumReleaseAgeExclude:
   - vite@8.1.6
   - '@vitest/mocker@4.1.12'
   - body-parser@1.20.9
+  - minimatch@11.0.1
+  - glob@13.0.7
+  - glob@14.0.6
+  - cross-spawn@7.1.0
+  - ws@8.23.0
+  - minimatch@11.0.8
+  - cross-spawn@7.1.1
+  - semver@7.8.6
+  - semver@6.3.2
+  - vite@8.3.7

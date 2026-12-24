@@ -42,7 +42,7 @@
   },
   "dependencies": {
     "@fncts/io": "workspace:*",
-    "ws": "^8.22.0"
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@fncts/config": "workspace:*",
