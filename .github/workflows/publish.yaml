@@ -22,6 +22,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          submodules: recursive
 
       - uses: pnpm/action-setup@v6
         name: Install pnpm
@@ -33,7 +34,19 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      - name: Restore compiler
+        id: compiler-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: tsplus/built/npm
+          key: ${{ needs.check.outputs.compiler-cache-key }}
+
+      - uses: ./tsplus/.github/actions/setup-go
+        if: steps.compiler-cache.outputs.cache-hit != 'true'
+
       - name: Install
+        env:
+          FNCTS_USE_CACHED_COMPILER: ${{ steps.compiler-cache.outputs.cache-hit }}
         run: |
           pnpm install --frozen-lockfile
 
@@ -46,6 +59,8 @@ jobs:
       - name: Changeset
         id: changesets
         uses: changesets/action@v2
+        env:
+          FNCTS_USE_CACHED_COMPILER: "true"
         with:
           version-script: node .github/changeset-version.cjs
           publish-script: pnpm release

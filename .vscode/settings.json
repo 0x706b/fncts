@@ -1,7 +1,6 @@
 {
-  "js/ts.tsdk.path": "../typescript-go/built/local",
+  "js/ts.tsdk.path": "./tsplus/built/local",
   "js/ts.preferences.importModuleSpecifier": "non-relative",
-  "js/ts.experimental.useTsgo": true,
   "editor.formatOnSave": false,
   "[typescript]": {
     "editor.formatOnSave": false,
@@ -35,5 +34,5 @@
       "source.fixAll.eslint",
     ]
   },
-  "js/ts.experimental.useTsgo": false,
+  "js/ts.experimental.useTsgo": true,
 }

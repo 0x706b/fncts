@@ -1,0 +1,70 @@
+#!/usr/bin/env node
+
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const compilerDir = path.join(root, "tsplus");
+const requiredOutputs = [
+  "built/npm/typescript/package.json",
+  "built/npm/typescript/bin/tsc.js",
+  "built/npm/typescript-linux-x64/lib/tsc",
+];
+
+function fail(message, code = 1) {
+  console.error(message);
+  process.exit(code);
+}
+
+if (process.platform !== "linux" || process.arch !== "x64") {
+  fail(
+    `Unsupported platform: ${process.platform} ${process.arch}. Compiler setup supports Linux x64 only.`,
+  );
+}
+
+const steps = [
+  {
+    command: "git",
+    args: ["submodule", "update", "--init", "--recursive", "--", "tsplus"],
+    cwd: root,
+  },
+  {
+    command: "npm",
+    args: ["ci"],
+    cwd: compilerDir,
+  },
+  {
+    command: "npx",
+    args: ["hereby", "typescript:build"],
+    cwd: compilerDir,
+  },
+];
+
+if (process.env.FNCTS_USE_CACHED_COMPILER !== "true") {
+  for (const step of steps) {
+    const result = spawnSync(step.command, step.args, {
+      cwd: step.cwd,
+      stdio: "inherit",
+    });
+    if (result.error) {
+      fail(
+        `Failed to run ${step.command} ${step.args.join(" ")}: ${result.error.message}`,
+      );
+    }
+    if (result.status !== 0) {
+      fail(
+        `Command failed with exit code ${result.status ?? 1}: ${step.command} ${step.args.join(" ")}`,
+        result.status ?? 1,
+      );
+    }
+  }
+}
+
+for (const relativePath of requiredOutputs) {
+  const outputPath = path.join(compilerDir, relativePath);
+  if (!fs.existsSync(outputPath)) {
+    fail(`Required compiler output is missing: ${outputPath}`);
+  }
+}

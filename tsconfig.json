@@ -15,6 +15,9 @@
       "path": "./packages/base"
     },
     {
+      "path": "./packages/cache"
+    },
+    {
       "path": "./packages/io"
     },
     {

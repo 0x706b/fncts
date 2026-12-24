@@ -15,15 +15,15 @@ const cwd = fromPackage
 const compiler = process.env.FNCTS_TSC
   ? path.resolve(cwd, process.env.FNCTS_TSC)
   : fileURLToPath(import.meta.resolve("@typescript/native/package.json"));
-const compilerArgs = process.env.FNCTS_TSC
-  ? []
-  : [path.join(path.dirname(compiler), "bin", "tsc")];
 
 try {
   if (!fs.existsSync(compiler))
     throw new Error(
       `Go compiler not found: ${compiler}. Install the local compiler package or set FNCTS_TSC to its native compiler binary.`,
     );
+  const compilerArgs = process.env.FNCTS_TSC
+    ? []
+    : [path.join(path.dirname(fs.realpathSync(compiler)), "bin", "tsc.js")];
   // Parse effective arguments, including response files, in the compiler's cwd.
   const readFile = (file) => ts.sys.readFile(path.resolve(cwd, file));
   const command = ts.parseCommandLine(args, readFile);

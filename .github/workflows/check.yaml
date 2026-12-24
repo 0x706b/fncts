@@ -2,15 +2,22 @@ name: Check
 on:
   pull_request:
   workflow_call:
+    outputs:
+      compiler-cache-key:
+        description: Cache key for the built tsplus compiler
+        value: ${{ jobs.install-node-modules.outputs.compiler-cache-key }}
   workflow_dispatch:
 
 jobs:
   install-node-modules:
     runs-on: ubuntu-latest
+    outputs:
+      compiler-cache-key: ${{ steps.compiler-cache-key.outputs.key }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          submodules: recursive
 
       - uses: pnpm/action-setup@v6
         name: Install pnpm
@@ -22,7 +29,23 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      - name: Compute compiler cache key
+        id: compiler-cache-key
+        run: echo "key=tsplus-v1-${{ runner.os }}-${{ runner.arch }}-$(git -C tsplus rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache compiler
+        id: compiler-cache
+        uses: actions/cache@v5
+        with:
+          path: tsplus/built/npm
+          key: ${{ steps.compiler-cache-key.outputs.key }}
+
+      - uses: ./tsplus/.github/actions/setup-go
+        if: steps.compiler-cache.outputs.cache-hit != 'true'
+
       - name: Install
+        env:
+          FNCTS_USE_CACHED_COMPILER: ${{ steps.compiler-cache.outputs.cache-hit }}
         run: |
           pnpm install --frozen-lockfile
 
@@ -35,6 +58,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          submodules: recursive
 
       - uses: pnpm/action-setup@v6
         name: Install pnpm
@@ -46,14 +70,25 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      - name: Restore compiler
+        id: compiler-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: tsplus/built/npm
+          key: ${{ needs.install-node-modules.outputs.compiler-cache-key }}
+
+      - uses: ./tsplus/.github/actions/setup-go
+        if: steps.compiler-cache.outputs.cache-hit != 'true'
+
       - name: Install
+        env:
+          FNCTS_USE_CACHED_COMPILER: ${{ steps.compiler-cache.outputs.cache-hit }}
         run: |
           pnpm install --frozen-lockfile
 
       - name: Build
         run: |
           pnpm clean
-          pnpm build
           pnpm build-pack
 
       - name: Upload build artifacts
@@ -71,6 +106,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          submodules: recursive
 
       - uses: pnpm/action-setup@v6
         name: Install pnpm
@@ -82,7 +118,19 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      - name: Restore compiler
+        id: compiler-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: tsplus/built/npm
+          key: ${{ needs.install-node-modules.outputs.compiler-cache-key }}
+
+      - uses: ./tsplus/.github/actions/setup-go
+        if: steps.compiler-cache.outputs.cache-hit != 'true'
+
       - name: Install
+        env:
+          FNCTS_USE_CACHED_COMPILER: ${{ steps.compiler-cache.outputs.cache-hit }}
         run: |
           pnpm install --frozen-lockfile
 
@@ -98,6 +146,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          submodules: recursive
 
       - uses: pnpm/action-setup@v6
         name: Install pnpm
@@ -109,7 +158,19 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
+      - name: Restore compiler
+        id: compiler-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: tsplus/built/npm
+          key: ${{ needs.install-node-modules.outputs.compiler-cache-key }}
+
+      - uses: ./tsplus/.github/actions/setup-go
+        if: steps.compiler-cache.outputs.cache-hit != 'true'
+
       - name: Install
+        env:
+          FNCTS_USE_CACHED_COMPILER: ${{ steps.compiler-cache.outputs.cache-hit }}
         run: |
           pnpm install --frozen-lockfile
 

@@ -9,7 +9,8 @@
   "scripts": {
     "build": "pnpm -w run org:tsc -b",
     "build-js": "pnpm -w run org:rolldown -c ./rolldown.config.js",
-    "build-pack": "pnpm build && pnpm build-js && fncts-pack",
+    "build-pack": "pnpm build && pnpm build-dist",
+    "build-dist": "pnpm build-js && fncts-pack",
     "postclean": "pnpm build-pack",
     "clean": "rm -rf ./build",
     "lint": "pnpm -w run org:eslint \"{src,test}/**/*.ts\"",

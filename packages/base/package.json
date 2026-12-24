@@ -32,7 +32,8 @@
   "scripts": {
     "build": "pnpm -w run org:tsc -b ./tsconfig.json",
     "build-js": "pnpm -w run org:rolldown -c ./rolldown.config.js",
-    "build-pack": "pnpm build && pnpm build-js && fncts-pack",
+    "build-pack": "pnpm build && pnpm build-dist",
+    "build-dist": "pnpm build-js && fncts-pack",
     "test": "pnpm -w run org:tsc -b ./tsconfig.test.json && pnpm -w run org:vitest",
     "format": "pnpm -w run org:prettier --list-different -w \"{src,test}/**/*.ts\"",
     "lint": "pnpm -w run org:eslint \"{src,test}/**/*.ts\"",

@@ -194,3 +194,99 @@ test("missing compiler gives an actionable failure", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Go compiler not found.*FNCTS_TSC/);
 });
+
+test("default launcher resolves the real built/npm path and adjacent native executable with and without symlink preservation", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "fncts-tsc-default-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+  const scriptsDir = path.join(root, "scripts");
+  const builtNpmDir = path.join(root, "tsplus", "built", "npm");
+  const tsPkgDir = path.join(builtNpmDir, "typescript");
+  const platformPkg = `typescript-${process.platform}-${process.arch}`;
+  const exePath = path.join(builtNpmDir, platformPkg, "lib", "tsc");
+  const scopeDir = path.join(root, "node_modules", "@typescript");
+
+  fs.mkdirSync(scriptsDir, { recursive: true });
+  fs.mkdirSync(path.join(tsPkgDir, "bin"), { recursive: true });
+  fs.mkdirSync(path.join(tsPkgDir, "lib"), { recursive: true });
+  fs.mkdirSync(path.dirname(exePath), { recursive: true });
+  fs.mkdirSync(scopeDir, { recursive: true });
+
+  const fixtureWrapper = path.join(scriptsDir, "tsc.mjs");
+  fs.copyFileSync(wrapper, fixtureWrapper);
+  fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ type: "module" }));
+  fs.symlinkSync(
+    path.resolve("node_modules/typescript"),
+    path.join(root, "node_modules", "typescript"),
+    "dir",
+  );
+  fs.symlinkSync(
+    path.relative(scopeDir, tsPkgDir),
+    path.join(scopeDir, "native"),
+    "dir",
+  );
+
+  fs.writeFileSync(
+    path.join(tsPkgDir, "package.json"),
+    JSON.stringify({
+      name: "typescript",
+      type: "module",
+      bin: { tsc: "./bin/tsc.js" },
+      exports: { "./package.json": "./package.json" },
+    }),
+  );
+  fs.writeFileSync(
+    path.join(tsPkgDir, "bin", "tsc.js"),
+    '#!/usr/bin/env node\nimport "../lib/tsc.js";\n',
+  );
+  fs.writeFileSync(
+    path.join(tsPkgDir, "lib", "tsc.js"),
+    `import { spawnSync } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+const dir = path.dirname(fileURLToPath(import.meta.url));
+if (!dir.replace(/\\\\/g, "/").endsWith("/built/npm/typescript/lib")) {
+  console.error("Expected real built/npm/typescript/lib path, got: " + dir);
+  process.exit(1);
+}
+const exe = path.resolve(dir, "..", "..", ${JSON.stringify(platformPkg)}, "lib", "tsc");
+const result = spawnSync(exe, [dir, ...process.argv.slice(2)], { stdio: "inherit" });
+process.exitCode = result.status ?? 1;
+`,
+  );
+  fs.writeFileSync(
+    exePath,
+    `#!${process.execPath}
+console.log(JSON.stringify({ exe: process.argv[1], libDir: process.argv[2], args: process.argv.slice(3), cwd: process.cwd() }));
+`,
+    { mode: 0o755 },
+  );
+
+  for (const [label, extraEnv, extraNodeArgs] of [
+    ["default", {}, []],
+    ["preserve symlinks", { NODE_PRESERVE_SYMLINKS: "1" }, ["--preserve-symlinks"]],
+  ]) {
+    const env = { ...process.env, ...extraEnv };
+    delete env.FNCTS_TSC;
+    const result = spawnSync(
+      process.execPath,
+      [...extraNodeArgs, fixtureWrapper, "--version"],
+      {
+        cwd: root,
+        encoding: "utf8",
+        env,
+      },
+    );
+    assert.equal(result.status, 0, `${label}: ${result.stderr}`);
+    assert.deepEqual(
+      JSON.parse(result.stdout),
+      {
+        exe: exePath,
+        libDir: path.join(tsPkgDir, "lib"),
+        args: ["--version", "--listEmittedFiles"],
+        cwd: root,
+      },
+      label,
+    );
+  }
+});

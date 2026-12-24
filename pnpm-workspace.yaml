@@ -1,7 +1,6 @@
 packages:
   - "packages/*"
-overrides:
-  '@typescript/typescript-linux-x64': 'file:../typescript-go/built/npm/typescript-linux-x64'
+optimisticRepeatInstall: false
 allowBuilds:
   unrs-resolver: true
 nodeLinker: hoisted
