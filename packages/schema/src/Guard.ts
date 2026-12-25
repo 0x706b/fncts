@@ -123,12 +123,12 @@ function go(ast: AST): Guard<any> {
             }
           }
           for (let j = 0; j < tail.length; j++) {
-            i += j;
-            if (input.length < i + 1) {
+            const idx = i + j;
+            if (input.length < idx + 1) {
               return false;
             }
             const guard = tail[j]!;
-            if (!guard.is(input[i])) {
+            if (!guard.is(input[idx])) {
               return false;
             }
           }
@@ -150,7 +150,6 @@ function go(ast: AST): Guard<any> {
 
         const expectedKeys: any = {};
 
-        console.log(ast.propertySignatures);
         for (let i = 0; i < propertySignatureTypes.length; i++) {
           const ps           = ast.propertySignatures[i]!;
           const guard        = propertySignatureTypes[i]!;

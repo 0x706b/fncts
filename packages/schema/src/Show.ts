@@ -1,22 +1,12 @@
-import type {
-  Element,
-  NumberKeyword,
-  Refinement,
-  StringKeyword,
-  SymbolKeyword,
-  TemplateLiteral,
-  TemplateLiteralSpan,
-  Tuple,
-  TypeLiteral,
-} from "@fncts/schema/AST";
+import type { Element, TemplateLiteral, TemplateLiteralSpan, Tuple, TypeLiteral } from "@fncts/schema/AST";
 
 import { globalValue } from "@fncts/base/data/Global";
-import { ASTTag, concrete } from "@fncts/schema/AST";
+import { ASTTag, concrete, getParameter } from "@fncts/schema/AST";
 import { formatUnknown } from "@fncts/schema/utils";
 
-const showMemoMap        = globalValue(Symbol.for("fncts.schema.Guard.showMemoMap"), () => new WeakMap<AST, string>());
+const showMemoMap        = globalValue(Symbol.for("fncts.schema.Show.showMemoMap"), () => new WeakMap<AST, string>());
 const showMemoMapVerbose = globalValue(
-  Symbol.for("fncts.schema.Guard.showMemoMapVerbose"),
+  Symbol.for("fncts.schema.Show.showMemoMapVerbose"),
   () => new WeakMap<AST, string>(),
 );
 
@@ -89,16 +79,13 @@ function go(ast: AST, verbose: boolean): string {
       return ast.getFormattedExpected(verbose).getOrElse(ast.types.map((ast) => goMemo(ast, verbose)).join(" | "));
     }
     case ASTTag.Lazy: {
-      return ast
-        .getFormattedExpected(verbose)
-        .orElse(Maybe.tryCatch(ast.getAST).flatMap((ast) => ast.getFormattedExpected(verbose)))
-        .getOrElse("<lazy schema>");
+      return ast.getFormattedExpected(verbose).getOrElse("<lazy schema>");
     }
     case ASTTag.Enum: {
       return ast
         .getFormattedExpected(verbose)
         .getOrElse(
-          `<enum ${ast.enums.length} values(s): ${ast.enums.map(([_, value]) => JSON.stringify(value)).join(" | ")}`,
+          `<enum ${ast.enums.length} value(s): ${ast.enums.map(([_, value]) => JSON.stringify(value)).join(" | ")}>`,
         );
     }
     case ASTTag.Refinement: {
@@ -134,20 +121,6 @@ function formatElement(ast: Element, verbose: boolean): string {
   return goMemo(ast.type, verbose) + (ast.isOptional ? "?" : "");
 }
 
-function getParameterBase(
-  self: StringKeyword | NumberKeyword | SymbolKeyword | TemplateLiteral | Refinement,
-): StringKeyword | SymbolKeyword | NumberKeyword | TemplateLiteral {
-  switch (self._tag) {
-    case ASTTag.NumberKeyword:
-    case ASTTag.StringKeyword:
-    case ASTTag.SymbolKeyword:
-    case ASTTag.TemplateLiteral:
-      return self;
-    case ASTTag.Refinement:
-      return getParameterBase(self);
-  }
-}
-
 function formatTuple(ast: Tuple, verbose: boolean): string {
   const formattedElements = ast.elements.map((element) => formatElement(element, verbose)).join(", ");
   return ast.rest
@@ -163,13 +136,13 @@ function formatTuple(ast: Tuple, verbose: boolean): string {
         if (tail.length > 0) {
           const formattedTail = tail.map((ast) => goMemo(ast, verbose)).join(", ");
           if (ast.elements.length > 0) {
-            return `${ast.isReadonly ? "readonly " : " "}[${formattedElements}, ...${wrappedHead}[], ${formattedTail}]`;
+            return `${ast.isReadonly ? "readonly " : ""}[${formattedElements}, ...${wrappedHead}[], ${formattedTail}]`;
           } else {
-            return `${ast.isReadonly ? "readonly " : " "}[...${wrappedHead}[], ${formattedTail}]`;
+            return `${ast.isReadonly ? "readonly " : ""}[...${wrappedHead}[], ${formattedTail}]`;
           }
         } else {
           if (ast.elements.length > 0) {
-            return `${ast.isReadonly ? "readonly " : " "}[${formattedElements}, ...${wrappedHead}[]]`;
+            return `${ast.isReadonly ? "readonly " : ""}[${formattedElements}, ...${wrappedHead}[]]`;
           } else {
             return `${ast.isReadonly ? "Readonly" : ""}Array<${formattedHead}>`;
           }
@@ -194,7 +167,7 @@ function formatTypeLiteral(ast: TypeLiteral, verbose: boolean): string {
       .map(
         (is) =>
           (is.isReadonly ? "readonly " : "") +
-          `[x: ${goMemo(getParameterBase(is.parameter), verbose)}]: ${goMemo(is.type, verbose)}`,
+          `[x: ${goMemo(getParameter(is.parameter), verbose)}]: ${goMemo(is.type, verbose)}`,
       )
       .join("; ");
     if (ast.propertySignatures.length > 0) {

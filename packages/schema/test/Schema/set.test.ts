@@ -5,6 +5,21 @@ import { set } from "@fncts/schema/Schema/api/set";
 import { deepEqualTo, isLeft, isRight, strictEqualTo } from "@fncts/test/control/Assertion";
 
 suite("Schema set", () => {
+  test("static set registrations do not collide with map registrations", () => {
+    const values    = new Set(["a", "b"]);
+    const fromArray = Schema.setFromArray(Schema.string);
+    return (
+      Schema.set(Schema.string)
+        .decode(values)
+        .assert(isRight(deepEqualTo(values))) &&
+      fromArray.decode(["a", "b"]).assert(isRight(deepEqualTo(values))) &&
+      fromArray.encode(values).assert(isRight(deepEqualTo(["a", "b"]))) &&
+      Schema.map(Schema.string, Schema.number)
+        .decode(new Map([["a", 1]]))
+        .assert(isRight(deepEqualTo(new Map([["a", 1]]))))
+    );
+  });
+
   test("success", () => {
     const schema = set(Schema.string);
     const input  = new Set(["a", "b", "c"]);

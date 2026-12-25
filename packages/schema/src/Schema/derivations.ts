@@ -1,8 +1,9 @@
-import type { TypeLiteral } from "@fncts/schema/AST";
 import type { Union } from "@fncts/typelevel";
 import type { OptionalKeys, RequiredKeys } from "@fncts/typelevel/Object";
 
 import { ownKeys } from "@fncts/schema/utils";
+
+import { makeMaybeFieldsStruct } from "./api.js";
 
 /**
  * @@ derive fncts.schema.Schema<_> 10
@@ -17,12 +18,9 @@ export function deriveValidation<A extends Brand.Valid<any, any>>(
       ]
     : never
 ): Schema<A> {
+  const validations = Vector.from(Object.values(brands));
   return Schema.fromAST(
-    AST.createValidation(
-      base.ast,
-      Vector.from(Object.values(brands)),
-      base.ast.annotations.annotate(ASTAnnotation.Brand, Vector.from(Object.values(brands))),
-    ),
+    AST.createValidation(base.ast, validations, base.ast.annotations.annotate(ASTAnnotation.Brand, validations)),
   );
 }
 
@@ -35,11 +33,11 @@ export function deriveLiteral<A extends LiteralValue>(
   return Schema.literal(value);
 }
 
-type MaybeKeys<A> = { [K in keyof A]: A[K] extends Maybe<any> ? K : never }[keyof A];
+type MaybeKeys<A> = { [K in keyof A]-?: A[K] extends Maybe<any> ? K : never }[keyof A];
 
 type IndexSignatures<A extends Record<PropertyKey, any>> = Union.ListOf<
   {
-    [K in keyof A]: Check<Check.IsLiteral<K>> extends Check.True ? never : { key: Schema<K>; value: Schema<A[K]> };
+    [K in keyof A]-?: Check<Check.IsLiteral<K>> extends Check.True ? never : { key: Schema<K>; value: Schema<A[K]> };
   }[keyof A]
 >;
 
@@ -47,7 +45,9 @@ type IndexSignatures<A extends Record<PropertyKey, any>> = Union.ListOf<
  * @@ derive fncts.schema.Schema<_> 20
  */
 export function deriveStruct<A extends Record<string, any>>(
-  ...[requiredFields, optionalFields, maybeFields, indexSchema]: Check<Check.IsStruct<A>> extends Check.True
+  ...[requiredFields, optionalFields, maybeFields, indexSchema]: Check<
+    Check.IsStruct<A> & Check.Not<Check.Extends<number, keyof A>>
+  > extends Check.True
     ? [
         ...[
           requiredFields: {
@@ -83,8 +83,10 @@ export function deriveStruct<A extends Record<string, any>>(
     // @ts-expect-error
     AST.createPropertySignature(key, requiredFields[key]!.ast, false, true),
   );
-  const indexSignatures = (indexSchema as ReadonlyArray<{ key: Schema<any>; value: Schema<any> }>).map(
-    ({ key, value }) => AST.createIndexSignature(key.ast as any, value.ast, false),
+  const indexSignatures = Vector.from(
+    (indexSchema as ReadonlyArray<{ key: Schema<any>; value: Schema<any> }>).map(({ key, value }) =>
+      AST.createIndexSignature(key.ast as any, value.ast, false),
+    ),
   );
 
   if (optionalFields) {
@@ -94,74 +96,34 @@ export function deriveStruct<A extends Record<string, any>>(
     );
   }
 
-  const struct = Schema.fromAST(AST.createTypeLiteral(propertySignatures, Vector.from(indexSignatures)));
-
-  if (maybeFieldsKeys.isEmpty()) {
-    return struct as Schema<any>;
-  }
-
-  propertySignatures = (struct.ast as TypeLiteral).propertySignatures;
-
-  const from = Schema.fromAST<any>(
-    AST.createTypeLiteral(
-      propertySignatures.concat(
-        maybeFieldsKeys.map((key) =>
-          AST.createPropertySignature(
-            key,
-            // @ts-expect-error
-            AST.createUnion(Vector(AST.undefinedKeyword, AST.createLiteral(null), maybeFields![key]!.ast)),
-            true,
-            true,
-          ),
-        ),
-      ),
-      Vector.from(indexSignatures),
-    ),
+  const maybeEntries = maybeFieldsKeys.map(
+    (key) =>
+      // @ts-expect-error
+      [key, maybeFields[key]!] as const,
   );
-
-  const to = Schema.fromAST<any>(
-    AST.createTypeLiteral(
-      propertySignatures.concat(
-        maybeFieldsKeys.map((key) =>
-          // @ts-expect-error
-          AST.createPropertySignature(key, Schema.maybe(maybeFields![key]!).ast, false, true),
-        ),
-      ),
-      Vector.from(indexSignatures),
-    ),
-  );
-
-  return from.transform(
-    to,
-    (input) => {
-      const output = { ...input };
-      for (const key of maybeFieldsKeys) {
-        output[key] = Maybe.fromNullable(input[key]);
-      }
-      return output;
-    },
-    (input) => {
-      const output = { ...input };
-      for (const key of maybeFieldsKeys) {
-        const value: Maybe<any> = input[key];
-        if (value.isNothing()) {
-          delete output[key];
-          continue;
-        }
-        output[key] = value.value;
-      }
-      return output;
-    },
-  );
+  return makeMaybeFieldsStruct(propertySignatures, maybeEntries.toArray, indexSignatures);
 }
+
+type TupleReq<A extends ReadonlyArray<any>> = A extends readonly [infer H, ...infer T]
+  ? [Schema<H>, ...TupleReq<T>]
+  : [];
+
+type TupleOpt<A extends ReadonlyArray<any>> = A extends readonly [any, ...infer T]
+  ? TupleOpt<T>
+  : TupleReq<Required<A>>;
 
 /**
  * @@ derive fncts.schema.Schema<_> 10
  */
 export function deriveTuple<A extends ReadonlyArray<any>>(
-  ...[components]: Check<Check.IsTuple<A>> extends Check.True ? [components: { [K in keyof A]: Schema<A[K]> }] : never
+  ...[required, optional]: Check<Check.IsTuple<A>> extends Check.True
+    ? [required: TupleReq<A>, optional: TupleOpt<A>]
+    : never
 ): Schema<A> {
-  return unsafeCoerce(Schema.tuple(...components));
+  const elements = Vector.from(required.map((s) => AST.createElement(s.ast, false))).concat(
+    Vector.from(optional.map((s) => AST.createElement(Schema.union(Schema.undefined, s).ast, true))),
+  );
+  return Schema.fromAST(AST.createTuple(elements, Nothing(), true));
 }
 
 /**
@@ -208,11 +170,20 @@ export function deriveArray<A extends Array<any>>(
  * @@ derive fncts.schema.Schema<_> 15
  */
 export function deriveRecord<A extends Record<string | symbol, any>>(
-  ...[keySchema, valueSchema]: [A] extends [Record<infer X, infer Y>]
-    ? Check<Check.Not<Check.IsUnion<A>> & Check.IsEqual<A, Record<X, Y>>> extends Check.True
+  ...[keySchema, valueSchema]: [A] extends [Record<infer X extends string | symbol, infer Y>]
+    ? Check<
+        Check.Not<Check.IsUnion<A>> &
+          Check.IsEqual<A, Record<X, Y>> &
+          (
+            | Check.Extends<Extract<X, symbol>, never>
+            | Check.Extends<symbol, X>
+            | Check.Extends<string, X>
+            | Check.Not<Check.Extends<Extract<X, Brand.Valid<any, any>>, never>>
+          )
+      > extends Check.True
       ? [keySchema: Schema<X>, valueSchema: Schema<Y>]
       : never
     : never
 ): Schema<A> {
-  return Schema.record(keySchema as Schema<string | symbol>, valueSchema) as Schema<A>;
+  return Schema.record(keySchema, valueSchema) as Schema<A>;
 }

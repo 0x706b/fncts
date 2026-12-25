@@ -1,6 +1,7 @@
 import type { Hook } from "@fncts/schema/ASTAnnotation";
 import type { Sized } from "@fncts/test/control/Sized";
 
+import { isObject } from "@fncts/base/util/predicates";
 import { ASTTag, concrete } from "@fncts/schema/AST";
 import { ASTAnnotation } from "@fncts/schema/ASTAnnotation";
 import { InvalidInterpretationError } from "@fncts/schema/InvalidInterpretationError";
@@ -75,7 +76,7 @@ const go = memoize(function go(ast: AST): Gen<Sized, any> {
     case ASTTag.SymbolKeyword:
       return Gen.fullUnicodeString().map((s) => Symbol.for(s));
     case ASTTag.ObjectKeyword:
-      return Gen.anything();
+      return Gen.anything().filter(isObject);
     case ASTTag.TemplateLiteral: {
       const components: Array<Gen<Sized, string>> = [Gen.constant(ast.head)];
       for (const span of ast.spans) {
@@ -92,7 +93,7 @@ const go = memoize(function go(ast: AST): Gen<Sized, any> {
         const firstOptionalIndex = ast.elements.findIndex((e) => e.isOptional);
         if (firstOptionalIndex !== -1) {
           output = output.flatMap((as) =>
-            Gen.intWith({ min: firstOptionalIndex, max: elements.length - 1 }).map((i) => as.slice(0, i)),
+            Gen.intWith({ min: firstOptionalIndex, max: elements.length }).map((i) => as.slice(0, i)),
           );
         }
       }

@@ -1,11 +1,64 @@
 import type { Transform, TypeLiteral } from "@fncts/schema/AST";
 
-import { KeyError, TransformationError, TypeError, TypeLiteralError } from "@fncts/schema/ParseError";
-import { deepEqualTo, isJust, isNothing, strictEqualTo } from "@fncts/test/control/Assertion";
+import { KeyError, MissingError, TransformationError, TypeError, TypeLiteralError } from "@fncts/schema/ParseError";
+import { deepEqualTo, isJust, isLeft, isNothing, isRight, strictEqualTo } from "@fncts/test/control/Assertion";
 
 import { expectFailure, expectSuccess } from "../utils.js";
 
 suite("Schema parseOptional", () => {
+  test("encoding a missing parseOptional field returns a missing-key ParseError", () => {
+    const schema = Schema.struct({ x: Schema.number.parseOptional });
+    const ast    = schema.ast as Transform;
+    return schema
+      .encode({})
+      .assert(
+        isLeft(
+          deepEqualTo(
+            TransformationError(
+              ast,
+              {},
+              "Type",
+              TypeLiteralError(
+                ast.to as TypeLiteral,
+                {},
+                Vector(KeyError(AST.createLiteral("x"), "x", new MissingError())),
+              ),
+            ),
+          ),
+        ),
+      );
+  });
+
+  test("lazy parseOptional fields decode and encode without a special AST wrapper", () => {
+    const schema = Schema.struct({ x: Schema.lazy(() => Schema.number).parseOptional });
+    return (
+      schema.decode({}).assert(isRight(deepEqualTo({ x: Nothing() }))) &&
+      schema.decode({ x: null }).assert(isRight(deepEqualTo({ x: Nothing() }))) &&
+      schema.decode({ x: 1 }).assert(isRight(deepEqualTo({ x: Just(1) }))) &&
+      schema.encode({ x: Nothing() }).assert(isRight(deepEqualTo({}))) &&
+      schema.encode({ x: Just(1) }).assert(isRight(deepEqualTo({ x: 1 })))
+    );
+  });
+
+  test("symbol parseOptional fields preserve ordinary optional fields", () => {
+    const key    = Symbol("maybe");
+    const schema = Schema.struct({
+      name: Schema.string,
+      extra: Schema.number.optional,
+      [key]: Schema.number.parseOptional,
+    });
+    return (
+      schema.decode({ name: "a" }).assert(isRight(deepEqualTo({ name: "a", [key]: Nothing() }))) &&
+      schema
+        .decode({ name: "a", extra: 2, [key]: 1 })
+        .assert(isRight(deepEqualTo({ name: "a", extra: 2, [key]: Just(1) }))) &&
+      schema.encode({ name: "a", [key]: Nothing() }).assert(isRight(deepEqualTo({ name: "a" }))) &&
+      schema
+        .encode({ name: "a", extra: 2, [key]: Just(1) })
+        .assert(isRight(deepEqualTo({ name: "a", extra: 2, [key]: 1 })))
+    );
+  });
+
   test("parseOptional field in struct - present", () => {
     const schema = Schema.struct({
       name: Schema.string,

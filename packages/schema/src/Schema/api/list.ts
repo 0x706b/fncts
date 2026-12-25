@@ -3,7 +3,7 @@ import type { Sized } from "@fncts/test/control/Sized";
 
 /**
  * @@ static fncts.schema.SchemaOps list
- * @@ getter fncts.Schema.Schema list
+ * @@ getter fncts.schema.Schema list
  */
 export function list<A>(value: Schema<A>): Schema<List<A>> {
   return Schema.declaration(Vector(value), parser(true), parser(false))
@@ -13,7 +13,7 @@ export function list<A>(value: Schema<A>): Schema<List<A>> {
 
 /**
  * @@ static fncts.schema.SchemaOps listFromArray
- * @@ getter fncts.Schema.Schema listFromArray
+ * @@ getter fncts.schema.Schema listFromArray
  */
 export function listFromArray<A>(value: Schema<A>): Schema<List<A>> {
   return Schema.array(value).transform(

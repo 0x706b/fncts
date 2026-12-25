@@ -18,8 +18,10 @@ export function mapFromRecord<K extends string | symbol, V>(key: Schema<K>, valu
     map(key, value),
     (input) => {
       const out = new Map<K, V>();
-      for (const [k, v] of Object.entries(input)) {
-        out.set(k as K, v as V);
+      for (const k of Reflect.ownKeys(input)) {
+        if (Object.prototype.propertyIsEnumerable.call(input, k)) {
+          out.set(k as K, input[k as K]);
+        }
       }
       return out;
     },

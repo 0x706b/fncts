@@ -1,4 +1,4 @@
-import type { Literal, ParseOptions, TemplateLiteral, TypeLiteral } from "../AST.js";
+import type { IndexSignature, Literal, ParseOptions, PropertySignature, TemplateLiteral, TypeLiteral } from "../AST.js";
 import type { Brand, Validation } from "@fncts/base/data/Branded";
 
 import { show } from "@fncts/base/data/Showable";
@@ -243,6 +243,65 @@ export type Spread<A> = {
   : never;
 
 /**
+ * @internal
+ */
+export function makeMaybeFieldsStruct(
+  baseProperties: Vector<PropertySignature>,
+  maybeFields: ReadonlyArray<readonly [PropertyKey, Schema<any>]>,
+  indexSignatures: Vector<IndexSignature>,
+): Schema<any> {
+  if (maybeFields.length === 0) {
+    return Schema.fromAST(AST.createTypeLiteral(baseProperties, indexSignatures));
+  }
+  const fields = Vector.from(maybeFields);
+  const from   = Schema.fromAST<any>(
+    AST.createTypeLiteral(
+      baseProperties.concat(
+        fields.map(([key, field]) =>
+          AST.createPropertySignature(
+            key,
+            AST.createUnion(Vector(AST.undefinedKeyword, AST.createLiteral(null), field.ast)),
+            true,
+            true,
+          ),
+        ),
+      ),
+      indexSignatures,
+    ),
+  );
+  const to = Schema.fromAST<any>(
+    AST.createTypeLiteral(
+      baseProperties.concat(
+        fields.map(([key, field]) => AST.createPropertySignature(key, Schema.maybe(field).ast, false, true)),
+      ),
+      indexSignatures,
+    ),
+  );
+  return from.transform(
+    to,
+    (input) => {
+      const output = { ...input };
+      for (const [key] of maybeFields) {
+        output[key] = Maybe.fromNullable(input[key]);
+      }
+      return output;
+    },
+    (input) => {
+      const output = { ...input };
+      for (const [key] of maybeFields) {
+        const value: Maybe<any> = input[key];
+        if (value.isNothing()) {
+          delete output[key];
+          continue;
+        }
+        output[key] = value.value;
+      }
+      return output;
+    },
+  );
+}
+
+/**
  * @@ static fncts.schema.SchemaOps struct
  */
 export function struct<Fields extends Record<PropertyKey, Schema<any>>>(
@@ -254,73 +313,17 @@ export function struct<Fields extends Record<PropertyKey, Schema<any>>>(
     }
   >
 > {
-  const parseOptionalKeys: Vector<PropertyKey> = ownKeys(fields).filter((key) => isParseOptional(fields[key]!));
-  const struct = Schema.fromAST(
-    AST.createTypeLiteral(
-      ownKeys(fields).map((key) => AST.createPropertySignature(key, fields[key]!.ast, isOptional(fields[key]!), true)),
-      Vector.empty(),
-    ),
-  );
-  if (parseOptionalKeys.isEmpty()) {
-    return struct as Schema<any>;
+  const baseProperties = Vector.emptyPushable<PropertySignature>();
+  const maybeFields: Array<readonly [PropertyKey, Schema<any>]> = [];
+  for (const key of ownKeys(fields)) {
+    const field = fields[key]!;
+    if (isParseOptional(field)) {
+      maybeFields.push([key, field]);
+    } else {
+      baseProperties.push(AST.createPropertySignature(key, field.ast, isOptional(field), true));
+    }
   }
-  const propertySignatures = (struct.ast as TypeLiteral).propertySignatures;
-  const from               = Schema.fromAST<any>(
-    AST.createTypeLiteral(
-      propertySignatures.map((p) =>
-        parseOptionalKeys.includes(p.name)
-          ? AST.createPropertySignature(
-              p.name,
-              AST.createUnion(Vector(AST.undefinedKeyword, AST.createLiteral(null), p.type)),
-              true,
-              p.isReadonly,
-            )
-          : p,
-      ),
-      Vector.empty(),
-    ),
-  );
-  const to = Schema.fromAST<any>(
-    AST.createTypeLiteral(
-      propertySignatures.map((p) => {
-        if (parseOptionalKeys.includes(p.name)) {
-          if (fields[p.name]!.ast.isLazy()) {
-            return AST.createPropertySignature(
-              p.name,
-              AST.createLazy(() => Schema.maybe(fields[p.name]!).ast),
-              true,
-              p.isReadonly,
-            );
-          }
-          return AST.createPropertySignature(p.name, Schema.maybe(fields[p.name]!).ast, true, p.isReadonly);
-        }
-        return p;
-      }),
-      Vector.empty(),
-    ),
-  );
-  return from.transform(
-    to,
-    (input) => {
-      const output = { ...input };
-      for (const key of parseOptionalKeys) {
-        output[key] = Maybe.fromNullable(input[key]);
-      }
-      return output;
-    },
-    (input) => {
-      const output = { ...input };
-      for (const key of parseOptionalKeys) {
-        const value: Maybe<any> = input[key];
-        if (value.isNothing()) {
-          delete output[key];
-          continue;
-        }
-        output[key] = value.value;
-      }
-      return output;
-    },
-  );
+  return makeMaybeFieldsStruct(baseProperties, maybeFields, Vector.empty());
 }
 
 /**

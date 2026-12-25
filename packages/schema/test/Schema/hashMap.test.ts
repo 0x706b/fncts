@@ -5,6 +5,41 @@ import { hashMap } from "@fncts/schema/Schema/api/hashMap";
 import { isLeft, isRight, strictEqualTo } from "@fncts/test/control/Assertion";
 
 suite("Schema hashMap", () => {
+  test("record transforms preserve string and symbol entries", () => {
+    const symbol = Symbol("key");
+    const schema = Schema.hashMapFromRecord(Schema.union(Schema.string, Schema.symbol), Schema.number);
+    const input  = { a: 1, [symbol]: 2 };
+    return (
+      schema.decode(input).assert(
+        isRight(
+          strictEqualTo(
+            HashMap.from<string | symbol, number>([
+              ["a", 1],
+              [symbol, 2],
+            ]),
+          ),
+        ),
+      ) &&
+      schema
+        .decode(input)
+        .flatMap(schema.encode)
+        .assert(isRight(deepEqualTo(input)))
+    );
+  });
+
+  test("derived symbol hash maps round-trip", () => {
+    const symbol = Symbol("key");
+    const schema = Derive<Schema<HashMap<symbol, number>>>();
+    const input  = { [symbol]: 1 };
+    return (
+      schema.decode(input).assert(isRight(strictEqualTo(HashMap.from([[symbol, 1]])))) &&
+      schema
+        .decode(input)
+        .flatMap(schema.encode)
+        .assert(isRight(deepEqualTo(input)))
+    );
+  });
+
   test("success", () => {
     const schema = hashMap(Schema.string, Schema.number);
     const input  = HashMap.from<string, number>([

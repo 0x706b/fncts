@@ -136,9 +136,9 @@ function go(ast: AST, isDecoding: boolean): Parser<any> {
             output.push(t.right);
           }
           for (let j = 0; j < tail.length; j++) {
-            i += j;
-            if (input.length < i + 1) {
-              const e = ParseError.IndexError(i, ParseError.MissingError);
+            const idx = i + j;
+            if (input.length < idx + 1) {
+              const e = ParseError.IndexError(idx, ParseError.MissingError);
               if (allErrors) {
                 errors.push(e);
                 continue;
@@ -146,10 +146,10 @@ function go(ast: AST, isDecoding: boolean): Parser<any> {
                 return ParseResult.fail(ParseError.TupleError(ast, input, Vector(e), output));
               }
             } else {
-              const t = tail[j]!(input[i], options);
+              const t = tail[j]!(input[idx], options);
               Either.concrete(t);
               if (t.isLeft()) {
-                const e = ParseError.IndexError(i, t.left);
+                const e = ParseError.IndexError(idx, t.left);
                 if (allErrors) {
                   errors.push(e);
                   continue;
@@ -376,7 +376,7 @@ function go(ast: AST, isDecoding: boolean): Parser<any> {
             ),
         );
       } else {
-        const from = goMemo(ast.from, true);
+        const from = goMemo(ast.from, false);
         const to   = goMemo(ast.from.getTo, false);
         return Parser.make((input, options) =>
           to(input, options)
@@ -403,7 +403,7 @@ function go(ast: AST, isDecoding: boolean): Parser<any> {
       );
     }
     case ASTTag.Validation: {
-      return Parser.make((u, options) => {
+      const validateAll: Parser<any> = (u, options) => {
         const missedBrands = Vector.emptyPushable<Validation<any, string>>();
         const allErrors    = options?.allErrors;
         for (const validation of ast.validation) {
@@ -421,7 +421,19 @@ function go(ast: AST, isDecoding: boolean): Parser<any> {
         return missedBrands.length > 0
           ? ParseResult.fail(ParseError.TypeError(AST.createValidation(ast.from, missedBrands, ast.annotations), u))
           : ParseResult.succeed(u);
-      });
+      };
+      if (isDecoding) {
+        const from = goMemo(ast.from, true);
+        return Parser.make((input, options) => from(input, options).flatMap((a) => validateAll(a, options)));
+      } else {
+        const to   = goMemo(ast.from.getTo, false);
+        const from = goMemo(ast.from, false);
+        return Parser.make((input, options) =>
+          to(input, options)
+            .flatMap((a) => validateAll(a, options))
+            .flatMap((a) => from(a, options)),
+        );
+      }
     }
   }
 }

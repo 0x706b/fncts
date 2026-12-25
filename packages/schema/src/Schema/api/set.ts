@@ -2,7 +2,7 @@ import type { KeyError } from "@fncts/schema/ParseError";
 import type { Sized } from "@fncts/test/control/Sized";
 
 /**
- * @@ static fncts.schema.SchemaOps map
+ * @@ static fncts.schema.SchemaOps set
  */
 export function set<V>(value: Schema<V>): Schema<Set<V>> {
   return Schema.declaration(Vector(value), setParser(true), setParser(false))
@@ -11,7 +11,7 @@ export function set<V>(value: Schema<V>): Schema<Set<V>> {
 }
 
 /**
- * @@ static fncts.schema.SchemaOps mapFromRecord
+ * @@ static fncts.schema.SchemaOps setFromArray
  */
 export function setFromArray<V>(value: Schema<V>): Schema<Set<V>> {
   return Schema.array(value).transform(

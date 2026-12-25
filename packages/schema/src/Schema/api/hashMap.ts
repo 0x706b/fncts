@@ -25,8 +25,10 @@ export function hashMapFromRecord<K extends string | symbol, V>(
     hashMap(key, value),
     (input) => {
       const out = HashMap.empty<K, V>().beginMutation;
-      for (const [k, v] of Object.entries(input)) {
-        out.set(k as K, v as V);
+      for (const k of Reflect.ownKeys(input)) {
+        if (Object.prototype.propertyIsEnumerable.call(input, k)) {
+          out.set(k as K, input[k as K]);
+        }
       }
       return out.endMutation;
     },

@@ -213,8 +213,9 @@ function createPipeableFunctionDeclaration(
   );
 
   const baseComment = decl.jsDoc ? decl.jsDoc : ts.factory.createJSDocComment();
-  const baseTags    = baseComment.tags?.filter((tag) => tag.tagName.text !== "@" && tag.tagName.text !== "") ||
-    ts.factory.createNodeArray<ts.JSDocTag>();
+  const baseTags    = baseComment.tags?.filter(
+      (tag) => tag.tagName.text !== "@" && tag.tagName.text !== "",
+    ) || ts.factory.createNodeArray<ts.JSDocTag>();
 
   const comment = ts.factory.createJSDocComment(
     baseComment.comment,
@@ -321,8 +322,9 @@ function createPipeableConstrainedFunctionDeclaration(
   );
 
   const baseComment = decl.jsDoc ? decl.jsDoc : ts.factory.createJSDocComment();
-  const baseTags    = baseComment.tags?.filter((tag) => tag.tagName.text !== "@" && tag.tagName.text !== "") ||
-    ts.factory.createNodeArray<ts.JSDocTag>();
+  const baseTags    = baseComment.tags?.filter(
+      (tag) => tag.tagName.text !== "@" && tag.tagName.text !== "",
+    ) || ts.factory.createNodeArray<ts.JSDocTag>();
 
   const comment = ts.factory.createJSDocComment(
     baseComment.comment,

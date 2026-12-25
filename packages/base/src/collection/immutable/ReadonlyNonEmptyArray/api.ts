@@ -431,7 +431,8 @@ export function _traverse<A, G extends Kind<Out<_>>, B>(
   return self.traverseWithIndex((_, a) => f(a), G);
 }
 
-export const traverseWithIndex: P.TraversableWithIndex<ReadonlyNonEmptyArray, number>["traverseWithIndex"] = _traverseWithIndex;
+export const traverseWithIndex: P.TraversableWithIndex<ReadonlyNonEmptyArray, number>["traverseWithIndex"] =
+  _traverseWithIndex;
 
 export const traverse: P.Traversable<ReadonlyNonEmptyArray>["traverse"] = _traverse;
 

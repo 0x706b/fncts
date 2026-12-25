@@ -36,7 +36,7 @@ function go(ast: AST): Eq<any> {
     case ASTTag.Declaration:
       return ast.annotations
         .get(ASTAnnotation.EqHook)
-        .map((eq) => eq(...ast.typeParameters.map(go)))
+        .map((eq) => eq(...ast.typeParameters.map(goMemo)))
         .getOrElse(Eq.strict);
     case ASTTag.Literal:
     case ASTTag.UniqueSymbol:
@@ -55,8 +55,11 @@ function go(ast: AST): Eq<any> {
     case ASTTag.NeverKeyword:
       return Eq.never as Eq<any>;
     case ASTTag.Tuple: {
-      const elements = ast.elements.map((element) => goMemo(element.type));
-      const rest     = ast.rest.map((rest) => rest.map((ast) => goMemo(ast)));
+      const elements = ast.elements.map((element) => {
+        const eq = goMemo(element.type);
+        return element.isOptional ? eq.undefinable : eq;
+      });
+      const rest = ast.rest.map((rest) => rest.map((ast) => goMemo(ast)));
       return Eq<Array<any>>({
         equals: (y) => (x) => {
           if (x.length !== y.length) {
@@ -65,7 +68,7 @@ function go(ast: AST): Eq<any> {
 
           let i = 0;
 
-          for (; i < elements.length; i++) {
+          for (; i < elements.length && i < x.length; i++) {
             const eq = elements[i]!;
             const xi = x[i];
             const yi = y[i];
@@ -83,10 +86,10 @@ function go(ast: AST): Eq<any> {
               }
             }
             for (let j = 0; j < tail.length; j++) {
-              i       += j;
-              const eq = elements[i]!;
-              const xi = x[i];
-              const yi = y[i];
+              const idx = i + j;
+              const eq  = tail[j]!;
+              const xi  = x[idx];
+              const yi  = y[idx];
               if (!eq.equals(yi)(xi)) {
                 return false;
               }
@@ -98,8 +101,8 @@ function go(ast: AST): Eq<any> {
       });
     }
     case ASTTag.TypeLiteral: {
-      const propertySignatureTypes = ast.propertySignatures.map((ps) => go(ps.type));
-      const indexSignatures        = ast.indexSignatures.map((is) => [go(is.parameter), go(is.type)] as const);
+      const propertySignatureTypes = ast.propertySignatures.map((ps) => goMemo(ps.type));
+      const indexSignatures        = ast.indexSignatures.map((is) => goMemo(is.type));
       const requiredEqs: Record<PropertyKey, Eq<any>> = {};
       const optionalEqs: Record<PropertyKey, Eq<any>> = {};
       for (let i = 0; i < propertySignatureTypes.length; i++) {
@@ -114,16 +117,30 @@ function go(ast: AST): Eq<any> {
       let output = Eq.struct(requiredEqs, optionalEqs);
 
       for (let i = 0; i < indexSignatures.length; i++) {
-        const [, type] = indexSignatures[i]!;
+        const type = indexSignatures[i]!;
 
         output = output.intersection(
           Eq<Record<PropertyKey, any>>({
             equals: (y) => (x) => {
               for (const key of getKeysForIndexSignature(x, ast.indexSignatures[i]!.parameter)) {
-                if (key in requiredEqs || key in optionalEqs) {
+                if (
+                  Object.prototype.hasOwnProperty.call(requiredEqs, key) ||
+                  Object.prototype.hasOwnProperty.call(optionalEqs, key)
+                ) {
                   continue;
                 }
-                if (!type.equals(y[key])(x[key])) {
+                if (!Object.prototype.hasOwnProperty.call(y, key) || !type.equals(y[key])(x[key])) {
+                  return false;
+                }
+              }
+              for (const key of getKeysForIndexSignature(y, ast.indexSignatures[i]!.parameter)) {
+                if (
+                  Object.prototype.hasOwnProperty.call(requiredEqs, key) ||
+                  Object.prototype.hasOwnProperty.call(optionalEqs, key)
+                ) {
+                  continue;
+                }
+                if (!Object.prototype.hasOwnProperty.call(x, key)) {
                   return false;
                 }
               }

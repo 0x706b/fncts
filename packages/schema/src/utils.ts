@@ -46,6 +46,7 @@ export function getKeysForIndexSignature(
     case ASTTag.SymbolKeyword:
       return Vector.from(Object.getOwnPropertySymbols(input));
     case ASTTag.Refinement:
+    case ASTTag.Validation:
       return getKeysForIndexSignature(input, parameter.from as any);
   }
 }

@@ -2298,33 +2298,13 @@ suite("IO", () => {
   });
 
   suite("or", () => {
-    test.io(
-      "true or true",
-      IO.succeed(true)
-        .or(IO.succeed(true))
-        .assertIO(strictEqualTo(true)),
-    );
+    test.io("true or true", IO.succeed(true).or(IO.succeed(true)).assertIO(strictEqualTo(true)));
 
-    test.io(
-      "true or false",
-      IO.succeed(true)
-        .or(IO.succeed(false))
-        .assertIO(strictEqualTo(true)),
-    );
+    test.io("true or false", IO.succeed(true).or(IO.succeed(false)).assertIO(strictEqualTo(true)));
 
-    test.io(
-      "false or true",
-      IO.succeed(false)
-        .or(IO.succeed(true))
-        .assertIO(strictEqualTo(true)),
-    );
+    test.io("false or true", IO.succeed(false).or(IO.succeed(true)).assertIO(strictEqualTo(true)));
 
-    test.io(
-      "false or false",
-      IO.succeed(false)
-        .or(IO.succeed(false))
-        .assertIO(strictEqualTo(false)),
-    );
+    test.io("false or false", IO.succeed(false).or(IO.succeed(false)).assertIO(strictEqualTo(false)));
 
     test.io("short circuits", IO.succeed(true).or(IO.halt("not evaluated")).assertIO(isTrue));
   });

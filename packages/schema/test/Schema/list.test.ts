@@ -4,6 +4,16 @@ import { DeclarationError, IndexError, IterableError, TypeError } from "@fncts/s
 import { isLeft, isRight } from "@fncts/test/control/Assertion";
 
 suite("Schema list", () => {
+  test("list getters resolve through tsplus", () => {
+    const values    = List.from(["a", "b"]);
+    const fromArray = Schema.string.listFromArray;
+    return (
+      Schema.string.list.decode(values).assert(isRight(strictEqualTo(values))) &&
+      fromArray.decode(["a", "b"]).assert(isRight(strictEqualTo(values))) &&
+      fromArray.encode(values).assert(isRight(deepEqualTo(["a", "b"])))
+    );
+  });
+
   test("success", () => {
     const schema = Schema.list(Schema.string);
     const input  = List.from(["a", "b", "c"]);

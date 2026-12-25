@@ -3,9 +3,7 @@ import type { Reloadable } from "./definition.js";
 /**
  * @@ static fncts.io.ReloadableOps get
  */
-export function get<Service>(
-  /** @@ auto */ tag: Tag<Reloadable<Service>>,
-): IO<Reloadable<Service>, unknown, Service> {
+export function get<Service>(/** @@ auto */ tag: Tag<Reloadable<Service>>): IO<Reloadable<Service>, unknown, Service> {
   return IO.serviceWithIO((service) => service.get, tag);
 }
 

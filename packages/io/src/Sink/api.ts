@@ -1516,10 +1516,7 @@ export function service<S>(/** @@ auto */ tag: Tag<S>): Sink<S, never, unknown, 
  *
  * @@ static fncts.io.SinkOps serviceWith
  */
-export function serviceWith<S, Z>(
-  f: (service: S) => Z,
-  /** @@ auto */ tag: Tag<S>,
-): Sink<S, never, unknown, never, Z> {
+export function serviceWith<S, Z>(f: (service: S) => Z, /** @@ auto */ tag: Tag<S>): Sink<S, never, unknown, never, Z> {
   return Sink.fromIO(IO.serviceWith(f, tag));
 }
 

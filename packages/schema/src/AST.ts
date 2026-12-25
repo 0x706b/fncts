@@ -833,7 +833,7 @@ export function createPropertySignature(
 
 export class IndexSignature implements Equatable {
   constructor(
-    readonly parameter: StringKeyword | SymbolKeyword | TemplateLiteral | NumberKeyword | Refinement,
+    readonly parameter: StringKeyword | SymbolKeyword | TemplateLiteral | NumberKeyword | Refinement | Validation,
     readonly type: AST,
     readonly isReadonly: boolean,
   ) {}
@@ -852,7 +852,7 @@ export class IndexSignature implements Equatable {
  * @@ static fncts.schema.ASTOps createIndexSignature
  */
 export function createIndexSignature(
-  parameter: StringKeyword | SymbolKeyword | TemplateLiteral | NumberKeyword | Refinement,
+  parameter: IndexSignature["parameter"],
   type: AST,
   isReadonly: boolean,
 ): IndexSignature {
@@ -1189,6 +1189,7 @@ export function getCardinality(ast: AST): number {
     case ASTTag.AnyKeyword:
       return 6;
     case ASTTag.Refinement:
+    case ASTTag.Validation:
       return getCardinality(ast.from);
     case ASTTag.Transform:
       return getCardinality(ast.to);
@@ -1243,6 +1244,7 @@ export function getWeight(ast: AST): Weight {
     case ASTTag.Lazy:
       return [8, 0, 0];
     case ASTTag.Refinement:
+    case ASTTag.Validation:
       const [x, y, z] = getWeight(ast.from);
       return [x + 1, y, z];
     case ASTTag.Transform:
@@ -1338,7 +1340,7 @@ export function appendElement(element: Element) {
 export function getParameter(
   x: IndexSignature["parameter"],
 ): StringKeyword | NumberKeyword | SymbolKeyword | TemplateLiteral {
-  return isRefinement(x) ? getParameter(x.from as any) : x;
+  return x._tag === ASTTag.Refinement || x._tag === ASTTag.Validation ? getParameter(x.from as any) : x;
 }
 
 /**
@@ -1378,6 +1380,7 @@ export function getPropertySignatures(self: AST): Vector<PropertySignature> {
     case ASTTag.Lazy:
       return getPropertySignatures(self.getAST());
     case ASTTag.Refinement:
+    case ASTTag.Validation:
       return getPropertySignatures(self.from);
     case ASTTag.Transform:
       return getPropertySignatures(self.to);
@@ -1413,6 +1416,7 @@ export function keysOf(ast: AST): Vector<AST> {
     case ASTTag.Lazy:
       return keysOf(ast.getAST());
     case ASTTag.Refinement:
+    case ASTTag.Validation:
       return keysOf(ast.from);
     case ASTTag.Transform:
       return keysOf(ast.to);
@@ -1435,27 +1439,45 @@ export function createRecord(key: AST, value: AST, isReadonly: boolean): TypeLit
   const propertySignatures: MutableVector<PropertySignature> = Vector.emptyPushable();
   const indexSignatures: MutableVector<IndexSignature>       = Vector.emptyPushable();
 
-  function go(key: AST): void {
+  function go(key: AST, wrappers: ReadonlyArray<Refinement | Validation> = []): void {
     key.concrete();
     switch (key._tag) {
       case ASTTag.NeverKeyword:
         break;
       case ASTTag.StringKeyword:
       case ASTTag.SymbolKeyword:
-      case ASTTag.TemplateLiteral:
+      case ASTTag.TemplateLiteral: {
+        let parameter: IndexSignature["parameter"] = key;
+        for (let i = wrappers.length - 1; i >= 0; i--) {
+          const wrapper = wrappers[i]!;
+          if (parameter === wrapper.from) {
+            parameter = wrapper;
+          } else if (wrapper._tag === ASTTag.Refinement) {
+            parameter = createRefinement(parameter, wrapper.predicate, wrapper.annotations);
+          } else {
+            parameter = createValidation(parameter, wrapper.validation, wrapper.annotations);
+          }
+        }
+        indexSignatures.push(createIndexSignature(parameter, value, isReadonly));
+        break;
+      }
       case ASTTag.Refinement:
-        indexSignatures.push(createIndexSignature(key, value, isReadonly));
+      case ASTTag.Validation:
+        go(key.from, [...wrappers, key]);
         break;
       case ASTTag.Literal:
-        if (typeof key.literal === "string" || typeof key.literal === "number") {
+      case ASTTag.UniqueSymbol:
+        if (wrappers.length > 0) {
+          throw new Error(`createRecord: Unsupported key\n${show(key)}`);
+        }
+        if (key._tag === ASTTag.UniqueSymbol) {
+          propertySignatures.push(createPropertySignature(key.symbol, value, false, isReadonly));
+        } else if (typeof key.literal === "string" || typeof key.literal === "number") {
           propertySignatures.push(createPropertySignature(key.literal, value, false, isReadonly));
         }
         break;
-      case ASTTag.UniqueSymbol:
-        propertySignatures.push(createPropertySignature(key.symbol, value, false, isReadonly));
-        break;
       case ASTTag.Union:
-        key.types.forEach(go);
+        key.types.forEach((type) => go(type, wrappers));
         break;
       default:
         throw new Error(`createRecord: Unsupported key\n${show(key)}`);
@@ -1511,6 +1533,7 @@ export function partial(self: AST): AST {
     case ASTTag.Lazy:
       return createLazy(() => partial(self.getAST()));
     case ASTTag.Refinement:
+    case ASTTag.Validation:
       return partial(self.from);
     case ASTTag.Transform:
       return partial(self.to);
@@ -1537,7 +1560,7 @@ export function getFrom(ast: AST): AST {
       if (surrogate.isJust()) {
         return getFrom(surrogate.value);
       }
-      break;
+      return AST.createDeclaration(ast.typeParameters.map(getFrom), ast.decode, ast.encode, ast.annotations);
     }
     case ASTTag.Tuple:
       return AST.createTuple(
@@ -1559,6 +1582,7 @@ export function getFrom(ast: AST): AST {
     case ASTTag.Lazy:
       return AST.createLazy(() => getFrom(ast.getAST()), ast.annotations);
     case ASTTag.Refinement:
+    case ASTTag.Validation:
     case ASTTag.Transform:
       return getFrom(ast.from);
   }
@@ -1576,7 +1600,7 @@ export function getTo(ast: AST): AST {
       if (surrogate.isJust()) {
         return getTo(surrogate.value);
       }
-      break;
+      return AST.createDeclaration(ast.typeParameters.map(getTo), ast.decode, ast.encode, ast.annotations);
     }
     case ASTTag.Tuple:
       return AST.createTuple(
@@ -1599,6 +1623,8 @@ export function getTo(ast: AST): AST {
       return AST.createLazy(() => getTo(ast.getAST()), ast.annotations);
     case ASTTag.Refinement:
       return AST.createRefinement(getTo(ast.from), ast.predicate, ast.annotations);
+    case ASTTag.Validation:
+      return AST.createValidation(getTo(ast.from), ast.validation, ast.annotations);
     case ASTTag.Transform:
       return getTo(ast.to);
   }
@@ -1637,6 +1663,7 @@ export function getLiterals(ast: AST, isDecoding: boolean): ReadonlyArray<[Prope
       return out;
     }
     case ASTTag.Refinement:
+    case ASTTag.Validation:
       return getLiterals(ast.from, isDecoding);
     case ASTTag.Transform:
       return getLiterals(isDecoding ? ast.from : ast.to, isDecoding);

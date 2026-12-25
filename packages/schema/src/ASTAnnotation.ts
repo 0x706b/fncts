@@ -94,13 +94,6 @@ export function hook(handler: (...typeParameters: ReadonlyArray<any>) => any): H
   return handler;
 }
 
-export const ParserHookTag = Tag<Hook<any>>();
-
-/**
- * @@ static fncts.schema.ASTAnnotationOps ParserHook
- */
-export const ParserHook = new ASTAnnotation(ParserHookTag, "ParserHook", (_, b) => b);
-
 export const GenHookTag = Tag<Hook<any>>();
 
 /**

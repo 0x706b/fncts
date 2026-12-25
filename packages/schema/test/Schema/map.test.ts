@@ -5,6 +5,41 @@ import { map } from "@fncts/schema/Schema/api/map";
 import { isLeft, isRight } from "@fncts/test/control/Assertion";
 
 suite("Schema map", () => {
+  test("record transforms preserve string and symbol entries", () => {
+    const symbol = Symbol("key");
+    const schema = Schema.mapFromRecord(Schema.union(Schema.string, Schema.symbol), Schema.number);
+    const input  = { a: 1, [symbol]: 2 };
+    return (
+      schema.decode(input).assert(
+        isRight(
+          deepEqualTo(
+            new Map<string | symbol, number>([
+              ["a", 1],
+              [symbol, 2],
+            ]),
+          ),
+        ),
+      ) &&
+      schema
+        .decode(input)
+        .flatMap(schema.encode)
+        .assert(isRight(deepEqualTo(input)))
+    );
+  });
+
+  test("derived symbol maps round-trip", () => {
+    const symbol = Symbol("key");
+    const schema = Derive<Schema<Map<symbol, number>>>();
+    const input  = { [symbol]: 1 };
+    return (
+      schema.decode(input).assert(isRight(deepEqualTo(new Map([[symbol, 1]])))) &&
+      schema
+        .decode(input)
+        .flatMap(schema.encode)
+        .assert(isRight(deepEqualTo(input)))
+    );
+  });
+
   test("success", () => {
     const schema = map(Schema.string, Schema.number);
     const input  = new Map<string, number>([

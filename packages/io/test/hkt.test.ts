@@ -33,9 +33,7 @@ suite("IO / STM / Stream Forall instances", () => {
       const asEither  = Δ(either(failIO));
       const absolved  = Δ(absolveF(IO.succeedNow(Either.right<string, number>(42))));
       const targetIO: IO<never, "target" | "other", number> = IO.failNow("target");
-      const caught = Δ(
-        catchJust(targetIO, (e) => (e === "target" ? Just(IO.succeedNow(99)) : Nothing())),
-      );
+      const caught = Δ(catchJust(targetIO, (e) => (e === "target" ? Just(IO.succeedNow(99)) : Nothing())));
       return (
         recovered.assert(strictEqualTo(4)) &&
         asEither.assert(strictEqualTo(Either.left("boom"))) &&
@@ -51,8 +49,8 @@ suite("IO / STM / Stream Forall instances", () => {
       const tagA = Tag<{ a: number }>();
       const tagB = Tag<{ b: number }>();
       const ioA: IO<{ a: number }, "err" | "keep", number> = IO.failNow("err");
-      const ioB: IO<{ b: number }, never, number>          = IO.environmentWith((env: Environment<{ b: number }>) =>
-        env.get(tagB).b,
+      const ioB: IO<{ b: number }, never, number>          = IO.environmentWith(
+        (env: Environment<{ b: number }>) => env.get(tagB).b,
       );
       const merged = catchJust(ioA, (e) => (e === "err" ? Just(ioB) : Nothing()));
       const result = Δ(merged.provideEnvironment(Environment().add({ a: 1 }, tagA).add({ b: 7 }, tagB)));
@@ -72,9 +70,7 @@ suite("IO / STM / Stream Forall instances", () => {
   test.io(
     "Stream.MonadExcept resolves via @@ auto",
     Do((Δ) => {
-      const recovered = Δ(
-        recoverWith(Stream.failNow("boom"), (e: string) => Stream.succeedNow(e.length)).runCollect,
-      );
+      const recovered = Δ(recoverWith(Stream.failNow("boom"), (e: string) => Stream.succeedNow(e.length)).runCollect);
       return recovered.assert(deepEqualTo(Conc(4)));
     }),
   );

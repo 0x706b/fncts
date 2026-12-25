@@ -27,9 +27,7 @@ export function flatMap<F extends Kind<Out<_>>>(F: P.Monad<F>) {
 /**
  * @@ static fncts.EitherTOps getMonadExcept
  */
-export function getMonadExcept<F extends Kind<Out<_>>>(
-  /** @@ auto */ F: P.Monad<F>,
-): P.MonadExcept<EitherT<F, _, _>> {
+export function getMonadExcept<F extends Kind<Out<_>>>(/** @@ auto */ F: P.Monad<F>): P.MonadExcept<EitherT<F, _, _>> {
   return {
     map: (fa, f) => F.map(fa, (either) => either.map(f)),
     zip: (fa, fb) => F.zipWith(fa, fb, (a, b) => a.zip(b)),
@@ -116,7 +114,9 @@ export function right<F extends Kind<Out<_>>>(F: P.Pointed<F>): <E = never, A = 
 /**
  * @@ static fncts.EitherTOps rightF
  */
-export function rightF<F extends Kind<Out<_>>>(F: P.Functor<F>): <E = never, A = never>(self: F<A>) => EitherT<F, E, A> {
+export function rightF<F extends Kind<Out<_>>>(
+  F: P.Functor<F>,
+): <E = never, A = never>(self: F<A>) => EitherT<F, E, A> {
   return <E = never, A = never>(self: F<A>) => F.map(self, (a): Either<E, A> => Either.right(a));
 }
 
@@ -131,4 +131,3 @@ export function zipWith<F extends Kind<Out<_>>>(F: P.Apply<F>) {
     (self) =>
       F.zipWith(self, that, (a, b) => a.zipWith(b, f));
 }
-
