@@ -8,7 +8,7 @@ import type {
   UnexpectedError,
 } from "./ParseError";
 
-import { showWithOptions } from "@fncts/base/data/Showable";
+import { show } from "@fncts/base/data/Showable";
 
 import { ParseErrorTag } from "./ParseError.js";
 
@@ -21,7 +21,7 @@ export function format(error: ParseError): string {
 }
 
 function formatActual(actual: unknown): string {
-  return showWithOptions(actual, { colors: false });
+  return show(actual, { colors: false });
 }
 
 function formatRefinementKind(error: RefinementError): string {

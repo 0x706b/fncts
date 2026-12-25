@@ -142,14 +142,14 @@ export function unsafeRunAll<S1>(s: S1) {
             case PureTag.Provide: {
               environment.push(currPure.i1);
               current             = new PurePrimitive(PureTag.Match) as any;
-              (current as any).i0 = currPure;
+              (current as any).i0 = currPure.i0;
               (current as any).i1 = (log: Conc<any>, e: Cause<any>) => {
                 environment.pop();
                 return Pure.failCauseNow(e).writeAll(log);
               };
-              (current as any).i2 = (a: any) => {
+              (current as any).i2 = (log: Conc<any>, a: any) => {
                 environment.pop();
-                return Pure.succeedNow(a);
+                return Pure.succeedNow(a).writeAll(log);
               };
               break;
             }

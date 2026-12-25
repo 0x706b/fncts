@@ -1,4 +1,4 @@
-import { showWithOptions } from "@fncts/base/data/Showable";
+import { show } from "@fncts/base/data/Showable";
 
 import { AssertionValue } from "./definition.js";
 
@@ -31,7 +31,7 @@ export function isSameAssertionAs<A>(that: AssertionValue<A>) {
  */
 export function showValue(offset = 0) {
   return <A>(self: AssertionValue<A>): string => {
-    return showWithOptions(self.value, { indentationLevel: offset });
+    return show(self.value, { indentationLevel: offset });
   };
 }
 

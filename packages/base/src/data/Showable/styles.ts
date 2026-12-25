@@ -1,6 +1,4 @@
 import * as Ansi from "@fncts/base/util/AnsiFormat";
-export type Style =
-  "red" | "green" | "yellow" | "blue" | "magenta" | "cyan" | "white" | "gray" | "bold" | "italic" | "underline";
 export type ShowGroup =
   | "string"
   | "number"
@@ -30,7 +28,6 @@ export const defaultShowStyle: ShowStyle = {
   dim: Ansi.dim,
 };
 export type StyleFunction = (str: string, group: ShowGroup) => string;
-export type GetStyle = (group: ShowGroup) => string;
 export function stylizeWithColor(str: string, group: ShowGroup): string {
   return defaultShowStyle[group](str);
 }

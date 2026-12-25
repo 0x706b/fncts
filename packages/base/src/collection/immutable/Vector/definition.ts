@@ -1,10 +1,10 @@
 import type { Node } from "@fncts/base/collection/immutable/Vector/internal";
 import type { EqualsContext } from "@fncts/base/data/Equatable";
-import type { ShowComputationExternal } from "@fncts/base/data/Showable";
+import type { ShowComputation } from "@fncts/base/data/Showable";
 
 import { foldLeftCb } from "@fncts/base/collection/immutable/Vector/internal";
 import { ForwardVectorIterator } from "@fncts/base/collection/immutable/Vector/internal";
-import { _show, showComputationComplex } from "@fncts/base/data/Showable";
+import { formatBlock, formatSequence, ShowDoc } from "@fncts/base/data/Showable";
 
 export const VectorVariance = Symbol.for("fncts.Vector.Variance");
 export type VectorVariance = typeof VectorVariance;
@@ -45,11 +45,14 @@ export class Vector<A> implements Iterable<A>, Equatable {
   [Symbol.equals](that: unknown, context: EqualsContext): boolean {
     return isVector(that) && (this as Vector<A>).corresponds(that, context.comparator);
   }
-  get [Symbol.showable](): ShowComputationExternal {
-    return showComputationComplex({
-      base: Pure.succeedNow("Vector"),
-      braces: ["[", "]"],
-      indices: this.traverseToConc((a) => _show(a)),
+  [Symbol.showable](): ShowComputation {
+    return formatBlock({
+      summary: "Vector",
+      prefix: ShowDoc.text("Vector"),
+      open: "[",
+      close: "]",
+      groupable: true,
+      entries: () => formatSequence(this),
     });
   }
 }
@@ -72,7 +75,7 @@ export interface MutableVector<A> {
   [Symbol.iterator]: () => Iterator<A>;
   [Symbol.hash]: number;
   [Symbol.equals](that: unknown): boolean;
-  get [Symbol.showable](): ShowComputationExternal;
+  [Symbol.showable](): ShowComputation;
   /**
    * This property doesn't exist at run-time. It exists to prevent a
    * MutableVector from being assignable to a Vector.

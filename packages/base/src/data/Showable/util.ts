@@ -46,10 +46,6 @@ export const numberRegExp                     = /^(0|[1-9][0-9]*)$/;
 export function escapeFn(str: string): string {
   return meta[str.charCodeAt(0)]!;
 }
-export const OBJECT_TYPE       = 0;
-export const ARRAY_TYPE        = 1;
-export const ARRAY_EXTRAS_TYPE = 2;
-export const PROTO_TYPE        = 3;
 for (let n = 0; n <= 0xff; ++n) {
   const hexOctet = n.toString(16).padStart(2, "0");
   byteToHex.push(hexOctet);

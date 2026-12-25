@@ -1,7 +1,7 @@
 import type { Console } from "@fncts/io/Console";
 import type { Live } from "@fncts/test/control/Live";
 
-import { showWithOptions } from "@fncts/base/data/Showable";
+import { show } from "@fncts/base/data/Showable";
 
 export class ConsoleData extends CaseClass<{
   readonly input: Vector<string>;
@@ -23,9 +23,7 @@ export class TestConsole implements Console {
   show(...input: ReadonlyArray<unknown>): UIO<void> {
     return this.consoleState.update((data) => {
       return data.copy({
-        output: data.output.concat(
-          input.foldLeft(Vector.empty(), (b, a) => b.append(showWithOptions(a, { colors: false }))),
-        ),
+        output: data.output.concat(input.foldLeft(Vector.empty(), (b, a) => b.append(show(a, { colors: false })))),
       });
     });
   }

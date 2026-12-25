@@ -1,6 +1,6 @@
 import type { IndexSignature, TemplateLiteral } from "./AST";
 
-import { showWithOptions } from "@fncts/base/data/Showable";
+import { show } from "@fncts/base/data/Showable";
 
 import { ASTTag } from "./AST.js";
 
@@ -52,5 +52,5 @@ export function getKeysForIndexSignature(
 }
 
 export function formatUnknown(u: unknown): string {
-  return showWithOptions(u, {});
+  return show(u, {});
 }

@@ -1,7 +1,7 @@
-import type { ShowComputationExternal } from "@fncts/base/data/Showable";
+import type { ShowComputation } from "@fncts/base/data/Showable";
 
 import { CaseClassTypeId } from "@fncts/base/data/CaseClass";
-import { showComputationComplex, showProperty } from "@fncts/base/data/Showable";
+import { formatBlock, formatEntries, formatProperty, ShowDoc } from "@fncts/base/data/Showable";
 
 export const RequestTypeId = Symbol.for("fncts.query.Request");
 export type RequestTypeId = typeof RequestTypeId;
@@ -37,11 +37,13 @@ export abstract class SimpleRequest<X extends Record<PropertyKey, any>, E, A> ex
     return Hashable.unknown(this) === Hashable.unknown(that);
   }
 
-  get [Symbol.showable](): ShowComputationExternal {
-    return showComputationComplex({
-      base: Pure.succeedNow(`Request (${this.constructor.name})`),
-      braces: ["{", "}"],
-      keys: this[CaseClassTypeId].traverse((key) => showProperty(this, key, 0)).map(Conc.from),
+  [Symbol.showable](): ShowComputation {
+    return formatBlock({
+      summary: `Request (${this.constructor.name})`,
+      prefix: ShowDoc.text(`Request (${this.constructor.name})`),
+      open: "{",
+      close: "}",
+      entries: () => formatEntries(this[CaseClassTypeId].map((key) => formatProperty(this, key))),
     });
   }
 }

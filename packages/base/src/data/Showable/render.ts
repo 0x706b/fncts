@@ -1,0 +1,161 @@
+import type { ShowConfig } from "@fncts/base/data/Showable/context";
+import type { ShowDoc } from "@fncts/base/data/Showable/doc";
+
+import { getStringWidth } from "@fncts/base/data/Showable/util";
+
+export function render(doc: ShowDoc, config: ShowConfig): string {
+  return renderDoc(doc, config, config.indentationLevel);
+}
+
+function renderDoc(doc: ShowDoc, config: ShowConfig, indent: number): string {
+  switch (doc._tag) {
+    case "Text":
+      return doc.text;
+    case "Styled":
+      return config.stylize(doc.text, doc.group);
+    case "Concat": {
+      let out = "";
+      for (let i = 0; i < doc.docs.length; i++) {
+        out += renderDoc(doc.docs[i]!, config, indent);
+      }
+      return out;
+    }
+    case "Lines": {
+      const joiner = `\n${" ".repeat(indent)}`;
+      const parts  = new Array<string>(doc.lines.length);
+      for (let i = 0; i < doc.lines.length; i++) {
+        parts[i] = renderDoc(doc.lines[i]!, config, indent);
+      }
+      return parts.join(joiner);
+    }
+    case "Block":
+      return renderBlock(doc, config, indent);
+  }
+}
+
+function renderBlock(doc: Extract<ShowDoc, { readonly _tag: "Block" }>, config: ShowConfig, indent: number): string {
+  const prefix = doc.prefix !== undefined ? renderDoc(doc.prefix, config, indent) : "";
+  const head   = prefix !== "" ? `${prefix} ` : "";
+  if (doc.entries.length === 0) {
+    return `${head}${doc.open}${doc.close}`;
+  }
+  const separator       = doc.separator ?? ",";
+  const entryIndent     = indent + 2;
+  const renderedEntries = new Array<string>(doc.entries.length);
+  for (let i = 0; i < doc.entries.length; i++) {
+    renderedEntries[i] = renderDoc(doc.entries[i]!, config, entryIndent);
+  }
+
+  const compactLevel = Number(config.compact);
+  if (compactLevel >= 1 && !prefix.includes("\n") && hasNoNewlines(renderedEntries)) {
+    const singleLine = `${head}${doc.open} ${renderedEntries.join(`${separator} `)} ${doc.close}`;
+    if (indent + getStringWidth(singleLine, true) <= config.breakLength) {
+      return singleLine;
+    }
+  }
+
+  const hasTrailer                 = doc.hasTrailer === true && doc.entries.length > 0;
+  const bodyCount                  = hasTrailer ? doc.entries.length - 1 : doc.entries.length;
+  let lines: ReadonlyArray<string> = renderedEntries;
+
+  if (config.groupElements && compactLevel >= 1 && doc.groupable === true && bodyCount > 6) {
+    const bodyDocs       = doc.entries.slice(0, bodyCount);
+    const bodyRendered   = renderedEntries.slice(0, bodyCount);
+    const availableWidth = Math.max(0, config.breakLength - entryIndent);
+    const grouped        = groupColumns(bodyDocs, bodyRendered, availableWidth, separator, compactLevel);
+    if (grouped !== undefined) {
+      if (hasTrailer) {
+        lines = [...grouped, renderedEntries[renderedEntries.length - 1]!];
+      } else {
+        lines = grouped;
+      }
+    }
+  }
+
+  const outerIndent = " ".repeat(indent);
+  const innerIndent = " ".repeat(entryIndent);
+  return `${head}${doc.open}\n${innerIndent}${lines.join(`${separator}\n${innerIndent}`)}\n${outerIndent}${doc.close}`;
+}
+
+function hasNoNewlines(strings: ReadonlyArray<string>): boolean {
+  for (let i = 0; i < strings.length; i++) {
+    if (strings[i]!.includes("\n")) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isNumericDoc(doc: ShowDoc): boolean {
+  return doc._tag === "Styled" && (doc.group === "number" || doc.group === "bigint");
+}
+
+function groupColumns(
+  bodyDocs: ReadonlyArray<ShowDoc>,
+  bodyRendered: ReadonlyArray<string>,
+  availableWidth: number,
+  separator: string,
+  compact: number,
+): ReadonlyArray<string> | undefined {
+  const count  = bodyRendered.length;
+  const widths = new Array<number>(count);
+  let maxWidth = 0;
+  for (let i = 0; i < count; i++) {
+    const w   = getStringWidth(bodyRendered[i]!, true);
+    widths[i] = w;
+    if (w > maxWidth) {
+      maxWidth = w;
+    }
+  }
+
+  const sep      = `${separator} `;
+  const sepWidth = getStringWidth(sep, true);
+  const colWidth = maxWidth + sepWidth;
+  if (colWidth <= 0) {
+    return undefined;
+  }
+
+  const maxColumns = Math.min(compact * 4, 15);
+  const columns    = Math.min(Math.floor((availableWidth + sepWidth) / colWidth), maxColumns);
+  if (columns <= 1) {
+    return undefined;
+  }
+
+  const colMaxWidths = new Array<number>(columns);
+  for (let c = 0; c < columns; c++) {
+    let colMax = 0;
+    for (let i = c; i < count; i += columns) {
+      if (widths[i]! > colMax) {
+        colMax = widths[i]!;
+      }
+    }
+    colMaxWidths[c] = colMax;
+  }
+
+  let rightAlign = true;
+  for (let i = 0; i < bodyDocs.length; i++) {
+    if (!isNumericDoc(bodyDocs[i]!)) {
+      rightAlign = false;
+      break;
+    }
+  }
+
+  const rows: Array<string> = [];
+  for (let i = 0; i < count; i += columns) {
+    const end = Math.min(i + columns, count);
+    let row   = "";
+    for (let k = i; k < end; k++) {
+      const col         = k - i;
+      const cell        = bodyRendered[k]!;
+      const pad         = colMaxWidths[col]! - widths[k]!;
+      const isLastInRow = k === end - 1;
+      if (rightAlign) {
+        row += `${" ".repeat(pad)}${cell}${isLastInRow ? "" : sep}`;
+      } else {
+        row += isLastInRow ? cell : `${cell}${sep}${" ".repeat(pad)}`;
+      }
+    }
+    rows.push(row);
+  }
+  return rows;
+}

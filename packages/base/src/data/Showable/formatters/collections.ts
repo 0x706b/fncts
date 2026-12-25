@@ -1,0 +1,112 @@
+import type { ShowComputation } from "@fncts/base/data/Showable/context";
+import type { Formatter } from "@fncts/base/data/Showable/formatter";
+
+import { withConfig } from "@fncts/base/data/Showable/context";
+import { ShowDoc } from "@fncts/base/data/Showable/doc";
+import {
+  formatBlock,
+  formatEntries,
+  formatProperty,
+  formatSequence,
+  formatValue,
+  getToStringTag,
+  makeFormatter,
+} from "@fncts/base/data/Showable/formatter";
+import { getConstructorName, getKeys, getPrefix, pluralize } from "@fncts/base/data/Showable/util";
+import { isMap, isSet } from "@fncts/base/util/predicates";
+
+export const concFormatter: Formatter = makeFormatter("conc", Conc.is, (value: Conc<unknown>) =>
+  formatBlock({
+    summary: "Chunk",
+    prefix: ShowDoc.text(`Chunk (${value.length})`),
+    open: "[",
+    close: "]",
+    groupable: true,
+    entries: () => formatSequence(value),
+  }),
+);
+
+export const setFormatter: Formatter = makeFormatter("set", isSet, (value: Set<unknown>) =>
+  withConfig((config) => {
+    const [constructor, protoProps] = getConstructorName(value);
+    const tag        = getToStringTag(value, config.showHidden);
+    const prefixStr  = getPrefix(constructor, tag, "Set", `(${value.size})`).trimEnd();
+    const rawSummary = getPrefix(constructor, tag, "Set").trimEnd();
+    const summary    = constructor !== null ? rawSummary : rawSummary.slice(1, -1);
+    const extraKeys  = getKeys(value, config.showHidden);
+    const protoKeys  = protoProps.toArray;
+
+    return formatBlock({
+      summary,
+      prefix: ShowDoc.text(prefixStr),
+      open: "{",
+      close: "}",
+      entries: () =>
+        formatSequence(value).flatMap((seq) => {
+          if (extraKeys.length === 0 && protoKeys.length === 0) {
+            return Pure.succeedNow(seq);
+          }
+          const extraComps: Array<ShowComputation> = [
+            ...extraKeys.map((key) => formatProperty(value, key)),
+            ...protoKeys.map((key) => formatProperty(value, key, { isProto: true })),
+          ];
+          return formatEntries(extraComps).map((extras) => ({
+            entries: [...seq.entries, ...extras],
+            hasTrailer: false,
+          }));
+        }),
+    });
+  }),
+);
+
+export const mapFormatter: Formatter = makeFormatter("map", isMap, (value: Map<unknown, unknown>) =>
+  withConfig((config) => {
+    const [constructor, protoProps] = getConstructorName(value);
+    const tag        = getToStringTag(value, config.showHidden);
+    const prefixStr  = getPrefix(constructor, tag, "Map", `(${value.size})`).trimEnd();
+    const rawSummary = getPrefix(constructor, tag, "Map").trimEnd();
+    const summary    = constructor !== null ? rawSummary : rawSummary.slice(1, -1);
+    const extraKeys  = getKeys(value, config.showHidden);
+    const protoKeys  = protoProps.toArray;
+
+    return formatBlock({
+      summary,
+      prefix: ShowDoc.text(prefixStr),
+      open: "{",
+      close: "}",
+      entries: () => {
+        const limit = Math.max(0, config.maxArrayLength);
+        const entryComps: Array<ShowComputation> = [];
+        let remaining = 0;
+        for (const [k, v] of value) {
+          if (entryComps.length < limit) {
+            entryComps.push(
+              formatValue(k).flatMap((kDoc) =>
+                formatValue(v).map((vDoc) => ShowDoc.concat(kDoc, ShowDoc.text(" => "), vDoc)),
+              ),
+            );
+          } else {
+            remaining++;
+          }
+        }
+        return formatEntries(entryComps).flatMap((mapEntries) => {
+          const hasTrailer = remaining > 0 && extraKeys.length === 0 && protoKeys.length === 0;
+          const entries    = remaining > 0
+              ? [...mapEntries, ShowDoc.text(`... ${remaining} more item${pluralize(remaining)}`)]
+              : mapEntries;
+          if (extraKeys.length === 0 && protoKeys.length === 0) {
+            return Pure.succeedNow({ entries, hasTrailer });
+          }
+          const extraComps: Array<ShowComputation> = [
+            ...extraKeys.map((key) => formatProperty(value, key)),
+            ...protoKeys.map((key) => formatProperty(value, key, { isProto: true })),
+          ];
+          return formatEntries(extraComps).map((extras) => ({
+            entries: [...entries, ...extras],
+            hasTrailer: false,
+          }));
+        });
+      },
+    });
+  }),
+);

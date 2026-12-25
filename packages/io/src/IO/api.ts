@@ -8,7 +8,7 @@ import type { RuntimeFlags } from "@fncts/io/RuntimeFlags";
 
 import { IOError } from "@fncts/base/data/exceptions";
 import { identity, pipe, tuple } from "@fncts/base/data/function";
-import { showWithOptions } from "@fncts/base/data/Showable";
+import { show as showValue } from "@fncts/base/data/Showable";
 import { IOPrimitive, IOTag } from "@fncts/io/IO/definition";
 import { IO } from "@fncts/io/IO/definition";
 
@@ -1297,7 +1297,7 @@ export function refailCauseNow<E>(cause: Cause<E>, __tsplusTrace?: string): FIO<
  * @@ static fncts.io.IOOps show
  */
 export function show(message: Lazy<unknown>, options?: Partial<ShowOptions>, __tsplusTrace?: string): UIO<void> {
-  return IO.log(showWithOptions(message, options));
+  return IO.log(showValue(message, options));
 }
 
 /**
