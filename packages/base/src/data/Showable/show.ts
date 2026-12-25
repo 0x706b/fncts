@@ -251,7 +251,12 @@ function getInspectionInfo(context: ShowContext, value: object, typedArray?: str
     } else if (isArray(value)) {
       const prefix = getPrefix(constructor, tag, "Array", `(${(value as Array<unknown>).length})`);
       braces       = [`${prefix}[`, "]"];
-      if ((value as Array<unknown>).length === 0) {
+      keys         = getKeys(value, context.showHidden).filter((key) => {
+        if (typeof key !== "string") return true;
+        const index = Number(key);
+        return !Number.isInteger(index) || index < 0 || index >= 2 ** 32 - 1 || String(index) !== key;
+      });
+      if ((value as Array<unknown>).length === 0 && keys.length === 0 && protoProps.isEmpty) {
         return inspectionEarlyReturn(`${braces[0]}]`);
       }
       extrasType = ARRAY_EXTRAS_TYPE;
@@ -328,7 +333,8 @@ function getInspectionInfo(context: ShowContext, value: object, typedArray?: str
         formatter = showArrayBuffer;
       } else if (keys.length === 0 && protoProps.isEmpty) {
         return inspectionEarlyReturn(
-          prefix + `{ byteLength: ${_showNumber(context, (value as ArrayBuffer).byteLength)} }`,
+          prefix +
+            `{ byteLength: ${_showNumber(context, getBufferByteLength(value as ArrayBuffer | SharedArrayBuffer))} }`,
         );
       }
       braces[0] = `${prefix}{`;
@@ -371,17 +377,17 @@ function getInspectionInfo(context: ShowContext, value: object, typedArray?: str
 function showRaw(value: object, typedArray?: string): ShowComputation {
   return Pure.gets((context: ShowContext) => tuple(context, getInspectionInfo(context, value, typedArray))).flatMap(
     ([context, info]) => {
-      if (info._tag === "InspectionInfo" && context.recurseTimes > context.depth) {
-        let constructorName = getPrefix(info.constructor, info.tag, "Object").slice(0, -1);
-        if (info.constructor !== null) {
+      if (
+        context.recurseTimes > context.depth &&
+        (info._tag === "InspectionInfo" || (info._tag === "InspectionExternal" && info.computation._tag === "Complex"))
+      ) {
+        const constructor   = info._tag === "InspectionInfo" ? info.constructor : getConstructorName(value)[0];
+        const tag           = info._tag === "InspectionInfo" ? info.tag : "";
+        let constructorName = getPrefix(constructor, tag, "Object").slice(0, -1);
+        if (constructor !== null) {
           constructorName = `[${constructorName}]`;
         }
-        return Pure.update((context: ShowContext) =>
-          context.copy({
-            recurseTimes: context.recurseTimes - 1,
-            currentDepth: context.currentDepth - 1,
-          }),
-        ).zipRight(Pure.succeedNow(context.stylize(constructorName, "special")));
+        return Pure.succeedNow(context.stylize(constructorName, "special"));
       }
       if (info._tag === "InspectionEarlyReturn") {
         return Pure.succeedNow(info.shown);
@@ -399,8 +405,17 @@ function showRaw(value: object, typedArray?: string): ShowComputation {
             switch (info._tag) {
               case "InspectionInfo": {
                 base = Pure.succeedNow(info.base);
-                keys = Conc.from(info.keys)
-                  .traverse((key) => showProperty(value, key, info.extrasType))
+                keys = Conc.from(info.keys.map((key, index) => tuple(key, index)))
+                  .traverse(([key, index]) => {
+                    let desc: PropertyDescriptor | undefined;
+                    if (isAnyArrayBuffer(value) && index === 0) {
+                      desc = { value: getBufferByteLength(value), enumerable: true };
+                    } else if (isDataView(value) && index < 3) {
+                      const getter = Object.getOwnPropertyDescriptor(DataView.prototype, key)!.get!;
+                      desc         = { value: getter.call(value), enumerable: true };
+                    }
+                    return showProperty(value, key, info.extrasType, desc);
+                  })
                   .crossWith(
                     info.protoProps.traverse((key) => showProperty(value, key, PROTO_TYPE)),
                     (k1, k2) => k1.concat(k2),
@@ -413,10 +428,15 @@ function showRaw(value: object, typedArray?: string): ShowComputation {
               case "InspectionExternal": {
                 const externalComputation = info.computation;
                 if (externalComputation._tag === "Primitive") {
-                  return Pure.getsPure((context) =>
+                  return Pure.getsPure((context: ShowContext) =>
                     externalComputation.computation.map((str) =>
                       str.replace(/\n/g, `\n${" ".repeat(context.indentationLevel)}`),
                     ),
+                  ).zipLeft(
+                    Pure.update((context: ShowContext) => {
+                      context.seen.pop();
+                      return context;
+                    }),
                   );
                 } else {
                   base       = externalComputation.base || Pure.succeedNow("");
@@ -583,6 +603,11 @@ function showTypedArray(value: TypedArray): ShowComputationChunk {
   );
 }
 
+function getBufferByteLength(value: ArrayBuffer | SharedArrayBuffer): number {
+  const prototype = isArrayBuffer(value) ? ArrayBuffer.prototype : SharedArrayBuffer.prototype;
+  return Object.getOwnPropertyDescriptor(prototype, "byteLength")!.get!.call(value);
+}
+
 function showArrayBuffer(value: ArrayBuffer | SharedArrayBuffer): ShowComputationChunk {
   return Pure.gets((context: ShowContext) => {
     let buffer;
@@ -699,11 +724,13 @@ export function showProperty(
 ): ShowComputation {
   return Pure.getsPure((context: ShowContext) =>
     Pure.defer(() => {
-      const descriptor = desc ||
-        Object.getOwnPropertyDescriptor(value, key) || {
-          value: value[key as keyof typeof value],
-          enumerable: true,
-        };
+      let owner: object | null = value;
+      let descriptor           = desc;
+      while (!descriptor && owner !== null) {
+        descriptor = Object.getOwnPropertyDescriptor(owner, key);
+        if (!descriptor) owner = Object.getPrototypeOf(owner);
+      }
+      descriptor ||= { value: undefined, enumerable: true };
       if (isDefined(descriptor.value)) {
         const diff = context.compact !== true || (type !== OBJECT_TYPE && type !== PROTO_TYPE) ? 2 : 3;
         return Pure.update((_: ShowContext): ShowContext => _.copy({ indentationLevel: _.indentationLevel + diff }))
@@ -812,7 +839,13 @@ function groupElements(context: ShowContext, input: Conc<string>, value?: unknow
     let order = String.prototype.padStart;
     if (value !== undefined && isArray(value)) {
       for (let i = 0; i < output.length; i++) {
-        if (typeof value[i] !== "number" && typeof value[i] !== "bigint") {
+        const descriptor =
+          i < context.maxArrayLength && i < value.length ? Object.getOwnPropertyDescriptor(value, i) : undefined;
+        if (
+          !descriptor ||
+          !("value" in descriptor) ||
+          (typeof descriptor.value !== "number" && typeof descriptor.value !== "bigint")
+        ) {
           order = String.prototype.padEnd;
           break;
         }
@@ -879,7 +912,7 @@ function _showString(context: ShowContext, value: string): string {
         .join(` +\n${" ".repeat(context.indentationLevel + 2)}`) + trailer
     );
   }
-  return context.stylize(strEscape(value), "string") + trailer;
+  return context.stylize(strEscape(result), "string") + trailer;
 }
 
 function _showNumber(context: ShowContext, value: number): string {

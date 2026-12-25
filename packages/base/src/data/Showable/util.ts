@@ -68,7 +68,7 @@ export function pluralize(n: number): string {
 export function getKeys(value: object, showHidden = true): Array<PropertyKey> {
   const symbols                  = Object.getOwnPropertySymbols(value);
   const keys: Array<PropertyKey> = Object.getOwnPropertyNames(value);
-  if (symbols.length !== 0 && showHidden) {
+  if (symbols.length !== 0) {
     for (let i = 0; i < symbols.length; i++) {
       keys.push(symbols[i]!);
     }
@@ -85,8 +85,8 @@ export function getStringWidth(input: string, removeControlChars = true): number
     str = str.replace(ansi, "");
   }
   str = str.normalize("NFC");
-  for (let i = 0; i < str.length; i++) {
-    const code = str.charCodeAt(i);
+  for (const char of str) {
+    const code = char.codePointAt(0)!;
     if (isFullWidthCodePoint(code)) {
       width += 2;
     } else if (!isZeroWidthCodePoint(code)) {
@@ -151,12 +151,12 @@ export function isZeroWidthCodePoint(code: number): boolean {
   ); // Variation Selectors
 }
 export function getConstructorName(value: object): [string | null, Conc<PropertyKey>] {
-  let obj        = value;
+  let obj: object | null | undefined = value;
   const tmp      = obj;
   let firstProto;
   let protoProps = Conc.empty<PropertyKey>();
-  while (obj || isUndetectableObject(obj)) {
-    const descriptor = Object.getOwnPropertyDescriptor(obj, "constructor");
+  while (obj != null || isUndetectableObject(obj)) {
+    const descriptor = Object.getOwnPropertyDescriptor(obj!, "constructor");
     if (
       descriptor !== undefined &&
       typeof descriptor.value === "function" &&
@@ -168,7 +168,7 @@ export function getConstructorName(value: object): [string | null, Conc<Property
       }
       return [descriptor.value.name, protoProps];
     }
-    obj = Object.getPrototypeOf(obj);
+    obj = Object.getPrototypeOf(obj!);
     if (!firstProto) {
       firstProto = obj;
     }
@@ -225,7 +225,7 @@ function isInstanceof(value: unknown, constructor: Function): boolean {
   }
 }
 function isUndetectableObject(obj: unknown): boolean {
-  return typeof obj !== "undefined" && obj !== undefined;
+  return obj !== null && typeof obj === "undefined" && obj !== undefined;
 }
 export function getPrefix(constructor: string | null, tag: string, fallback: string, size = "") {
   if (constructor === null) {
