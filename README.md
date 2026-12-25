@@ -22,6 +22,33 @@ If you install with `--ignore-scripts`, run `pnpm setup:compiler` before buildin
 Use `pnpm build` rather than the raw compiler because the build also adds IDs
 that the library needs.
 
+## Update the compiler pin
+
+The `tsplus` submodule pin records the compiler commit used by this repository.
+Before updating it, save or commit any changes in the `tsplus` submodule.
+
+From the repository root, fetch the compiler commits and check out the desired
+commit. Replace `<commit>` with its commit hash:
+
+```sh
+git submodule update --init --recursive -- tsplus
+git -C tsplus fetch origin
+git -C tsplus checkout --detach <commit>
+git add tsplus
+```
+
+Stage the new pin before running compiler setup. Setup updates the submodule to
+the staged pin. Build the compiler and validate the project:
+
+```sh
+pnpm setup:compiler
+pnpm build
+pnpm build-pack && CI=1 pnpm test run
+```
+
+Review the staged submodule change with `git diff --cached --submodule` and
+commit the updated pin with any changes needed for the new compiler.
+
 ## Tests
 
 Tests run compiled JavaScript, not TypeScript source. After each source or test
