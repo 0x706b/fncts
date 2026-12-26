@@ -1,8 +1,7 @@
 import type { ShowComputation, ShowComputationZ } from "@fncts/base/data/Showable/context";
-import type { FormattedEntries,Formatter } from "@fncts/base/data/Showable/formatter";
+import type { FormattedEntries, Formatter } from "@fncts/base/data/Showable/formatter";
 
 import { withConfig } from "@fncts/base/data/Showable/context";
-import { ShowDoc } from "@fncts/base/data/Showable/doc";
 import {
   formatBlock,
   formatEntries,
@@ -10,6 +9,7 @@ import {
   getToStringTag,
   makeFormatter,
 } from "@fncts/base/data/Showable/formatter";
+import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import { getConstructorName, getKeys, getPrefix, numberRegExp, pluralize } from "@fncts/base/data/Showable/util";
 import { isArray } from "@fncts/base/util/predicates";
 

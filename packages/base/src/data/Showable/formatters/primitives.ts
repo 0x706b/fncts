@@ -1,7 +1,7 @@
 import type { Formatter } from "@fncts/base/data/Showable/formatter";
 
 import { withConfig } from "@fncts/base/data/Showable/context";
-import { ShowDoc } from "@fncts/base/data/Showable/doc";
+import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import { pluralize, strEscape } from "@fncts/base/data/Showable/util";
 
 function isPrimitive(value: unknown): value is undefined | null | string | number | boolean | bigint | symbol {

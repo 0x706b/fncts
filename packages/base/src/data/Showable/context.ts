@@ -1,5 +1,5 @@
-import type { ShowDoc } from "@fncts/base/data/Showable/doc";
 import type { Formatter } from "@fncts/base/data/Showable/formatter";
+import type { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import type { ShowStyle, StyleFunction } from "@fncts/base/data/Showable/styles";
 
 import { defaultFormatters } from "@fncts/base/data/Showable/formatters";

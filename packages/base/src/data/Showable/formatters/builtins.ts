@@ -2,7 +2,6 @@ import type { ShowComputation } from "@fncts/base/data/Showable/context";
 import type { Formatter } from "@fncts/base/data/Showable/formatter";
 
 import { withConfig } from "@fncts/base/data/Showable/context";
-import { ShowDoc } from "@fncts/base/data/Showable/doc";
 import {
   formatBlock,
   formatEntries,
@@ -10,6 +9,7 @@ import {
   getToStringTag,
   makeFormatter,
 } from "@fncts/base/data/Showable/formatter";
+import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import { getConstructorName, getFunctionBase, getKeys, getPrefix } from "@fncts/base/data/Showable/util";
 import { isDate, isFunction, isPromise, isRegExp, isWeakMap, isWeakSet } from "@fncts/base/util/predicates";
 

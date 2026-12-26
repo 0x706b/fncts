@@ -3,7 +3,6 @@ import type { Formatter } from "@fncts/base/data/Showable/formatter";
 import type { TypedArray } from "@fncts/base/util/predicates";
 
 import { withConfig } from "@fncts/base/data/Showable/context";
-import { ShowDoc } from "@fncts/base/data/Showable/doc";
 import {
   formatBlock,
   formatEntries,
@@ -11,6 +10,7 @@ import {
   getToStringTag,
   makeFormatter,
 } from "@fncts/base/data/Showable/formatter";
+import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import { getConstructorName, getKeys, getPrefix, hex, pluralize } from "@fncts/base/data/Showable/util";
 import { isAnyArrayBuffer, isArrayBuffer, isDataView, isTypedArray } from "@fncts/base/util/predicates";
 

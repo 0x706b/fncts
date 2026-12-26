@@ -1,7 +1,7 @@
 import type { ShowComputation, ShowComputationZ, ShowState } from "@fncts/base/data/Showable/context";
 
 import { withConfig } from "@fncts/base/data/Showable/context";
-import { ShowDoc } from "@fncts/base/data/Showable/doc";
+import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import {
   escapeFn,
   keyStrRegExp,
@@ -165,25 +165,6 @@ export function getToStringTag(value: object, showHidden: boolean): string {
   return tag;
 }
 
-function dimDoc(doc: ShowDoc): ShowDoc {
-  switch (doc._tag) {
-    case "Text":
-      return ShowDoc.styled(doc.text, "dim");
-    case "Styled":
-      return doc.group === "dim" ? doc : ShowDoc.styled(doc.text, "dim");
-    case "Concat":
-      return ShowDoc.concat(...doc.docs.map(dimDoc));
-    case "Lines":
-      return ShowDoc.lines(doc.lines.map(dimDoc));
-    case "Block":
-      return ShowDoc.block({
-        ...doc,
-        prefix: doc.prefix !== undefined ? dimDoc(doc.prefix) : undefined,
-        entries: doc.entries.map(dimDoc),
-      });
-  }
-}
-
 export function formatProperty(value: object, key: PropertyKey, options?: FormatPropertyOptions): ShowComputation {
   return Pure.defer(() => {
     const descriptor = options?.descriptor ??
@@ -220,7 +201,7 @@ export function formatProperty(value: object, key: PropertyKey, options?: Format
     }
     return valueComp.map((valDoc) => {
       const propDoc = ShowDoc.concat(keyDoc, ShowDoc.text(": "), valDoc);
-      return options?.isProto === true ? dimDoc(propDoc) : propDoc;
+      return options?.isProto === true ? propDoc.dim : propDoc;
     });
   });
 }

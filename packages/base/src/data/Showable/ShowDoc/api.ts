@@ -1,0 +1,52 @@
+import type { Block, Concat, Lines, ShowDoc, Styled, Text } from "@fncts/base/data/Showable/ShowDoc/definition";
+
+import { block, concat, lines, styled } from "@fncts/base/data/Showable/ShowDoc/constructors";
+import { ShowDocTag } from "@fncts/base/data/Showable/ShowDoc/definition";
+
+/**
+ * @@ getter fncts.ShowDoc dim
+ */
+export function dim(self: ShowDoc): ShowDoc {
+  switch (self._tag) {
+    case ShowDocTag.Text:
+      return styled(self.text, "dim");
+    case ShowDocTag.Styled:
+      return self.group === "dim" ? self : styled(self.text, "dim");
+    case ShowDocTag.Concat:
+      return concat(...self.docs.map(dim));
+    case ShowDocTag.Lines:
+      return lines(self.lines.map(dim));
+    case ShowDocTag.Block:
+      return block({
+        ...self,
+        prefix: self.prefix !== undefined ? dim(self.prefix) : undefined,
+        entries: self.entries.map(dim),
+      });
+  }
+}
+
+/**
+ * @@ pipeable fncts.ShowDoc match
+ */
+export function match<A, B, C, D, E>(cases: {
+  Text: (doc: Text) => A;
+  Styled: (doc: Styled) => B;
+  Concat: (doc: Concat) => C;
+  Lines: (doc: Lines) => D;
+  Block: (doc: Block) => E;
+}) {
+  return (self: ShowDoc): A | B | C | D | E => {
+    switch (self._tag) {
+      case ShowDocTag.Text:
+        return cases.Text(self);
+      case ShowDocTag.Styled:
+        return cases.Styled(self);
+      case ShowDocTag.Concat:
+        return cases.Concat(self);
+      case ShowDocTag.Lines:
+        return cases.Lines(self);
+      case ShowDocTag.Block:
+        return cases.Block(self);
+    }
+  };
+}

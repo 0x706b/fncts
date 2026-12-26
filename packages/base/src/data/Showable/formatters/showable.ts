@@ -1,8 +1,8 @@
 import type { Formatter } from "@fncts/base/data/Showable/formatter";
 
 import { getShowableMethod, isShowable } from "@fncts/base/data/Showable/definition";
-import { ShowDoc } from "@fncts/base/data/Showable/doc";
 import { makeFormatter } from "@fncts/base/data/Showable/formatter";
+import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 
 export const showableFormatter: Formatter = makeFormatter("showable", isShowable, (value) =>
   Pure.defer(() => {
