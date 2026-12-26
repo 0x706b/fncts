@@ -23,12 +23,16 @@ export class HashMap<in out K, in out V> implements Iterable<readonly [K, V]>, H
   };
 
   constructor(
-    public editable: boolean,
+    public _editable: number,
     public edit: number,
     readonly config: HashEq<K>,
     public root: Node<K, V>,
     public size: number,
   ) {}
+
+  get editable(): boolean {
+    return this._editable > 0;
+  }
 
   [Symbol.iterator](): Iterator<readonly [K, V]> {
     return new HashMapIterator(this, identity);

@@ -26,7 +26,7 @@ export const mapLeafOps: LeafOps<any, LeafNode<any, any>, UpdateFn<any>> = {
       return v.isNothing() ? _EmptyNode : new LeafNode(edit, hash, key, v);
     }
     const v = f(leaf.value);
-    if (v === leaf.value) {
+    if (v === leaf.value || (v.isJust() && leaf.value.isJust() && v.value === leaf.value.value)) {
       return leaf;
     }
     if (v.isNothing()) {

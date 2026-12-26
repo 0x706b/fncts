@@ -29,7 +29,7 @@ export function isEmpty<K, V>(self: HashMap<K, V>): boolean {
  * @@ static fncts.HashMapOps makeWith
  */
 export function makeWith<K, V>(config: P.HashEq<K>): HashMap<K, V> {
-  return new HashMap<K, V>(false, 0, config, _EmptyNode, 0);
+  return new HashMap<K, V>(0, 0, config, _EmptyNode, 0);
 }
 
 /**
@@ -139,7 +139,17 @@ export function has<K>(key: K) {
 export function modifyHash<K, V>(key: K, hash: number, f: UpdateFn<V>) {
   return (self: HashMap<K, V>): HashMap<K, V> => {
     const size    = { value: self.size };
-    const newRoot = modifyNode(self.root, mapLeafOps, self.editable ? self.edit : NaN, self.config.equals, 0, f, hash, key, size);
+    const newRoot = modifyNode(
+      self.root,
+      mapLeafOps,
+      self.editable ? self.edit : NaN,
+      self.config.equals,
+      0,
+      f,
+      hash,
+      key,
+      size,
+    );
     return setTree(self, newRoot, size.value);
   };
 }
@@ -204,16 +214,18 @@ export function removeMany<K>(keys: Iterable<K>) {
  * @@ getter fncts.HashMap beginMutation
  */
 export function beginMutation<K, V>(self: HashMap<K, V>): HashMap<K, V> {
-  return new HashMap(true, self.edit + 1, self.config, self.root, self.size);
+  return new HashMap(self._editable + 1, self.edit + 1, self.config, self.root, self.size);
 }
 
 /**
- * Mark `map` as immutable.
+ * End one mutation scope. The map becomes immutable when the last scope ends.
  *
  * @@ getter fncts.HashMap endMutation
  */
 export function endMutation<K, V>(self: HashMap<K, V>): HashMap<K, V> {
-  self.editable = false;
+  if (self._editable > 0) {
+    self._editable -= 1;
+  }
   return self;
 }
 
@@ -816,7 +828,7 @@ function setTree<K, V>(map: HashMap<K, V>, newRoot: Node<K, V>, newSize: number)
     map.size = newSize;
     return map;
   }
-  return newRoot === map.root ? map : new HashMap(map.editable, map.edit, map.config, newRoot, newSize);
+  return newRoot === map.root ? map : new HashMap(map._editable, map.edit, map.config, newRoot, newSize);
 }
 
 /**

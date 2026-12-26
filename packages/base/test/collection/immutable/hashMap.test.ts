@@ -1,7 +1,8 @@
+import type { HashEq } from "@fncts/base/typeclass";
+
 import * as HashMapMod from "@fncts/base/collection/immutable/HashMap";
 import { fromFoldable as hashMapFromFoldable, HashMap } from "@fncts/base/collection/immutable/HashMap";
 import * as ReadonlyArray from "@fncts/base/collection/immutable/ReadonlyArray";
-import { HashEq } from "@fncts/base/typeclass";
 import { isJust, isNothing } from "@fncts/test/control/Assertion";
 
 class Key implements Equatable, Hashable {
@@ -489,6 +490,569 @@ suite("HashMap", () => {
     );
   });
 
+  suite("hamt_plus", () => {
+    const insert = Array.from("nUp^hwWxSfHmglb_VZGoFQakjrBAy\\RDic]C[estJEqvMTNLKYdPuIO`X");
+    const remove = Array.from("wmQRiKPYDgyLb[atjWJGqrpUvhS_dxIFfnB\\kVNlXA]sZO^o`HEeMuTcC");
+    const words  = `The Time Traveller for so it will be convenient to speak of him was expounding a recondite
+      matter us His grey eyes shone twinkled his usually pale face flushed animated`.split(/\s+/);
+    const keys = `hiymmhdhq hzyghyg hzieut mjnaup tinjxpys kwpcqm vxeusxcg faybuua lycfxflwft tnwtzj
+      lrvycc flaqdhqkj ngkmhejrm jkqotnew tvnxhguhn frisdgmgwk xqhakqug cncoahk zczoqcfqy czlfnbl
+      comrfarx xkxedunf szzmuwuuu mcqhmf zqyjwwjba kqoxvzky mihnuv shydgsfmpp rdokftl hzkpejjor
+      uuwfazpud wauyyr nhfzckr kmfdpcdgwi twhbuhpgp eyzbrtjwa aqdohkac mteeptl lmyxutoqg ijqumqzsq
+      qwpqnsp yklnknl byjxqzl ryptefqr fhplnoi uvflmypxsa xsenqm kpquygdx ztsfcuy xjrtyl
+      elzgmbcsfs tksobwth nxfktmbn qsiqzdl ztfxghd blekwtpzg ogtwty jvwzhjwmnl xiqset yaeazzw
+      megtbspnvy afjowwuv ysaldydgvx vrejaghyy ogwjrroeiu alvdrg lytqpgdnt yaiedb czrtsqh bfvxsoxvql
+      vpfaam kbiyel vwwubrdqx iwhibpcqm jrhkkzw ajezbycwg asubyu ctdjnchw gbzbbmdug njxcfr
+      mddyfqb xgtthksh cocjuvwrjm xnwuoczjnh nqehrflx szyfto vpmynbgdo zourijqabw olujjqqkxy rifpiaoqrj
+      ahurel rqfdytylz ymgpnp qevprue sjttddstx uqjuyyu mkwxsgg aesdxulaw nwtfbe duyksei`.split(/\s+/);
+    const order = [
+      62, 6, 52, 79, 89, 1, 94, 16, 10, 21, 70, 99, 7, 81, 63, 73, 53, 50, 25, 26, 78, 29, 28, 13, 35, 77, 84, 51, 15,
+      36, 96, 92, 69, 18, 88, 12, 20, 58, 14, 48, 17, 4, 82, 76, 42, 5, 9, 86, 87, 43, 61, 2, 66, 41, 68, 56, 54, 74,
+      22, 34, 3, 57, 31, 72, 91, 95, 23, 90, 32, 71, 85, 80, 60, 11, 0, 55, 46, 40, 37, 67, 75, 64, 97, 27, 49, 93, 47,
+      38, 83, 59, 65, 30, 98, 8, 44, 24, 19, 39, 45, 33,
+    ];
+
+    function setHash(map: HashMap<string, number>, key: string, hash: number, value: number) {
+      return map.modifyHash(key, hash, () => Just(value));
+    }
+
+    function removeHash(map: HashMap<string, number>, key: string, hash: number) {
+      return map.modifyHash(key, hash, () => Nothing());
+    }
+
+    function sorted<A>(items: Iterable<A>) {
+      return Array.from(items).sort();
+    }
+
+    const alphabet = Array.from({ length: 58 }, (_, i) => String.fromCharCode(65 + i));
+
+    suite("size", () => {
+      for (const explicit of [false, true]) {
+        test(explicit ? "array-node hashes 0..56" : "unordered insert and shuffled removal", () => {
+          let map     = HashMap.empty<string, number>();
+          const sizes = [map.size];
+          for (const [i, k] of insert.entries()) {
+            map = explicit ? setHash(map, k, i, i) : map.set(k, i);
+            sizes.push(map.size);
+          }
+          for (const [i, k] of (explicit ? insert : remove).entries()) {
+            map = explicit ? removeHash(map, k, i) : map.remove(k);
+            sizes.push(map.size);
+          }
+          const expected = Array.from({ length: 115 }, (_, i) => 57 - Math.abs(57 - i));
+          return sizes.assert(deepEqualTo(expected));
+        });
+      }
+    });
+
+    suite("isEmpty", () => {
+      test("removing two entries", () => {
+        const map = HashMap(["a", 1], ["b", 2]);
+        const one = map.remove("a");
+        return map.isEmpty.assert(isFalse) && one.isEmpty.assert(isFalse) && one.remove("b").isEmpty.assert(isTrue);
+      });
+
+      test("removing two colliding entries", () => {
+        const map = setHash(setHash(HashMap.empty(), "a", 0, 1), "b", 0, 2);
+        const one = removeHash(map, "a", 0);
+        return (
+          map.isEmpty.assert(isFalse) && one.isEmpty.assert(isFalse) && removeHash(one, "b", 0).isEmpty.assert(isTrue)
+        );
+      });
+
+      test("only empty before insertion and after the last shuffled removal", () => {
+        let map          = HashMap.empty<string, number>();
+        const emptySteps = [map.isEmpty];
+        for (const k of insert) {
+          map = map.set(k, 1);
+          emptySteps.push(map.isEmpty);
+        }
+        for (const k of remove) {
+          map = map.remove(k);
+          emptySteps.push(map.isEmpty);
+        }
+        return emptySteps.assert(deepEqualTo([true, ...Array(113).fill(false), true]));
+      });
+    });
+
+    suite("has", () => {
+      test("empty", HashMap.empty<string, number>().has("a").assert(isFalse));
+
+      test("presence does not depend on the stored value", () => {
+        const values = [3, false, null, undefined];
+        let map      = HashMap.empty<number, (typeof values)[number]>();
+        for (const [i, v] of values.entries()) {
+          map = map.set(i, v);
+        }
+        return values.every((_, i) => map.has(i)).assert(isTrue);
+      });
+
+      test("alternating character codes from A to z", () => {
+        let map = HashMap.empty<string, number>();
+        for (const [i, k] of alphabet.entries()) {
+          if (i % 2 === 0) {
+            map = map.set(k, i);
+          }
+        }
+        return alphabet.map((k) => map.has(k)).assert(deepEqualTo(alphabet.map((_, i) => i % 2 === 0)));
+      });
+    });
+
+    suite("get", () => {
+      test("empty", HashMap.empty<string, number>().get("a").assert(isNothing));
+
+      test("getHash hits and misses in array nodes", () => {
+        let map = HashMap.empty<string, number>();
+        for (const [i, k] of insert.entries()) {
+          map = setHash(map, k, i, i);
+        }
+        return (
+          insert.map((k, i) => map.getHash(k, i)).assert(deepEqualTo(insert.map((_, i) => Just(i)))) &&
+          insert.every((k, i) => map.getHash(k + k, i).isNothing()).assert(isTrue)
+        );
+      });
+    });
+
+    const empty     = HashMap.empty<string, number>();
+    const single    = empty.set("a", 3);
+    const collision = setHash(setHash(empty, "a", 0, 3), "b", 0, 5);
+    const unordered = insert.reduce((map, k, i) => map.set(k, i), empty);
+
+    const large = empty.mutate((map) => {
+      for (let i = 0; i < 20_000; i++) {
+        map.set(String(i), i);
+      }
+    });
+
+    const sum = (20_000 * 19_999) / 2;
+
+    suite("entries", () => {
+      test("empty iterator is done and for..of visits nothing", () => {
+        const entries = [];
+        for (const entry of empty) {
+          entries.push(entry);
+        }
+        return empty[Symbol.iterator]().next().done!.assert(isTrue) && entries.assert(deepEqualTo([]));
+      });
+
+      test("single entry via next and Array.from", () => {
+        const it    = single[Symbol.iterator]();
+        const first = it.next();
+        return (
+          first.assert(deepEqualTo({ done: false, value: ["a", 3] } as const)) &&
+          it.next().done!.assert(isTrue) &&
+          Array.from(single).assert(deepEqualTo([["a", 3]]))
+        );
+      });
+
+      for (const pinned of [false, true]) {
+        test(pinned ? "three hash-0 entries" : "three entries in any order", () => {
+          const map     = pinned ? setHash(collision, "c", 0, 7) : single.set("b", 5).set("c", 7);
+          const it      = map[Symbol.iterator]();
+          const steps   = [it.next(), it.next(), it.next()];
+          const entries = steps.map((step) => step.value);
+          const expected: Array<readonly [string, number]> = pinned
+            ? [
+                ["b", 5],
+                ["a", 3],
+                ["c", 7],
+              ]
+            : [
+                ["a", 3],
+                ["b", 5],
+                ["c", 7],
+              ];
+          return (
+            steps.every((step) => step.done === false).assert(isTrue) &&
+            it.next().done!.assert(isTrue) &&
+            (pinned ? entries : sorted(entries)).assert(deepEqualTo(expected)) &&
+            (pinned ? Array.from(map) : sorted(map)).assert(deepEqualTo(expected))
+          );
+        });
+      }
+
+      test("for..of sums 20,000 entries", () => {
+        let total = 0;
+        for (const [, v] of large) {
+          total += v;
+        }
+        return total.assert(strictEqualTo(sum));
+      });
+    });
+
+    suite("keys", () => {
+      test("empty", Array.from(empty.keys).assert(deepEqualTo([])));
+      test("single", Array.from(single.keys).assert(deepEqualTo(["a"])));
+      test("hash-0 collision", Array.from(collision.keys).assert(deepEqualTo(["b", "a"])));
+      test("unordered inserts", sorted(unordered.keys).assert(deepEqualTo(sorted(insert))));
+    });
+
+    suite("values", () => {
+      test("empty", Array.from(empty.values).assert(deepEqualTo([])));
+      test("single", Array.from(single.values).assert(deepEqualTo([3])));
+      test("hash-0 collision", Array.from(collision.values).assert(deepEqualTo([5, 3])));
+      test("duplicate values", Array.from(single.set("b", 3).values).assert(deepEqualTo([3, 3])));
+      test("unordered inserts", sorted(unordered.values).assert(deepEqualTo(sorted(insert.keys()))));
+    });
+
+    suite("foldLeft", () => {
+      test("sums 20,000 entries", large.foldLeft(0, (total, v) => total + v).assert(strictEqualTo(sum)));
+    });
+
+    suite("forEach", () => {
+      test("does not call the callback on empty", () => {
+        let visits = 0;
+        empty.forEach(() => {
+          visits++;
+        });
+        return visits.assert(strictEqualTo(0));
+      });
+
+      test("sums 20,000 entries", () => {
+        let total = 0;
+        large.forEach((v) => {
+          total += v;
+        });
+        return total.assert(strictEqualTo(sum));
+      });
+    });
+
+    const constantHash = HashMap.makeWith<string, number>({ hash: () => 0, equals: (y) => (x) => x === y });
+    const byId         = HashMap.makeWith<{ id: number }, number>({ hash: () => 0, equals: (y) => (x) => x.id === y.id });
+
+    suite("set", () => {
+      test("adding and overwriting a middle entry preserve earlier maps", () => {
+        const pair    = single.set("b", 5);
+        const three   = pair.set("c", 7);
+        const changed = three.set("b", 50);
+        return (
+          single.get("b").assert(isNothing) &&
+          pair.get("b").assert(isJust(strictEqualTo(5))) &&
+          three.get("b").assert(isJust(strictEqualTo(5))) &&
+          sorted(changed).assert(
+            deepEqualTo([
+              ["a", 3],
+              ["b", 50],
+              ["c", 7],
+            ]),
+          )
+        );
+      });
+
+      test("makeWith uses the supplied hash", () => {
+        const map = constantHash.set("a", 3).set("b", 5);
+        return (
+          map.getHash("a", 0).assert(isJust(strictEqualTo(3))) && map.getHash("b", 0).assert(isJust(strictEqualTo(5)))
+        );
+      });
+
+      test("makeWith compares distinct keys by id", () => {
+        const map = byId.set({ id: 1 }, 3).set({ id: 1 }, 5);
+        return map.size.assert(strictEqualTo(1)) && map.get({ id: 1 }).assert(isJust(strictEqualTo(5)));
+      });
+
+      test("unordered inserts", insert.map((k) => unordered.get(k)).assert(deepEqualTo(insert.map((_, i) => Just(i)))));
+
+      test("ordered inserts from A to z", () => {
+        const map = alphabet.reduce((m, k) => m.set(k, k.charCodeAt(0)), empty);
+        return alphabet.map((k) => map.get(k)).assert(deepEqualTo(alphabet.map((k) => Just(k.charCodeAt(0)))));
+      });
+
+      test("same value preserves single, branched and colliding maps", () => {
+        const three = single.set("b", 5).set("c", 7);
+        const pair  = constantHash.set("a", 3).set("b", 5);
+        return (
+          (single.set("a", 3) === single).assert(isTrue) &&
+          (three.set("b", 5) === three).assert(isTrue) &&
+          (pair.set("a", 3) === pair).assert(isTrue)
+        );
+      });
+    });
+
+    suite("modify", () => {
+      test("inserts into empty and updates without changing the original", () => {
+        const map  = empty.modify("a", () => Just(3));
+        const next = map.modify("a", (v) => v.map((n) => n + 1));
+        return (
+          empty.isEmpty.assert(isTrue) &&
+          map.get("a").assert(isJust(strictEqualTo(3))) &&
+          next.get("a").assert(isJust(strictEqualTo(4)))
+        );
+      });
+
+      test("inserts an absent third key persistently", () => {
+        const pair = single.set("b", 5);
+        const next = pair.modify("c", () => Just(7));
+        return (
+          pair.get("c").assert(isNothing) &&
+          pair.size.assert(strictEqualTo(2)) &&
+          sorted(next).assert(
+            deepEqualTo([
+              ["a", 3],
+              ["b", 5],
+              ["c", 7],
+            ]),
+          )
+        );
+      });
+
+      test("modifyHash updates both colliding keys and inserts a third", () => {
+        const next = collision
+          .modifyHash("a", 0, (v) => v.map((n) => n + 1))
+          .modifyHash("b", 0, (v) => v.map((n) => n + 2))
+          .modifyHash("c", 0, () => Just(9));
+        return (
+          next.getHash("a", 0).assert(isJust(strictEqualTo(4))) &&
+          next.getHash("b", 0).assert(isJust(strictEqualTo(7))) &&
+          next.getHash("c", 0).assert(isJust(strictEqualTo(9)))
+        );
+      });
+
+      function firstLeaf(map: typeof byId) {
+        const root = map.root;
+        if (root._tag === "LeafNode") {
+          return root;
+        }
+        if (root._tag === "CollisionNode") {
+          return root.children.find((leaf) => leaf.key.id === 1);
+        }
+      }
+
+      for (const shape of ["standalone", "collision"]) {
+        for (const method of ["modify", "modifyHash"]) {
+          test(`${method} with a fresh Just preserves the ${shape} leaf and representative`, () => {
+            const key   = { id: 1 };
+            const other = { id: 1 };
+            const one   = byId.set(key, 3);
+            const base  = shape === "standalone" ? one : one.set({ id: 2 }, 5);
+            const root  = base.root;
+            const leaf  = firstLeaf(base);
+            const next  = method === "modify" ? base.modify(other, () => Just(3)) : base.modifyHash(other, 0, () => Just(3));
+            return (
+              (next === base).assert(isTrue) &&
+              (next.root === root).assert(isTrue) &&
+              (firstLeaf(next) === leaf).assert(isTrue) &&
+              (leaf?.key === key).assert(isTrue)
+            );
+          });
+        }
+
+        test(`only the original Maybe preserves a ${shape} NaN leaf`, () => {
+          const key     = { id: 1 };
+          const other   = { id: 1 };
+          const one     = byId.set(key, NaN);
+          const base    = shape === "standalone" ? one : one.set({ id: 2 }, 5);
+          const leaf    = firstLeaf(base);
+          const same    = base.modify(other, (v) => v);
+          const changed = [base.set(other, NaN), base.modify(other, () => Just(NaN))];
+          return (
+            (same === base).assert(isTrue) &&
+            (firstLeaf(same) === leaf).assert(isTrue) &&
+            (leaf?.key === key).assert(isTrue) &&
+            changed
+              .every((m) => {
+                const value = m.get(key);
+                return (
+                  m !== base &&
+                  firstLeaf(m) !== leaf &&
+                  firstLeaf(m)?.key === other &&
+                  value.isJust() &&
+                  Number.isNaN(value.value)
+                );
+              })
+              .assert(isTrue)
+          );
+        });
+      }
+    });
+
+    suite("remove", () => {
+      test("absent keys preserve empty, nonempty and colliding maps", () => {
+        return (
+          (empty.remove("a") === empty).assert(isTrue) &&
+          (single.remove("b") === single).assert(isTrue) &&
+          (removeHash(collision, "c", 0) === collision).assert(isTrue)
+        );
+      });
+
+      test("removing from one or two entries preserves the originals", () => {
+        const pair = single.set("b", 5);
+        const none = single.remove("a");
+        const one  = pair.remove("a");
+        return (
+          none.isEmpty.assert(isTrue) &&
+          single.get("a").assert(isJust(strictEqualTo(3))) &&
+          Array.from(one).assert(deepEqualTo([["b", 5]])) &&
+          pair.get("a").assert(isJust(strictEqualTo(3)))
+        );
+      });
+
+      test("removing one explicit hash-0 entry preserves the collision", () => {
+        const next = removeHash(collision, "a", 0);
+        return (
+          collision.getHash("a", 0).assert(isJust(strictEqualTo(3))) &&
+          next.getHash("a", 0).assert(isNothing) &&
+          next.getHash("b", 0).assert(isJust(strictEqualTo(5)))
+        );
+      });
+
+      test("uses a custom constant hash", () => {
+        const map = constantHash.set("a", 3).set("b", 5).set("c", 7).remove("b");
+        return (
+          map.get("b").assert(isNothing) &&
+          sorted(map).assert(
+            deepEqualTo([
+              ["a", 3],
+              ["c", 7],
+            ]),
+          )
+        );
+      });
+
+      test("every shuffled removal leaves exactly the remaining keys", () => {
+        let map       = unordered;
+        const removed = new Set<string>();
+        const valid   = remove.every((k) => {
+          map = map.remove(k);
+          removed.add(k);
+          return insert.every((key, i) => {
+            const value = map.get(key);
+            return removed.has(key) ? value.isNothing() : value.isJust() && value.value === i;
+          });
+        });
+        return valid.assert(isTrue) && map.isEmpty.assert(isTrue);
+      });
+
+      test("100-key removal permutation ends empty", () => {
+        let map     = keys.reduce((m, k, i) => m.set(k, i), empty);
+        const sizes = [map.size];
+        for (const i of order) {
+          map = map.remove(keys[i]!);
+          sizes.push(map.size);
+        }
+        return sizes.assert(deepEqualTo(Array.from({ length: 101 }, (_, i) => 100 - i))) && map.isEmpty.assert(isTrue);
+      });
+    });
+
+    suite("mutation", () => {
+      test("a batch on empty cannot be changed by a subsequent set", () => {
+        const batch = empty.mutate((m) => {
+          m.set("a", 3).set("b", 5);
+        });
+        const next = batch.set("a", 100);
+        return (
+          empty.isEmpty.assert(isTrue) &&
+          sorted(batch).assert(
+            deepEqualTo([
+              ["a", 3],
+              ["b", 5],
+            ]),
+          ) &&
+          sorted(next).assert(
+            deepEqualTo([
+              ["a", 100],
+              ["b", 5],
+            ]),
+          )
+        );
+      });
+
+      test("only the final endMutation freezes the map and extra ends do not underflow", () => {
+        const outer   = empty.beginMutation;
+        const inner   = outer.beginMutation;
+        const depths  = [empty._editable, outer._editable, inner._editable];
+        const inPlace = inner.editable && inner.set("a", 3) === inner;
+        const once    = inner.endMutation;
+        depths.push(once._editable);
+        const stillMutable = once.editable && once.set("b", 5) === once;
+        const done         = once.endMutation;
+        depths.push(done._editable);
+        const next  = done.set("a", 30);
+        const extra = done.endMutation;
+        depths.push(extra._editable);
+        const reopened = extra.beginMutation;
+        return (
+          depths.assert(deepEqualTo([0, 1, 2, 1, 0, 0])) &&
+          [empty.edit, outer.edit, inner.edit, reopened.edit].assert(deepEqualTo([0, 1, 2, 3])) &&
+          (inner === once && once === done && done === extra).assert(isTrue) &&
+          inPlace.assert(isTrue) &&
+          stillMutable.assert(isTrue) &&
+          done.editable.assert(isFalse) &&
+          (next !== done).assert(isTrue) &&
+          sorted(done).assert(
+            deepEqualTo([
+              ["a", 3],
+              ["b", 5],
+            ]),
+          ) &&
+          reopened.editable.assert(isTrue) &&
+          (reopened.set("c", 7) === reopened).assert(isTrue) &&
+          reopened.get("c").assert(isJust(strictEqualTo(7)))
+        );
+      });
+
+      test("chained batches preserve the original and each previous result", () => {
+        const h  = empty.set("a", 100);
+        const h1 = h.mutate((m) => {
+          m.set("a", 3).set("b", 5);
+        });
+        const h2 = h1.mutate((m) => {
+          m.set("a", 30).set("b", 50);
+        });
+        return (
+          Array.from(h).assert(deepEqualTo([["a", 100]])) &&
+          sorted(h1).assert(
+            deepEqualTo([
+              ["a", 3],
+              ["b", 5],
+            ]),
+          ) &&
+          sorted(h2).assert(
+            deepEqualTo([
+              ["a", 30],
+              ["b", 50],
+            ]),
+          )
+        );
+      });
+
+      function addWords(map: HashMap<string, string>) {
+        for (const word of words) {
+          map.set(word, word);
+        }
+      }
+
+      test("a second batch adds doubled keys without changing the first 30 words", () => {
+        const first  = HashMap.empty<string, string>().mutate(addWords);
+        const second = first.mutate((m) => {
+          for (const word of words) {
+            m.set(word + word, word);
+          }
+        });
+        const expected = words.map((word) => Just(word));
+        return (
+          first.size.assert(strictEqualTo(30)) &&
+          second.size.assert(strictEqualTo(60)) &&
+          words.map((word) => first.get(word)).assert(deepEqualTo(expected)) &&
+          words.map((word) => second.get(word)).assert(deepEqualTo(expected)) &&
+          words.map((word) => second.get(word + word)).assert(deepEqualTo(expected))
+        );
+      });
+
+      test("inserts and removes 30 words in one batch", () => {
+        let inserted = 0;
+        const result = HashMap.empty<string, string>().mutate((m) => {
+          addWords(m);
+          inserted = m.size;
+          for (const word of words) {
+            m.remove(word);
+          }
+        });
+        return inserted.assert(strictEqualTo(30)) && result.isEmpty.assert(isTrue);
+      });
+    });
+  });
+
   suite("trie structure and compatibility regressions", () => {
     interface TaggedKey {
       readonly id: number;
@@ -582,7 +1146,7 @@ suite("HashMap", () => {
         const k1   = taggedKey(0b0_00001, "a");
         const k2   = taggedKey(0b1_00001, "b");
         const k3   = taggedKey(0b0_00010, "c");
-        const cfg  = customHashEq((k) => (k.id & 0b11111) === 1 ? 1 : 2);
+        const cfg  = customHashEq((k) => ((k.id & 0b11111) === 1 ? 1 : 2));
         const base = HashMap.makeWith<TaggedKey, number>(cfg).set(k1, 10).set(k2, 20);
         const next = base.set(k3, 30);
 
@@ -624,9 +1188,7 @@ suite("HashMap", () => {
         const result = base.modify(k3, () => Nothing());
 
         return (
-          result.size.assert(strictEqualTo(2)) &&
-          result.get(k3).assert(isNothing) &&
-          (result === base).assert(isTrue)
+          result.size.assert(strictEqualTo(2)) && result.get(k3).assert(isNothing) && (result === base).assert(isTrue)
         );
       });
     });
@@ -637,11 +1199,7 @@ suite("HashMap", () => {
         const k2  = taggedKey(0b00001 | (1 << 5), "l2");
         const k3  = taggedKey(0b00001 | (1 << 10), "l3");
         const k4  = taggedKey(0b00001 | (1 << 15), "l4");
-        const map = HashMap.makeWith<TaggedKey, number>(identityHash)
-          .set(k1, 1)
-          .set(k2, 2)
-          .set(k3, 3)
-          .set(k4, 4);
+        const map = HashMap.makeWith<TaggedKey, number>(identityHash).set(k1, 1).set(k2, 2).set(k3, 3).set(k4, 4);
 
         const removed = map.remove(k2);
         return (
@@ -683,9 +1241,7 @@ suite("HashMap", () => {
 
         const packedTag         = packed.root._tag;
         const packedChildrenLen = packed.root._tag === "IndexedNode" ? packed.root.children.length : -1;
-        const packedEntries     = Array.from(packed, ([k, v]) => [k.id, v] as [number, number]).sort(
-          ([a], [b]) => a - b,
-        );
+        const packedEntries     = Array.from(packed, ([k, v]) => [k.id, v] as [number, number]).sort(([a], [b]) => a - b);
         const foldedEntries: Array<[number, number]> = [];
         packed.foldLeftWithIndex(undefined as void, (k, _, v) => {
           foldedEntries.push([k.id, v]);
@@ -958,8 +1514,8 @@ suite("HashMap", () => {
     suite("callbacks, undefined values, read agreement, and iteration order (R2.4, R2.5, R2.6)", () => {
       test("modify callback receives expected Maybe, runs once, and propagates exceptions", () => {
         const calls: Array<Maybe<number>> = [];
-        const base                        = HashMap.makeWith<TaggedKey, number>(identityHash);
-        const k1                          = taggedKey(1);
+        const base = HashMap.makeWith<TaggedKey, number>(identityHash);
+        const k1   = taggedKey(1);
 
         const afterInsert = base.modify(k1, (v) => {
           calls.push(v);
@@ -1021,7 +1577,7 @@ suite("HashMap", () => {
           .set(taggedKey(11, "11"), 11)
           .set(taggedKey(0, "0"), 0);
 
-        const iterOrder = Array.from(map, ([k]) => k.id);
+        const iterOrder                = Array.from(map, ([k]) => k.id);
         const foldOrder: Array<number> = [];
         map.foldLeftWithIndex(undefined as void, (k) => {
           foldOrder.push(k.id);
