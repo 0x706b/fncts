@@ -3,14 +3,8 @@ import type { Formatter } from "@fncts/base/data/Showable/formatter";
 import type { TypedArray } from "@fncts/base/util/predicates";
 
 import { withConfig } from "@fncts/base/data/Showable/context";
-import { ShowDoc } from "@fncts/base/data/Showable/doc";
-import {
-  formatBlock,
-  formatEntries,
-  formatProperty,
-  getToStringTag,
-  makeFormatter,
-} from "@fncts/base/data/Showable/formatter";
+import { formatBlock, formatProperty, getToStringTag, makeFormatter } from "@fncts/base/data/Showable/formatter";
+import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import { getConstructorName, getKeys, getPrefix, hex, pluralize } from "@fncts/base/data/Showable/util";
 import { isAnyArrayBuffer, isArrayBuffer, isDataView, isTypedArray } from "@fncts/base/util/predicates";
 
@@ -37,6 +31,10 @@ function getBufferByteLength(value: ArrayBuffer | SharedArrayBuffer): number {
   return getter!.call(value) as number;
 }
 
+/**
+ * Formats `TypedArray` instances using native prototype getters, marking blocks as `groupable`
+ * and appending hidden metadata properties when `config.showHidden` is `true`.
+ */
 export const typedArrayFormatter: Formatter = makeFormatter("typedArray", isTypedArray, (value: TypedArray) =>
   withConfig((config) => {
     const [constructor] = getConstructorName(value);
@@ -82,7 +80,7 @@ export const typedArrayFormatter: Formatter = makeFormatter("typedArray", isType
         const metaComps: Array<ShowComputation> = metaKeys.map(([key, val]) =>
           formatProperty(value, key, { descriptor: { value: val, enumerable: false } }),
         );
-        return formatEntries(metaComps).map((metaDocs) => ({
+        return metaComps.sequence().map((metaDocs) => ({
           entries: [...elements, ...metaDocs],
           hasTrailer: false,
         }));
@@ -91,6 +89,10 @@ export const typedArrayFormatter: Formatter = makeFormatter("typedArray", isType
   }),
 );
 
+/**
+ * Formats `ArrayBuffer` and `SharedArrayBuffer` instances with hex byte previews
+ * truncated at `config.maxArrayLength` (or `(detached)` if detached).
+ */
 export const arrayBufferFormatter: Formatter = makeFormatter(
   "arrayBuffer",
   isAnyArrayBuffer,
@@ -131,12 +133,16 @@ export const arrayBufferFormatter: Formatter = makeFormatter(
             ...extraKeys.map((key) => formatProperty(value, key)),
             ...protoKeys.map((key) => formatProperty(value, key, { isProto: true })),
           ];
-          return formatEntries(propComps).map((props) => [contentDoc, ...props]);
+          return propComps.sequence().map((props) => [contentDoc, ...props]);
         },
       });
     }),
 );
 
+/**
+ * Formats `DataView` instances using native getters for `byteLength`, `byteOffset`, and `buffer`,
+ * plus any extra own or inherited prototype properties.
+ */
 export const dataViewFormatter: Formatter = makeFormatter("dataView", isDataView, (value: DataView) =>
   withConfig((config) => {
     const [constructor, protoProps] = getConstructorName(value);
@@ -164,7 +170,7 @@ export const dataViewFormatter: Formatter = makeFormatter("dataView", isDataView
           ...extraKeys.map((key) => formatProperty(value, key)),
           ...protoKeys.map((key) => formatProperty(value, key, { isProto: true })),
         ];
-        return formatEntries(propComps);
+        return propComps.sequence();
       },
     });
   }),

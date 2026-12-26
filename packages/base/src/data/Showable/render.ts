@@ -1,26 +1,36 @@
 import type { ShowConfig } from "@fncts/base/data/Showable/context";
-import type { ShowDoc } from "@fncts/base/data/Showable/doc";
+import type { Block, ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 
+import { ShowDocTag } from "@fncts/base/data/Showable/ShowDoc";
 import { getStringWidth } from "@fncts/base/data/Showable/util";
 
-export function render(doc: ShowDoc, config: ShowConfig): string {
-  return renderDoc(doc, config, config.indentationLevel);
+/**
+ * Renders a `ShowDoc` tree into a string according to `config`, handling single-line
+ * collapsing, indentation, and multiline column grouping. ANSI escape sequences are
+ * always stripped when measuring display widths.
+ *
+ * @@ pipeable fncts.ShowDoc render
+ */
+export function render(config: ShowConfig) {
+  return (self: ShowDoc): string => {
+    return renderDoc(self, config, config.indentationLevel);
+  };
 }
 
 function renderDoc(doc: ShowDoc, config: ShowConfig, indent: number): string {
   switch (doc._tag) {
-    case "Text":
+    case ShowDocTag.Text:
       return doc.text;
-    case "Styled":
+    case ShowDocTag.Styled:
       return config.stylize(doc.text, doc.group);
-    case "Concat": {
+    case ShowDocTag.Concat: {
       let out = "";
       for (let i = 0; i < doc.docs.length; i++) {
         out += renderDoc(doc.docs[i]!, config, indent);
       }
       return out;
     }
-    case "Lines": {
+    case ShowDocTag.Lines: {
       const joiner = `\n${" ".repeat(indent)}`;
       const parts  = new Array<string>(doc.lines.length);
       for (let i = 0; i < doc.lines.length; i++) {
@@ -28,12 +38,12 @@ function renderDoc(doc: ShowDoc, config: ShowConfig, indent: number): string {
       }
       return parts.join(joiner);
     }
-    case "Block":
+    case ShowDocTag.Block:
       return renderBlock(doc, config, indent);
   }
 }
 
-function renderBlock(doc: Extract<ShowDoc, { readonly _tag: "Block" }>, config: ShowConfig, indent: number): string {
+function renderBlock(doc: Block, config: ShowConfig, indent: number): string {
   const prefix = doc.prefix !== undefined ? renderDoc(doc.prefix, config, indent) : "";
   const head   = prefix !== "" ? `${prefix} ` : "";
   if (doc.entries.length === 0) {
@@ -87,7 +97,7 @@ function hasNoNewlines(strings: ReadonlyArray<string>): boolean {
 }
 
 function isNumericDoc(doc: ShowDoc): boolean {
-  return doc._tag === "Styled" && (doc.group === "number" || doc.group === "bigint");
+  return doc.isStyled() && (doc.group === "number" || doc.group === "bigint");
 }
 
 function groupColumns(

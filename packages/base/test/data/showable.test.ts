@@ -8,9 +8,12 @@ import {
   formatValue,
   isShowable,
   makeFormatter,
+  render,
+  resolveShowConfig,
   show,
   showableSymbol,
   ShowDoc,
+  ShowDocTag,
 } from "@fncts/base/data/Showable";
 import { getStringWidth } from "@fncts/base/data/Showable/util";
 
@@ -346,6 +349,228 @@ suite("Showable", () => {
       const ansiStylize = (str: string) => `\u001b[38;5;196m${str}\u001b[0m`;
       const result      = show([1, 2, 3], { colors: false, showHidden: false, breakLength: 30, stylize: ansiStylize });
       return (!result.includes("\n") && result.includes("\u001b[38;5;196m")).assert(isTrue);
+    });
+  });
+
+  suite("ShowDoc", () => {
+    suite("constructors", () => {
+      test("text", () => ShowDoc.text("hello").assert(deepEqualTo({ _tag: ShowDocTag.Text, text: "hello" })));
+
+      test("styled", () =>
+        ShowDoc.styled("42", "number").assert(deepEqualTo({ _tag: ShowDocTag.Styled, text: "42", group: "number" })));
+
+      test("concat", () => {
+        const a = ShowDoc.text("a");
+        const b = ShowDoc.styled("1", "number");
+        return ShowDoc.concat(a, b).assert(deepEqualTo({ _tag: ShowDocTag.Concat, docs: [a, b] }));
+      });
+
+      test("lines", () => {
+        const a = ShowDoc.text("line1");
+        const b = ShowDoc.text("line2");
+        return ShowDoc.lines([a, b]).assert(deepEqualTo({ _tag: ShowDocTag.Lines, lines: [a, b] }));
+      });
+
+      test("block", () => {
+        const prefix = ShowDoc.text("Obj");
+        const entry  = ShowDoc.text("a: 1");
+        return ShowDoc.block({
+          prefix,
+          open: "{",
+          close: "}",
+          entries: [entry],
+          separator: ",",
+          groupable: true,
+          hasTrailer: false,
+        }).assert(
+          deepEqualTo({
+            _tag: ShowDocTag.Block,
+            prefix,
+            open: "{",
+            close: "}",
+            entries: [entry],
+            separator: ",",
+            groupable: true,
+            hasTrailer: false,
+          }),
+        );
+      });
+
+      test("empty", () => ShowDoc.empty.assert(deepEqualTo({ _tag: ShowDocTag.Text, text: "" })));
+    });
+
+    suite("render", () => {
+      test("method and pipeable render produce identical output", () => {
+        const config = resolveShowConfig({
+          stylize: (str, group) => `<${group}>${str}</${group}>`,
+        });
+        const doc = ShowDoc.concat(ShowDoc.text("x = "), ShowDoc.styled("42", "number"));
+        return (
+          doc.render(config).assert(strictEqualTo("x = <number>42</number>")) &&
+          render(config)(doc).assert(strictEqualTo("x = <number>42</number>"))
+        );
+      });
+    });
+
+    suite("dim", () => {
+      test("dims Text node", () =>
+        ShowDoc.text("hello").dim.assert(deepEqualTo({ _tag: ShowDocTag.Styled, text: "hello", group: "dim" })));
+
+      test("dims non-dim Styled node", () =>
+        ShowDoc.styled("42", "number").dim.assert(deepEqualTo({ _tag: ShowDocTag.Styled, text: "42", group: "dim" })));
+
+      test("preserves already-dim Styled node", () => {
+        const dimmed = ShowDoc.styled("muted", "dim");
+        return dimmed.dim.assert(strictEqualTo(dimmed));
+      });
+
+      test("recursively dims Concat and Lines", () => {
+        const concatDoc = ShowDoc.concat(ShowDoc.text("a"), ShowDoc.styled("1", "number"));
+        const linesDoc  = ShowDoc.lines([ShowDoc.text("x"), ShowDoc.styled("true", "boolean")]);
+        return (
+          concatDoc.dim.assert(
+            deepEqualTo({
+              _tag: ShowDocTag.Concat,
+              docs: [
+                { _tag: ShowDocTag.Styled, text: "a", group: "dim" },
+                { _tag: ShowDocTag.Styled, text: "1", group: "dim" },
+              ],
+            }),
+          ) &&
+          linesDoc.dim.assert(
+            deepEqualTo({
+              _tag: ShowDocTag.Lines,
+              lines: [
+                { _tag: ShowDocTag.Styled, text: "x", group: "dim" },
+                { _tag: ShowDocTag.Styled, text: "true", group: "dim" },
+              ],
+            }),
+          )
+        );
+      });
+
+      test("recursively dims Block with prefix and preserves metadata", () => {
+        const withPrefix = ShowDoc.block({
+          prefix: ShowDoc.text("Proto"),
+          open: "{",
+          close: "}",
+          entries: [ShowDoc.styled("1", "number")],
+          separator: ";",
+          groupable: true,
+          hasTrailer: true,
+        });
+        const withoutPrefix = ShowDoc.block({
+          open: "[",
+          close: "]",
+          entries: [ShowDoc.text("a")],
+          separator: ",",
+          groupable: false,
+          hasTrailer: false,
+        });
+        return (
+          withPrefix.dim.assert(
+            deepEqualTo({
+              _tag: ShowDocTag.Block,
+              prefix: { _tag: ShowDocTag.Styled, text: "Proto", group: "dim" },
+              open: "{",
+              close: "}",
+              entries: [{ _tag: ShowDocTag.Styled, text: "1", group: "dim" }],
+              separator: ";",
+              groupable: true,
+              hasTrailer: true,
+            }),
+          ) &&
+          withoutPrefix.dim.assert(
+            deepEqualTo({
+              _tag: ShowDocTag.Block,
+              prefix: undefined,
+              open: "[",
+              close: "]",
+              entries: [{ _tag: ShowDocTag.Styled, text: "a", group: "dim" }],
+              separator: ",",
+              groupable: false,
+              hasTrailer: false,
+            }),
+          )
+        );
+      });
+    });
+
+    suite("match", () => {
+      test("dispatches to matching handler with narrowed variant", () => {
+        const docs: ReadonlyArray<[ShowDoc, string]> = [
+          [ShowDoc.text("t"), "Text:t"],
+          [ShowDoc.styled("s", "string"), "Styled:s:string"],
+          [ShowDoc.concat(ShowDoc.text("a"), ShowDoc.text("b")), "Concat:2"],
+          [ShowDoc.lines([ShowDoc.text("l")]), "Lines:1"],
+          [ShowDoc.block({ open: "{", close: "}", entries: [] }), "Block:{}"],
+        ];
+        return docs
+          .every(([doc, expected]) => {
+            const matched = doc.match({
+              Text: (d) => `Text:${d.text}`,
+              Styled: (d) => `Styled:${d.text}:${d.group}`,
+              Concat: (d) => `Concat:${d.docs.length}`,
+              Lines: (d) => `Lines:${d.lines.length}`,
+              Block: (d) => `Block:${d.open}${d.close}`,
+            });
+            return matched === expected;
+          })
+          .assert(isTrue);
+      });
+    });
+
+    suite("guards", () => {
+      test("isText, isStyled, isConcat, isLines, isBlock", () => {
+        const textDoc   = ShowDoc.text("t");
+        const styledDoc = ShowDoc.styled("s", "string");
+        const concatDoc = ShowDoc.concat(textDoc);
+        const linesDoc  = ShowDoc.lines([textDoc]);
+        const blockDoc  = ShowDoc.block({ open: "{", close: "}", entries: [] });
+        return (
+          textDoc.isText().assert(isTrue) &&
+          textDoc.isStyled().assert(isFalse) &&
+          textDoc.isConcat().assert(isFalse) &&
+          textDoc.isLines().assert(isFalse) &&
+          textDoc.isBlock().assert(isFalse) &&
+          styledDoc.isText().assert(isFalse) &&
+          styledDoc.isStyled().assert(isTrue) &&
+          styledDoc.isConcat().assert(isFalse) &&
+          styledDoc.isLines().assert(isFalse) &&
+          styledDoc.isBlock().assert(isFalse) &&
+          concatDoc.isText().assert(isFalse) &&
+          concatDoc.isStyled().assert(isFalse) &&
+          concatDoc.isConcat().assert(isTrue) &&
+          concatDoc.isLines().assert(isFalse) &&
+          concatDoc.isBlock().assert(isFalse) &&
+          linesDoc.isText().assert(isFalse) &&
+          linesDoc.isStyled().assert(isFalse) &&
+          linesDoc.isConcat().assert(isFalse) &&
+          linesDoc.isLines().assert(isTrue) &&
+          linesDoc.isBlock().assert(isFalse) &&
+          blockDoc.isText().assert(isFalse) &&
+          blockDoc.isStyled().assert(isFalse) &&
+          blockDoc.isConcat().assert(isFalse) &&
+          blockDoc.isLines().assert(isFalse) &&
+          blockDoc.isBlock().assert(isTrue)
+        );
+      });
+    });
+
+    suite("prototype styling regression", () => {
+      test("inherited property key, punctuation, and value use dim group while own property keeps normal styling", () => {
+        const proto     = { inherited: 2 };
+        const obj       = Object.create(proto) as { own: number };
+        obj.own         = 1;
+        const formatted = show(obj, {
+          stylize: (str, group) => `<${group}>${str}</${group}>`,
+        });
+        return (
+          formatted.includes("own: <number>1</number>").assert(isTrue) &&
+          formatted.includes("<dim>inherited</dim><dim>: </dim><dim>2</dim>").assert(isTrue) &&
+          formatted.includes("<dim>own</dim>").assert(isFalse)
+        );
+      });
     });
   });
 });

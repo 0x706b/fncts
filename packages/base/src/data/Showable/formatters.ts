@@ -40,6 +40,14 @@ export {
   weakSetFormatter,
 };
 
+/**
+ * Default ordered formatter pipeline used when `ShowOptions.overrideFormatters` is not set.
+ * Precedence order:
+ * 1. Primitives (`primitivesFormatter`)
+ * 2. Custom `Symbol.showable` implementations (`showableFormatter`)
+ * 3. Built-in collections, binary views, and JS/`Pure` types
+ * 4. Plain object fallback (`objectFormatter`)
+ */
 export const defaultFormatters: ReadonlyArray<Formatter> = [
   primitivesFormatter,
   showableFormatter,

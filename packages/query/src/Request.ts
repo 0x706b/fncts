@@ -1,7 +1,7 @@
 import type { ShowComputation } from "@fncts/base/data/Showable";
 
 import { CaseClassTypeId } from "@fncts/base/data/CaseClass";
-import { formatBlock, formatEntries, formatProperty, ShowDoc } from "@fncts/base/data/Showable";
+import { formatBlock, formatProperty, ShowDoc } from "@fncts/base/data/Showable";
 
 export const RequestTypeId = Symbol.for("fncts.query.Request");
 export type RequestTypeId = typeof RequestTypeId;
@@ -43,7 +43,7 @@ export abstract class SimpleRequest<X extends Record<PropertyKey, any>, E, A> ex
       prefix: ShowDoc.text(`Request (${this.constructor.name})`),
       open: "{",
       close: "}",
-      entries: () => formatEntries(this[CaseClassTypeId].map((key) => formatProperty(this, key))),
+      entries: () => this[CaseClassTypeId].traverse((key) => formatProperty(this, key)),
     });
   }
 }

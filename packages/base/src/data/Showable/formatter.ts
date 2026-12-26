@@ -1,7 +1,7 @@
-import type { ShowComputation, ShowComputationZ, ShowState } from "@fncts/base/data/Showable/context";
+import type { PShowComputation, ShowComputation, ShowState } from "@fncts/base/data/Showable/context";
 
 import { withConfig } from "@fncts/base/data/Showable/context";
-import { ShowDoc } from "@fncts/base/data/Showable/doc";
+import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import {
   escapeFn,
   keyStrRegExp,
@@ -11,11 +11,20 @@ import {
 } from "@fncts/base/data/Showable/util";
 import { isFunction, isObject, isSymbol } from "@fncts/base/util/predicates";
 
+/**
+ * A pluggable formatter evaluated sequentially by `formatValue`.
+ * The first formatter returning `Just` handles the value.
+ */
 export interface Formatter {
+  /** Descriptive name identifying this formatter. */
   readonly name: string;
+  /** Returns `Just(computation)` if this formatter handles `value`, or `Nothing()` to pass to the next. */
   readonly format: (value: unknown) => Maybe<ShowComputation>;
 }
 
+/**
+ * Constructs a typed `Formatter` from a name, type guard, and formatting function.
+ */
 export function makeFormatter<A>(
   name: string,
   guard: (value: unknown) => value is A,
@@ -27,25 +36,47 @@ export function makeFormatter<A>(
   };
 }
 
+/**
+ * Formatted block entries paired with an optional trailer flag.
+ */
 export interface FormattedEntries {
+  /** Rendered entry documents for the block body. */
   readonly entries: ReadonlyArray<ShowDoc>;
+  /** Whether the last entry is a truncation trailer (e.g. `... N more items`) kept on its own line. */
   readonly hasTrailer?: boolean;
 }
 
+/**
+ * Arguments passed to `formatBlock` to construct a depth-limited container `ShowDoc.Block`.
+ */
 export interface FormatBlockArgs {
+  /** Short label displayed as `[summary]` when the container exceeds `config.depth`. */
   readonly summary: string;
+  /** Optional header document rendered before the opening delimiter. */
   readonly prefix?: ShowDoc;
+  /** Opening delimiter string (e.g. `"{"` or `"["`). */
   readonly open: string;
+  /** Closing delimiter string (e.g. `"}"` or `"]"`). */
   readonly close: string;
+  /** Entry separator string (defaults to `","`). */
   readonly separator?: string;
+  /** Whether multiline entries may be arranged into aligned columns when `config.groupElements` is enabled. */
   readonly groupable?: boolean;
+  /** Whether the final entry is a truncation trailer kept on its own line. */
   readonly hasTrailer?: boolean;
-  readonly entries: () => ShowComputationZ<ReadonlyArray<ShowDoc> | FormattedEntries>;
+  /** Lazy computation producing the block's entries; skipped when `state.depth > config.depth`. */
+  readonly entries: () => PShowComputation<ReadonlyArray<ShowDoc> | FormattedEntries>;
 }
 
+/**
+ * Options controlling how `formatProperty` inspects and renders a property.
+ */
 export interface FormatPropertyOptions {
+  /** Explicit property descriptor to use instead of looking it up on `value`. */
   readonly descriptor?: PropertyDescriptor;
+  /** When `true`, renders only the formatted value without the key prefix. */
   readonly valueOnly?: boolean;
+  /** When `true`, dims the rendered property to indicate it came from a prototype. */
   readonly isProto?: boolean;
 }
 
@@ -61,6 +92,10 @@ function safeFallback(value: unknown): ShowDoc {
   }
 }
 
+/**
+ * Formats any value by running the first matching formatter in `config.formatters`,
+ * with centralized reference-identity cycle detection (`<ref *N>` / `[Circular *N]`).
+ */
 export function formatValue(value: unknown): ShowComputation {
   return withConfig((config) => {
     let matched: ShowComputation | undefined;
@@ -108,6 +143,11 @@ export function formatValue(value: unknown): ShowComputation {
   });
 }
 
+/**
+ * Builds a depth-limited `ShowDoc.Block`. Checks `state.depth > config.depth` before
+ * evaluating the lazy `entries` computation; when exceeded, emits `[summary]` styled
+ * as `"special"` without traversing children.
+ */
 export function formatBlock(args: FormatBlockArgs): ShowComputation {
   return withConfig((config) =>
     Pure.getsPure((state: ShowState) => {
@@ -135,6 +175,9 @@ export function formatBlock(args: FormatBlockArgs): ShowComputation {
   );
 }
 
+/**
+ * Walks the prototype chain of `value` and returns the first property descriptor found for `key`.
+ */
 export function getOwnOrInheritedDescriptor(value: object, key: PropertyKey): PropertyDescriptor | undefined {
   let owner: object | null = value;
   while (owner !== null) {
@@ -147,6 +190,10 @@ export function getOwnOrInheritedDescriptor(value: object, key: PropertyKey): Pr
   return undefined;
 }
 
+/**
+ * Returns the `Symbol.toStringTag` string for `value` unless it is shadowed by an own
+ * property (own property when `showHidden` is `true`, enumerable own property otherwise).
+ */
 export function getToStringTag(value: object, showHidden: boolean): string {
   const descriptor = getOwnOrInheritedDescriptor(value, Symbol.toStringTag);
   if (descriptor === undefined || typeof descriptor.value !== "string") {
@@ -165,25 +212,10 @@ export function getToStringTag(value: object, showHidden: boolean): string {
   return tag;
 }
 
-function dimDoc(doc: ShowDoc): ShowDoc {
-  switch (doc._tag) {
-    case "Text":
-      return ShowDoc.styled(doc.text, "dim");
-    case "Styled":
-      return doc.group === "dim" ? doc : ShowDoc.styled(doc.text, "dim");
-    case "Concat":
-      return ShowDoc.concat(...doc.docs.map(dimDoc));
-    case "Lines":
-      return ShowDoc.lines(doc.lines.map(dimDoc));
-    case "Block":
-      return ShowDoc.block({
-        ...doc,
-        prefix: doc.prefix !== undefined ? dimDoc(doc.prefix) : undefined,
-        entries: doc.entries.map(dimDoc),
-      });
-  }
-}
-
+/**
+ * Formats a single property of `value` without invoking getters. Handles symbol keys,
+ * `__proto__`, non-enumerable bracketed keys, string-escaped keys, and prototype dimming.
+ */
 export function formatProperty(value: object, key: PropertyKey, options?: FormatPropertyOptions): ShowComputation {
   return Pure.defer(() => {
     const descriptor = options?.descriptor ??
@@ -220,24 +252,19 @@ export function formatProperty(value: object, key: PropertyKey, options?: Format
     }
     return valueComp.map((valDoc) => {
       const propDoc = ShowDoc.concat(keyDoc, ShowDoc.text(": "), valDoc);
-      return options?.isProto === true ? dimDoc(propDoc) : propDoc;
+      return options?.isProto === true ? propDoc.dim : propDoc;
     });
   });
 }
 
-export function formatEntries(computations: ReadonlyArray<ShowComputation>): ShowComputationZ<ReadonlyArray<ShowDoc>> {
-  let acc: ShowComputationZ<ReadonlyArray<ShowDoc>> = Pure.succeedNow([]);
-  for (let i = 0; i < computations.length; i++) {
-    const comp = computations[i]!;
-    acc        = acc.flatMap((items) => comp.map((item) => [...items, item]));
-  }
-  return acc;
-}
-
+/**
+ * Formats an iterable sequence up to `options.maxLength` (defaulting to `config.maxArrayLength`).
+ * When additional items remain, appends `... N more item(s)` with `hasTrailer: true`.
+ */
 export function formatSequence(
   values: Iterable<unknown>,
   options?: { readonly maxLength?: number },
-): ShowComputationZ<FormattedEntries> {
+): PShowComputation<FormattedEntries> {
   return withConfig((config) => {
     const limit                 = Math.max(0, options?.maxLength ?? config.maxArrayLength);
     const items: Array<unknown> = [];
@@ -249,17 +276,19 @@ export function formatSequence(
         remaining++;
       }
     }
-    return formatEntries(items.map((item) => formatValue(item))).map((entries) => {
-      if (remaining > 0) {
+    return items
+      .traverse((item) => formatValue(item))
+      .map((entries) => {
+        if (remaining > 0) {
+          return {
+            entries: [...entries, ShowDoc.text(`... ${remaining} more item${pluralize(remaining)}`)],
+            hasTrailer: true,
+          };
+        }
         return {
-          entries: [...entries, ShowDoc.text(`... ${remaining} more item${pluralize(remaining)}`)],
-          hasTrailer: true,
+          entries,
+          hasTrailer: false,
         };
-      }
-      return {
-        entries,
-        hasTrailer: false,
-      };
-    });
+      });
   });
 }

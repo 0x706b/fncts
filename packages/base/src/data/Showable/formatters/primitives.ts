@@ -1,7 +1,7 @@
 import type { Formatter } from "@fncts/base/data/Showable/formatter";
 
 import { withConfig } from "@fncts/base/data/Showable/context";
-import { ShowDoc } from "@fncts/base/data/Showable/doc";
+import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import { pluralize, strEscape } from "@fncts/base/data/Showable/util";
 
 function isPrimitive(value: unknown): value is undefined | null | string | number | boolean | bigint | symbol {
@@ -12,6 +12,11 @@ function isPrimitive(value: unknown): value is undefined | null | string | numbe
   return type === "string" || type === "number" || type === "boolean" || type === "bigint" || type === "symbol";
 }
 
+/**
+ * Formats JavaScript primitive values (`undefined`, `null`, `string`, `number`, `boolean`,
+ * `bigint`, and `symbol`). Truncates strings at `config.maxStringLength` and splits
+ * multiline strings on newlines when `config.compact !== true`.
+ */
 export const primitivesFormatter: Formatter = {
   name: "primitives",
   format(value) {

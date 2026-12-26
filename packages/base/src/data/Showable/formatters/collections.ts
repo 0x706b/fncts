@@ -2,19 +2,21 @@ import type { ShowComputation } from "@fncts/base/data/Showable/context";
 import type { Formatter } from "@fncts/base/data/Showable/formatter";
 
 import { withConfig } from "@fncts/base/data/Showable/context";
-import { ShowDoc } from "@fncts/base/data/Showable/doc";
 import {
   formatBlock,
-  formatEntries,
   formatProperty,
   formatSequence,
   formatValue,
   getToStringTag,
   makeFormatter,
 } from "@fncts/base/data/Showable/formatter";
+import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import { getConstructorName, getKeys, getPrefix, pluralize } from "@fncts/base/data/Showable/util";
 import { isMap, isSet } from "@fncts/base/util/predicates";
 
+/**
+ * Formats `Conc` sequences as groupable `Chunk (N) [...]` blocks truncated at `config.maxArrayLength`.
+ */
 export const concFormatter: Formatter = makeFormatter("conc", Conc.is, (value: Conc<unknown>) =>
   formatBlock({
     summary: "Chunk",
@@ -26,6 +28,9 @@ export const concFormatter: Formatter = makeFormatter("conc", Conc.is, (value: C
   }),
 );
 
+/**
+ * Formats `Set` instances, including any extra own or inherited prototype properties.
+ */
 export const setFormatter: Formatter = makeFormatter("set", isSet, (value: Set<unknown>) =>
   withConfig((config) => {
     const [constructor, protoProps] = getConstructorName(value);
@@ -50,7 +55,7 @@ export const setFormatter: Formatter = makeFormatter("set", isSet, (value: Set<u
             ...extraKeys.map((key) => formatProperty(value, key)),
             ...protoKeys.map((key) => formatProperty(value, key, { isProto: true })),
           ];
-          return formatEntries(extraComps).map((extras) => ({
+          return extraComps.sequence().map((extras) => ({
             entries: [...seq.entries, ...extras],
             hasTrailer: false,
           }));
@@ -59,6 +64,10 @@ export const setFormatter: Formatter = makeFormatter("set", isSet, (value: Set<u
   }),
 );
 
+/**
+ * Formats `Map` instances as `key => value` entries, truncated at `config.maxArrayLength`,
+ * along with any extra own or inherited prototype properties.
+ */
 export const mapFormatter: Formatter = makeFormatter("map", isMap, (value: Map<unknown, unknown>) =>
   withConfig((config) => {
     const [constructor, protoProps] = getConstructorName(value);
@@ -89,7 +98,7 @@ export const mapFormatter: Formatter = makeFormatter("map", isMap, (value: Map<u
             remaining++;
           }
         }
-        return formatEntries(entryComps).flatMap((mapEntries) => {
+        return entryComps.sequence().flatMap((mapEntries) => {
           const hasTrailer = remaining > 0 && extraKeys.length === 0 && protoKeys.length === 0;
           const entries    = remaining > 0
               ? [...mapEntries, ShowDoc.text(`... ${remaining} more item${pluralize(remaining)}`)]
@@ -101,7 +110,7 @@ export const mapFormatter: Formatter = makeFormatter("map", isMap, (value: Map<u
             ...extraKeys.map((key) => formatProperty(value, key)),
             ...protoKeys.map((key) => formatProperty(value, key, { isProto: true })),
           ];
-          return formatEntries(extraComps).map((extras) => ({
+          return extraComps.sequence().map((extras) => ({
             entries: [...entries, ...extras],
             hasTrailer: false,
           }));

@@ -1,8 +1,11 @@
 import { isFunction } from "@fncts/base/util/predicates";
 
-const builtInObjects           = new Set(Object.getOwnPropertyNames(globalThis).filter((e) => /^[A-Z][a-zA-Z0-9]+$/.test(e)));
-export const addBacktickQuotes        = String.surround("`");
-export const addSingleQuotes          = String.surround("'");
+const builtInObjects = new Set(Object.getOwnPropertyNames(globalThis).filter((e) => /^[A-Z][a-zA-Z0-9]+$/.test(e)));
+/** Wraps a string in backtick quotes (`` `...` ``). */
+export const addBacktickQuotes = String.surround("`");
+/** Wraps a string in single quotes (`'...'`). */
+export const addSingleQuotes = String.surround("'");
+/** Wraps a string in double quotes (`"..."`). */
 export const addDoubleQuotes          = String.surround('"');
 const byteToHex: Array<string> = [];
 
@@ -10,14 +13,17 @@ const byteToHex: Array<string> = [];
 // Adopted from https://github.com/chalk/ansi-regex/blob/HEAD/index.js
 // License: MIT, authors: @sindresorhus, Qix-, arjunmehta and LitoMore
 // Matches all ansi escape code sequences in a string
+/** Regex pattern string matching ANSI escape code sequences. */
 export const ansiPattern =
   "[\\u001B\\u009B][[\\]()#;?]*" +
   "(?:(?:(?:[a-zA-Z\\d]*(?:;[-a-zA-Z\\d\\/#&.:=?%@~_]*)*)?\\u0007)" +
   "|(?:(?:\\d{1,4}(?:;\\d{0,4})*)?[\\dA-PR-TZcf-ntqry=><~]))";
+/** Compiled global regex matching all ANSI escape code sequences. */
 export const ansi = new RegExp(ansiPattern, "g");
 // Escaped control characters (plus the single quote and the backslash). Use
 // empty strings to fill up unused entries.
 // prettier-ignore
+/** Lookup table mapping character codes (0x00–0x9F) to escaped string literals. */
 export const meta = [
     "\\x00", "\\x01", "\\x02", "\\x03", "\\x04", "\\x05", "\\x06", "\\x07",
     "\\b", "\\t", "\\n", "\\x0B", "\\f", "\\r", "\\x0E", "\\x0F",
@@ -34,15 +40,25 @@ export const meta = [
     "\\x90", "\\x91", "\\x92", "\\x93", "\\x94", "\\x95", "\\x96", "\\x97",
     "\\x98", "\\x99", "\\x9A", "\\x9B", "\\x9C", "\\x9D", "\\x9E", "\\x9F", // x9F
 ];
-export const strEscapeSequencesRegExp         = /[\x00-\x1f\x27\x5c\x7f-\x9f]/;
-export const strEscapeSequencesReplacer       = /[\x00-\x1f\x27\x5c\x7f-\x9f]/g;
-export const strEscapeSequencesRegExpSingle   = /[\x00-\x1f\x5c\x7f-\x9f]/;
+/** Tests for control characters, single quotes, or backslashes that require escaping. */
+export const strEscapeSequencesRegExp = /[\x00-\x1f\x27\x5c\x7f-\x9f]/;
+/** Global variant of `strEscapeSequencesRegExp` for replacement. */
+export const strEscapeSequencesReplacer = /[\x00-\x1f\x27\x5c\x7f-\x9f]/g;
+/** Tests for control characters or backslashes (excluding single quotes) that require escaping. */
+export const strEscapeSequencesRegExpSingle = /[\x00-\x1f\x5c\x7f-\x9f]/;
+/** Global variant of `strEscapeSequencesRegExpSingle` for replacement. */
 export const strEscapeSequencesReplacerSingle = /[\x00-\x1f\x5c\x7f-\x9f]/g;
-export const colorRegExp                      = /\u001b\[\d\d?m/g;
-export const classRegExp                      = /^(\s+[^(]*?)\s*{/;
-export const stripCommentsRegExp              = /(\/\/.*?\n)|(\/\*(.|\n)*?\*\/)/g;
-export const keyStrRegExp                     = /^[a-zA-Z_][a-zA-Z_0-9]*$/;
-export const numberRegExp                     = /^(0|[1-9][0-9]*)$/;
+/** Matches simple ANSI SGR color escape codes. */
+export const colorRegExp = /\u001b\[\d\d?m/g;
+/** Matches the header of a stringified ES6 class declaration before `{`. */
+export const classRegExp = /^(\s+[^(]*?)\s*{/;
+/** Matches single-line and block JavaScript comments. */
+export const stripCommentsRegExp = /(\/\/.*?\n)|(\/\*(.|\n)*?\*\/)/g;
+/** Matches unquoted valid identifier object keys. */
+export const keyStrRegExp = /^[a-zA-Z_][a-zA-Z_0-9]*$/;
+/** Matches canonical non-negative integer array index keys. */
+export const numberRegExp = /^(0|[1-9][0-9]*)$/;
+/** Escapes a single matched character using the `meta` lookup table. */
 export function escapeFn(str: string): string {
   return meta[str.charCodeAt(0)]!;
 }
@@ -50,6 +66,7 @@ for (let n = 0; n <= 0xff; ++n) {
   const hexOctet = n.toString(16).padStart(2, "0");
   byteToHex.push(hexOctet);
 }
+/** Encodes the bytes of an `ArrayBuffer` or `Uint8Array` as a lowercase hex string. */
 export function hex(arrayBuffer: ArrayBuffer | Uint8Array<ArrayBuffer>) {
   const buff      = new Uint8Array(arrayBuffer);
   const hexOctets = Array<string>(buff.length);
@@ -58,9 +75,11 @@ export function hex(arrayBuffer: ArrayBuffer | Uint8Array<ArrayBuffer>) {
   }
   return hexOctets.join("");
 }
+/** Returns `"s"` when `n > 1`, otherwise `""`. */
 export function pluralize(n: number): string {
   return n > 1 ? "s" : "";
 }
+/** Returns own property names and symbols of `value`, filtering non-enumerable keys when `showHidden` is `false`. */
 export function getKeys(value: object, showHidden = true): Array<PropertyKey> {
   const symbols                  = Object.getOwnPropertySymbols(value);
   const keys: Array<PropertyKey> = Object.getOwnPropertyNames(value);
@@ -74,6 +93,7 @@ export function getKeys(value: object, showHidden = true): Array<PropertyKey> {
   }
   return keys;
 }
+/** Computes the terminal display width of `input`, accounting for full-width/zero-width Unicode code points and optionally stripping ANSI escape codes. */
 export function getStringWidth(input: string, removeControlChars = true): number {
   let width = 0;
   let str   = input;
@@ -133,6 +153,7 @@ export function isFullWidthCodePoint(code: number): boolean {
       (code >= 0x20000 && code <= 0x3fffd))
   );
 }
+/** Returns `true` if the Unicode code point occupies zero display columns. */
 export function isZeroWidthCodePoint(code: number): boolean {
   return (
     code <= 0x1f || // C0 control codes
@@ -146,6 +167,7 @@ export function isZeroWidthCodePoint(code: number): boolean {
     (code >= 0xe0100 && code <= 0xe01ef)
   ); // Variation Selectors
 }
+/** Walks the prototype chain to determine the constructor name of `value` and collect non-function prototype properties. */
 export function getConstructorName(value: object): [string | null, Conc<PropertyKey>] {
   let obj: object | null | undefined = value;
   const tmp      = obj;
@@ -171,6 +193,7 @@ export function getConstructorName(value: object): [string | null, Conc<Property
   }
   return [null, Conc.empty()];
 }
+/** Collects non-function prototype property keys (up to 4 prototype levels deep) not shadowed on `main`. */
 export function getPrototypeProperties(main: object, obj: object): Conc<PropertyKey> {
   let proto                   = obj;
   const keySet                = new Set<PropertyKey>();
@@ -223,6 +246,7 @@ function isInstanceof(value: unknown, constructor: Function): boolean {
 function isUndetectableObject(obj: unknown): boolean {
   return obj !== null && typeof obj === "undefined" && obj !== undefined;
 }
+/** Builds a formatted type prefix combining constructor name, `Symbol.toStringTag`, fallback label, and optional size suffix. */
 export function getPrefix(constructor: string | null, tag: string, fallback: string, size = "") {
   if (constructor === null) {
     if (tag !== "" && fallback !== tag) {
@@ -235,6 +259,7 @@ export function getPrefix(constructor: string | null, tag: string, fallback: str
   }
   return `${constructor}${size} `;
 }
+/** Formats the header label for a function (delegating to `getClassBase` for ES6 classes). */
 export function getFunctionBase(value: Function, constructor: string | null, tag: string): string {
   const stringified = value.toString();
   if (stringified.startsWith("class") && stringified.endsWith("}")) {
@@ -266,6 +291,7 @@ export function getFunctionBase(value: Function, constructor: string | null, tag
   }
   return base;
 }
+/** Formats the header label for an ES6 class constructor. */
 export function getClassBase(value: Function, constructor: string | null, tag: string): string {
   const hasName = Object.prototype.hasOwnProperty.call(value, "name");
   const name    = (hasName && value.name) || "(anonymous)";
@@ -286,6 +312,7 @@ export function getClassBase(value: Function, constructor: string | null, tag: s
   }
   return `[${base}]`;
 }
+/** Wraps `str` in double quotes (`-1`), backticks (`-2`), or single quotes (default). */
 export function addQuotes(str: string, quotes: number): string {
   if (quotes === -1) {
     return `"${str}"`;
@@ -295,6 +322,7 @@ export function addQuotes(str: string, quotes: number): string {
   }
   return `'${str}'`;
 }
+/** Escapes control characters and chooses single, double, or backtick quotes to minimize escaping. */
 export function strEscape(str: string): string {
   let escapeTest    = strEscapeSequencesRegExp;
   let escapeReplace = strEscapeSequencesReplacer;

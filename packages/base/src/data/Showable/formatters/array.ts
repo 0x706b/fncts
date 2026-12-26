@@ -1,15 +1,9 @@
-import type { ShowComputation, ShowComputationZ } from "@fncts/base/data/Showable/context";
-import type { FormattedEntries,Formatter } from "@fncts/base/data/Showable/formatter";
+import type { PShowComputation, ShowComputation } from "@fncts/base/data/Showable/context";
+import type { FormattedEntries, Formatter } from "@fncts/base/data/Showable/formatter";
 
 import { withConfig } from "@fncts/base/data/Showable/context";
-import { ShowDoc } from "@fncts/base/data/Showable/doc";
-import {
-  formatBlock,
-  formatEntries,
-  formatProperty,
-  getToStringTag,
-  makeFormatter,
-} from "@fncts/base/data/Showable/formatter";
+import { formatBlock, formatProperty, getToStringTag, makeFormatter } from "@fncts/base/data/Showable/formatter";
+import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import { getConstructorName, getKeys, getPrefix, numberRegExp, pluralize } from "@fncts/base/data/Showable/util";
 import { isArray } from "@fncts/base/util/predicates";
 
@@ -30,7 +24,7 @@ function formatSparseTail(
   initial: ReadonlyArray<ShowComputation>,
   startIndex: number,
   startOutputLength: number,
-): ShowComputationZ<FormattedEntries> {
+): PShowComputation<FormattedEntries> {
   const keys = Object.keys(value);
   const comps: Array<ShowComputation> = [...initial];
   let index        = startIndex;
@@ -71,13 +65,13 @@ function formatSparseTail(
     hasTrailer = true;
   }
 
-  return formatEntries(comps).map((entries) => ({ entries, hasTrailer }));
+  return comps.sequence().map((entries) => ({ entries, hasTrailer }));
 }
 
 function formatArrayElements(
   value: ReadonlyArray<unknown>,
   maxArrayLength: number,
-): ShowComputationZ<FormattedEntries> {
+): PShowComputation<FormattedEntries> {
   const limit                         = Math.min(Math.max(0, maxArrayLength), value.length);
   const remaining                     = value.length - limit;
   const comps: Array<ShowComputation> = [];
@@ -92,9 +86,13 @@ function formatArrayElements(
     comps.push(Pure.succeedNow(ShowDoc.text(`... ${remaining} more item${pluralize(remaining)}`)));
     hasTrailer = true;
   }
-  return formatEntries(comps).map((entries) => ({ entries, hasTrailer }));
+  return comps.sequence().map((entries) => ({ entries, hasTrailer }));
 }
 
+/**
+ * Formats dense arrays, sparse arrays (with `<N empty item(s)>`), extra non-index properties,
+ * and inherited prototype properties. Marks blocks as `groupable`.
+ */
 export const arrayFormatter: Formatter = makeFormatter("array", isArray, (value) =>
   withConfig((config) => {
     const [constructor, protoProps] = getConstructorName(value);
@@ -120,7 +118,7 @@ export const arrayFormatter: Formatter = makeFormatter("array", isArray, (value)
             ...extraKeys.map((key) => formatProperty(value, key)),
             ...protoKeys.map((key) => formatProperty(value, key, { isProto: true })),
           ];
-          return formatEntries(extraComps).map((extras) => ({
+          return extraComps.sequence().map((extras) => ({
             entries: [...seq.entries, ...extras],
             hasTrailer: false,
           }));

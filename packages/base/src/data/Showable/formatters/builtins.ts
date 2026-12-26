@@ -2,14 +2,8 @@ import type { ShowComputation } from "@fncts/base/data/Showable/context";
 import type { Formatter } from "@fncts/base/data/Showable/formatter";
 
 import { withConfig } from "@fncts/base/data/Showable/context";
-import { ShowDoc } from "@fncts/base/data/Showable/doc";
-import {
-  formatBlock,
-  formatEntries,
-  formatProperty,
-  getToStringTag,
-  makeFormatter,
-} from "@fncts/base/data/Showable/formatter";
+import { formatBlock, formatProperty, getToStringTag, makeFormatter } from "@fncts/base/data/Showable/formatter";
+import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import { getConstructorName, getFunctionBase, getKeys, getPrefix } from "@fncts/base/data/Showable/util";
 import { isDate, isFunction, isPromise, isRegExp, isWeakMap, isWeakSet } from "@fncts/base/util/predicates";
 
@@ -29,13 +23,16 @@ function formatWithExtras(
     open: "{",
     close: "}",
     entries: () =>
-      formatEntries([
+      [
         ...keys.map((key) => formatProperty(value, key)),
         ...protoKeys.map((key) => formatProperty(value, key, { isProto: true })),
-      ]),
+      ].sequence(),
   });
 }
 
+/**
+ * Formats functions and classes with their base header plus any own or prototype properties.
+ */
 export const functionFormatter: Formatter = makeFormatter("function", isFunction, (value: Function) =>
   withConfig((config) => {
     const [constructor, protoProps] = getConstructorName(value);
@@ -48,6 +45,9 @@ export const functionFormatter: Formatter = makeFormatter("function", isFunction
   }),
 );
 
+/**
+ * Formats `RegExp` instances using `RegExp.prototype.toString`, plus any extra properties.
+ */
 export const regExpFormatter: Formatter = makeFormatter("regExp", isRegExp, (value: RegExp) =>
   withConfig((config) => {
     const [constructor, protoProps] = getConstructorName(value);
@@ -62,6 +62,9 @@ export const regExpFormatter: Formatter = makeFormatter("regExp", isRegExp, (val
   }),
 );
 
+/**
+ * Formats `Date` instances as ISO strings (or `toString()` for invalid dates), plus any extra properties.
+ */
 export const dateFormatter: Formatter = makeFormatter("date", isDate, (value: Date) =>
   withConfig((config) => {
     const [constructor, protoProps] = getConstructorName(value);
@@ -76,6 +79,9 @@ export const dateFormatter: Formatter = makeFormatter("date", isDate, (value: Da
   }),
 );
 
+/**
+ * Formats `Promise` instances as `Promise {}` (respecting subclass constructor and `Symbol.toStringTag`).
+ */
 export const promiseFormatter: Formatter = makeFormatter("promise", isPromise, (value: Promise<unknown>) =>
   withConfig((config) => {
     const [constructor] = getConstructorName(value);
@@ -84,6 +90,9 @@ export const promiseFormatter: Formatter = makeFormatter("promise", isPromise, (
   }),
 );
 
+/**
+ * Formats `WeakSet` instances as `WeakSet {}` (respecting subclass constructor and `Symbol.toStringTag`).
+ */
 export const weakSetFormatter: Formatter = makeFormatter("weakSet", isWeakSet, (value: WeakSet<object>) =>
   withConfig((config) => {
     const [constructor] = getConstructorName(value);
@@ -92,6 +101,9 @@ export const weakSetFormatter: Formatter = makeFormatter("weakSet", isWeakSet, (
   }),
 );
 
+/**
+ * Formats `WeakMap` instances as `WeakMap {}` (respecting subclass constructor and `Symbol.toStringTag`).
+ */
 export const weakMapFormatter: Formatter = makeFormatter("weakMap", isWeakMap, (value: WeakMap<object, unknown>) =>
   withConfig((config) => {
     const [constructor] = getConstructorName(value);
@@ -100,6 +112,9 @@ export const weakMapFormatter: Formatter = makeFormatter("weakMap", isWeakMap, (
   }),
 );
 
+/**
+ * Formats `Pure` values as `Z {}` or `Z (ConstructorName) {}`.
+ */
 export const pureFormatter: Formatter = makeFormatter(
   "pure",
   Pure.isPure,

@@ -130,12 +130,22 @@ export const Traversable: P.Traversable<ReadonlyArray> = {
 /**
  * @@ implicit
  */
+export const ArrayTraversable: P.Traversable<Array> = Traversable as any;
+
+/**
+ * @@ implicit
+ */
 export const TraversableWithIndex: P.TraversableWithIndex<ReadonlyArray, number> = {
   ...Traversable,
   ...FoldableWithIndex,
   ...FunctorWithIndex,
   traverseWithIndex: (fa, f, G) => fa.traverseWithIndex(f, G),
 };
+
+/**
+ * @@ implicit
+ */
+export const ArrayTraversableWithIndex: P.TraversableWithIndex<Array, number> = TraversableWithIndex as any;
 
 /**
  * @@ implicit
@@ -157,3 +167,5 @@ export const WitherableWithIndex: P.WitherableWithIndex<ReadonlyArray, number> =
   witherWithIndex: (fa, f, G) => fa.witherWithIndex(f, G),
   wiltWithIndex: (fa, f, G) => fa.wiltWithIndex(f, G),
 };
+
+export const ArrayWitherableWithIndex: P.WitherableWithIndex<Array, number> = WitherableWithIndex as any;
