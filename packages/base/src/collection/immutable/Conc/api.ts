@@ -1082,7 +1082,7 @@ export function _traverseWithIndex<A, G extends Kind<Out<_>>, B>(
   f: (i: number, a: A) => G<B>,
   /** @@ auto */ G: P.Applicative<G>,
 ): G<Conc<B>> {
-  return self.foldLeftWithIndex(G.pure(Conc.empty()), (i, fbs, a) => G.zipWith(fbs, f(i, a), (bs, b) => bs.append(b)));
+  return self.foldLeftWithIndex(G.pure(Conc.empty()), (i, fbs, a) => fbs.zipWith(f(i, a), (bs, b) => bs.append(b)));
 }
 
 /**

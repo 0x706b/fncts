@@ -1361,15 +1361,14 @@ export function traverseWithIndex_<A, G extends Kind<Out<_>>, B>(
   f: (i: number, a: A) => G<B>,
   /** @@ auto */ G: P.Applicative<G>,
 ): G<Vector<B>> {
-  return G.map(
-    self.foldLeftWithIndex(G.pure(Vector.emptyPushable<B>()), (i, b, a) =>
-      G.zipWith(b, f(i, a), (v, b) => {
+  return self
+    .foldLeftWithIndex(G.pure(Vector.emptyPushable<B>()), (i, b, a) =>
+      b.zipWith(f(i, a), (v, b) => {
         v.push(b);
         return v;
       }),
-    ),
-    (v): Vector<B> => v,
-  );
+    )
+    .map((v): Vector<B> => v);
 }
 
 export const traverseWithIndex: P.TraversableWithIndex<Vector, number>["traverseWithIndex"] = traverseWithIndex_;

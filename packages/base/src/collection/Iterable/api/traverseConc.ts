@@ -13,7 +13,7 @@ export function _traverseToConcWithIndex<A, G extends Kind<Out<_>>, B>(
   let result: IteratorResult<A>;
   let i          = 0;
   while (!(result = iterator.next()).done) {
-    output = G.zipWith(output, f(i, result.value), (bs, b) => bs.append(b));
+    output = output.zipWith(f(i, result.value), (bs, b) => bs.append(b));
     i++;
   }
 

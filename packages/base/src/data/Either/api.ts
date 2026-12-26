@@ -202,7 +202,7 @@ export function traverse_<E, A, G extends Kind<Out<_>>, B>(
 ): G<Either<E, B>> {
   return self.match(
     (e) => G.pure(Left(e)),
-    (a) => G.map(f(a), (b) => Right(b)),
+    (a) => f(a).map((b) => Right(b)),
   );
 }
 

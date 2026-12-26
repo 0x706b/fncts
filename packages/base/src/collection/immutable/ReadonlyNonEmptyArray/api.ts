@@ -415,8 +415,8 @@ export function _traverseWithIndex<A, G extends Kind<Out<_>>, B>(
   /** @@ auto */ G: P.Applicative<G>,
 ): G<ReadonlyNonEmptyArray<B>> {
   return self.tail.foldLeftWithIndex(
-    G.map(f(0, self.head), (b) => [b].unsafeAsNonEmptyArray),
-    (i, fbs, a) => G.zipWith(fbs, f(i + 1, a), (bs, b) => bs.append(b)),
+    f(0, self.head).map((b) => [b].unsafeAsNonEmptyArray),
+    (i, fbs, a) => fbs.zipWith(f(i + 1, a), (bs, b) => bs.append(b)),
   );
 }
 

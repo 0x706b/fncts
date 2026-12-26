@@ -80,7 +80,7 @@ export function sequenceS<F extends Kind<Out<_>>, KS extends Readonly<Record<str
   const len  = keys.length;
   const f    = getRecordConstructor(keys);
   const values: Record<string, F<any>> = r;
-  let fr = F.map(values[keys[0]!]!, f);
+  let fr = values[keys[0]!]!.map<F, any, any>(f);
   for (let i = 1; i < len; i++) {
     fr = fr.ap(values[keys[i]!]!);
   }
@@ -95,7 +95,7 @@ export function sequenceT<F extends Kind<Out<_>>, KT extends readonly [F<any>, .
 }> {
   const len = t.length;
   const f   = getTupleConstructor(len);
-  let fas   = F.map(t[0], f);
+  let fas   = t[0].map(f, F);
   for (let i = 1; i < len; i++) {
     fas = fas.ap(t[i]!);
   }

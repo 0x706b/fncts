@@ -14,7 +14,6 @@ export function allocWithHead<A>(
 /**
  * @@ getter fncts.ReadonlyArray unsafeAsNonEmptyArray
  * @@ getter fncts.Array unsafeAsNonEmptyArray
- * @@ identity
  */
 export function unsafeAsNonEmptyArray<A>(self: ReadonlyArray<A>): ReadonlyNonEmptyArray<A> {
   if (self.length === 0) {

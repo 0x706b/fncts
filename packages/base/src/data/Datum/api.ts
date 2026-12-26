@@ -372,8 +372,8 @@ export function traverse_<A, G extends Kind<Out<_>>, B>(
   return self.match({
     Initial: () => G.pure(Initial()),
     Pending: () => G.pure(Pending()),
-    Refresh: (a) => G.map(f(a), (b) => Refresh(b)),
-    Replete: (a) => G.map(f(a), (b) => Replete(b)),
+    Refresh: (a) => f(a).map((b) => Refresh(b)),
+    Replete: (a) => f(a).map((b) => Replete(b)),
   });
 }
 

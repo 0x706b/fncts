@@ -334,9 +334,9 @@ export function traverse_<E, A, G extends Kind<Out<_>>, B>(
     Initial: () => G.pure(self.unsafeCoerce()),
     Pending: () => G.pure(self.unsafeCoerce()),
     RefreshLeft: () => G.pure(self.unsafeCoerce()),
-    RefreshRight: (a) => G.map(f(a), (b) => DatumEither.refreshRight(b)),
+    RefreshRight: (a) => f(a).map((b) => DatumEither.refreshRight(b)),
     RepleteLeft: () => G.pure(self.unsafeCoerce()),
-    RepleteRight: (a) => G.map(f(a), (b) => DatumEither.repleteRight(b)),
+    RepleteRight: (a) => f(a).map((b) => DatumEither.repleteRight(b)),
   });
 }
 

@@ -5,11 +5,15 @@ import type { Functor } from "@fncts/base/typeclass/Functor";
  * @@ derive nominal
  */
 export interface Filterable<F extends Kind<Out<_>>> extends Functor<F> {
-  filter<A, B extends A>(fa: F<A>, refinement: Refinement<A, B>): F<B>;
-  filter<A>(fa: F<A>, predicate: Predicate<A>): F<A>;
+  readonly filter: {
+    <A, B extends A>(fa: F<A>, refinement: Refinement<A, B>): F<B>;
+    <A>(fa: F<A>, predicate: Predicate<A>): F<A>;
+  };
   readonly filterMap: <A, B>(fa: F<A>, f: (a: A) => Maybe<B>) => F<B>;
-  partition<A, B extends A>(fa: F<A>, refinement: Refinement<A, B>): readonly [F<A>, F<B>];
-  partition<A>(fa: F<A>, predicate: Predicate<A>): readonly [F<A>, F<A>];
+  readonly partition: {
+    <A, B extends A>(fa: F<A>, refinement: Refinement<A, B>): readonly [F<A>, F<B>];
+    <A>(fa: F<A>, predicate: Predicate<A>): readonly [F<A>, F<A>];
+  };
   readonly partitionMap: <A, B, B1>(fa: F<A>, f: (a: A) => Either<B, B1>) => readonly [F<B>, F<B1>];
 }
 

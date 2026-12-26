@@ -5,18 +5,12 @@ import { identity } from "@fncts/base/data/function";
 
 /**
  * @@ type fncts.ApplicativeExcept
+ * @@ companion fncts.ApplicativeExceptOps
  * @@ derive nominal
  */
 export interface ApplicativeExcept<F extends Kind<Out<_>, Out<_>>> extends Applicative<F<Forall, _>>, Fail<F> {
   readonly catchAll: <E, A, E1, B>(fa: F<E, A>, f: (e: E) => F<E1, B>) => F<E1, A | B>;
 }
-
-/**
- * @@ type fncts.ApplicativeExceptOps
- */
-export interface ApplicativeExceptOps {}
-
-export const ApplicativeExcept: ApplicativeExceptOps = {};
 
 /**
  * @@ static fncts.ApplicativeExceptOps catchAll

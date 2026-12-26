@@ -1373,7 +1373,7 @@ export function traverseWithIndex_<A, G extends Kind<Out<_>>, B>(
   f: (i: number, a: A) => G<B>,
   /** @@ auto */ G: P.Applicative<G>,
 ): G<ReadonlyArray<B>> {
-  return self.foldLeftWithIndex(G.pure(Array.empty()), (i, fbs, a) => G.zipWith(fbs, f(i, a), (bs, b) => bs.append(b)));
+  return self.foldLeftWithIndex(G.pure(Array.empty()), (i, fbs, a) => fbs.zipWith(f(i, a), (bs, b) => bs.append(b)));
 }
 
 export const traverseWithIndex: P.TraversableWithIndex<ReadonlyArray, number>["traverseWithIndex"] = traverseWithIndex_;
@@ -1422,6 +1422,7 @@ export function unprepend<A>(self: ReadonlyArray<A>): Maybe<readonly [A, Readonl
 /**
  * @@ getter fncts.ReadonlyArray unsafeAsMutable
  * @@ getter fncts.Array unsafeAsMutable
+ * @@ macro identity
  */
 export function unsafeAsMutable<A>(self: ReadonlyArray<A>): Array<A> {
   return self as Array<A>;
@@ -1530,22 +1531,19 @@ export function wiltWithIndex_<A, G extends Kind<Out<_>>, B, B2>(
   f: (i: number, a: A) => G<Either<B, B2>>,
   /** @@ auto */ G: P.Applicative<G>,
 ): G<readonly [ReadonlyArray<B>, ReadonlyArray<B2>]> {
-  return G.map(
-    self.foldLeftWithIndex(G.pure([[] as Array<B>, [] as Array<B2>] as const), (i, fbs, a) =>
-      G.zipWith(f(i, a), fbs, (eb, r) =>
-        eb.match(
-          (b1) => {
-            r[0].push(b1);
-            return r;
-          },
-          (b2) => {
-            r[1].push(b2);
-            return r;
-          },
-        ),
+  return self.foldLeftWithIndex(G.pure([[] as Array<B>, [] as Array<B2>] as const), (i, fbs, a) =>
+    f(i, a).zipWith(fbs, (eb, r) =>
+      eb.match(
+        (b1) => {
+          r[0].push(b1);
+          return r;
+        },
+        (b2) => {
+          r[1].push(b2);
+          return r;
+        },
       ),
     ),
-    ([b1s, b2s]): readonly [ReadonlyArray<B>, ReadonlyArray<B2>] => [b1s, b2s],
   );
 }
 
@@ -1570,17 +1568,16 @@ export function witherWithIndex_<A, G extends Kind<Out<_>>, B>(
   f: (i: number, a: A) => G<Maybe<B>>,
   /** @@ auto */ G: P.Applicative<G>,
 ): G<ReadonlyArray<B>> {
-  return G.map(
-    self.foldLeftWithIndex(G.pure([] as Array<B>), (i, b, a) =>
-      G.zipWith(f(i, a), b, (maybeB, bs) => {
+  return self
+    .foldLeftWithIndex(G.pure([] as Array<B>), (i, b, a) =>
+      f(i, a).zipWith(b, (maybeB, bs) => {
         if (maybeB.isJust()) {
           bs.push(maybeB.value);
         }
         return bs;
       }),
-    ),
-    (bs): ReadonlyArray<B> => bs,
-  );
+    )
+    .map((bs): ReadonlyArray<B> => bs);
 }
 
 export const wiltWithIndex: P.WitherableWithIndex<ReadonlyArray, number>["wiltWithIndex"] = wiltWithIndex_;
@@ -1595,6 +1592,7 @@ export const wither: P.Witherable<ReadonlyArray>["wither"] = wither_;
  * @@ getter fncts.Array toIterable
  * @@ getter fncts.ReadonlyArray toIterable
  * @@ getter fncts.Array toIterable
+ * @@ macro identity
  */
 export function toIterable<A>(self: ReadonlyArray<A>): Iterable<A> {
   return self;

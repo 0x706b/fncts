@@ -661,7 +661,7 @@ export function _traverseWithIndex<K, A, G extends Kind<Out<_>>, B>(
   /** @@ auto */ G: P.Applicative<G>,
 ): G<HashMap<K, B>> {
   return self.foldLeftWithIndex(G.pure(HashMap.makeWith(self.config)), (k, b, a) =>
-    G.zipWith(b, f(k, a), (map, b) => map.set(k, b)),
+    b.zipWith(f(k, a), (map, b) => map.set(k, b)),
   );
 }
 
@@ -705,7 +705,7 @@ export function _witherWithIndex<K, A, G extends Kind<Out<_>>, B>(
   f: (i: K, a: A) => G<Maybe<B>>,
   /** @@ auto */ G: P.Applicative<G>,
 ): G<HashMap<K, B>> {
-  return G.map(self.traverseWithIndex(f, G), compact);
+  return self.traverseWithIndex(f, G).map(compact);
 }
 
 /**
@@ -739,7 +739,7 @@ export function _wiltWithIndex<K, A, G extends Kind<Out<_>>, B, B2>(
   f: (i: K, a: A) => G<Either<B, B2>>,
   /** @@ auto */ G: P.Applicative<G>,
 ): G<readonly [HashMap<K, B>, HashMap<K, B2>]> {
-  return G.map(self.traverseWithIndex(f, G), separate);
+  return self.traverseWithIndex(f, G).map(separate);
 }
 
 /**

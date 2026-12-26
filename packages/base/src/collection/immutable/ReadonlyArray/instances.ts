@@ -77,11 +77,9 @@ export const Filterable: P.Filterable<ReadonlyArray> = {
 export const FilterableWithIndex: P.FilterableWithIndex<ReadonlyArray, number> = {
   ...FunctorWithIndex,
   ...Filterable,
-  filterWithIndex: ((fa: ReadonlyArray<any>, p: PredicateWithIndex<number, any>) =>
-    fa.filterWithIndex(p)) as P.FilterableWithIndex<ReadonlyArray, number>["filterWithIndex"],
+  filterWithIndex: <A>(fa: ReadonlyArray<A>, p: PredicateWithIndex<number, A>) => fa.filterWithIndex(p),
   filterMapWithIndex: (fa, f) => fa.filterMapWithIndex(f),
-  partitionWithIndex: ((fa: ReadonlyArray<any>, p: PredicateWithIndex<number, any>) =>
-    fa.partitionWithIndex(p)) as P.FilterableWithIndex<ReadonlyArray, number>["partitionWithIndex"],
+  partitionWithIndex: <A>(fa: ReadonlyArray<A>, p: PredicateWithIndex<number, A>) => fa.partitionWithIndex(p),
   partitionMapWithIndex: (fa, f) => fa.partitionMapWithIndex(f),
 };
 
