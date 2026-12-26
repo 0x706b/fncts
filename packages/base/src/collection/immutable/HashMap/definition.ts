@@ -1,8 +1,8 @@
 import type { Node } from "@fncts/base/collection/immutable/HashMap/internal";
 import type { HashEq } from "@fncts/base/typeclass";
 
-import { isEmptyNode } from "@fncts/base/collection/immutable/HashMap/internal";
 import { identity, tuple } from "@fncts/base/data/function";
+import { isEmptyNode } from "@fncts/base/internal/HashTrie";
 
 export const HashMapVariance = Symbol.for("fncts.HashMap.Variance");
 export type HashMapVariance = typeof HashMapVariance;

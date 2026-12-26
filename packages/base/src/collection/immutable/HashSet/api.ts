@@ -1,8 +1,17 @@
-import type { Node } from "@fncts/base/collection/immutable/HashSet/definition";
+import type { Node } from "@fncts/base/collection/immutable/HashSet/internal";
 
-import { fromBitmap, hashFragment, SIZE, toBitmap } from "@fncts/base/collection/immutable/HashMap/internal";
-import { _EmptyNode, HashSet, isEmptyNode } from "@fncts/base/collection/immutable/HashSet/definition";
+import { HashSet } from "@fncts/base/collection/immutable/HashSet/definition";
+import { setLeafOps } from "@fncts/base/collection/immutable/HashSet/internal";
 import { tuple } from "@fncts/base/data/function";
+import {
+  _EmptyNode,
+  fromBitmap,
+  hashFragment,
+  isEmptyNode,
+  modifyNode,
+  SIZE,
+  toBitmap,
+} from "@fncts/base/internal/HashTrie";
 import { Stack } from "@fncts/base/internal/Stack";
 import * as P from "@fncts/base/typeclass";
 import { HashEq } from "@fncts/base/typeclass";
@@ -504,7 +513,7 @@ function setTree<A>(set: HashSet<A>, newRoot: Node<A>, newSize: number) {
 
 function modifyHash<A>(set: HashSet<A>, value: A, hash: number, remove: boolean): HashSet<A> {
   const size    = { value: set._size };
-  const newRoot = set._root.modify(remove, set._editable ? set._edit : NaN, set.config.equals, 0, hash, value, size);
+  const newRoot = modifyNode(set._root, setLeafOps, set._editable ? set._edit : NaN, set.config.equals, 0, remove, hash, value, size);
   return setTree(set, newRoot, size.value);
 }
 

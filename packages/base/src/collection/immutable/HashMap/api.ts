@@ -1,15 +1,17 @@
 import type { Node, UpdateFn } from "./internal.js";
 
 import { HashMapIterator } from "@fncts/base/collection/immutable/HashMap/definition";
+import { mapLeafOps } from "@fncts/base/collection/immutable/HashMap/internal";
+import { pipe } from "@fncts/base/data/function";
 import {
   _EmptyNode,
   fromBitmap,
   hashFragment,
   isEmptyNode,
+  modifyNode,
   SIZE,
   toBitmap,
-} from "@fncts/base/collection/immutable/HashMap/internal";
-import { pipe } from "@fncts/base/data/function";
+} from "@fncts/base/internal/HashTrie";
 import * as P from "@fncts/base/typeclass";
 
 /**
@@ -137,7 +139,7 @@ export function has<K>(key: K) {
 export function modifyHash<K, V>(key: K, hash: number, f: UpdateFn<V>) {
   return (self: HashMap<K, V>): HashMap<K, V> => {
     const size    = { value: self.size };
-    const newRoot = self.root.modify(self.editable ? self.edit : NaN, self.config.equals, 0, f, hash, key, size);
+    const newRoot = modifyNode(self.root, mapLeafOps, self.editable ? self.edit : NaN, self.config.equals, 0, f, hash, key, size);
     return setTree(self, newRoot, size.value);
   };
 }

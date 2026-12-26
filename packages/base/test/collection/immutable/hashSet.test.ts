@@ -1,3 +1,4 @@
+import * as HashSetMod from "@fncts/base/collection/immutable/HashSet";
 import { HashEq } from "@fncts/base/typeclass";
 
 suite("HashSet", () => {
@@ -743,6 +744,429 @@ suite("HashSet", () => {
       const set = HashSet.make("c", "a", "b");
       const arr = set.toArray(String.Ord);
       return arr.assert(deepEqualTo(["a", "b", "c"]));
+    });
+  });
+
+  suite("trie structure and compatibility regressions", () => {
+    interface TaggedItem {
+      readonly id: number;
+      readonly tag: string;
+    }
+
+    function taggedItem(id: number, tag = `${id}`): TaggedItem {
+      return { id, tag };
+    }
+
+    function customHashEq(hashFn: (x: TaggedItem) => number): HashEq<TaggedItem> {
+      return {
+        hash: hashFn,
+        equals: (y) => (x) => x.id === y.id,
+      };
+    }
+
+    const zeroHash     = customHashEq(() => 0);
+    const identityHash = customHashEq((x) => x.id);
+
+    function findItem(set: HashSet<TaggedItem>, id: number): TaggedItem | undefined {
+      for (const item of set) {
+        if (item.id === id) return item;
+      }
+      return undefined;
+    }
+
+    function makeTwoEntryCollision(editable: boolean): [HashSet<TaggedItem>, TaggedItem, TaggedItem] {
+      const a = taggedItem(1, "a");
+      const b = taggedItem(2, "b");
+      if (editable) {
+        const set = HashSet.emptyWith<TaggedItem>(zeroHash).beginMutation;
+        set.add(a);
+        set.add(b);
+        return [set, a, b];
+      }
+      const set = HashSet.emptyWith<TaggedItem>(zeroHash).add(a).add(b);
+      return [set, a, b];
+    }
+
+    suite("collisions and shared hash fragments (R2.3, R4)", () => {
+      test("adds a third colliding item and merges different-hash items beneath a collision", () => {
+        const cfg = customHashEq((x) => (x.id === 3 ? 2 : 1));
+        const a   = taggedItem(1, "a");
+        const b   = taggedItem(2, "b");
+        const c   = taggedItem(3, "c");
+        const d   = taggedItem(4, "d");
+
+        const coll   = HashSet.emptyWith<TaggedItem>(cfg).add(a).add(b);
+        const withD  = coll.add(d);
+        const withC  = withD.add(c);
+        const remOne = withC.remove(a);
+
+        return (
+          coll.size.assert(strictEqualTo(2)) &&
+          withD.size.assert(strictEqualTo(3)) &&
+          withD.has(a).assert(isTrue) &&
+          withD.has(b).assert(isTrue) &&
+          withD.has(d).assert(isTrue) &&
+          withC.size.assert(strictEqualTo(4)) &&
+          withC.has(c).assert(isTrue) &&
+          remOne.size.assert(strictEqualTo(3)) &&
+          remOne.has(a).assert(isFalse) &&
+          remOne.has(b).assert(isTrue) &&
+          remOne.has(c).assert(isTrue) &&
+          remOne.has(d).assert(isTrue)
+        );
+      });
+
+      test("retains and retrieves elements sharing lower 5-bit fragments across levels", () => {
+        const a   = taggedItem(0b00001, "l1");
+        const b   = taggedItem(0b00001 | (1 << 5), "l2");
+        const c   = taggedItem(0b00001 | (1 << 10), "l3");
+        const d   = taggedItem(0b00001 | (1 << 15), "l4");
+        const set = HashSet.emptyWith<TaggedItem>(identityHash).add(a).add(b).add(c).add(d);
+        const rem = set.remove(b);
+
+        return (
+          set.size.assert(strictEqualTo(4)) &&
+          set.has(a).assert(isTrue) &&
+          set.has(b).assert(isTrue) &&
+          set.has(c).assert(isTrue) &&
+          set.has(d).assert(isTrue) &&
+          rem.size.assert(strictEqualTo(3)) &&
+          rem.has(a).assert(isTrue) &&
+          rem.has(b).assert(isFalse) &&
+          rem.has(c).assert(isTrue) &&
+          rem.has(d).assert(isTrue)
+        );
+      });
+    });
+
+    suite("dense-slot occupancy and packing (R4.3, R4.4, R4.5, R4.6)", () => {
+      test("persistent expansion, unassigned slot ops, packing, and collapse", () => {
+        let set = HashSet.emptyWith<TaggedItem>(identityHash);
+        for (let i = 0; i < 17; i++) {
+          set = set.add(taggedItem(i));
+        }
+
+        const expandedTag  = set._root._tag;
+        const expandedSize = set._root._tag === "ArrayNode" ? set._root.size : -1;
+
+        const afterMissing     = set.remove(taggedItem(20));
+        const afterMissingSize = afterMissing._root._tag === "ArrayNode" ? afterMissing._root.size : -1;
+
+        const afterSlot20     = set.add(taggedItem(20));
+        const afterSlot20Size = afterSlot20._root._tag === "ArrayNode" ? afterSlot20._root.size : -1;
+
+        let packed = set;
+        for (let i = 16; i >= 8; i--) {
+          packed = packed.remove(taggedItem(i));
+        }
+
+        const packedTag         = packed._root._tag;
+        const packedChildrenLen = packed._root._tag === "IndexedNode" ? packed._root.children.length : -1;
+        const packedIds         = Array.from(packed, (x) => x.id).sort((a, b) => a - b);
+        const foldedIds: Array<number> = [];
+        packed.foldLeft(undefined as void, (_, x) => {
+          foldedIds.push(x.id);
+        });
+        foldedIds.sort((a, b) => a - b);
+
+        let allHasOk = true;
+        for (let i = 0; i < 8; i++) {
+          if (!packed.has(taggedItem(i))) allHasOk = false;
+        }
+
+        let single = packed;
+        for (let i = 7; i >= 1; i--) {
+          single = single.remove(taggedItem(i));
+        }
+        const singleTag = single._root._tag;
+        const emptied   = single.remove(taggedItem(0));
+
+        return (
+          expandedTag.assert(strictEqualTo("ArrayNode")) &&
+          expandedSize.assert(strictEqualTo(17)) &&
+          afterMissingSize.assert(strictEqualTo(17)) &&
+          afterMissing.size.assert(strictEqualTo(17)) &&
+          afterSlot20Size.assert(strictEqualTo(18)) &&
+          afterSlot20.size.assert(strictEqualTo(18)) &&
+          afterSlot20.has(taggedItem(20)).assert(isTrue) &&
+          packedTag.assert(strictEqualTo("IndexedNode")) &&
+          packedChildrenLen.assert(strictEqualTo(8)) &&
+          packed.size.assert(strictEqualTo(8)) &&
+          allHasOk.assert(isTrue) &&
+          packedIds.assert(deepEqualTo([0, 1, 2, 3, 4, 5, 6, 7])) &&
+          foldedIds.assert(deepEqualTo(packedIds)) &&
+          singleTag.assert(strictEqualTo("LeafNode")) &&
+          emptied._root._tag.assert(strictEqualTo("EmptyNode")) &&
+          emptied.size.assert(strictEqualTo(0))
+        );
+      });
+
+      test("transient expansion, unassigned slot ops, packing, and collapse", () => {
+        const set = HashSet.emptyWith<TaggedItem>(identityHash).beginMutation;
+        for (let i = 0; i < 17; i++) {
+          set.add(taggedItem(i));
+        }
+
+        const expandedTag  = set._root._tag;
+        const expandedSize = set._root._tag === "ArrayNode" ? set._root.size : -1;
+
+        set.remove(taggedItem(20));
+        const afterMissingSize = set._root._tag === "ArrayNode" ? set._root.size : -1;
+
+        set.add(taggedItem(20));
+        const afterSlot20Size = set._root._tag === "ArrayNode" ? set._root.size : -1;
+
+        for (let i = 16; i >= 8; i--) {
+          set.remove(taggedItem(i));
+        }
+        set.remove(taggedItem(20));
+
+        const packedTag         = set._root._tag;
+        const packedChildrenLen = set._root._tag === "IndexedNode" ? set._root.children.length : -1;
+        const packedSize        = set.size;
+
+        for (let i = 7; i >= 1; i--) {
+          set.remove(taggedItem(i));
+        }
+        const singleTag = set._root._tag;
+        set.remove(taggedItem(0));
+        const done = set.endMutation;
+
+        return (
+          expandedTag.assert(strictEqualTo("ArrayNode")) &&
+          expandedSize.assert(strictEqualTo(17)) &&
+          afterMissingSize.assert(strictEqualTo(17)) &&
+          afterSlot20Size.assert(strictEqualTo(18)) &&
+          packedTag.assert(strictEqualTo("IndexedNode")) &&
+          packedChildrenLen.assert(strictEqualTo(8)) &&
+          packedSize.assert(strictEqualTo(8)) &&
+          singleTag.assert(strictEqualTo("LeafNode")) &&
+          done._root._tag.assert(strictEqualTo("EmptyNode")) &&
+          done.size.assert(strictEqualTo(0))
+        );
+      });
+    });
+
+    suite("transient collision collapse (R4.7)", () => {
+      test("collapses owned 2-entry collision to surviving leaf and handles transient last removal", () => {
+        const [set, a, b] = makeTwoEntryCollision(true);
+        set.remove(a);
+        const afterFirstTag = set._root._tag;
+        const afterFirstHas = set.has(b);
+
+        set.remove(b);
+        const done = set.endMutation;
+
+        return (
+          afterFirstTag.assert(strictEqualTo("LeafNode")) &&
+          afterFirstHas.assert(isTrue) &&
+          done._root._tag.assert(strictEqualTo("EmptyNode")) &&
+          done.size.assert(strictEqualTo(0)) &&
+          done.has(b).assert(isFalse) &&
+          Array.from(done).length.assert(strictEqualTo(0))
+        );
+      });
+
+      test("collapses owned 2-entry collision to surviving leaf and handles persistent last removal", () => {
+        const [set, a, b] = makeTwoEntryCollision(true);
+        set.remove(a);
+        const mid           = set.endMutation;
+        const afterFirstTag = mid._root._tag;
+        const done          = mid.remove(b);
+
+        return (
+          afterFirstTag.assert(strictEqualTo("LeafNode")) &&
+          done._root._tag.assert(strictEqualTo("EmptyNode")) &&
+          done.size.assert(strictEqualTo(0)) &&
+          done.has(b).assert(isFalse) &&
+          Array.from(done).length.assert(strictEqualTo(0))
+        );
+      });
+
+      test("collapses nested collision in transient batch and handles subsequent persistent removal", () => {
+        const cfg = customHashEq((x) => (x.id === 3 ? 1 : 0));
+        const a   = taggedItem(1, "a");
+        const b   = taggedItem(2, "b");
+        const c   = taggedItem(3, "c");
+
+        const set = HashSet.emptyWith<TaggedItem>(cfg).beginMutation;
+        set.add(a);
+        set.add(b);
+        set.add(c);
+
+        set.remove(a);
+        const mid          = set.endMutation;
+        const slotAfterMid = mid._root._tag === "IndexedNode" ? mid._root.children[0]?._tag : "not-indexed";
+        const afterRemB    = mid.remove(b);
+        const afterRemC    = afterRemB.remove(c);
+
+        return (
+          slotAfterMid!.assert(strictEqualTo("LeafNode")) &&
+          afterRemB.size.assert(strictEqualTo(1)) &&
+          afterRemB.has(b).assert(isFalse) &&
+          afterRemB.has(c).assert(isTrue) &&
+          afterRemC._root._tag.assert(strictEqualTo("EmptyNode")) &&
+          afterRemC.size.assert(strictEqualTo(0)) &&
+          Array.from(afterRemC).length.assert(strictEqualTo(0))
+        );
+      });
+    });
+
+    suite("unified leaf update rules and identity (R2.8, R2.9, R3)", () => {
+      test("same reference add retains existing leaf and immutable set identity (standalone)", () => {
+        const a    = taggedItem(1, "a");
+        const base = HashSet.emptyWith<TaggedItem>(zeroHash).add(a);
+        const root = base._root;
+        const next = base.add(a);
+
+        return (next === base).assert(isTrue) && (next._root === root).assert(isTrue);
+      });
+
+      test("same reference add retains existing leaf and immutable set identity (collision)", () => {
+        const [base, a] = makeTwoEntryCollision(false);
+        const root      = base._root;
+        const leaf      = base._root._tag === "CollisionNode" ? base._root.children[1] : undefined;
+        const next      = base.add(a);
+        const nextLeaf  = next._root._tag === "CollisionNode" ? next._root.children[1] : undefined;
+
+        return (
+          (next === base).assert(isTrue) &&
+          (next._root === root).assert(isTrue) &&
+          (nextLeaf === leaf).assert(isTrue)
+        );
+      });
+
+      test("equal-but-distinct add replaces stored element (owned mutates in place, unowned copies)", () => {
+        const a1 = taggedItem(1, "a1");
+        const a2 = taggedItem(1, "a2");
+
+        const sOwned = HashSet.emptyWith<TaggedItem>(zeroHash).beginMutation;
+        sOwned.add(a1);
+        const sLeafBefore = sOwned._root;
+        sOwned.add(a2);
+        const sLeafAfter = sOwned._root;
+        const sDone      = sOwned.endMutation;
+
+        const [cOwned]    = makeTwoEntryCollision(true);
+        const cLeafBefore = cOwned._root._tag === "CollisionNode" ? cOwned._root.children[1] : undefined;
+        cOwned.add(a2);
+        const cLeafAfter = cOwned._root._tag === "CollisionNode" ? cOwned._root.children[1] : undefined;
+        const cDone      = cOwned.endMutation;
+
+        const [cBase] = makeTwoEntryCollision(false);
+        const cNext   = cBase.add(a2);
+
+        return (
+          (sLeafAfter === sLeafBefore).assert(isTrue) &&
+          (findItem(sDone, 1) === a2).assert(isTrue) &&
+          (cLeafAfter === cLeafBefore).assert(isTrue) &&
+          (findItem(cDone, 1) === a2).assert(isTrue) &&
+          findItem(cBase, 1)!.tag.assert(strictEqualTo("a")) &&
+          (findItem(cNext, 1) === a2).assert(isTrue)
+        );
+      });
+
+      test("shared collision leaves are not mutated through an owned collision parent", () => {
+        const [base, a, b] = makeTwoEntryCollision(false);
+        const c            = taggedItem(3, "c");
+        const aNew         = taggedItem(1, "a-new");
+
+        const transient = base.beginMutation;
+        transient.add(c);
+        transient.add(aNew);
+        const done = transient.endMutation;
+
+        return (
+          base.size.assert(strictEqualTo(2)) &&
+          (findItem(base, 1) === a).assert(isTrue) &&
+          (findItem(base, 2) === b).assert(isTrue) &&
+          done.size.assert(strictEqualTo(3)) &&
+          (findItem(done, 1) === aNew).assert(isTrue) &&
+          (findItem(done, 3) === c).assert(isTrue)
+        );
+      });
+    });
+
+    suite("undefined elements, compact storage, and iteration order (R1.3, R2.4, R2.5)", () => {
+      test("stores and removes undefined elements distinctly from empty", () => {
+        const cfg: HashEq<string | undefined> = {
+          hash: () => 0,
+          equals: (y) => (x) => x === y,
+        };
+        const single = HashSet.emptyWith<string | undefined>(cfg).add(undefined);
+        const coll   = single.add("x");
+        const rem    = coll.remove(undefined);
+
+        return (
+          single.size.assert(strictEqualTo(1)) &&
+          single.has(undefined).assert(isTrue) &&
+          Array.from(single).assert(deepEqualTo([undefined])) &&
+          coll.size.assert(strictEqualTo(2)) &&
+          coll.has(undefined).assert(isTrue) &&
+          coll.has("x").assert(isTrue) &&
+          rem.size.assert(strictEqualTo(1)) &&
+          rem.has(undefined).assert(isFalse) &&
+          rem.has("x").assert(isTrue)
+        );
+      });
+
+      test("retains compact element-only leaf storage", () => {
+        const item = taggedItem(1, "only");
+        const set  = HashSet.emptyWith<TaggedItem>(zeroHash).add(item);
+        const root = set._root;
+
+        return (
+          root._tag.assert(strictEqualTo("LeafNode")) &&
+          (root._tag === "LeafNode" && root.value === item).assert(isTrue) &&
+          ("key" in root).assert(isFalse)
+        );
+      });
+
+      test("preserves deterministic iteration order and fold agreement", () => {
+        const cfg = customHashEq((x) => {
+          if (x.id === 10 || x.id === 11) return 1;
+          return x.id;
+        });
+        const set = HashSet.emptyWith<TaggedItem>(cfg)
+          .add(taggedItem(2, "2"))
+          .add(taggedItem(10, "10"))
+          .add(taggedItem(11, "11"))
+          .add(taggedItem(0, "0"));
+
+        const iterOrder = Array.from(set, (x) => x.id);
+        const foldOrder: Array<number> = [];
+        set.foldLeft(undefined as void, (_, x) => {
+          foldOrder.push(x.id);
+        });
+
+        return (
+          iterOrder.assert(deepEqualTo([0, 11, 10, 2])) &&
+          foldOrder.assert(deepEqualTo([0, 2, 11, 10])) &&
+          [...foldOrder].sort((a, b) => a - b).assert(deepEqualTo([...iterOrder].sort((a, b) => a - b))) &&
+          set.size.assert(strictEqualTo(4))
+        );
+      });
+    });
+
+    suite("barrel exports (R2.12)", () => {
+      test("HashSet barrel does not export trie nodes or leaf adapters", () => {
+        const forbidden = [
+          "LeafNode",
+          "CollisionNode",
+          "IndexedNode",
+          "ArrayNode",
+          "EmptyNode",
+          "_EmptyNode",
+          "canEditNode",
+          "isEmptyNode",
+          "isLeaf",
+          "mapLeafOps",
+          "setLeafOps",
+          "modifyNode",
+        ];
+        const leaked = forbidden.filter((name) => name in HashSetMod);
+        return leaked.assert(deepEqualTo([] as Array<string>));
+      });
     });
   });
 });
