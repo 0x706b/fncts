@@ -49,6 +49,15 @@ export function block(args: Omit<Block, "_tag">): ShowDoc {
 }
 
 /**
+ * Creates a delimiter-free `Indent` node increasing indentation by `spaces` (defaults to `2`).
+ *
+ * @@ static fncts.ShowDocOps indent
+ */
+export function indent(doc: ShowDoc, spaces = 2): ShowDoc {
+  return { _tag: ShowDocTag.Indent, spaces, doc };
+}
+
+/**
  * Empty `Text` node (`""`).
  *
  * @@ static fncts.ShowDocOps empty

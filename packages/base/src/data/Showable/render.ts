@@ -1,4 +1,4 @@
-import type { ShowConfig } from "@fncts/base/data/Showable/context";
+import type { ShowConfig } from "@fncts/base/data/Showable/env";
 import type { Block, ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 
 import { ShowDocTag } from "@fncts/base/data/Showable/ShowDoc";
@@ -13,20 +13,25 @@ import { getStringWidth } from "@fncts/base/data/Showable/util";
  */
 export function render(config: ShowConfig) {
   return (self: ShowDoc): string => {
-    return renderDoc(self, config, config.indentationLevel);
+    return renderDoc(self, config, config.indentationLevel, true);
   };
 }
 
-function renderDoc(doc: ShowDoc, config: ShowConfig, indent: number): string {
+function renderDoc(doc: ShowDoc, config: ShowConfig, indent: number, atLineStart: boolean): string {
   switch (doc._tag) {
     case ShowDocTag.Text:
       return doc.text;
     case ShowDocTag.Styled:
       return config.stylize(doc.text, doc.group);
     case ShowDocTag.Concat: {
-      let out = "";
+      let out       = "";
+      let lineStart = atLineStart;
       for (let i = 0; i < doc.docs.length; i++) {
-        out += renderDoc(doc.docs[i]!, config, indent);
+        const part = renderDoc(doc.docs[i]!, config, indent, lineStart);
+        if (part.length > 0) {
+          out      += part;
+          lineStart = part.endsWith("\n");
+        }
       }
       return out;
     }
@@ -34,17 +39,22 @@ function renderDoc(doc: ShowDoc, config: ShowConfig, indent: number): string {
       const joiner = `\n${" ".repeat(indent)}`;
       const parts  = new Array<string>(doc.lines.length);
       for (let i = 0; i < doc.lines.length; i++) {
-        parts[i] = renderDoc(doc.lines[i]!, config, indent);
+        parts[i] = renderDoc(doc.lines[i]!, config, indent, i === 0 ? atLineStart : true);
       }
       return parts.join(joiner);
     }
     case ShowDocTag.Block:
-      return renderBlock(doc, config, indent);
+      return renderBlock(doc, config, indent, atLineStart);
+    case ShowDocTag.Indent: {
+      const spaces = Math.max(0, doc.spaces);
+      const body   = renderDoc(doc.doc, config, indent + spaces, atLineStart);
+      return atLineStart ? `${" ".repeat(spaces)}${body}` : body;
+    }
   }
 }
 
-function renderBlock(doc: Block, config: ShowConfig, indent: number): string {
-  const prefix = doc.prefix !== undefined ? renderDoc(doc.prefix, config, indent) : "";
+function renderBlock(doc: Block, config: ShowConfig, indent: number, atLineStart: boolean): string {
+  const prefix = doc.prefix !== undefined ? renderDoc(doc.prefix, config, indent, atLineStart) : "";
   const head   = prefix !== "" ? `${prefix} ` : "";
   if (doc.entries.length === 0) {
     return `${head}${doc.open}${doc.close}`;
@@ -53,7 +63,7 @@ function renderBlock(doc: Block, config: ShowConfig, indent: number): string {
   const entryIndent     = indent + 2;
   const renderedEntries = new Array<string>(doc.entries.length);
   for (let i = 0; i < doc.entries.length; i++) {
-    renderedEntries[i] = renderDoc(doc.entries[i]!, config, entryIndent);
+    renderedEntries[i] = renderDoc(doc.entries[i]!, config, entryIndent, true);
   }
 
   const compactLevel = Number(config.compact);

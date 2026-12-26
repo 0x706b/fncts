@@ -1,6 +1,6 @@
 import type { Formatter } from "@fncts/base/data/Showable/formatter";
 
-import { withConfig } from "@fncts/base/data/Showable/context";
+import { withConfig } from "@fncts/base/data/Showable/env";
 import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import { pluralize, strEscape } from "@fncts/base/data/Showable/util";
 

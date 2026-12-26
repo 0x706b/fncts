@@ -9,6 +9,7 @@ export const enum ShowDocTag {
   Concat = "Concat",
   Lines = "Lines",
   Block = "Block",
+  Indent = "Indent",
 }
 
 /**
@@ -67,12 +68,21 @@ export interface Block {
 }
 
 /**
+ * Delimiter-free indentation node rendering `doc` at `indent + spaces`.
+ */
+export interface Indent {
+  readonly _tag: ShowDocTag.Indent;
+  readonly spaces: number;
+  readonly doc: ShowDoc;
+}
+
+/**
  * Declarative syntax tree produced by `Formatter`s and laid out by `render`.
  *
  * @@ type fncts.ShowDoc
  * @@ companion fncts.ShowDocOps
  */
-export type ShowDoc = Text | Styled | Concat | Lines | Block;
+export type ShowDoc = Text | Styled | Concat | Lines | Block | Indent;
 
 /**
  * Type guard checking whether `self` is a `Text` node.
@@ -117,4 +127,13 @@ export function isLines(self: ShowDoc): self is Lines {
  */
 export function isBlock(self: ShowDoc): self is Block {
   return self._tag === ShowDocTag.Block;
+}
+
+/**
+ * Type guard checking whether `self` is an `Indent` node.
+ *
+ * @@ fluent fncts.ShowDoc isIndent
+ */
+export function isIndent(self: ShowDoc): self is Indent {
+  return self._tag === ShowDocTag.Indent;
 }

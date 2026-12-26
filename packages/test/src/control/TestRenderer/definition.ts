@@ -4,4 +4,4 @@ import type { TestAnnotationRenderer } from "../TestAnnotationRenderer.js";
 export type TestRenderer = (
   results: Vector<ExecutionResult>,
   testAnnotationRenderer: TestAnnotationRenderer,
-) => Vector<string>;
+) => UIO<Vector<string>>;

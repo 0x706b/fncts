@@ -1,4 +1,4 @@
-// codegen:start { preset: barrel, include: ./Showable/*.ts }
+// codegen:start { preset: barrel, include: ./Showable/*.ts, exclude: ./Showable/env.ts }
 export * from "./Showable/context.js";
 export * from "./Showable/definition.js";
 export * from "./Showable/formatter.js";

@@ -45,7 +45,7 @@ export function printAssertion<A>(self: AssertionValue<A>): string {
 /**
  * @@ pipeable fncts.test.data.AssertionValue withContext
  */
-export function withContext(expr: Maybe<string>, sourceLocation: Maybe<string>) {
+export function withContext(expr: Maybe<string>, sourceLocation: Maybe<TraceElement>) {
   return <A>(self: AssertionValue<A>): AssertionValue<A> => {
     return new AssertionValue(self.assertion, self.value, self.result, expr, sourceLocation);
   };

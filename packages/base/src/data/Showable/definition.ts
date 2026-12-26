@@ -1,4 +1,4 @@
-import type { ShowComputation } from "@fncts/base/data/Showable/context";
+import type { ShowComputation } from "@fncts/base/data/Showable/env";
 
 /**
  * Symbol key used to define custom `Showable` formatting methods on objects.

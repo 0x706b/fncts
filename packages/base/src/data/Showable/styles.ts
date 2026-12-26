@@ -15,7 +15,14 @@ export type ShowGroup =
   | "date"
   | "regexp"
   | "module"
-  | "dim";
+  | "dim"
+  | "error"
+  | "success"
+  | "warning"
+  | "info"
+  | "primary"
+  | "bold"
+  | "underline";
 
 /**
  * Mapping from every `ShowGroup` to a function that styles a text fragment.
@@ -38,6 +45,13 @@ export const defaultShowStyle: ShowStyle = {
   regexp: Ansi.red,
   module: Ansi.underline,
   dim: Ansi.dim,
+  error: Ansi.red,
+  success: Ansi.green,
+  warning: Ansi.yellow,
+  info: Ansi.cyan,
+  primary: Ansi.blue,
+  bold: Ansi.bold,
+  underline: Ansi.underline,
 };
 
 /**

@@ -18,20 +18,33 @@ import { GenFailureDetails } from "./data/GenFailureDetails.js";
 import { TestAnnotationMap } from "./data/TestAnnotationMap.js";
 import { TestConfig } from "./data/TestConfig.js";
 
+/**
+ * Note on chain ordering invariant:
+ * `traverseResult` seeds `failureDetails.assertion` with `Cons(rootAssertionValue)`, and
+ * `traverseResultLoop` prepends each inner `AssertionValue` with `Cons(whole, failureDetails.assertion)`.
+ * Consequently, `failureDetails.assertion` is stored inner-to-outer (`head` = innermost failing
+ * assertion, `last` = outermost root assertion owning `sourceLocation`). Formatters reverse it once.
+ */
 function traverseResultLoop<A>(whole: AssertionValue<A>, failureDetails: FailureDetails): TestResult {
-  if (whole.isSameAssertionAs(failureDetails.assertion.head)) {
-    return FreeBooleanAlgebra.success(new FailureDetailsResult(failureDetails));
-  } else {
-    const fragment = whole.result;
-    const r0       = fragment.value;
-    const result   = r0.isSuccess ? r0 : r0.invert;
-    return result.flatMap((fragment) =>
-      traverseResultLoop(fragment, new FailureDetails(Cons(whole, failureDetails.assertion), failureDetails.gen)),
-    );
-  }
+  const r0          = whole.result.value;
+  const result      = r0.isSuccess ? r0 : r0.invert;
+  const nextDetails = whole.isSameAssertionAs(failureDetails.assertion.head)
+    ? failureDetails
+    : new FailureDetails(Cons(whole, failureDetails.assertion), failureDetails.gen);
+  return result.flatMap((inner) =>
+    inner.isSameAssertionAs(whole)
+      ? FreeBooleanAlgebra.success(new FailureDetailsResult(nextDetails))
+      : traverseResultLoop(inner, nextDetails),
+  );
 }
 
-export function traverseResult<A>(value: A, assertResult: AssertResult<A>, assertion: AssertionIO<A>): TestResult {
+export function traverseResult<A>(
+  value: A,
+  assertResult: AssertResult<A>,
+  assertion: AssertionIO<A>,
+  sourceLocation: TraceElement = TraceElement.NoLocation,
+): TestResult {
+  const location = sourceLocation._tag === "SourceLocation" ? Just(sourceLocation) : Nothing();
   return assertResult.flatMap((fragment) =>
     traverseResultLoop(
       fragment,
@@ -41,6 +54,8 @@ export function traverseResult<A>(value: A, assertResult: AssertResult<A>, asser
             LazyValue(() => assertion),
             value,
             LazyValue(() => assertResult),
+            fragment.expression,
+            location,
           ),
         ),
         Nothing(),
@@ -52,21 +67,21 @@ export function traverseResult<A>(value: A, assertResult: AssertResult<A>, asser
 /**
  * @@ pipeable global assert
  */
-export function assert<A>(assertion: Assertion<A>) {
+export function assert<A>(assertion: Assertion<A>, __tsplusTrace?: string) {
   return (value: A): TestResult => {
-    return traverseResult(value, assertion.run(value), assertion);
+    return traverseResult(value, assertion.run(value), assertion, TraceElement.parse(__tsplusTrace));
   };
 }
 
 /**
  * @@ pipeable fncts.io.IO assertIO
  */
-export function assertIO<A>(assertion: AssertionIO<A>) {
+export function assertIO<A>(assertion: AssertionIO<A>, __tsplusTrace?: string) {
   return <R, E>(io: IO<R, E, A>): IO<R, E, TestResult> => {
     return Do((_) => {
       const value        = _(io);
       const assertResult = _(assertion.runIO(value));
-      return traverseResult(value, assertResult, assertion);
+      return traverseResult(value, assertResult, assertion, TraceElement.parse(__tsplusTrace));
     });
   };
 }

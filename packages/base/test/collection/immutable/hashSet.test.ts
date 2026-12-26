@@ -860,9 +860,9 @@ suite("HashSet", () => {
           packed = packed.remove(taggedItem(i));
         }
 
-        const packedTag         = packed._root._tag;
-        const packedChildrenLen = packed._root._tag === "IndexedNode" ? packed._root.children.length : -1;
-        const packedIds         = Array.from(packed, (x) => x.id).sort((a, b) => a - b);
+        const packedTag                = packed._root._tag;
+        const packedChildrenLen        = packed._root._tag === "IndexedNode" ? packed._root.children.length : -1;
+        const packedIds                = Array.from(packed, (x) => x.id).sort((a, b) => a - b);
         const foldedIds: Array<number> = [];
         packed.foldLeft(undefined as void, (_, x) => {
           foldedIds.push(x.id);
@@ -1030,9 +1030,7 @@ suite("HashSet", () => {
         const nextLeaf  = next._root._tag === "CollisionNode" ? next._root.children[1] : undefined;
 
         return (
-          (next === base).assert(isTrue) &&
-          (next._root === root).assert(isTrue) &&
-          (nextLeaf === leaf).assert(isTrue)
+          (next === base).assert(isTrue) && (next._root === root).assert(isTrue) && (nextLeaf === leaf).assert(isTrue)
         );
       });
 
@@ -1133,7 +1131,7 @@ suite("HashSet", () => {
           .add(taggedItem(11, "11"))
           .add(taggedItem(0, "0"));
 
-        const iterOrder = Array.from(set, (x) => x.id);
+        const iterOrder                = Array.from(set, (x) => x.id);
         const foldOrder: Array<number> = [];
         set.foldLeft(undefined as void, (_, x) => {
           foldOrder.push(x.id);

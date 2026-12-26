@@ -1,5 +1,6 @@
 /* eslint-disable simple-import-sort/exports */
 // codegen:start { preset: type-barrel, include: ./control/*.ts }
+export type {} from "./control/TestRenderer.js";
 export type {} from "./control/TestRandom.js";
 export type {} from "./control/TestLogger.js";
 export type {} from "./control/TestEnvironment.js";

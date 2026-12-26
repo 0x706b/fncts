@@ -1,6 +1,6 @@
-import type { PShowComputation, ShowComputation, ShowState } from "@fncts/base/data/Showable/context";
+import type { PShowComputation, ShowComputation, ShowState } from "@fncts/base/data/Showable/env";
 
-import { withConfig } from "@fncts/base/data/Showable/context";
+import { withConfig } from "@fncts/base/data/Showable/env";
 import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import {
   escapeFn,

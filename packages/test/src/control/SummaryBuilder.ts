@@ -1,3 +1,4 @@
+import type { ExecutionResult } from "@fncts/test/data/ExecutionResult";
 import type { TestFailure } from "@fncts/test/data/TestFailure";
 import type { TestSuccess } from "@fncts/test/data/TestSuccess";
 
@@ -18,7 +19,7 @@ export const SummaryBuilder: SummaryBuilderOps = {};
 /**
  * @@ static fncts.test.SummaryBuilder buildSummary
  */
-export function buildSummary<E>(executedSpec: ExecutedSpec<E>): Summary {
+export function buildSummary<E>(executedSpec: ExecutedSpec<E>): UIO<Summary> {
   const success = countTestResults(executedSpec, (_) =>
     _.match(
       () => false,
@@ -33,8 +34,12 @@ export function buildSummary<E>(executedSpec: ExecutedSpec<E>): Summary {
     ),
   );
   const failures = extractFailures(executedSpec);
-  const rendered = ConsoleRenderer.render(failures.flatMap(render), silent).join("\n");
-  return new Summary(success, fail, ignore, rendered);
+  return failures
+    .foldLeft(IO.succeedNow(Vector.empty<ExecutionResult>()), (accIO, failure) =>
+      accIO.zipWith(render(failure), (acc, next) => acc.concat(next)),
+    )
+    .flatMap((executionResults) => ConsoleRenderer.render(executionResults, silent))
+    .map((lines) => new Summary(success, fail, ignore, lines.join("\n")));
 }
 
 function countTestResults<E>(

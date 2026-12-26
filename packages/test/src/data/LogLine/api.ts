@@ -1,40 +1,39 @@
-import { Fragment } from "./Fragment.js";
-import { Style } from "./Style.js";
+import { ShowDoc } from "@fncts/base/data/Showable";
 
-export function info(s: string): Fragment {
-  return new Fragment(s, Style.Info);
+export function info(s: string): ShowDoc {
+  return ShowDoc.styled(s, "success");
 }
 
-export function error(s: string): Fragment {
-  return new Fragment(s, Style.Error);
+export function error(s: string): ShowDoc {
+  return ShowDoc.styled(s, "error");
 }
 
-export function warn(s: string): Fragment {
-  return new Fragment(s, Style.Warning);
+export function warn(s: string): ShowDoc {
+  return ShowDoc.styled(s, "warning");
 }
 
-export function primary(s: string): Fragment {
-  return new Fragment(s, Style.Primary);
+export function primary(s: string): ShowDoc {
+  return ShowDoc.styled(s, "primary");
 }
 
-export function detail(s: string): Fragment {
-  return new Fragment(s, Style.Detail);
+export function detail(s: string): ShowDoc {
+  return ShowDoc.styled(s, "info");
 }
 
-export function fr(s: string): Fragment {
-  return new Fragment(s, Style.Default);
+export function fr(s: string): ShowDoc {
+  return ShowDoc.text(s);
 }
 
-export function dim(s: string): Fragment {
-  return new Fragment(s, Style.Dimmed);
+export function dim(s: string): ShowDoc {
+  return ShowDoc.styled(s, "dim");
 }
 
-export function bold(s: string): Fragment {
-  return fr(s).bold;
+export function bold(s: string): ShowDoc {
+  return ShowDoc.styled(s, "bold");
 }
 
-export function underlined(s: string): Fragment {
-  return fr(s).underlined;
+export function underlined(s: string): ShowDoc {
+  return ShowDoc.styled(s, "underline");
 }
 
-export const sp = new Fragment(" ");
+export const sp: ShowDoc = ShowDoc.text(" ");

@@ -15,7 +15,9 @@ import {
   ShowDoc,
   ShowDocTag,
 } from "@fncts/base/data/Showable";
+import { resolveShowConfig as resolveShowConfigFromContext } from "@fncts/base/data/Showable/context";
 import { getStringWidth } from "@fncts/base/data/Showable/util";
+import * as Ansi from "@fncts/base/util/AnsiFormat";
 
 suite("Showable", () => {
   suite("regression", () => {
@@ -397,6 +399,14 @@ suite("Showable", () => {
       });
 
       test("empty", () => ShowDoc.empty.assert(deepEqualTo({ _tag: ShowDocTag.Text, text: "" })));
+
+      test("indent defaults to 2 spaces and supports custom spaces", () => {
+        const inner = ShowDoc.text("hello");
+        return (
+          ShowDoc.indent(inner).assert(deepEqualTo({ _tag: ShowDocTag.Indent, spaces: 2, doc: inner })) &&
+          ShowDoc.indent(inner, 4).assert(deepEqualTo({ _tag: ShowDocTag.Indent, spaces: 4, doc: inner }))
+        );
+      });
     });
 
     suite("render", () => {
@@ -408,6 +418,68 @@ suite("Showable", () => {
         return (
           doc.render(config).assert(strictEqualTo("x = <number>42</number>")) &&
           render(config)(doc).assert(strictEqualTo("x = <number>42</number>"))
+        );
+      });
+
+      test("indent renders single-line, Lines, Block, nested Indent, and inline Concat correctly", () => {
+        const config     = resolveShowConfig({ compact: false });
+        const singleLine = ShowDoc.indent(ShowDoc.text("hi")).render(config);
+        const custom     = ShowDoc.indent(ShowDoc.text("hi"), 4).render(config);
+        const linesDoc   = ShowDoc.indent(ShowDoc.lines([ShowDoc.text("a"), ShowDoc.text("b")]), 2).render(config);
+        const blockDoc   = ShowDoc.indent(
+          ShowDoc.block({ open: "{", close: "}", entries: [ShowDoc.text("a: 1")] }),
+          2,
+        ).render(config);
+        const nestedDoc = ShowDoc.indent(
+          ShowDoc.lines([ShowDoc.text("outer"), ShowDoc.indent(ShowDoc.text("inner"), 2)]),
+          2,
+        ).render(config);
+        const inlineDoc      = ShowDoc.concat(ShowDoc.text("a"), ShowDoc.indent(ShowDoc.text("b"), 2)).render(config);
+        const inlineLinesDoc = ShowDoc.concat(
+          ShowDoc.text("a"),
+          ShowDoc.indent(ShowDoc.lines([ShowDoc.text("b"), ShowDoc.text("c")]), 2),
+        ).render(config);
+        const inlineWrappedLinesDoc = ShowDoc.concat(
+          ShowDoc.text("a"),
+          ShowDoc.lines([ShowDoc.indent(ShowDoc.text("b"), 2), ShowDoc.indent(ShowDoc.text("c"), 2)]),
+        ).render(config);
+        return (
+          singleLine.assert(strictEqualTo("  hi")) &&
+          custom.assert(strictEqualTo("    hi")) &&
+          linesDoc.assert(strictEqualTo("  a\n  b")) &&
+          blockDoc.assert(strictEqualTo("  {\n    a: 1\n  }")) &&
+          nestedDoc.assert(strictEqualTo("  outer\n    inner")) &&
+          inlineDoc.assert(strictEqualTo("ab")) &&
+          inlineLinesDoc.assert(strictEqualTo("ab\n  c")) &&
+          inlineWrappedLinesDoc.assert(strictEqualTo("ab\n  c")) &&
+          (resolveShowConfigFromContext === resolveShowConfig).assert(isTrue)
+        );
+      });
+
+      test("diagnostic ShowGroup styles emit expected ANSI codes", () => {
+        const config = resolveShowConfig({ colors: true });
+        return (
+          ShowDoc.styled("e", "error")
+            .render(config)
+            .assert(strictEqualTo(Ansi.red("e"))) &&
+          ShowDoc.styled("s", "success")
+            .render(config)
+            .assert(strictEqualTo(Ansi.green("s"))) &&
+          ShowDoc.styled("w", "warning")
+            .render(config)
+            .assert(strictEqualTo(Ansi.yellow("w"))) &&
+          ShowDoc.styled("i", "info")
+            .render(config)
+            .assert(strictEqualTo(Ansi.cyan("i"))) &&
+          ShowDoc.styled("p", "primary")
+            .render(config)
+            .assert(strictEqualTo(Ansi.blue("p"))) &&
+          ShowDoc.styled("b", "bold")
+            .render(config)
+            .assert(strictEqualTo(Ansi.bold("b"))) &&
+          ShowDoc.styled("u", "underline")
+            .render(config)
+            .assert(strictEqualTo(Ansi.underline("u")))
         );
       });
     });
@@ -494,6 +566,16 @@ suite("Showable", () => {
           )
         );
       });
+      test("recursively dims Indent and preserves spaces", () => {
+        const indentDoc = ShowDoc.indent(ShowDoc.styled("hello", "error"), 4);
+        return indentDoc.dim.assert(
+          deepEqualTo({
+            _tag: ShowDocTag.Indent,
+            spaces: 4,
+            doc: { _tag: ShowDocTag.Styled, text: "hello", group: "dim" },
+          }),
+        );
+      });
     });
 
     suite("match", () => {
@@ -504,6 +586,7 @@ suite("Showable", () => {
           [ShowDoc.concat(ShowDoc.text("a"), ShowDoc.text("b")), "Concat:2"],
           [ShowDoc.lines([ShowDoc.text("l")]), "Lines:1"],
           [ShowDoc.block({ open: "{", close: "}", entries: [] }), "Block:{}"],
+          [ShowDoc.indent(ShowDoc.text("i"), 4), "Indent:4"],
         ];
         return docs
           .every(([doc, expected]) => {
@@ -513,6 +596,7 @@ suite("Showable", () => {
               Concat: (d) => `Concat:${d.docs.length}`,
               Lines: (d) => `Lines:${d.lines.length}`,
               Block: (d) => `Block:${d.open}${d.close}`,
+              Indent: (d) => `Indent:${d.spaces}`,
             });
             return matched === expected;
           })
@@ -521,38 +605,50 @@ suite("Showable", () => {
     });
 
     suite("guards", () => {
-      test("isText, isStyled, isConcat, isLines, isBlock", () => {
+      test("isText, isStyled, isConcat, isLines, isBlock, isIndent", () => {
         const textDoc   = ShowDoc.text("t");
         const styledDoc = ShowDoc.styled("s", "string");
         const concatDoc = ShowDoc.concat(textDoc);
         const linesDoc  = ShowDoc.lines([textDoc]);
         const blockDoc  = ShowDoc.block({ open: "{", close: "}", entries: [] });
+        const indentDoc = ShowDoc.indent(textDoc);
         return (
           textDoc.isText().assert(isTrue) &&
           textDoc.isStyled().assert(isFalse) &&
           textDoc.isConcat().assert(isFalse) &&
           textDoc.isLines().assert(isFalse) &&
           textDoc.isBlock().assert(isFalse) &&
+          textDoc.isIndent().assert(isFalse) &&
           styledDoc.isText().assert(isFalse) &&
           styledDoc.isStyled().assert(isTrue) &&
           styledDoc.isConcat().assert(isFalse) &&
           styledDoc.isLines().assert(isFalse) &&
           styledDoc.isBlock().assert(isFalse) &&
+          styledDoc.isIndent().assert(isFalse) &&
           concatDoc.isText().assert(isFalse) &&
           concatDoc.isStyled().assert(isFalse) &&
           concatDoc.isConcat().assert(isTrue) &&
           concatDoc.isLines().assert(isFalse) &&
           concatDoc.isBlock().assert(isFalse) &&
+          concatDoc.isIndent().assert(isFalse) &&
           linesDoc.isText().assert(isFalse) &&
           linesDoc.isStyled().assert(isFalse) &&
           linesDoc.isConcat().assert(isFalse) &&
           linesDoc.isLines().assert(isTrue) &&
           linesDoc.isBlock().assert(isFalse) &&
+          linesDoc.isIndent().assert(isFalse) &&
           blockDoc.isText().assert(isFalse) &&
           blockDoc.isStyled().assert(isFalse) &&
           blockDoc.isConcat().assert(isFalse) &&
           blockDoc.isLines().assert(isFalse) &&
-          blockDoc.isBlock().assert(isTrue)
+          blockDoc.isBlock().assert(isTrue) &&
+          blockDoc.isIndent().assert(isFalse) &&
+          indentDoc.isText().assert(isFalse) &&
+          indentDoc.isStyled().assert(isFalse) &&
+          indentDoc.isConcat().assert(isFalse) &&
+          indentDoc.isLines().assert(isFalse) &&
+          indentDoc.isBlock().assert(isFalse) &&
+          indentDoc.isIndent().assert(isTrue)
         );
       });
     });

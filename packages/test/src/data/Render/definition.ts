@@ -1,11 +1,17 @@
 import type { RenderParam } from "../RenderParam.js";
 
+import { isObject } from "@fncts/base/util/predicates";
+
+export const RenderTypeId = Symbol.for("fncts.test.data.Render");
+export type RenderTypeId = typeof RenderTypeId;
+
 export const enum RenderTag {
   Function = "Function",
   Infix = "Infix",
 }
 
 export class RenderFunction {
+  readonly [RenderTypeId]: RenderTypeId = RenderTypeId;
   readonly _tag = RenderTag.Function;
   constructor(
     readonly name: string,
@@ -17,6 +23,7 @@ export class RenderFunction {
 }
 
 export class RenderInfix {
+  readonly [RenderTypeId]: RenderTypeId = RenderTypeId;
   readonly _tag = RenderTag.Infix;
   constructor(
     readonly left: RenderParam,
@@ -32,6 +39,10 @@ export class RenderInfix {
  * @@ type fncts.test.data.Render
  */
 export type Render = RenderFunction | RenderInfix;
+
+export function isRender(u: unknown): u is Render {
+  return isObject(u) && RenderTypeId in u;
+}
 
 /**
  * @@ type fncts.test.data.RenderOps

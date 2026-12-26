@@ -1,0 +1,6 @@
+// codegen:start { preset: barrel, include: ./TestRenderer/*.ts }
+export * from "./TestRenderer/ConsoleRenderer.js";
+export * from "./TestRenderer/definition.js";
+export * from "./TestRenderer/formatters.js";
+export * from "./TestRenderer/SourceSnippet.js";
+// codegen:end

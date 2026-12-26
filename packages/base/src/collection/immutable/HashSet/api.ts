@@ -513,7 +513,17 @@ function setTree<A>(set: HashSet<A>, newRoot: Node<A>, newSize: number) {
 
 function modifyHash<A>(set: HashSet<A>, value: A, hash: number, remove: boolean): HashSet<A> {
   const size    = { value: set._size };
-  const newRoot = modifyNode(set._root, setLeafOps, set._editable ? set._edit : NaN, set.config.equals, 0, remove, hash, value, size);
+  const newRoot = modifyNode(
+    set._root,
+    setLeafOps,
+    set._editable ? set._edit : NaN,
+    set.config.equals,
+    0,
+    remove,
+    hash,
+    value,
+    size,
+  );
   return setTree(set, newRoot, size.value);
 }
 

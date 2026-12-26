@@ -1,6 +1,6 @@
 import type { Formatter } from "@fncts/base/data/Showable/formatter";
 
-import { withConfig } from "@fncts/base/data/Showable/context";
+import { withConfig } from "@fncts/base/data/Showable/env";
 import { formatBlock, formatProperty, getToStringTag, makeFormatter } from "@fncts/base/data/Showable/formatter";
 import { ShowDoc } from "@fncts/base/data/Showable/ShowDoc";
 import { getConstructorName, getKeys, getPrefix } from "@fncts/base/data/Showable/util";

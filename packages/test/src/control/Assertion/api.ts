@@ -231,7 +231,19 @@ export function isGreaterThanOrEqualTo(n: number): Assertion<number> {
  */
 export function label(label: string) {
   return <A>(self: Assertion<A>): Assertion<A> => {
-    return new Assertion(Render.infix(RenderParam(self), ":", RenderParam(label)), self.run);
+    const labeled: LazyValue<Assertion<A>> = LazyValue(
+      () =>
+        new Assertion(Render.infix(RenderParam(self), ":", RenderParam(label)), (actual) => {
+          const innerResult = self.run(actual);
+          const av          = new AssertionValue(
+            labeled,
+            actual,
+            LazyValue(() => innerResult),
+          );
+          return innerResult.isSuccess ? FreeBooleanAlgebra.success(av) : FreeBooleanAlgebra.failure(av);
+        }),
+    );
+    return labeled.value;
   };
 }
 
@@ -239,7 +251,18 @@ export function label(label: string) {
  * @@ getter fncts.test.Assertion invert
  */
 export function not<A>(assertion: Assertion<A>): Assertion<A> {
-  return Assertion.direct("not", [RenderParam(assertion)], (actual) => assertion.run(actual).invert);
+  const negated: LazyValue<Assertion<A>> = LazyValue(() =>
+    Assertion.direct("not", [RenderParam(assertion)], (actual) => {
+      const innerResult = assertion.run(actual);
+      const av          = new AssertionValue(
+        negated,
+        actual,
+        LazyValue(() => innerResult.invert),
+      );
+      return innerResult.isSuccess ? FreeBooleanAlgebra.failure(av) : FreeBooleanAlgebra.success(av);
+    }),
+  );
+  return negated.value;
 }
 
 /**

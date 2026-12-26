@@ -1,17 +1,70 @@
+import type { FailureDetailsResult } from "../../data/AssertionResult.js";
 import type { ExecutionResult, Status } from "../../data/ExecutionResult.js";
-import type { Fragment } from "../../data/LogLine/Fragment.js";
+import type { TestResult } from "../../data/FailureDetails.js";
+import type { FreeBooleanAlgebra } from "../../data/FreeBooleanAlgebra.js";
 import type { TestAnnotationMap } from "../../data/TestAnnotationMap.js";
 import type { TestAnnotationRenderer } from "../TestAnnotationRenderer.js";
+import type { SourceSnippetOptions } from "./SourceSnippet.js";
+import type { ShowConfig, ShowOptions } from "@fncts/base/data/Showable";
 
-import { blue, bold, cyan, dim, green, red, underline, yellow } from "@fncts/base/util/AnsiFormat";
+import { formatValue, initialShowState, resolveShowConfig, ShowConfigTag, ShowDoc } from "@fncts/base/data/Showable";
 import { matchTag_ } from "@fncts/base/util/pattern";
 
-import { fr, info, sp, warn } from "../../data/LogLine.js";
-import { Line } from "../../data/LogLine/Line.js";
-import { Message } from "../../data/LogLine/Message.js";
+import { info, sp, warn } from "../../data/LogLine.js";
 import { TestAnnotation } from "../../data/TestAnnotation.js";
+import { createTestFormatters, getRegisteredAssertionFormatters } from "./formatters.js";
+import { resolveSourceSnippets } from "./SourceSnippet.js";
 
 const tabSize = 2;
+
+export interface TestRendererConfig extends Omit<Partial<ShowOptions>, "overrideFormatters"> {
+  readonly showSourceSnippet?: boolean;
+  readonly snippet?: SourceSnippetOptions;
+}
+
+const detectColors: UIO<boolean> = IO.succeed(() => {
+  if (typeof process === "undefined") {
+    return false;
+  }
+  if (process.env?.NO_COLOR) {
+    return false;
+  }
+  return Boolean(process.stdout?.isTTY || process.env?.VITEST);
+});
+
+export function resolveTestShowConfig(
+  options?: TestRendererConfig,
+  snippets?: ReadonlyMap<string, ShowDoc>,
+): UIO<ShowConfig> {
+  return (options?.colors !== undefined ? IO.succeedNow(options.colors) : detectColors).map((colors) => {
+    const baseOptions: Record<string, unknown> = { ...(options ?? {}) };
+    delete baseOptions.overrideFormatters;
+    delete baseOptions.showSourceSnippet;
+    delete baseOptions.snippet;
+    const customFormatters = options?.formatters ?? [];
+    return resolveShowConfig({
+      ...(baseOptions as Partial<ShowOptions>),
+      colors,
+      formatters: [...customFormatters, ...getRegisteredAssertionFormatters(), ...createTestFormatters(snippets)],
+    });
+  });
+}
+
+function collectFailureLocations(failures: FreeBooleanAlgebra<FailureDetailsResult>): ReadonlyArray<TraceElement> {
+  const locs: Array<TraceElement> = [];
+  failures.fold<FailureDetailsResult, void>({
+    Value: (details) => {
+      const maybeLoc = details.failureDetails.sourceLocation;
+      if (maybeLoc.isJust()) {
+        locs.push(maybeLoc.value);
+      }
+    },
+    And: () => undefined,
+    Or: () => undefined,
+    Not: () => undefined,
+  });
+  return locs;
+}
 
 /**
  * @@ type fncts.test.ConsoleRenderer
@@ -21,87 +74,101 @@ export interface ConsoleRenderer {}
 export const ConsoleRenderer: ConsoleRenderer = {};
 
 /**
+ * @@ static fncts.test.ConsoleRenderer renderTestResult
+ */
+export function renderTestResult(result: TestResult, config?: TestRendererConfig): UIO<string> {
+  return result.failures.match(
+    () => IO.succeedNow("Unknown Test Failure"),
+    (failures) => {
+      const snippetsIO: UIO<ReadonlyMap<string, ShowDoc> | undefined> =
+        config?.showSourceSnippet === false
+          ? IO.succeedNow(undefined)
+          : resolveSourceSnippets(collectFailureLocations(failures), config?.snippet);
+      return Do((Δ) => {
+        const snippets   = Δ(snippetsIO);
+        const showConfig = Δ(resolveTestShowConfig(config, snippets));
+        const env        = Environment.empty.add(showConfig, ShowConfigTag);
+        const doc        = failures
+          .fold<
+            FailureDetailsResult,
+            Pure<never, typeof initialShowState, typeof initialShowState, ShowConfig, never, ShowDoc>
+          >({
+            Value: (details) => formatValue(details),
+            And: (l, r) => l.zipWith(r, (a, b) => ShowDoc.lines([a, b])),
+            Or: (l, r) => l.zipWith(r, (a, b) => ShowDoc.lines([a, b])),
+            Not: (v) => v,
+          })
+          .provideEnvironment(env)
+          .unsafeRunStateResult(initialShowState);
+        return doc.render(showConfig);
+      });
+    },
+  );
+}
+
+/**
  * @@ static fncts.test.ConsoleRenderer render
  */
 export function render(
   results: Vector<ExecutionResult>,
   testAnnotationRenderer: TestAnnotationRenderer,
-): Vector<string> {
-  return results.map((result) => {
-    const message = new Message(Vector.from(result.lines)).intersperse(Line.fromString("\n"));
-    const output  = matchTag_(result.resultType, {
-      Suite: () => renderSuite(result.status, result.offset, message),
-      Test: () => renderTest(result.status, result.offset, message),
-      Other: () => new Message(Vector.from(result.lines)),
-    });
-    const renderedAnnotations = renderAnnotations(result.annotations, testAnnotationRenderer);
-    return renderToStringLines(output + renderedAnnotations).join("");
-  });
+  config?: TestRendererConfig,
+): UIO<Vector<string>> {
+  return resolveTestShowConfig(config).map((showConfig) =>
+    results.map((result) => renderExecutionResultDoc(result, testAnnotationRenderer).render(showConfig)),
+  );
 }
 
 /**
  * @@ static fncts.test.ConsoleRenderer renderSingle
  */
-export function renderSingle(result: ExecutionResult, testAnnotationRenderer: TestAnnotationRenderer): string {
-  const message = new Message(Vector.from(result.lines));
-  const output  = matchTag_(result.resultType, {
-    Suite: () => renderSuite(result.status, result.offset, message),
-    Test: () => renderTest(result.status, result.offset, message),
-    Other: () => new Message(Vector.from(result.lines)),
-  });
-  const renderedAnnotations = renderAnnotations(result.annotations, testAnnotationRenderer);
-  return renderToStringLines(output + renderedAnnotations).join("\n");
-}
-
-function renderSuite(status: Status, offset: number, message: Message) {
-  return matchTag_(status, {
-    Passed: () => (info("+") + sp).withOffset(offset).toMessage + message,
-    Failed: () => Line.empty.withOffset(offset).toMessage + message,
-    Ignored: () =>
-      Line.empty.withOffset(offset).toMessage +
-      message +
-      fr(" - " + TestAnnotation.Ignored.identifier + " suite").toLine,
-  });
-}
-
-function renderTest(status: Status, offset: number, message: Message) {
-  return matchTag_(status, {
-    Passed: () => (info("+") + sp).withOffset(offset).toMessage + message,
-    Ignored: () => (warn("-") + sp).withOffset(offset).toMessage + message,
-    Failed: () => message,
-  });
-}
-
-function renderToStringLines(message: Message): Vector<string> {
-  const renderFragment = (f: Fragment): string =>
-    matchTag_(f.style, {
-      Default: () => f.text,
-      Primary: () => blue(f.text),
-      Warning: () => yellow(f.text),
-      Error: () => red(f.text),
-      Info: () => green(f.text),
-      Detail: () => cyan(f.text),
-      Dimmed: () => dim(f.text),
-      Bold: ({ fr }) => bold(renderFragment(fr)),
-      Underlined: ({ fr }) => underline(renderFragment(fr)),
-      Ansi: ({ fr, ansiColor }) => renderFragment(fr),
-    });
-  return message.lines.map((line) =>
-    renderOffset(line.offset)(line.fragments.foldLeft("", (str, f) => str + renderFragment(f))),
+export function renderSingle(
+  result: ExecutionResult,
+  testAnnotationRenderer: TestAnnotationRenderer,
+  config?: TestRendererConfig,
+): UIO<string> {
+  return resolveTestShowConfig(config).map((showConfig) =>
+    renderExecutionResultDoc(result, testAnnotationRenderer).render(showConfig),
   );
 }
 
-function renderAnnotations(annotations: List<TestAnnotationMap>, annotationRenderer: TestAnnotationRenderer): Message {
+function renderExecutionResultDoc(result: ExecutionResult, testAnnotationRenderer: TestAnnotationRenderer): ShowDoc {
+  const body = matchTag_(result.resultType, {
+    Suite: () => renderSuiteDoc(result.status, result.doc),
+    Test: () => renderTestDoc(result.status, result.doc),
+    Other: () => result.doc,
+  });
+  const annotations = renderAnnotationsDoc(result.annotations, testAnnotationRenderer);
+  const combined    = annotations !== undefined ? ShowDoc.concat(body, annotations) : body;
+  return result.offset > 0 ? ShowDoc.indent(combined, result.offset * tabSize) : combined;
+}
+
+function renderSuiteDoc(status: Status, doc: ShowDoc): ShowDoc {
+  return matchTag_(status, {
+    Passed: () => ShowDoc.concat(info("+"), sp, doc),
+    Failed: () => doc,
+    Ignored: () => ShowDoc.concat(doc, ShowDoc.text(` - ${TestAnnotation.Ignored.identifier} suite`)),
+  });
+}
+
+function renderTestDoc(status: Status, doc: ShowDoc): ShowDoc {
+  return matchTag_(status, {
+    Passed: () => ShowDoc.concat(info("+"), sp, doc),
+    Ignored: () => ShowDoc.concat(warn("-"), sp, doc),
+    Failed: () => doc,
+  });
+}
+
+function renderAnnotationsDoc(
+  annotations: List<TestAnnotationMap>,
+  annotationRenderer: TestAnnotationRenderer,
+): ShowDoc | undefined {
   if (annotations.isEmpty()) {
-    return Message.empty;
+    return undefined;
   }
   const rendered = annotationRenderer.run(annotations.tail, annotations.head);
   if (rendered.isEmpty()) {
-    return Message.empty;
+    return undefined;
   }
-  return new Message(Vector(Line.fromString(` - ${rendered.join(", ")}`)));
-}
-
-function renderOffset(n: number) {
-  return (s: string) => " ".repeat(n * tabSize) + s;
+  return ShowDoc.text(` - ${rendered.join(", ")}`);
 }

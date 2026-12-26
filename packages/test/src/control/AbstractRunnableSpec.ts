@@ -75,7 +75,7 @@ export abstract class AbstractRunnableSpec<R, E> {
           () => false,
         ),
       );
-      const summary = SummaryBuilder.buildSummary(results);
+      const summary = Δ(SummaryBuilder.buildSummary(results));
       Δ(TestLogger.logLine(summary.summary));
       return hasFailures ? 1 : 0;
     }).provideSomeLayer(TestLogger.fromConsole);

@@ -1,6 +1,6 @@
-import type { Block, Concat, Lines, ShowDoc, Styled, Text } from "@fncts/base/data/Showable/ShowDoc/definition";
+import type { Block, Concat, Indent, Lines, ShowDoc, Styled, Text } from "@fncts/base/data/Showable/ShowDoc/definition";
 
-import { block, concat, lines, styled } from "@fncts/base/data/Showable/ShowDoc/constructors";
+import { block, concat, indent, lines, styled } from "@fncts/base/data/Showable/ShowDoc/constructors";
 import { ShowDocTag } from "@fncts/base/data/Showable/ShowDoc/definition";
 
 /**
@@ -24,6 +24,8 @@ export function dim(self: ShowDoc): ShowDoc {
         prefix: self.prefix !== undefined ? dim(self.prefix) : undefined,
         entries: self.entries.map(dim),
       });
+    case ShowDocTag.Indent:
+      return indent(dim(self.doc), self.spaces);
   }
 }
 
@@ -32,14 +34,15 @@ export function dim(self: ShowDoc): ShowDoc {
  *
  * @@ pipeable fncts.ShowDoc match
  */
-export function match<A, B, C, D, E>(cases: {
+export function match<A, B, C, D, E, F>(cases: {
   Text: (doc: Text) => A;
   Styled: (doc: Styled) => B;
   Concat: (doc: Concat) => C;
   Lines: (doc: Lines) => D;
   Block: (doc: Block) => E;
+  Indent: (doc: Indent) => F;
 }) {
-  return (self: ShowDoc): A | B | C | D | E => {
+  return (self: ShowDoc): A | B | C | D | E | F => {
     switch (self._tag) {
       case ShowDocTag.Text:
         return cases.Text(self);
@@ -51,6 +54,8 @@ export function match<A, B, C, D, E>(cases: {
         return cases.Lines(self);
       case ShowDocTag.Block:
         return cases.Block(self);
+      case ShowDocTag.Indent:
+        return cases.Indent(self);
     }
   };
 }

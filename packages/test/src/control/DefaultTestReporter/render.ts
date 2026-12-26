@@ -2,23 +2,26 @@ import type { AssertionResult, FailureDetailsResult } from "../../data/Assertion
 import type { AssertionValue } from "../../data/AssertionValue.js";
 import type { ExecutedSpec } from "../../data/ExecutedSpec.js";
 import type { ExecutionResult } from "../../data/ExecutionResult.js";
-import type { GenFailureDetails } from "../../data/GenFailureDetails.js";
+import type { TestResult } from "../../data/FailureDetails.js";
 import type { TestAnnotationRenderer } from "../TestAnnotationRenderer.js";
+import type { TestRendererConfig } from "../TestRenderer/ConsoleRenderer.js";
 import type { TestRenderer } from "../TestRenderer/definition.js";
+import type { ShowDoc as ShowDocType } from "@fncts/base/data/Showable";
 
+import { formatValue, initialShowState, ShowConfigTag, ShowDoc } from "@fncts/base/data/Showable";
 import { matchTag } from "@fncts/base/util/pattern";
 
+import { isFailureDetailsResult } from "../../data/AssertionResult.js";
+import { isAssertionValue } from "../../data/AssertionValue.js";
 import { ExecutedSpecCaseTag } from "../../data/ExecutedSpec.js";
-import { Other } from "../../data/ExecutionResult.js";
-import { Failed, Ignored, Passed, rendered, Suite, Test } from "../../data/ExecutionResult.js";
-import { detail, primary, Style } from "../../data/LogLine.js";
-import { error, fr, warn } from "../../data/LogLine.js";
-import { Fragment } from "../../data/LogLine/Fragment.js";
-import { Line } from "../../data/LogLine/Line.js";
-import { Message } from "../../data/LogLine/Message.js";
+import { Failed, Ignored, Other, Passed, rendered, Suite, Test } from "../../data/ExecutionResult.js";
+import { FailureDetails, isFailureDetails } from "../../data/FailureDetails.js";
+import { detail, error, fr, warn } from "../../data/LogLine.js";
 import { TestAnnotationMap } from "../../data/TestAnnotationMap.js";
 import { TestTimeoutException } from "../../data/TestTimeoutException.js";
 import { TestLogger } from "../TestLogger.js";
+import { resolveTestShowConfig } from "../TestRenderer/ConsoleRenderer.js";
+import { resolveSourceSnippets } from "../TestRenderer/SourceSnippet.js";
 
 export type TestReporter<E> = (duration: number, spec: ExecutedSpec<E>) => URIO<TestLogger, void>;
 
@@ -26,14 +29,16 @@ export type TestReporter<E> = (duration: number, spec: ExecutedSpec<E>) => URIO<
  * @@ static fncts.test.DefaultTestReporter report
  */
 export function report<E>(renderTest: TestRenderer, testAnnotationRenderer: TestAnnotationRenderer): TestReporter<E> {
-  return (duration, executedSpec) => {
-    const rendered = renderTest(renderLoop(executedSpec, 0, List.empty(), List.empty()), testAnnotationRenderer);
-    const stats    = renderTest(Vector(renderStats(duration, executedSpec)), testAnnotationRenderer);
-    return IO.serviceWithIO((l) => l.logLine(rendered.concat(stats).join("\n")), TestLogger.Tag);
-  };
+  return (duration, executedSpec) =>
+    Do((Δ) => {
+      const executionResults = Δ(renderLoop(executedSpec, 0, List.empty(), List.empty()));
+      const renderedResults  = Δ(renderTest(executionResults, testAnnotationRenderer));
+      const stats            = Δ(renderTest(Vector(renderStats(duration, executedSpec)), testAnnotationRenderer));
+      return Δ(IO.serviceWithIO((l) => l.logLine(renderedResults.concat(stats).join("\n")), TestLogger.Tag));
+    });
 }
 
-export function renderStats<E>(duration: number, executedSpec: ExecutedSpec<E>) {
+export function renderStats<E>(duration: number, executedSpec: ExecutedSpec<E>): ExecutionResult {
   const [success, ignore, failure] = executedSpec.fold<E, readonly [number, number, number]>(
     matchTag({
       Labeled: ({ spec }) => spec,
@@ -56,14 +61,59 @@ export function renderStats<E>(duration: number, executedSpec: ExecutedSpec<E>) 
       total === 1 ? "" : "s"
     } in ${duration}ms: ${success} succeeded, ${ignore} ignored, ${failure} failed`,
   );
-  return rendered(Other, "", Passed, 0, List(stats.toLine));
+  return rendered(Other, "", Passed, 0, stats);
 }
 
 /**
- * @@ static fncts.test.DefaultTestRenderer render
+ * @@ static fncts.test.DefaultTestReporter render
  */
-export function render<E>(executedSpec: ExecutedSpec<E>): Vector<ExecutionResult> {
+export function render<E>(executedSpec: ExecutedSpec<E>): UIO<Vector<ExecutionResult>> {
   return renderLoop(executedSpec, 0, Nil(), Nil());
+}
+
+function collectLocationsFromValue(value: unknown): ReadonlyArray<TraceElement> {
+  if (isFailureDetailsResult(value)) {
+    return value.failureDetails.sourceLocation.match(
+      () => [],
+      (loc) => [loc],
+    );
+  }
+  if (isFailureDetails(value)) {
+    return value.sourceLocation.match(
+      () => [],
+      (loc) => [loc],
+    );
+  }
+  if (
+    isAssertionValue(value) &&
+    value.sourceLocation.isJust() &&
+    value.sourceLocation.value._tag === "SourceLocation"
+  ) {
+    return [value.sourceLocation.value];
+  }
+  return [];
+}
+
+function formatToShowDoc(value: unknown, config?: TestRendererConfig): UIO<ShowDocType> {
+  const snippetsIO: UIO<ReadonlyMap<string, ShowDocType> | undefined> =
+    config?.showSourceSnippet === false
+      ? IO.succeedNow(undefined)
+      : resolveSourceSnippets(collectLocationsFromValue(value), config?.snippet);
+  return Do((Δ) => {
+    const snippets   = Δ(snippetsIO);
+    const showConfig = Δ(resolveTestShowConfig(config, snippets));
+    const env        = Environment.empty.add(showConfig, ShowConfigTag);
+    return formatValue(value).provideEnvironment(env).unsafeRunStateResult(initialShowState);
+  });
+}
+
+function foldAssertionFailure(result: TestResult, label: string, depth: number): UIO<ExecutionResult> {
+  return result.fold<FailureDetailsResult, UIO<ExecutionResult>>({
+    Value: (details) => renderFailure(label, details).map((doc) => rendered(Test, label, Failed, depth, doc)),
+    And: (l, r) => l.zipWith(r, (a, b) => a && b),
+    Or: (l, r) => l.zipWith(r, (a, b) => a || b),
+    Not: (v) => v.map((res) => res.invert),
+  });
 }
 
 function renderLoop<E>(
@@ -71,7 +121,7 @@ function renderLoop<E>(
   depth: number,
   ancestors: List<TestAnnotationMap>,
   labels: List<string>,
-): Vector<ExecutionResult> {
+): UIO<Vector<ExecutionResult>> {
   switch (executedSpec.caseValue._tag) {
     case ExecutedSpecCaseTag.Labeled: {
       return renderLoop(executedSpec.caseValue.spec, depth, ancestors, labels.prepend(executedSpec.caseValue.label));
@@ -92,184 +142,96 @@ function renderLoop<E>(
           Test: ({ annotations }) => annotations,
         }),
       );
-      const [status, renderedLabel] = specs.isEmpty
-        ? [Ignored, Vector(renderSuiteIgnored(labels.reverse.join(" - "), depth))]
+      const label              = labels.reverse.join(" - ");
+      const [status, suiteDoc] = specs.isEmpty
+        ? [Ignored, renderSuiteIgnored(label)]
         : hasFailures
-          ? [Failed, Vector(renderSuiteFailed(labels.reverse.join(" - "), depth))]
-          : [Passed, Vector(renderSuiteSucceeded(labels.reverse.join(" - "), depth))];
+          ? [Failed, renderSuiteFailed(label)]
+          : [Passed, renderSuiteSucceeded(label)];
       const allAnnotations = ancestors.prepend(annotations);
-      const rest           = Vector.from(specs).flatMap((spec) =>
-        renderLoop(spec, depth + 1, ancestors.prepend(annotations), List.empty()),
-      );
-      return rest.prepend(
-        rendered(
-          Suite,
-          labels.reverse.join(" - "),
-          status,
-          depth,
-          List.from(renderedLabel.flatMap((r) => r.lines)),
-        ).withAnnotations(allAnnotations),
-      );
+      return specs
+        .foldLeft(IO.succeedNow(Vector.empty<ExecutionResult>()), (accIO, spec) =>
+          accIO.zipWith(renderLoop(spec, depth + 1, ancestors.prepend(annotations), List.empty()), (acc, child) =>
+            acc.concat(child),
+          ),
+        )
+        .map((rest) => rest.prepend(rendered(Suite, label, status, depth, suiteDoc).withAnnotations(allAnnotations)));
     }
     case ExecutedSpecCaseTag.Test: {
-      const renderedResult = executedSpec.caseValue.test.match(
-        matchTag({
-          AssertionFailure: ({ result }) =>
-            result.fold<FailureDetailsResult, ExecutionResult>({
-              Value: (details) =>
-                rendered(
-                  Test,
-                  labels.reverse.join(" - "),
-                  Failed,
-                  depth,
-                  List.from(renderFailure(labels.reverse.join(" - "), depth, details).lines),
-                ),
-              And: (l, r) => l && r,
-              Or: (l, r) => l || r,
-              Not: (v) => v.invert,
-            }),
-          RuntimeFailure: ({ cause }) => renderRuntimeCause(cause, labels.reverse.join(" - "), depth, true),
-        }),
-        matchTag({
-          Succeeded: () =>
-            rendered(Test, labels.reverse.join(" - "), Passed, depth, List(fr(labels.reverse.join(" - ")).toLine)),
-          Ignored: () =>
-            rendered(Test, labels.reverse.join(" - "), Ignored, depth, List(warn(labels.reverse.join(" - ")).toLine)),
-        }),
-      );
-      return Vector(renderedResult.withAnnotations(ancestors.prepend(executedSpec.caseValue.annotations)));
+      const label           = labels.reverse.join(" - ");
+      const testAnnotations = ancestors.prepend(executedSpec.caseValue.annotations);
+      return executedSpec.caseValue.test
+        .match(
+          matchTag({
+            AssertionFailure: ({ result }) => foldAssertionFailure(result, label, depth),
+            RuntimeFailure: ({ cause }) => IO.succeedNow(renderRuntimeCause(cause, label, depth, true)),
+          }),
+          matchTag({
+            Succeeded: () => IO.succeedNow(rendered(Test, label, Passed, depth, fr(label))),
+            Ignored: () => IO.succeedNow(rendered(Test, label, Ignored, depth, warn(label))),
+          }),
+        )
+        .map((renderedResult) => Vector(renderedResult.withAnnotations(testAnnotations)));
     }
   }
 }
 
-function renderSuiteIgnored(label: string, offset: number) {
-  return rendered(Suite, label, Ignored, offset, Cons(warn(`- ${label}`).toLine));
+function renderSuiteIgnored(label: string): ShowDocType {
+  return warn(`- ${label}`);
 }
 
-function renderSuiteFailed(label: string, offset: number) {
-  return rendered(Suite, label, Failed, offset, Cons(error(`- ${label}`).toLine));
+function renderSuiteFailed(label: string): ShowDocType {
+  return error(`- ${label}`);
 }
 
-function renderSuiteSucceeded(label: string, offset: number) {
-  return rendered(Suite, label, Passed, offset, Cons(fr(label).toLine));
+function renderSuiteSucceeded(label: string): ShowDocType {
+  return fr(label);
 }
 
-function renderFailure(label: string, offset: number, details: AssertionResult): Message {
-  return renderFailureLabel(label, offset).toMessage + renderAssertionResult(details, offset);
+function renderFailure(label: string, details: AssertionResult, config?: TestRendererConfig): UIO<ShowDocType> {
+  return renderAssertionResult(details, config).map((doc) => ShowDoc.lines([renderFailureLabel(label), doc]));
 }
 
-export function renderAssertionResult(assertionResult: AssertionResult, offset: number): Message {
-  return (
-    renderGenFailureDetails(assertionResult.genFailureDetails, offset) +
-    renderAssertionFailureDetails(assertionResult.failureDetails.assertion, offset)
-  );
+export function renderAssertionResult(assertionResult: AssertionResult, config?: TestRendererConfig): UIO<ShowDocType> {
+  return formatToShowDoc(assertionResult, config).map((doc) => ShowDoc.indent(doc, 2));
 }
 
-function renderFailureLabel(label: string, offset: number): Line {
-  return error("- " + label).toLine.withOffset(offset);
+function renderFailureLabel(label: string): ShowDocType {
+  return error(`- ${label}`);
 }
 
-export function renderAssertionFailureDetails(failureDetails: Cons<AssertionValue<any>>, offset: number): Message {
-  /**
-   * @@ tailrec
-   */
-  function loop(failureDetails: List<AssertionValue<any>>, rendered: Message): Message {
-    const fragment = failureDetails.head;
-    const whole    = failureDetails.tail.flatMap((l) => l.head);
-    const details  = failureDetails.tail.flatMap((l) => l.tail);
-    if (fragment.isJust() && whole.isJust() && details.isJust()) {
-      return loop(Cons(whole.value, details.value), rendered + renderWhole(fragment.value, whole.value, offset));
-    } else {
-      return rendered;
-    }
+export function renderAssertionFailureDetails(
+  failureDetails: Cons<AssertionValue<any>>,
+  config?: TestRendererConfig,
+): UIO<ShowDocType> {
+  return formatToShowDoc(new FailureDetails(failureDetails, Nothing()), config);
+}
+
+export function renderFragment<A>(fragment: AssertionValue<A>, config?: TestRendererConfig): UIO<ShowDocType> {
+  return formatToShowDoc(fragment, config);
+}
+
+function renderRuntimeCause<E>(cause: Cause<E>, label: string, depth: number, includeCause: boolean): ExecutionResult {
+  const parts: Array<ShowDocType> = [renderFailureLabel(label)];
+  if (includeCause) {
+    parts.push(renderCause(cause));
   }
-  return renderFragment(failureDetails.head, offset) + loop(failureDetails, Message.empty);
+  return rendered(Test, label, Failed, depth, ShowDoc.lines(parts));
 }
 
-function renderGenFailureDetails(failureDetails: Maybe<GenFailureDetails>, offset: number): Message {
-  return failureDetails.match(
-    () => Message.empty,
-    (details) => {
-      const shrunken       = `${details.shrunkenInput}`;
-      const initial        = `${details.initialInput}`;
-      const renderShrunken = (
-        Fragment(
-          `Test failed after ${details.iterations + 1} iteration${details.iterations > 0 ? "s" : ""} with input: `,
-        ) + error(shrunken)
-      ).withOffset(offset + 1);
-      return initial === shrunken
-        ? renderShrunken.toMessage
-        : renderShrunken | (Fragment("Original input before shrinking was: ") + error(initial)).withOffset(offset + 1);
-    },
-  );
-}
-
-export function renderFragment<A>(fragment: AssertionValue<A>, offset: number): Message {
-  return (
-    (primary(renderValue(fragment, offset + 1)) + renderSatisfied(fragment)).withOffset(offset).toMessage +
-    Message(
-      Vector.from(fragment.assertion.value.rendered.split(/\n/).map((s) => detail(s).toLine.withOffset(offset))),
-    ).withOffset(offset)
-  );
-}
-
-function renderWhole<A>(fragment: AssertionValue<A>, whole: AssertionValue<A>, offset: number) {
-  return (
-    primary(renderValue(whole, offset + 1)) +
-    renderSatisfied(whole) +
-    highlight(detail(whole.assertion.value.rendered), fragment.assertion.value.rendered)
-  );
-}
-
-function renderValue<A>(av: AssertionValue<A>, offset: number) {
-  return av.showValue(offset);
-}
-
-function expressionRedundant(valueStr: string, expression: string) {
-  const strip = (s: string) => s.replace('"', "").replace(" ", "").replace("\n", "").replace("\\n", "");
-  return strip(valueStr) === strip(expression);
-}
-
-function renderSatisfied<A>(assertionValue: AssertionValue<A>): Fragment {
-  return assertionValue.result.value.isSuccess ? Fragment(" satisfied ") : Fragment(" did not satisfy ");
-}
-
-function renderRuntimeCause<E>(cause: Cause<E>, label: string, depth: number, includeCause: boolean) {
-  const failureDetails = List(renderFailureLabel(label, depth)).concat(
-    List(renderCause(cause, depth))
-      .filter(() => includeCause)
-      .flatMap((l) => l.lines),
-  );
-  return rendered(Test, label, Failed, depth, List.from(failureDetails));
-}
-
-function renderCause(cause: Cause<any>, offset: number): Message {
+function renderCause(cause: Cause<any>): ShowDocType {
   const defects  = cause.defects;
   const timeouts = defects.filterMap((u) =>
-    u instanceof TestTimeoutException ? Just(new Fragment(u.message).toLine.toMessage) : Nothing(),
+    u instanceof TestTimeoutException ? Just(ShowDoc.text(u.message)) : Nothing(),
   );
-  const remaining = cause.filterDefects((u) => u instanceof TestTimeoutException);
-  const prefix    = timeouts.foldLeft(Message.empty, (b, a) => b + a);
-  return remaining.match(
-    () => prefix,
-    (remainingCause) =>
-      prefix +
-      Message(
-        Vector.from(remainingCause.prettyPrint.split("\n").map((s) => Line.fromString(s).withOffset(offset + 1))),
-      ),
+  const remaining                 = cause.filterDefects((u) => u instanceof TestTimeoutException);
+  const lines: Array<ShowDocType> = Array.from(timeouts);
+  remaining.match(
+    () => undefined,
+    (remainingCause) => {
+      const pretty = remainingCause.prettyPrint.split("\n").map((s) => ShowDoc.text(s));
+      lines.push(ShowDoc.indent(ShowDoc.lines(pretty), 2));
+    },
   );
-}
-
-function highlight(fragment: Fragment, substring: string, style: Style = Style.Warning): Line {
-  const parts = fragment.text.split(substring);
-  if (parts.length === 1) return fragment.toLine;
-  else {
-    return parts.foldLeft(Line.empty, (line, part) => {
-      if (line.fragments.length < parts.length * 2 - 2) {
-        return line + Fragment(part, fragment.style) + Fragment(substring, style);
-      } else {
-        return line + Fragment(part, fragment.style);
-      }
-    });
-  }
+  return lines.length === 0 ? ShowDoc.empty : ShowDoc.lines(lines);
 }

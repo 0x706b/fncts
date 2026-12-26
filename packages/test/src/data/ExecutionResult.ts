@@ -1,6 +1,7 @@
-import type { Line } from "./LogLine/Line.js";
 import type { TestAnnotationMap } from "./TestAnnotationMap.js";
+import type { ShowDoc as ShowDocType } from "@fncts/base/data/Showable";
 
+import { ShowDoc } from "@fncts/base/data/Showable";
 import { matchTag_ } from "@fncts/base/util/pattern";
 
 export interface Failed {
@@ -65,10 +66,10 @@ export class ExecutionResult {
     readonly status: Status,
     readonly offset: number,
     readonly annotations: List<TestAnnotationMap>,
-    readonly lines: List<Line>,
+    readonly doc: ShowDocType,
   ) {}
   withAnnotations(annotations: List<TestAnnotationMap>): ExecutionResult {
-    return new ExecutionResult(this.resultType, this.label, this.status, this.offset, annotations, this.lines);
+    return new ExecutionResult(this.resultType, this.label, this.status, this.offset, annotations, this.doc);
   }
 }
 
@@ -77,9 +78,9 @@ export function rendered(
   label: string,
   status: Status,
   offset: number,
-  lines: List<Line>,
+  doc: ShowDocType,
 ): ExecutionResult {
-  return new ExecutionResult(caseType, label, status, offset, Nil(), lines);
+  return new ExecutionResult(caseType, label, status, offset, Nil(), doc);
 }
 
 /**
@@ -100,7 +101,7 @@ export function and(that: ExecutionResult) {
         self.status,
         self.offset,
         self.annotations,
-        self.lines.concat(that.lines.tail.getOrElse(Nil())),
+        ShowDoc.lines([self.doc, that.doc]),
       );
     }
     if (self.status._tag === "Passed") {
@@ -131,7 +132,7 @@ export function or(that: ExecutionResult) {
         self.status,
         self.offset,
         self.annotations,
-        self.lines.concat(that.lines.tail.getOrElse(Nil())),
+        ShowDoc.lines([self.doc, that.doc]),
       );
     }
     if (self.status._tag === "Passed") {
@@ -150,7 +151,7 @@ export function or(that: ExecutionResult) {
 export function invert(self: ExecutionResult): ExecutionResult {
   return matchTag_(self.status, {
     Ignored: () => self,
-    Failed: () => new ExecutionResult(self.resultType, self.label, Passed, self.offset, self.annotations, self.lines),
-    Passed: () => new ExecutionResult(self.resultType, self.label, Failed, self.offset, self.annotations, self.lines),
+    Failed: () => new ExecutionResult(self.resultType, self.label, Passed, self.offset, self.annotations, self.doc),
+    Passed: () => new ExecutionResult(self.resultType, self.label, Failed, self.offset, self.annotations, self.doc),
   });
 }

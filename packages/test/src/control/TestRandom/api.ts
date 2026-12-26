@@ -1,5 +1,6 @@
 import { IOEnv } from "@fncts/io/IOEnv";
-import { Buffer, Data, TestRandom } from "@fncts/test/control/TestRandom";
+
+import { Buffer, Data, TestRandom } from "./definition.js";
 
 /**
  * @@ static fncts.test.TestRandom feedInts
