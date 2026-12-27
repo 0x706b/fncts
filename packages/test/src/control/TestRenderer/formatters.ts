@@ -1,57 +1,49 @@
+import type { AssertionValue } from "../../data/AssertionValue.js";
 import type { Render } from "../../data/Render.js";
 import type { RenderParam } from "../../data/RenderParam.js";
-import type { AssertionIO } from "../AssertionIO/definition.js";
 import type { EqualityDiffOptions } from "./diff.js";
+import type { AssertionFormatterContext } from "./internal.js";
 import type { Formatter, ShowComputation, ShowGroup } from "@fncts/base/data/Showable";
 
 import { formatValue, makeFormatter, ShowDoc, ShowDocTag } from "@fncts/base/data/Showable";
-import { isObject } from "@fncts/base/util/predicates";
 
 import { isFailureDetailsResult } from "../../data/AssertionResult.js";
-import { AssertionValue, isAssertionValue } from "../../data/AssertionValue.js";
+import { isAssertionValue } from "../../data/AssertionValue.js";
 import { findExpression, findSourceLocation, isFailureDetails } from "../../data/FailureDetails.js";
 import { isGenFailureDetails } from "../../data/GenFailureDetails.js";
 import { isRender, RenderTag } from "../../data/Render.js";
 import { isRenderParam, RenderParamTag } from "../../data/RenderParam.js";
-import { formatEqualityAssertion } from "./diff.js";
+import {
+  AssertionFormatInput,
+  AssertionFormatInputTypeId,
+  formatHeaderWithChild,
+  formatSatisfiedPhrase,
+  isAssertionFormatInput,
+  nonEmptyTail,
+  renderEquals,
+} from "./internal.js";
 
-export const AssertionFormatInputTypeId = Symbol.for("fncts.test.AssertionFormatInput");
-export type AssertionFormatInputTypeId = typeof AssertionFormatInputTypeId;
+export type { AssertionFormatterContext } from "./internal.js";
+export { AssertionFormatInput, AssertionFormatInputTypeId, isAssertionFormatInput } from "./internal.js";
 
-export interface AssertionFormatterContext {
-  readonly isNegated: boolean;
-  readonly chain: List<AssertionValue<any>>;
-  readonly renderSourceSnippet: (loc: TraceElement) => ShowDoc | undefined;
-}
-
-export class AssertionFormatInput<A = any> {
-  readonly [AssertionFormatInputTypeId]: AssertionFormatInputTypeId = AssertionFormatInputTypeId;
-  constructor(
-    readonly value: AssertionValue<A>,
-    readonly context: AssertionFormatterContext,
-  ) {}
-}
-
-export function isAssertionFormatInput(u: unknown): u is AssertionFormatInput {
-  return isObject(u) && AssertionFormatInputTypeId in u;
-}
-
-function defaultContextFor(av: AssertionValue<any>): AssertionFormatterContext {
+function defaultContextFor(av: AssertionValue<any>, diffOptions?: EqualityDiffOptions): AssertionFormatterContext {
   return {
     isNegated: av.result.value.isSuccess,
     chain: List.empty(),
     renderSourceSnippet: () => undefined,
+    diffOptions,
   };
 }
 
 function extractAssertionInput(
   u: unknown,
+  diffOptions?: EqualityDiffOptions,
 ): { readonly value: AssertionValue<any>; readonly context: AssertionFormatterContext } | undefined {
   if (isAssertionFormatInput(u)) {
     return { value: u.value, context: u.context };
   }
   if (isAssertionValue(u)) {
-    return { value: u, context: defaultContextFor(u) };
+    return { value: u, context: defaultContextFor(u, diffOptions) };
   }
   return undefined;
 }
@@ -99,16 +91,10 @@ export function getRegisteredAssertionFormatters(): ReadonlyArray<Formatter> {
   return registeredAssertionFormatters.slice();
 }
 
-const COMMA_SEP            = ShowDoc.text(", ");
-const OPEN_PAREN           = ShowDoc.text("(");
-const CLOSE_PAREN          = ShowDoc.text(")");
-const EMPTY_PARENS         = ShowDoc.text("()");
-const SATISFIED_PHRASE     = ShowDoc.text(" satisfied ");
-const NOT_SATISFIED_PHRASE = ShowDoc.text(" did not satisfy ");
-
-function nonEmptyTail(chain: List<AssertionValue<any>>): Maybe<Cons<AssertionValue<any>>> {
-  return chain.tail.flatMap((tail) => (tail.isNonEmpty() ? Just(tail) : Nothing()));
-}
+const COMMA_SEP    = ShowDoc.text(", ");
+const OPEN_PAREN   = ShowDoc.text("(");
+const CLOSE_PAREN  = ShowDoc.text(")");
+const EMPTY_PARENS = ShowDoc.text("()");
 
 function joinLines(docs: ReadonlyArray<ShowDoc | undefined>): ShowDoc {
   const present = docs.filter((doc): doc is ShowDoc => doc !== undefined);
@@ -143,59 +129,6 @@ function isInfixAssertionParam(param: RenderParam): boolean {
   return param._tag === RenderParamTag.AssertionIO && param.assertion.render._tag === RenderTag.Infix;
 }
 
-function formatSatisfiedPhrase(isNegated: boolean): ShowDoc {
-  return isNegated ? SATISFIED_PHRASE : NOT_SATISFIED_PHRASE;
-}
-
-function renderParamEquals(a: RenderParam, b: RenderParam): boolean {
-  if (a._tag !== b._tag) {
-    return false;
-  }
-  if (a._tag === RenderParamTag.Value && b._tag === RenderParamTag.Value) {
-    return Equatable.deepEquals(a.value, b.value);
-  }
-  if (a._tag === RenderParamTag.AssertionIO && b._tag === RenderParamTag.AssertionIO) {
-    return renderEquals(a.assertion.render, b.assertion.render);
-  }
-  return false;
-}
-
-function renderEquals(a: Render, b: Render): boolean {
-  if (a === b) {
-    return true;
-  }
-  if (a._tag !== b._tag) {
-    return false;
-  }
-  if (a._tag === RenderTag.Infix && b._tag === RenderTag.Infix) {
-    return a.op === b.op && renderParamEquals(a.left, b.left) && renderParamEquals(a.right, b.right);
-  }
-  if (a._tag === RenderTag.Function && b._tag === RenderTag.Function) {
-    if (a.name !== b.name) {
-      return false;
-    }
-    const aGroups = Array.from(a.paramLists);
-    const bGroups = Array.from(b.paramLists);
-    if (aGroups.length !== bGroups.length) {
-      return false;
-    }
-    for (let g = 0; g < aGroups.length; g++) {
-      const aParams = Array.from(aGroups[g]!);
-      const bParams = Array.from(bGroups[g]!);
-      if (aParams.length !== bParams.length) {
-        return false;
-      }
-      for (let i = 0; i < aParams.length; i++) {
-        if (!renderParamEquals(aParams[i]!, bParams[i]!)) {
-          return false;
-        }
-      }
-    }
-    return true;
-  }
-  return false;
-}
-
 function restyleDoc(doc: ShowDoc, group: ShowGroup): ShowDoc {
   switch (doc._tag) {
     case ShowDocTag.Text:
@@ -215,29 +148,6 @@ function restyleDoc(doc: ShowDoc, group: ShowGroup): ShowDoc {
     case ShowDocTag.Indent:
       return ShowDoc.indent(restyleDoc(doc.doc, group), doc.spaces);
   }
-}
-
-function unwrapChainOrWrap(
-  inner: AssertionIO<any>,
-  av: AssertionValue<any>,
-  ctx: AssertionFormatterContext,
-  isNegated: boolean,
-): AssertionFormatInput {
-  const tail = nonEmptyTail(ctx.chain);
-  if (tail.isJust()) {
-    const next = tail.value.head;
-    if (renderEquals(next.assertion.value.render, inner.render)) {
-      return new AssertionFormatInput(next, { ...ctx, chain: tail.value, isNegated });
-    }
-  }
-  const synthetic = new AssertionValue(
-    LazyValue(() => inner),
-    av.value,
-    av.result,
-    av.expression,
-    av.sourceLocation,
-  );
-  return new AssertionFormatInput(synthetic, { ...ctx, isNegated });
 }
 
 function formatRenderParam(param: RenderParam, highlightTarget?: Render): ShowComputation {
@@ -277,16 +187,6 @@ function formatRender(render: Render, highlightTarget?: Render, topLevel = true)
   );
 }
 
-function formatHeaderWithChild(
-  header: ShowDoc,
-  next: AssertionValue<any>,
-  ctx: AssertionFormatterContext,
-  nextChain: List<AssertionValue<any>>,
-): ShowComputation {
-  const nextInput = new AssertionFormatInput(next, { ...ctx, chain: nextChain });
-  return formatValue(nextInput).map((childDoc) => ShowDoc.lines([header, ShowDoc.indent(childDoc, 2)]));
-}
-
 const failureDetailsResultFormatter = makeFormatter("failureDetailsResult", isFailureDetailsResult, (res) => {
   const detailsComp = formatValue(res.failureDetails);
   return res.genFailureDetails.match(
@@ -310,7 +210,10 @@ const genFailureDetailsFormatter = makeFormatter("genFailureDetails", isGenFailu
   });
 });
 
-function makeFailureDetailsFormatter(renderSourceSnippet: (loc: TraceElement) => ShowDoc | undefined): Formatter {
+function makeFailureDetailsFormatter(
+  renderSourceSnippet: (loc: TraceElement) => ShowDoc | undefined,
+  diffOptions?: EqualityDiffOptions,
+): Formatter {
   return makeFormatter("failureDetails", isFailureDetails, (details) => {
     // `failureDetails.assertion` is stored inner-to-outer; reverse once for outer-to-inner rendering.
     const ordered = details.assertion.reverse;
@@ -329,6 +232,7 @@ function makeFailureDetailsFormatter(renderSourceSnippet: (loc: TraceElement) =>
       isNegated: root.result.value.isSuccess,
       chain: ordered,
       renderSourceSnippet,
+      diffOptions,
     };
     return formatValue(new AssertionFormatInput(root, ctx)).map((assertionDoc) =>
       joinLines([snippetDoc, expressionDoc, assertionDoc]),
@@ -336,39 +240,18 @@ function makeFailureDetailsFormatter(renderSourceSnippet: (loc: TraceElement) =>
   });
 }
 
-function assertionMetaFormatter(options?: EqualityDiffOptions): Formatter {
+function assertionAnnotationFormatter(diffOptions?: EqualityDiffOptions): Formatter {
   return {
-    name: "assertion:meta",
+    name: "assertion:annotation",
     format: (u) => {
-      const input = extractAssertionInput(u);
-      const meta  = input?.value.assertion.value.meta;
-      if (!input || !meta) {
+      const input = extractAssertionInput(u, diffOptions);
+      if (!input) {
         return Nothing();
       }
       const { value: av, context: ctx } = input;
-      return Just(
-        meta.match({
-          Equality: (meta) => formatEqualityAssertion(meta.expected, av.value, ctx.isNegated, meta.diff, options),
-          Label: (meta) => {
-            const labelLine  = ShowDoc.concat(ShowDoc.styled("Label: ", "dim"), ShowDoc.styled(meta.label, "info"));
-            const childInput = unwrapChainOrWrap(meta.inner, av, ctx, ctx.isNegated);
-            return formatValue(childInput).map((childDoc) => ShowDoc.lines([labelLine, childDoc]));
-          },
-          Negation: (meta) => formatValue(unwrapChainOrWrap(meta.inner, av, ctx, !ctx.isNegated)),
-          Combinator: () => {
-            const tail = nonEmptyTail(ctx.chain);
-            return formatValue(av.value)
-              .zipWith(formatValue(av.assertion.value.render), (actualDoc, renderDoc) =>
-                ShowDoc.concat(actualDoc, formatSatisfiedPhrase(ctx.isNegated), renderDoc),
-              )
-              .flatMap((header) =>
-                tail.match(
-                  () => Pure.succeedNow(header),
-                  (tailList) => formatHeaderWithChild(header, tailList.head, ctx, tailList),
-                ),
-              );
-          },
-        }),
+      const annotations                 = av.assertion.value.annotations;
+      return annotations.order.findLastMap((key) =>
+        annotations.get(key).flatMap((value) => key.format?.(value, av, ctx) ?? Nothing()),
       );
     },
   };
@@ -422,8 +305,8 @@ export function createTestFormatters(
   return [
     failureDetailsResultFormatter,
     genFailureDetailsFormatter,
-    makeFailureDetailsFormatter(renderSourceSnippet),
-    assertionMetaFormatter(diffOptions),
+    makeFailureDetailsFormatter(renderSourceSnippet, diffOptions),
+    assertionAnnotationFormatter(diffOptions),
     recursiveAssertionFormatter,
     genericAssertionFormatter,
     renderFormatter,

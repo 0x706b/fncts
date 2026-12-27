@@ -1,4 +1,4 @@
-// codegen:start { preset: barrel, include: ./TestRenderer/*.ts }
+// codegen:start { preset: barrel, include: ./TestRenderer/*.ts, exclude: ./TestRenderer/internal.ts }
 export * from "./TestRenderer/ConsoleRenderer.js";
 export * from "./TestRenderer/definition.js";
 export * from "./TestRenderer/diff.js";

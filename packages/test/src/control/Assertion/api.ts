@@ -3,13 +3,35 @@ import type { Eq } from "@fncts/base/typeclass";
 
 import { identity } from "@fncts/base/data/function";
 
+import { AssertionAnnotation } from "../../data/AssertionAnnotation.js";
+import { AssertionAnnotationMap } from "../../data/AssertionAnnotationMap.js";
 import { AssertionData } from "../../data/AssertionData.js";
-import { AssertionMeta } from "../../data/AssertionMeta.js";
 import { AssertionValue } from "../../data/AssertionValue.js";
 import { FreeBooleanAlgebra } from "../../data/FreeBooleanAlgebra.js";
 import { Render } from "../../data/Render.js";
 import { RenderParam } from "../../data/RenderParam.js";
+import { rewriteAnnotatedResult } from "../AssertionIO/internal.js";
 import { Assertion } from "./definition.js";
+
+/**
+ * This function returns a new `Assertion` with `key` set to `value`.
+ * It keeps synchronous execution and lazily rewrites self-referential result frames so they point to the new assertion.
+ *
+ * @@ pipeable fncts.test.Assertion annotate
+ */
+export function annotate<V>(key: AssertionAnnotation<V>, value: V) {
+  return <A>(self: Assertion<A>): Assertion<A> => {
+    const annotated: LazyValue<Assertion<A>> = LazyValue(
+      () =>
+        new Assertion(
+          self.render,
+          (actual) => rewriteAnnotatedResult(self, annotated, self.run(actual)),
+          self.annotations.annotate(key, value),
+        ),
+    );
+    return annotated.value;
+  };
+}
 
 /**
  * @@ pipeable fncts.test.Assertion and
@@ -20,7 +42,7 @@ export function and<A>(that: Assertion<A>) {
     return new Assertion(
       Render.infix(RenderParam(self), "&&", RenderParam(that)),
       (actual) => self.run(actual) && that.run(actual),
-      AssertionMeta.combinator("&&", self, that),
+      AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Combinator, { op: "&&", left: self, right: that }),
     );
   };
 }
@@ -48,7 +70,7 @@ export function assertion<A>(
   name: string,
   params: ReadonlyArray<RenderParam>,
   run: (actual: A) => boolean,
-  meta?: AssertionMeta,
+  annotations?: AssertionAnnotationMap,
 ): Assertion<A> {
   const assertion: LazyValue<Assertion<A>> = LazyValue(() => {
     return Assertion.direct(
@@ -64,7 +86,7 @@ export function assertion<A>(
         });
         return result.value;
       },
-      meta,
+      annotations,
     );
   });
   return assertion.value;
@@ -77,9 +99,9 @@ export function assertionDirect<A>(
   name: string,
   params: ReadonlyArray<RenderParam>,
   run: (actual: A) => FreeBooleanAlgebra<AssertionValue<A>>,
-  meta?: AssertionMeta,
+  annotations?: AssertionAnnotationMap,
 ): Assertion<A> {
-  return new Assertion(Render.fn(name, Conc.single(Conc.from(params))), run, meta);
+  return new Assertion(Render.fn(name, Conc.single(Conc.from(params))), run, annotations);
 }
 
 /**
@@ -113,10 +135,41 @@ export function assertionRec<A, B>(
   return resultAssertion.value;
 }
 
-export function contains<A>(element: A): Assertion<Iterable<A>> {
-  return Assertion.make("contains", [RenderParam(element)], (ia) =>
-    ia.find((a) => Equatable.deepEquals(a, element)).isJust(),
+export function containsAssertion<A>(assertion: Assertion<A>): Assertion<Iterable<A>> {
+  const resultAssertion: LazyValue<Assertion<Iterable<A>>> = LazyValue(() =>
+    Assertion.direct("containsAssertion", [RenderParam(assertion)], (ia) => {
+      let acc: FreeBooleanAlgebra<AssertionValue<A>> | undefined = undefined;
+      for (const a of ia) {
+        const innerResult = assertion.run(a);
+        if (innerResult.isSuccess) {
+          return FreeBooleanAlgebra.success(
+            new AssertionValue(
+              resultAssertion,
+              ia,
+              LazyValue(() => innerResult as FreeBooleanAlgebra<AssertionValue<any>>),
+            ),
+          );
+        }
+        acc = acc ?? innerResult;
+      }
+      if (acc === undefined) {
+        return new AssertionData(ia, resultAssertion.value).asFailure;
+      }
+      const failures: FreeBooleanAlgebra<AssertionValue<any>> = acc;
+      return FreeBooleanAlgebra.failure(
+        new AssertionValue(
+          resultAssertion,
+          ia,
+          LazyValue(() => failures),
+        ),
+      );
+    }),
   );
+  return resultAssertion.value;
+}
+
+export function contains<A>(element: A, diff?: Diff<A>): Assertion<Iterable<A>> {
+  return containsAssertion(deepEqualTo(element, diff));
 }
 
 export function containsCause<E>(cause: Cause<E>): Assertion<Cause<E>> {
@@ -128,7 +181,7 @@ export function containsString(element: string): Assertion<string> {
 }
 
 export function some<A>(assertion: Assertion<A>): Assertion<Iterable<A>> {
-  return Assertion.rec("some", [RenderParam(assertion)], assertion, (ia) => ia.find((a) => assertion.test(a)));
+  return containsAssertion(assertion);
 }
 
 export function fails<E>(assertion: Assertion<E>): Assertion<Exit<any, any>> {
@@ -168,7 +221,12 @@ export function strictNotEqualTo(expected: unknown): Assertion<unknown> {
 
 /** @@ static fncts.test.AssertionOps equality */
 export function equality<A>(name: string, expected: A, run: (actual: A) => boolean, diff?: Diff<A>): Assertion<A> {
-  return Assertion.make(name, [RenderParam(expected)], run, AssertionMeta.equality(expected, diff));
+  return Assertion.make(
+    name,
+    [RenderParam(expected)],
+    run,
+    AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Equality, { expected, diff }),
+  );
 }
 
 export function strictEqualTo(expected: unknown): Assertion<unknown> {
@@ -259,7 +317,7 @@ export function label(label: string) {
             );
             return innerResult.isSuccess ? FreeBooleanAlgebra.success(av) : FreeBooleanAlgebra.failure(av);
           },
-          AssertionMeta.label(self, label),
+          AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Label, { inner: self, label }),
         ),
     );
     return labeled.value;
@@ -283,7 +341,7 @@ export function not<A>(assertion: Assertion<A>): Assertion<A> {
         );
         return innerResult.isSuccess ? FreeBooleanAlgebra.failure(av) : FreeBooleanAlgebra.success(av);
       },
-      AssertionMeta.negation(assertion),
+      AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Negation, { inner: assertion }),
     ),
   );
   return negated.value;
@@ -298,7 +356,7 @@ export function or<A>(that: Assertion<A>) {
     return new Assertion(
       Render.infix(RenderParam(self), "||", RenderParam(that)),
       (actual) => self.run(actual) || that.run(actual),
-      AssertionMeta.combinator("||", self, that),
+      AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Combinator, { op: "||", left: self, right: that }),
     );
   };
 }

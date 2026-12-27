@@ -1,7 +1,8 @@
-import type { AssertionMeta } from "../../data/AssertionMeta.js";
 import type { AssertionValue } from "../../data/AssertionValue.js";
 import type { Render } from "../../data/Render.js";
 import type { FreeBooleanAlgebraIO } from "../FreeBooleanAlgebraIO.js";
+
+import { AssertionAnnotationMap } from "../../data/AssertionAnnotationMap.js";
 
 export type AssertResultIO<A> = FreeBooleanAlgebraIO<never, never, AssertionValue<A>>;
 
@@ -17,7 +18,7 @@ export class AssertionIO<A> {
   constructor(
     readonly render: Render,
     readonly runIO: (actual: A) => AssertResultIO<A>,
-    readonly meta?: AssertionMeta,
+    readonly annotations: AssertionAnnotationMap = AssertionAnnotationMap.empty,
   ) {}
   get rendered() {
     return this.render.rendered;

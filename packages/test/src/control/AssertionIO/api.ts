@@ -3,12 +3,14 @@ import type { FreeBooleanAlgebraIO } from "../FreeBooleanAlgebraIO.js";
 
 import { AssertionData } from "@fncts/test/data/AssertionData";
 
-import { AssertionMeta } from "../../data/AssertionMeta.js";
+import { AssertionAnnotation } from "../../data/AssertionAnnotation.js";
+import { AssertionAnnotationMap } from "../../data/AssertionAnnotationMap.js";
 import { AssertionValue } from "../../data/AssertionValue.js";
 import { FreeBooleanAlgebra } from "../../data/FreeBooleanAlgebra.js";
 import { Render } from "../../data/Render.js";
 import { RenderParam } from "../../data/RenderParam.js";
 import { AssertionIO } from "./definition.js";
+import { rewriteAnnotatedResult } from "./internal.js";
 
 /**
  * @@ pipeable fncts.test.AssertionIO and
@@ -19,7 +21,7 @@ export function and<A>(that: AssertionIO<A>) {
     return new AssertionIO(
       Render.infix(RenderParam(self), "&&", RenderParam(that)),
       (actual) => self.runIO(actual) && that.runIO(actual),
-      AssertionMeta.combinator("&&", self, that),
+      AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Combinator, { op: "&&", left: self, right: that }),
     );
   };
 }
@@ -33,7 +35,7 @@ export function or<A>(that: AssertionIO<A>) {
     return new AssertionIO(
       Render.infix(RenderParam(self), "||", RenderParam(that)),
       (actual) => self.runIO(actual) || that.runIO(actual),
-      AssertionMeta.combinator("||", self, that),
+      AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Combinator, { op: "||", left: self, right: that }),
     );
   };
 }
@@ -56,10 +58,30 @@ export function label(label: string) {
               );
               return innerResult.isSuccess ? FreeBooleanAlgebra.success(av) : FreeBooleanAlgebra.failure(av);
             }),
-          AssertionMeta.label(self, label),
+          AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Label, { inner: self, label }),
         ),
     );
     return labeled.value;
+  };
+}
+
+/**
+ * This function returns a new `AssertionIO` with `key` set to `value`.
+ * It keeps effectful execution and lazily rewrites self-referential result frames so they point to the new assertion.
+ *
+ * @@ pipeable fncts.test.AssertionIO annotate
+ */
+export function annotate<V>(key: AssertionAnnotation<V>, value: V) {
+  return <A>(self: AssertionIO<A>): AssertionIO<A> => {
+    const annotated: LazyValue<AssertionIO<A>> = LazyValue(
+      () =>
+        new AssertionIO(
+          self.render,
+          (actual) => self.runIO(actual).map((result) => rewriteAnnotatedResult(self, annotated, result)),
+          self.annotations.annotate(key, value),
+        ),
+    );
+    return annotated.value;
   };
 }
 
@@ -70,7 +92,7 @@ export function assertionDirect<A>(
   name: string,
   params: ReadonlyArray<RenderParam>,
   run: (actual: A) => FreeBooleanAlgebraIO<never, never, AssertionValue<A>>,
-  meta?: AssertionMeta,
+  annotations?: AssertionAnnotationMap,
 ): AssertionIO<A> {
-  return new AssertionIO(Render.fn(name, Conc.single(Conc.from(params))), run, meta);
+  return new AssertionIO(Render.fn(name, Conc.single(Conc.from(params))), run, annotations);
 }
