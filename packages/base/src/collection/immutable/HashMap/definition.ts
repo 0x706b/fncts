@@ -1,6 +1,10 @@
 import type { Node } from "@fncts/base/collection/immutable/HashMap/internal";
+import type { DiffComputation } from "@fncts/base/data/Diff/env";
 import type { HashEq } from "@fncts/base/typeclass";
 
+import { succeedNow } from "@fncts/base/control/Pure/core";
+import { diffMapEntries } from "@fncts/base/data/Diff/api";
+import { different } from "@fncts/base/data/Diff/DiffResult/constructors";
 import { identity, tuple } from "@fncts/base/data/function";
 import { isEmptyNode } from "@fncts/base/internal/HashTrie";
 
@@ -42,6 +46,18 @@ export class HashMap<in out K, in out V> implements Iterable<readonly [K, V]>, H
     return Hashable.iterator(
       new HashMapIterator(this, ([k, v]) => Hashable.combine(Hashable.unknown(k), Hashable.unknown(v))),
     );
+  }
+
+  [Symbol.diff](actual: unknown): DiffComputation {
+    if (!isHashMap(actual)) {
+      return succeedNow(different(this, actual));
+    }
+    return diffMapEntries(this, actual as HashMap<K, V>, {
+      label: "HashMap",
+      keyKind: "value",
+      hash: this.config.hash,
+      keyEquals: (ek, ak) => this.config.equals(ak)(ek),
+    });
   }
 
   [Symbol.equals](other: unknown): boolean {

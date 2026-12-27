@@ -1,6 +1,17 @@
+import type { TestRendererConfig } from "@fncts/test/control/TestRenderer/ConsoleRenderer";
+import type { TestResult } from "@fncts/test/data/FailureDetails";
 import type {} from "@fncts/test/global";
 
-import { makeFormatter, resolveShowConfig, show, ShowDoc } from "@fncts/base/data/Showable";
+import { Diff, DiffResult } from "@fncts/base/data/Diff";
+import {
+  initialShowState,
+  makeFormatter,
+  resolveShowConfig,
+  show,
+  showableSymbol,
+  ShowConfigTag,
+  ShowDoc,
+} from "@fncts/base/data/Showable";
 import { TraceElement } from "@fncts/base/data/TraceElement";
 import { Eq } from "@fncts/base/typeclass";
 import { assert, traverseResult } from "@fncts/test/api";
@@ -19,6 +30,7 @@ import { renderAssertionFailureDetails } from "@fncts/test/control/DefaultTestRe
 import { SummaryBuilder } from "@fncts/test/control/SummaryBuilder";
 import { TestAnnotationRenderer } from "@fncts/test/control/TestAnnotationRenderer";
 import { ConsoleRenderer, resolveTestShowConfig } from "@fncts/test/control/TestRenderer/ConsoleRenderer";
+import { formatEqualityAssertion } from "@fncts/test/control/TestRenderer/diff";
 import {
   makeAssertionFormatter,
   registerAssertionFormatter,
@@ -409,7 +421,8 @@ V.describe("test assertion rendering refactor", () => {
       V.expect(headerLine).toContain("... 2 more items");
       V.expect(headerLine).not.toContain("30");
       V.expect(headerLine).not.toContain("40");
-      V.expect(rendered).toContain("Expected:");
+      V.expect(rendered).toContain("\n  - Expected\n  + Actual");
+      V.expect(rendered).toContain("- 20");
       V.expect(rendered).toContain("... 2 more items");
     });
   });
@@ -428,7 +441,10 @@ V.describe("test assertion rendering refactor", () => {
         (1).assert(equals<number>(2, Eq.number)),
         plainConfig,
       ).unsafeRunPromise();
-      for (const out of [rDeep, rStrict, rEq]) {
+      V.expect(rDeep).toContain("- Expected\n+ Actual");
+      V.expect(rDeep).toContain("- a: 2");
+      V.expect(rDeep).toContain("+ a: 1");
+      for (const out of [rStrict, rEq]) {
         V.expect(out).toContain("Expected:");
         V.expect(out).toContain("Actual:");
       }
@@ -493,10 +509,10 @@ V.describe("test assertion rendering refactor", () => {
         const doc = await renderSourceLocation(loc).unsafeRunPromise();
         V.expect(doc.getOrElse(ShowDoc.empty).render(cfg)).toBe("(@fncts/test) test/renderer.test.ts:10:5");
 
-        const result = (1).assert(deepEqualTo(2));
+        const result = [1].assert(deepEqualTo([2]));
         const output = await ConsoleRenderer.renderTestResult(result).unsafeRunPromise();
-        V.expect(output).toContain("Expected:");
-        V.expect(output).toContain("Actual:");
+        V.expect(output).toContain("- Expected\n+ Actual");
+        V.expect(output).toContain("+ 1");
         V.expect(output).toBe(stripAnsi(output));
       } finally {
         (globalThis as { process: unknown }).process = originalProcess;
@@ -521,9 +537,189 @@ V.describe("test assertion rendering refactor", () => {
         showSourceSnippet: false,
       }).unsafeRunPromise();
 
+      V.expect(plain).toContain("- Expected\n+ Actual");
+      V.expect(plain).toContain("- d: 2");
       V.expect(plain).toBe(stripAnsi(plain));
       V.expect(colored).not.toBe(stripAnsi(colored));
       V.expect(shallow).toContain("[Object]");
+    });
+  });
+
+  V.describe("equality diffs", () => {
+    function render(result: TestResult, options?: TestRendererConfig) {
+      return ConsoleRenderer.renderTestResult(result, { ...plainConfig, ...options }).unsafeRunPromise();
+    }
+
+    function marker(line: string) {
+      return Pure.succeedNow(DiffResult.lines([{ _tag: "Add", line }]));
+    }
+
+    V.it("does not run the diff until the ShowComputation executes", () => {
+      let calls  = 0;
+      const diff = Diff.make<number>((expected, actual) => {
+        calls++;
+        return Diff.unknown.diff(expected, actual);
+      });
+      const computation = formatEqualityAssertion(1, 2, false, diff);
+      V.expect(calls).toBe(0);
+      const config = resolveShowConfig({ colors: false });
+      const env    = Environment.empty.add(config, ShowConfigTag);
+      const run    = () => computation.provideEnvironment(env).unsafeRunStateResult(initialShowState).render(config);
+      V.expect(run()).toContain("Expected:");
+      V.expect(calls).toBe(1);
+      V.expect(run()).toContain("Actual:");
+      V.expect(calls).toBe(2);
+    });
+
+    V.it("uses metadata rather than assertion names", async () => {
+      const custom = Assertion.equality("matchesSnapshot", { a: 2 }, (x) => x.a === 2);
+      V.expect(await render({ a: 1 }.assert(custom))).toContain("- a: 2");
+      const generic = Assertion.make<number>("deepEqualTo", [RenderParam(2)], () => false);
+      V.expect(await render((1).assert(generic))).toContain("did not satisfy deepEqualTo(2)");
+    });
+
+    V.it("prefers explicit diffs over Symbol.diff and structural comparison", async () => {
+      const value = (id: number) => ({
+        id,
+        [Symbol.diff]() {
+          return marker("protocol");
+        },
+      });
+      const expected = value(1);
+      const actual   = value(2);
+      const explicit = Diff.make<typeof expected>(() => marker("explicit"));
+      const eq       = Eq<typeof expected>({ equals: (a) => (b) => a.id === b.id });
+      V.expect(await render(actual.assert(deepEqualTo(expected)))).toContain("+ protocol");
+      for (const assertion of [deepEqualTo(expected, explicit), equals(expected, eq, explicit)]) {
+        const output = await render(actual.assert(assertion));
+        V.expect(output).toContain("+ explicit");
+        V.expect(output).not.toContain("protocol");
+      }
+    });
+
+    V.it("diffs formatted values without doubling backslashes", async () => {
+      class Path {
+        constructor(readonly name: string) {}
+        [showableSymbol]() {
+          return Pure.succeedNow(ShowDoc.lines([ShowDoc.text("path"), ShowDoc.text(`C:\\${this.name}`)]));
+        }
+      }
+      const text = await render(new Path("b").assert(strictEqualTo(new Path("a"))));
+      V.expect(text).toContain("- C:\\a");
+      V.expect(text).toContain("+ C:\\b");
+      const dates = await render(new Date(1).assert(strictEqualTo(new Date(0))));
+      V.expect(dates).toContain("- Expected\n+ Actual");
+      V.expect(dates).toContain(".001Z");
+    });
+
+    V.it("keeps short strings compact, even with a custom Lines diff", async () => {
+      for (const n of [79, 80, 81, 101]) {
+        const prefix = "x".repeat(n - 1);
+        const output = await render(`${prefix}b`.assert(deepEqualTo(`${prefix}a`)));
+        if (n <= 80) {
+          V.expect(output).toContain("Expected:");
+          V.expect(output).toContain("Actual:");
+        } else {
+          V.expect(output).toContain(`- ${prefix}a`);
+          V.expect(output).toContain(`+ ${prefix}b`);
+        }
+      }
+      const diff   = Diff.make<string>(() => marker("custom"));
+      const output = await render("bar".assert(deepEqualTo("foo", diff)));
+      V.expect(output).toContain("Expected:");
+      V.expect(output).not.toContain("+ custom");
+    });
+
+    V.it("escapes terminal controls and distinguishes literal escape text", async () => {
+      const text = await render("a\nb".assert(deepEqualTo("a\n\x1b[2J")));
+      V.expect(text).not.toContain("\x1b");
+      V.expect(text).toContain("- \\x1B[2J");
+      const prefix = "x".repeat(81);
+      const output = await render(`${prefix}\\x1B`.assert(deepEqualTo(`${prefix}\x1b`)));
+      V.expect(output).toContain(`- ${prefix}\\x1B`);
+      V.expect(output).toContain(`+ ${prefix}\\\\x1B`);
+    });
+
+    V.it("prioritizes changes when display limits hide them", async () => {
+      const output = await render([0, 2].assert(deepEqualTo([0, 1])), { maxArrayLength: 1 });
+      V.expect(output).toContain("- 1");
+      V.expect(output).toContain("+ 2");
+      V.expect(output).not.toContain("same text");
+      const many = await render(Array<number>(100).fill(2).assert(deepEqualTo([])), { maxArrayLength: 2 });
+      V.expect(many).toContain("... 98 more items");
+      const lines = "a\nb\nc\nd\ne".assert(deepEqualTo("a\nb\nc\nd\nf"));
+      V.expect(await render(lines, { diffContextLines: 1 })).toContain("3 unchanged lines");
+      V.expect(await render(lines, { diffContextLines: 0 })).toContain("4 unchanged lines");
+    });
+
+    V.it("distinguishes identical displays from a diff reporting no changes", async () => {
+      const same = await render({ a: 1 }.assert(strictEqualTo({ a: 1 })));
+      V.expect(same).toContain("Both values display the same text.");
+      const identical = Diff.make<string>((a) => Pure.succeedNow(DiffResult.identical(a)));
+      const keep      = Diff.make<{ a: number }>(() =>
+        Pure.succeedNow(
+          DiffResult.record(undefined, "{", "}", [{ key: "a", keyKind: "property", op: { _tag: "Keep", value: 1 } }]),
+        ),
+      );
+      for (const result of [
+        "foo".assert(deepEqualTo("FOO", identical)),
+        { a: 2 }.assert(deepEqualTo({ a: 1 }, keep)),
+      ]) {
+        const output = await render(result);
+        V.expect(output).toContain("The diff reported no differences, but the assertion failed.");
+        V.expect(output).not.toContain("same text");
+      }
+    });
+
+    V.it("skips diff computation for disabled and negated equality", async () => {
+      const diff = Diff.make<number[]>(() => {
+        throw new Error("unexpected diff");
+      });
+      const assertion = deepEqualTo([1], diff);
+      const disabled  = await render([2].assert(assertion), { showDiff: false });
+      V.expect(disabled).toContain("Expected:");
+      V.expect(disabled).toContain("Actual:");
+      V.expect(await render([1].assert(not(assertion)))).toContain("Expected not:");
+    });
+
+    V.it("preserves equality metadata through identically rendered wrappers", async () => {
+      let assertion = Assertion.equality<number>("same", 2, (n) => n === 2);
+      for (let i = 0; i < 3; i++) {
+        assertion = Assertion.rec<number, number>("same", [RenderParam(2)], assertion, (n) => Just(n));
+      }
+      const output = await render(traverseResult(1, assertion.run(1), assertion));
+      V.expect(output).toContain("Expected:");
+      V.expect(output).toContain("Actual:");
+    });
+
+    V.it("indents structured diffs under recursive and boolean assertions", async () => {
+      const eq     = deepEqualTo<{ a: number }>({ a: 2 });
+      const actual = { a: 1 };
+      for (const result of [
+        Maybe.just(actual).assert(isJust(eq.label("value"))),
+        [actual].assert(every(eq)),
+        actual.assert(eq && eq),
+        actual.assert(eq || eq),
+      ]) {
+        const output = await render(result);
+        V.expect(output).toMatch(/\n  +- Expected\n {2}\+ Actual/);
+        V.expect(output).toContain("+ a: 1");
+      }
+    });
+
+    V.it("bounds traversal of deeply nested cyclic values", async () => {
+      function cycle() {
+        const root = { next: {} };
+        let node   = root;
+        for (let i = 0; i < 20_000; i++) {
+          const next = { next: {} };
+          node.next  = next;
+          node       = next;
+        }
+        node.next = root;
+        return root;
+      }
+      V.expect(await render(cycle().assert(strictEqualTo(cycle())))).toContain("- Expected");
     });
   });
 

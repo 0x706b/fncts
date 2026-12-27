@@ -1,7 +1,7 @@
-import type { getOrModify, POptionalPartiallyApplied } from "@fncts/base/optics/Optional";
+import type { getOrModify, POptionalPartiallyApplied } from "@fncts/base/optics/Optional/definition";
 
 import { identity } from "@fncts/base/data/function";
-import { POptional } from "@fncts/base/optics/Optional";
+import { POptional } from "@fncts/base/optics/Optional/definition";
 
 /**
  * @@ type fncts.optics.PPrism

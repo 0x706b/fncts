@@ -1,8 +1,10 @@
+import type { Diff } from "@fncts/base/data/Diff";
 import type { Eq } from "@fncts/base/typeclass";
 
 import { identity } from "@fncts/base/data/function";
 
 import { AssertionData } from "../../data/AssertionData.js";
+import { AssertionMeta } from "../../data/AssertionMeta.js";
 import { AssertionValue } from "../../data/AssertionValue.js";
 import { FreeBooleanAlgebra } from "../../data/FreeBooleanAlgebra.js";
 import { Render } from "../../data/Render.js";
@@ -18,6 +20,7 @@ export function and<A>(that: Assertion<A>) {
     return new Assertion(
       Render.infix(RenderParam(self), "&&", RenderParam(that)),
       (actual) => self.run(actual) && that.run(actual),
+      AssertionMeta.combinator("&&", self, that),
     );
   };
 }
@@ -45,18 +48,24 @@ export function assertion<A>(
   name: string,
   params: ReadonlyArray<RenderParam>,
   run: (actual: A) => boolean,
+  meta?: AssertionMeta,
 ): Assertion<A> {
   const assertion: LazyValue<Assertion<A>> = LazyValue(() => {
-    return Assertion.direct(name, params, (actual) => {
-      const result: LazyValue<FreeBooleanAlgebra<AssertionValue<A>>> = LazyValue(() => {
-        if (run(actual)) {
-          return FreeBooleanAlgebra.success(new AssertionValue(assertion, actual, result));
-        } else {
-          return FreeBooleanAlgebra.failure(new AssertionValue(assertion, actual, result));
-        }
-      });
-      return result.value;
-    });
+    return Assertion.direct(
+      name,
+      params,
+      (actual) => {
+        const result: LazyValue<FreeBooleanAlgebra<AssertionValue<A>>> = LazyValue(() => {
+          if (run(actual)) {
+            return FreeBooleanAlgebra.success(new AssertionValue(assertion, actual, result));
+          } else {
+            return FreeBooleanAlgebra.failure(new AssertionValue(assertion, actual, result));
+          }
+        });
+        return result.value;
+      },
+      meta,
+    );
   });
   return assertion.value;
 }
@@ -68,8 +77,9 @@ export function assertionDirect<A>(
   name: string,
   params: ReadonlyArray<RenderParam>,
   run: (actual: A) => FreeBooleanAlgebra<AssertionValue<A>>,
+  meta?: AssertionMeta,
 ): Assertion<A> {
-  return new Assertion(Render.fn(name, Conc.single(Conc.from(params))), run);
+  return new Assertion(Render.fn(name, Conc.single(Conc.from(params))), run, meta);
 }
 
 /**
@@ -156,20 +166,25 @@ export function strictNotEqualTo(expected: unknown): Assertion<unknown> {
   return strictEqualTo(expected).invert;
 }
 
-export function strictEqualTo(expected: unknown): Assertion<unknown> {
-  return Assertion.make("strictEqualTo", [RenderParam(expected)], (actual) => Equatable.strictEquals(actual, expected));
+/** @@ static fncts.test.AssertionOps equality */
+export function equality<A>(name: string, expected: A, run: (actual: A) => boolean, diff?: Diff<A>): Assertion<A> {
+  return Assertion.make(name, [RenderParam(expected)], run, AssertionMeta.equality(expected, diff));
 }
 
-export function deepEqualTo<A>(expected: NoInfer<A>): Assertion<A> {
-  return Assertion.make("deepEqualTo", [RenderParam(expected)], (actual) => Equatable.deepEquals(actual, expected));
+export function strictEqualTo(expected: unknown): Assertion<unknown> {
+  return Assertion.equality("strictEqualTo", expected, (actual) => Equatable.strictEquals(actual, expected));
+}
+
+export function deepEqualTo<A>(expected: NoInfer<A>, diff?: Diff<A>): Assertion<A> {
+  return Assertion.equality("deepEqualTo", expected, (actual) => Equatable.deepEquals(actual, expected), diff);
 }
 
 export function deepNotEqualTo(expected: unknown): Assertion<unknown> {
   return deepEqualTo(expected).invert;
 }
 
-export function equals<A>(expected: A, E: Eq<A>): Assertion<A> {
-  return Assertion.make("equals", [RenderParam(expected)], E.equals(expected));
+export function equals<A>(expected: A, E: Eq<A>, diff?: Diff<A>): Assertion<A> {
+  return Assertion.equality("equals", expected, E.equals(expected), diff);
 }
 
 export const isFalse: Assertion<boolean> = Assertion.make("isFalse", [], (b) => !b);
@@ -233,15 +248,19 @@ export function label(label: string) {
   return <A>(self: Assertion<A>): Assertion<A> => {
     const labeled: LazyValue<Assertion<A>> = LazyValue(
       () =>
-        new Assertion(Render.infix(RenderParam(self), ":", RenderParam(label)), (actual) => {
-          const innerResult = self.run(actual);
-          const av          = new AssertionValue(
-            labeled,
-            actual,
-            LazyValue(() => innerResult),
-          );
-          return innerResult.isSuccess ? FreeBooleanAlgebra.success(av) : FreeBooleanAlgebra.failure(av);
-        }),
+        new Assertion(
+          Render.infix(RenderParam(self), ":", RenderParam(label)),
+          (actual) => {
+            const innerResult = self.run(actual);
+            const av          = new AssertionValue(
+              labeled,
+              actual,
+              LazyValue(() => innerResult),
+            );
+            return innerResult.isSuccess ? FreeBooleanAlgebra.success(av) : FreeBooleanAlgebra.failure(av);
+          },
+          AssertionMeta.label(self, label),
+        ),
     );
     return labeled.value;
   };
@@ -252,15 +271,20 @@ export function label(label: string) {
  */
 export function not<A>(assertion: Assertion<A>): Assertion<A> {
   const negated: LazyValue<Assertion<A>> = LazyValue(() =>
-    Assertion.direct("not", [RenderParam(assertion)], (actual) => {
-      const innerResult = assertion.run(actual);
-      const av          = new AssertionValue(
-        negated,
-        actual,
-        LazyValue(() => innerResult.invert),
-      );
-      return innerResult.isSuccess ? FreeBooleanAlgebra.failure(av) : FreeBooleanAlgebra.success(av);
-    }),
+    Assertion.direct(
+      "not",
+      [RenderParam(assertion)],
+      (actual) => {
+        const innerResult = assertion.run(actual);
+        const av          = new AssertionValue(
+          negated,
+          actual,
+          LazyValue(() => innerResult.invert),
+        );
+        return innerResult.isSuccess ? FreeBooleanAlgebra.failure(av) : FreeBooleanAlgebra.success(av);
+      },
+      AssertionMeta.negation(assertion),
+    ),
   );
   return negated.value;
 }
@@ -274,6 +298,7 @@ export function or<A>(that: Assertion<A>) {
     return new Assertion(
       Render.infix(RenderParam(self), "||", RenderParam(that)),
       (actual) => self.run(actual) || that.run(actual),
+      AssertionMeta.combinator("||", self, that),
     );
   };
 }

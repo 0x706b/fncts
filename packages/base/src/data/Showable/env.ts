@@ -168,6 +168,7 @@ export const getConfig: PShowComputation<ShowConfig> = Pure.environmentWith((env
 
 /**
  * Runs a continuation with access to the resolved `ShowConfig`.
+ * @@ static fncts.ShowableOps withConfig
  */
 export function withConfig<A>(f: (config: ShowConfig) => PShowComputation<A>): PShowComputation<A> {
   return Pure.environmentWithPure((env: Environment<ShowConfig>) => f(env.unsafeGet(ShowConfigTag)));

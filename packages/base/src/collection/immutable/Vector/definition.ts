@@ -1,9 +1,13 @@
 import type { Node } from "@fncts/base/collection/immutable/Vector/internal";
+import type { DiffComputation } from "@fncts/base/data/Diff/env";
 import type { EqualsContext } from "@fncts/base/data/Equatable";
 import type { ShowComputation } from "@fncts/base/data/Showable";
 
 import { foldLeftCb } from "@fncts/base/collection/immutable/Vector/internal";
 import { ForwardVectorIterator } from "@fncts/base/collection/immutable/Vector/internal";
+import { succeedNow } from "@fncts/base/control/Pure/core";
+import { diffIterable } from "@fncts/base/data/Diff/api";
+import { different } from "@fncts/base/data/Diff/DiffResult/constructors";
 import { formatBlock, formatSequence, ShowDoc } from "@fncts/base/data/Showable";
 
 export const VectorVariance = Symbol.for("fncts.Vector.Variance");
@@ -42,6 +46,9 @@ export class Vector<A> implements Iterable<A>, Equatable {
   get [Symbol.hash](): number {
     return Hashable.iterator(this[Symbol.iterator]());
   }
+  [Symbol.diff](actual: unknown): DiffComputation {
+    return isVector(actual) ? diffIterable(this, actual, { label: "Vector" }) : succeedNow(different(this, actual));
+  }
   [Symbol.equals](that: unknown, context: EqualsContext): boolean {
     return isVector(that) && (this as Vector<A>).corresponds(that, context.comparator);
   }
@@ -75,6 +82,7 @@ export interface MutableVector<A> {
   [Symbol.iterator]: () => Iterator<A>;
   [Symbol.hash]: number;
   [Symbol.equals](that: unknown): boolean;
+  [Symbol.diff](actual: unknown): DiffComputation;
   [Symbol.showable](): ShowComputation;
   /**
    * This property doesn't exist at run-time. It exists to prevent a

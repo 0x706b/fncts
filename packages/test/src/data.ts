@@ -18,5 +18,6 @@ export type {} from "./data/ExecutionResult.js";
 export type {} from "./data/ExecutedSpec.js";
 export type {} from "./data/AssertionValue.js";
 export type {} from "./data/AssertionResult.js";
+export type {} from "./data/AssertionMeta.js";
 export type {} from "./data/AssertionData.js";
 // codegen:end

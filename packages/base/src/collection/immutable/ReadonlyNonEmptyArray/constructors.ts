@@ -38,7 +38,7 @@ export function from<A>(
  * @@ getter fncts.ImmutableArray toNonEmptyArray
  */
 export function fromArray<A>(self: ReadonlyArray<A>): Maybe<ReadonlyNonEmptyArray<A>> {
-  return self.isNonEmpty() ? Just(self.unsafeAsNonEmptyArray) : Nothing();
+  return self.length > 0 ? Just(self.unsafeAsNonEmptyArray) : Nothing();
 }
 
 /**

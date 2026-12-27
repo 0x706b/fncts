@@ -12,7 +12,12 @@
  * for more information regarding copyright ownership
  */
 
+import type { DiffComputation } from "@fncts/base/data/Diff/env";
 import type { EqualsContext } from "@fncts/base/data/Equatable";
+
+import { succeedNow } from "@fncts/base/control/Pure/core";
+import { diffIterable } from "@fncts/base/data/Diff/api";
+import { different } from "@fncts/base/data/Diff/DiffResult/constructors";
 
 export const ListTypeId = Symbol.for("fncts.List");
 export type ListTypeId = typeof ListTypeId;
@@ -28,6 +33,10 @@ export class Cons<A> implements Iterable<A>, Equatable {
     readonly head: A,
     public tail: List<A> = _Nil,
   ) {}
+
+  [Symbol.diff](actual: unknown): DiffComputation {
+    return isList(actual) ? diffIterable(this, actual, { label: "List" }) : succeedNow(different(this, actual));
+  }
 
   [Symbol.equals](that: unknown, context: EqualsContext): boolean {
     return (
@@ -75,6 +84,10 @@ export class Cons<A> implements Iterable<A>, Equatable {
 export class Nil<A> implements Iterable<A>, Equatable {
   readonly _tag                     = "Nil";
   readonly [ListTypeId]: ListTypeId = ListTypeId;
+
+  [Symbol.diff](actual: unknown): DiffComputation {
+    return isList(actual) ? diffIterable(this, actual, { label: "List" }) : succeedNow(different(this, actual));
+  }
 
   [Symbol.equals](that: unknown, context: EqualsContext): boolean {
     return isList(that) && that._tag === "Nil";

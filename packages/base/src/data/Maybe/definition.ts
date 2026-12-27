@@ -1,4 +1,7 @@
 import type { EqualsContext } from "../Equatable.js";
+import type { DiffComputation } from "@fncts/base/data/Diff/env";
+
+import { DiffResult } from "@fncts/base/data/Diff/DiffResult/definition";
 
 import { isObject } from "../../util/predicates.js";
 
@@ -45,6 +48,17 @@ export class Just<A> extends Maybe<A> implements Equatable {
   ) {
     super();
   }
+  [Symbol.diff](actual: unknown): DiffComputation {
+    return Pure.defer(() => {
+      if (!isMaybe(actual) || !actual.isJust()) {
+        return Pure.succeedNow(DiffResult.different(this, actual));
+      }
+
+      return Diff.unknown
+        .diff(this.value, actual.value)
+        .map((diff) => DiffResult.sequence("Just", "(", ")", [{ _tag: "Change", diff }]));
+    });
+  }
   [Symbol.equals](that: unknown, context: EqualsContext): boolean {
     return isMaybe(that) && that.isJust() && context.comparator(this.value, that.value);
   }
@@ -61,6 +75,11 @@ export class Nothing extends Maybe<never> implements Equatable {
   readonly _tag = MaybeTag.Nothing;
   constructor(readonly trace?: string) {
     super();
+  }
+  [Symbol.diff](actual: unknown): DiffComputation {
+    return Pure.succeed(
+      isMaybe(actual) && actual.isNothing() ? DiffResult.identical(this) : DiffResult.different(this, actual),
+    );
   }
   [Symbol.equals](that: unknown): boolean {
     return isMaybe(that) && that.isNothing();

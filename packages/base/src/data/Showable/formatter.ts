@@ -212,6 +212,22 @@ export function getToStringTag(value: object, showHidden: boolean): string {
   return tag;
 }
 
+/** Formats a property key, including symbol and non-enumerable bracketed keys. */
+export function formatPropertyKey(key: unknown, enumerable = true): ShowDoc {
+  if (isSymbol(key)) {
+    const tmp = key.toString().replace(strEscapeSequencesReplacer, escapeFn);
+    return ShowDoc.concat(ShowDoc.text("["), ShowDoc.styled(tmp, "symbol"), ShowDoc.text("]"));
+  }
+  if (key === "__proto__") {
+    return ShowDoc.text("['__proto__']");
+  }
+  if (!enumerable) {
+    const tmp = String(key).replace(strEscapeSequencesReplacer, escapeFn);
+    return ShowDoc.text(`[${tmp}]`);
+  }
+  return keyStrRegExp.test(String(key)) ? ShowDoc.text(String(key)) : ShowDoc.styled(strEscape(String(key)), "string");
+}
+
 /**
  * Formats a single property of `value` without invoking getters. Handles symbol keys,
  * `__proto__`, non-enumerable bracketed keys, string-escaped keys, and prototype dimming.
@@ -236,20 +252,7 @@ export function formatProperty(value: object, key: PropertyKey, options?: Format
     if (options?.valueOnly === true) {
       return valueComp;
     }
-    let keyDoc: ShowDoc;
-    if (isSymbol(key)) {
-      const tmp = key.toString().replace(strEscapeSequencesReplacer, escapeFn);
-      keyDoc    = ShowDoc.concat(ShowDoc.text("["), ShowDoc.styled(tmp, "symbol"), ShowDoc.text("]"));
-    } else if (key === "__proto__") {
-      keyDoc = ShowDoc.text("['__proto__']");
-    } else if (descriptor.enumerable === false) {
-      const tmp = key.toString().replace(strEscapeSequencesReplacer, escapeFn);
-      keyDoc    = ShowDoc.text(`[${tmp}]`);
-    } else if (keyStrRegExp.test(String(key))) {
-      keyDoc = ShowDoc.text(String(key));
-    } else {
-      keyDoc = ShowDoc.styled(strEscape(String(key)), "string");
-    }
+    const keyDoc = formatPropertyKey(key, descriptor.enumerable);
     return valueComp.map((valDoc) => {
       const propDoc = ShowDoc.concat(keyDoc, ShowDoc.text(": "), valDoc);
       return options?.isProto === true ? propDoc.dim : propDoc;

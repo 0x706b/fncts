@@ -1,7 +1,7 @@
 import type * as P from "../../typeclass.js";
 
 import { identity } from "../function.js";
-import { EitherTag, EitherTypeId, Left, Right } from "./definition.js";
+import { EitherTag, Left, Right } from "./definition.js";
 
 /**
  * @@ pipeable fncts.Either ap
@@ -121,30 +121,7 @@ export function getRight<E, A>(self: Either<E, A>): Maybe<A> {
   );
 }
 
-/**
- * @@ static fncts.EitherOps isEither
- */
-export function isEither(u: unknown): u is Either<unknown, unknown> {
-  return isObject(u) && EitherTypeId in u;
-}
-
-/**
- * @@ fluent fncts.Either isLeft
- * @@ static fncts.EitherOps isLeft
- */
-export function isLeft<E, A>(self: Either<E, A>): self is Left<E> {
-  self.concrete();
-  return self._tag === EitherTag.Left;
-}
-
-/**
- * @@ fluent fncts.Either isRight
- * @@ static fncts.EitherOps isRight
- */
-export function isRight<E, A>(self: Either<E, A>): self is Right<A> {
-  self.concrete();
-  return self._tag === EitherTag.Right;
-}
+export { isEither, isLeft, isRight } from "./definition.js";
 
 /**
  * @@ static fncts.EitherOps map

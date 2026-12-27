@@ -20,6 +20,8 @@ const tabSize = 2;
 export interface TestRendererConfig extends Omit<Partial<ShowOptions>, "overrideFormatters"> {
   readonly showSourceSnippet?: boolean;
   readonly snippet?: SourceSnippetOptions;
+  readonly showDiff?: boolean;
+  readonly diffContextLines?: number;
 }
 
 const detectColors: UIO<boolean> = IO.succeed(() => {
@@ -41,11 +43,18 @@ export function resolveTestShowConfig(
     delete baseOptions.overrideFormatters;
     delete baseOptions.showSourceSnippet;
     delete baseOptions.snippet;
+    delete baseOptions.showDiff;
+    delete baseOptions.diffContextLines;
+    const diffOptions      = { showDiff: options?.showDiff, diffContextLines: options?.diffContextLines };
     const customFormatters = options?.formatters ?? [];
     return resolveShowConfig({
       ...(baseOptions as Partial<ShowOptions>),
       colors,
-      formatters: [...customFormatters, ...getRegisteredAssertionFormatters(), ...createTestFormatters(snippets)],
+      formatters: [
+        ...customFormatters,
+        ...getRegisteredAssertionFormatters(),
+        ...createTestFormatters(snippets, diffOptions),
+      ],
     });
   });
 }

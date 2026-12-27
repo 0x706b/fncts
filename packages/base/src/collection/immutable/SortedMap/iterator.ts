@@ -270,7 +270,7 @@ export class SortedMapIterator<K, V> implements Iterator<readonly [K, V]> {
       for (let i = 0; i < stack.length; ++i) {
         stack[i]!.count--;
       }
-      return new SortedMap(this.m.ord, stack[0]!);
+      return this.m.withRoot(stack[0]!);
     } else {
       if (n.left || n.right) {
         // single child black parent
@@ -285,10 +285,10 @@ export class SortedMapIterator<K, V> implements Iterator<readonly [K, V]> {
         for (let i = 0; i < stack.length - 1; ++i) {
           stack[i]!.count--;
         }
-        return new SortedMap(this.m.ord, stack[0]!);
+        return this.m.withRoot(stack[0]!);
       } else if (stack.length === 1) {
         // root
-        return new SortedMap(this.m.ord, null);
+        return this.m.withRoot(null);
       } else {
         // black leaf no children
         for (let i = 0; i < stack.length; ++i) {
@@ -304,6 +304,6 @@ export class SortedMapIterator<K, V> implements Iterator<readonly [K, V]> {
         }
       }
     }
-    return new SortedMap(this.m.ord, stack[0]!);
+    return this.m.withRoot(stack[0]!);
   }
 }

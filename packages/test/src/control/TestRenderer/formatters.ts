@@ -1,6 +1,7 @@
 import type { Render } from "../../data/Render.js";
 import type { RenderParam } from "../../data/RenderParam.js";
 import type { AssertionIO } from "../AssertionIO/definition.js";
+import type { EqualityDiffOptions } from "./diff.js";
 import type { Formatter, ShowComputation, ShowGroup } from "@fncts/base/data/Showable";
 
 import { formatValue, makeFormatter, ShowDoc, ShowDocTag } from "@fncts/base/data/Showable";
@@ -12,6 +13,7 @@ import { findExpression, findSourceLocation, isFailureDetails } from "../../data
 import { isGenFailureDetails } from "../../data/GenFailureDetails.js";
 import { isRender, RenderTag } from "../../data/Render.js";
 import { isRenderParam, RenderParamTag } from "../../data/RenderParam.js";
+import { formatEqualityAssertion } from "./diff.js";
 
 export const AssertionFormatInputTypeId = Symbol.for("fncts.test.AssertionFormatInput");
 export type AssertionFormatInputTypeId = typeof AssertionFormatInputTypeId;
@@ -97,8 +99,6 @@ export function getRegisteredAssertionFormatters(): ReadonlyArray<Formatter> {
   return registeredAssertionFormatters.slice();
 }
 
-const EQUALITY_ASSERTIONS  = new Set(["deepEqualTo", "strictEqualTo", "equals"]);
-const BOOLEAN_COMBINATORS  = new Set(["&&", "||"]);
 const COMMA_SEP            = ShowDoc.text(", ");
 const OPEN_PAREN           = ShowDoc.text("(");
 const CLOSE_PAREN          = ShowDoc.text(")");
@@ -108,13 +108,6 @@ const NOT_SATISFIED_PHRASE = ShowDoc.text(" did not satisfy ");
 
 function nonEmptyTail(chain: List<AssertionValue<any>>): Maybe<Cons<AssertionValue<any>>> {
   return chain.tail.flatMap((tail) => (tail.isNonEmpty() ? Just(tail) : Nothing()));
-}
-
-function firstRenderParam(render: Render): Maybe<RenderParam> {
-  if (render._tag !== RenderTag.Function) {
-    return Nothing();
-  }
-  return render.paramLists.head.flatMap((ps) => ps.head);
 }
 
 function joinLines(docs: ReadonlyArray<ShowDoc | undefined>): ShowDoc {
@@ -284,13 +277,6 @@ function formatRender(render: Render, highlightTarget?: Render, topLevel = true)
   );
 }
 
-function expectedValueFromRender(render: Render): unknown {
-  return firstRenderParam(render).match(
-    () => undefined,
-    (param) => (param._tag === RenderParamTag.Value ? param.value : param),
-  );
-}
-
 function formatHeaderWithChild(
   header: ShowDoc,
   next: AssertionValue<any>,
@@ -350,92 +336,43 @@ function makeFailureDetailsFormatter(renderSourceSnippet: (loc: TraceElement) =>
   });
 }
 
-const equalityAssertionFormatter = makeAssertionFormatter(
-  (av) => {
-    const r = av.assertion.value.render;
-    return r._tag === RenderTag.Function && EQUALITY_ASSERTIONS.has(r.name);
-  },
-  (av, ctx) => {
-    const expectedValue = expectedValueFromRender(av.assertion.value.render);
-    const expectedLabel = ctx.isNegated ? "Expected not:" : "Expected:";
-    return formatValue(expectedValue).zipWith(formatValue(av.value), (expectedDoc, actualDoc) =>
-      ShowDoc.lines([
-        ShowDoc.styled(expectedLabel, "success"),
-        ShowDoc.indent(expectedDoc, 2),
-        ShowDoc.styled("Actual:", "error"),
-        ShowDoc.indent(actualDoc, 2),
-      ]),
-    );
-  },
-);
-
-const labelAssertionFormatter: Formatter = {
-  name: "assertion:label",
-  format: (u) => {
-    const input = extractAssertionInput(u);
-    if (input === undefined) {
-      return Nothing();
-    }
-    const { value: av, context: ctx } = input;
-    const r = av.assertion.value.render;
-    if (r._tag !== RenderTag.Infix || r.op !== ":" || r.left._tag !== RenderParamTag.AssertionIO) {
-      return Nothing();
-    }
-    const labelStr   = r.right._tag === RenderParamTag.Value ? String(r.right.value) : r.right.rendered;
-    const labelLine  = ShowDoc.concat(ShowDoc.styled("Label: ", "dim"), ShowDoc.styled(labelStr, "info"));
-    const childInput = unwrapChainOrWrap(r.left.assertion, av, ctx, ctx.isNegated);
-    return Just(formatValue(childInput).map((childDoc) => ShowDoc.lines([labelLine, childDoc])));
-  },
-};
-
-const negationAssertionFormatter: Formatter = {
-  name: "assertion:not",
-  format: (u) => {
-    const input = extractAssertionInput(u);
-    if (input === undefined) {
-      return Nothing();
-    }
-    const { value: av, context: ctx } = input;
-    const r = av.assertion.value.render;
-    if (r._tag !== RenderTag.Function || r.name !== "not") {
-      return Nothing();
-    }
-    return firstRenderParam(r).flatMap((param) => {
-      if (param._tag !== RenderParamTag.AssertionIO) {
+function assertionMetaFormatter(options?: EqualityDiffOptions): Formatter {
+  return {
+    name: "assertion:meta",
+    format: (u) => {
+      const input = extractAssertionInput(u);
+      const meta  = input?.value.assertion.value.meta;
+      if (!input || !meta) {
         return Nothing();
       }
-      return Just(formatValue(unwrapChainOrWrap(param.assertion, av, ctx, !ctx.isNegated)));
-    });
-  },
-};
-
-const booleanCombinatorFormatter: Formatter = {
-  name: "assertion:combinator",
-  format: (u) => {
-    const input = extractAssertionInput(u);
-    if (input === undefined) {
-      return Nothing();
-    }
-    const { value: av, context: ctx } = input;
-    const r = av.assertion.value.render;
-    if (r._tag !== RenderTag.Infix || !BOOLEAN_COMBINATORS.has(r.op)) {
-      return Nothing();
-    }
-    const tail = nonEmptyTail(ctx.chain);
-    return Just(
-      formatValue(av.value)
-        .zipWith(formatValue(r), (actualDoc, renderDoc) =>
-          ShowDoc.concat(actualDoc, formatSatisfiedPhrase(ctx.isNegated), renderDoc),
-        )
-        .flatMap((header) =>
-          tail.match(
-            () => Pure.succeedNow(header),
-            (tailList) => formatHeaderWithChild(header, tailList.head, ctx, tailList),
-          ),
-        ),
-    );
-  },
-};
+      const { value: av, context: ctx } = input;
+      return Just(
+        meta.match({
+          Equality: (meta) => formatEqualityAssertion(meta.expected, av.value, ctx.isNegated, meta.diff, options),
+          Label: (meta) => {
+            const labelLine  = ShowDoc.concat(ShowDoc.styled("Label: ", "dim"), ShowDoc.styled(meta.label, "info"));
+            const childInput = unwrapChainOrWrap(meta.inner, av, ctx, ctx.isNegated);
+            return formatValue(childInput).map((childDoc) => ShowDoc.lines([labelLine, childDoc]));
+          },
+          Negation: (meta) => formatValue(unwrapChainOrWrap(meta.inner, av, ctx, !ctx.isNegated)),
+          Combinator: () => {
+            const tail = nonEmptyTail(ctx.chain);
+            return formatValue(av.value)
+              .zipWith(formatValue(av.assertion.value.render), (actualDoc, renderDoc) =>
+                ShowDoc.concat(actualDoc, formatSatisfiedPhrase(ctx.isNegated), renderDoc),
+              )
+              .flatMap((header) =>
+                tail.match(
+                  () => Pure.succeedNow(header),
+                  (tailList) => formatHeaderWithChild(header, tailList.head, ctx, tailList),
+                ),
+              );
+          },
+        }),
+      );
+    },
+  };
+}
 
 const recursiveAssertionFormatter: Formatter = {
   name: "assertion:recursive",
@@ -475,7 +412,10 @@ const genericAssertionFormatter: Formatter = {
 const renderFormatter      = makeFormatter("test:render", isRender, (r) => formatRender(r));
 const renderParamFormatter = makeFormatter("test:renderParam", isRenderParam, (param) => formatRenderParam(param));
 
-export function createTestFormatters(snippets?: ReadonlyMap<string, ShowDoc>): ReadonlyArray<Formatter> {
+export function createTestFormatters(
+  snippets?: ReadonlyMap<string, ShowDoc>,
+  diffOptions?: EqualityDiffOptions,
+): ReadonlyArray<Formatter> {
   const renderSourceSnippet = (loc: TraceElement): ShowDoc | undefined =>
     loc._tag === "SourceLocation" ? snippets?.get(loc.show) : undefined;
 
@@ -483,10 +423,7 @@ export function createTestFormatters(snippets?: ReadonlyMap<string, ShowDoc>): R
     failureDetailsResultFormatter,
     genFailureDetailsFormatter,
     makeFailureDetailsFormatter(renderSourceSnippet),
-    equalityAssertionFormatter,
-    labelAssertionFormatter,
-    negationAssertionFormatter,
-    booleanCombinatorFormatter,
+    assertionMetaFormatter(diffOptions),
     recursiveAssertionFormatter,
     genericAssertionFormatter,
     renderFormatter,

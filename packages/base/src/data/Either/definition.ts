@@ -1,4 +1,10 @@
+import type { DiffComputation } from "@fncts/base/data/Diff/env";
 import type { EqualsContext } from "@fncts/base/data/Equatable";
+
+import { map, succeedNow } from "@fncts/base/control/Pure/core";
+import { unknown as diffUnknown } from "@fncts/base/data/Diff/api";
+import { different, sequence } from "@fncts/base/data/Diff/DiffResult/constructors";
+import { DiffResult } from "@fncts/base/data/Diff/DiffResult/definition";
 
 export const enum EitherTag {
   Left = "Left",
@@ -48,6 +54,17 @@ export class Left<E> extends Either<E, never> {
     return Hashable.combine(leftHash, Hashable.unknown(this.left));
   }
 
+  [Symbol.diff](actual: unknown): DiffComputation {
+    return Pure.defer(() => {
+      if (!Either.isEither(actual) || !actual.isLeft()) {
+        return succeedNow(different(this, actual));
+      }
+      return diffUnknown
+        .diff(this.left, actual.left)
+        .map((diff) => sequence("Left", "(", ")", [{ _tag: "Change", diff }]));
+    });
+  }
+
   [Symbol.equals](that: unknown, context: EqualsContext): boolean {
     return Either.isEither(that) && that.isLeft() && context.comparator(this.left, that.left);
   }
@@ -72,6 +89,18 @@ export class Right<A> extends Either<never, A> {
     return Hashable.combine(rightHash, Hashable.unknown(this.right));
   }
 
+  [Symbol.diff](actual: unknown): DiffComputation {
+    return Pure.defer(() => {
+      if (!Either.isEither(actual) || !actual.isRight()) {
+        return succeedNow(DiffResult.different(this, actual));
+      }
+
+      return diffUnknown
+        .diff(this.right, actual.right)
+        .map((diff) => sequence("Right", "(", ")", [{ _tag: "Change", diff }]));
+    });
+  }
+
   [Symbol.equals](that: unknown, context: EqualsContext): boolean {
     return Either.isEither(that) && that.isRight() && context.comparator(this.right, that.right);
   }
@@ -93,4 +122,29 @@ export function unifyEither<X extends Either<any, any>>(
  */
 export function concrete<E, A>(self: Either<E, A>): asserts self is Left<E> | Right<A> {
   //
+}
+
+/**
+ * @@ static fncts.EitherOps isEither
+ */
+export function isEither(u: unknown): u is Either<unknown, unknown> {
+  return isObject(u) && EitherTypeId in u;
+}
+
+/**
+ * @@ fluent fncts.Either isLeft
+ * @@ static fncts.EitherOps isLeft
+ */
+export function isLeft<E, A>(self: Either<E, A>): self is Left<E> {
+  self.concrete();
+  return self._tag === EitherTag.Left;
+}
+
+/**
+ * @@ fluent fncts.Either isRight
+ * @@ static fncts.EitherOps isRight
+ */
+export function isRight<E, A>(self: Either<E, A>): self is Right<A> {
+  self.concrete();
+  return self._tag === EitherTag.Right;
 }

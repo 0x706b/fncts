@@ -22,7 +22,7 @@ export function label(string: string) {
  */
 export function isSameAssertionAs<A>(that: AssertionValue<A>) {
   return (self: AssertionValue<A>): boolean => {
-    return self.assertion.value.rendered === that.assertion.value.rendered;
+    return self.assertion.value === that.assertion.value;
   };
 }
 

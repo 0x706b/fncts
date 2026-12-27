@@ -20,6 +20,11 @@ export class SortedMap<K, V> implements SortedMapIterable<K, V>, Equatable {
     readonly root: RBNode<K, V>,
   ) {}
 
+  /** @internal */
+  withRoot(root: RBNode<K, V>): SortedMap<K, V> {
+    return new SortedMap(this.ord, root);
+  }
+
   [Symbol.iterator](): SortedMapIterator<K, V> {
     return forward(this)[Symbol.iterator]();
   }

@@ -1,5 +1,9 @@
 import type { Node } from "@fncts/base/collection/immutable/HashSet/internal";
+import type { DiffComputation } from "@fncts/base/data/Diff/env";
 
+import { succeedNow } from "@fncts/base/control/Pure/core";
+import { diffSetEntries } from "@fncts/base/data/Diff/api";
+import { different } from "@fncts/base/data/Diff/DiffResult/constructors";
 import { identity } from "@fncts/base/data/function";
 import { isEmptyNode } from "@fncts/base/internal/HashTrie";
 import * as P from "@fncts/base/typeclass";
@@ -53,6 +57,17 @@ export class HashSet<in out A> implements Iterable<A>, P.Hashable, P.Equatable {
 
   get [Symbol.hash](): number {
     return Hashable.iterator(this[Symbol.iterator]());
+  }
+
+  [Symbol.diff](actual: unknown): DiffComputation {
+    if (!isHashSet(actual)) {
+      return succeedNow(different(this, actual));
+    }
+    return diffSetEntries(this, actual as HashSet<A>, {
+      label: "HashSet",
+      hash: this.config.hash,
+      equals: (a, b) => this.config.equals(b)(a),
+    });
   }
 
   [Symbol.equals](other: unknown): boolean {

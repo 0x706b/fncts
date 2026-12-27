@@ -1,6 +1,7 @@
 import type * as P from "../../typeclass.js";
 
-import { failNow, succeedNow } from "./api.js";
+import { failNow } from "./api.js";
+import { succeedNow } from "./core.js";
 
 /**
  * @@ static fncts.control.PureOps getApplicative

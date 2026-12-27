@@ -1,3 +1,4 @@
+import type { AssertionMeta } from "../../data/AssertionMeta.js";
 import type { AssertionValue } from "../../data/AssertionValue.js";
 import type { FreeBooleanAlgebra } from "../../data/FreeBooleanAlgebra.js";
 import type { Render } from "../../data/Render.js";
@@ -17,7 +18,8 @@ export class Assertion<A> extends AssertionIO<A> {
   constructor(
     readonly render: Render,
     readonly run: (actual: A) => AssertResult<A>,
+    meta?: AssertionMeta,
   ) {
-    super(render, (actual) => IO.succeedNow(run(actual)));
+    super(render, (actual) => IO.succeedNow(run(actual)), meta);
   }
 }

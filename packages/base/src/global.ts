@@ -6,7 +6,11 @@ import type {} from "@fncts/base";
 /**
  * @@ global
  */
-import { Conc, ConcBuilder } from "@fncts/base/collection/immutable/Conc";
+import { ConcBuilder } from "@fncts/base/collection/immutable/Conc/api";
+/**
+ * @@ global
+ */
+import { Conc } from "@fncts/base/collection/immutable/Conc/definition";
 /**
  * @@ global
  */
@@ -49,7 +53,7 @@ import { SortedMap } from "@fncts/base/collection/immutable/SortedMap/definition
 /**
  * @@ global
  */
-import { Vector } from "@fncts/base/collection/immutable/Vector";
+import { Vector } from "@fncts/base/collection/immutable/Vector/definition";
 /**
  * @@ global
  */
@@ -102,6 +106,14 @@ import { Datum } from "@fncts/base/data/Datum/definition";
  * @@ global
  */
 import { DatumEither } from "@fncts/base/data/DatumEither/definition";
+/**
+ * @@ global
+ */
+import { Diff, Diffable } from "@fncts/base/data/Diff/definition";
+/**
+ * @@ global
+ */
+import { DiffResult } from "@fncts/base/data/Diff/DiffResult/definition";
 /**
  * @@ global
  */
@@ -228,7 +240,7 @@ import { Tag } from "@fncts/base/data/Tag/definition";
 /**
  * @@ global
  */
-import { These } from "@fncts/base/data/These";
+import { These } from "@fncts/base/data/These/definition";
 /**
  * @@ global
  */

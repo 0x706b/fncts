@@ -37,6 +37,7 @@ export type {} from "./data/EnvironmentPatch.js";
 export type {} from "./data/Environment.js";
 export type {} from "./data/Either.js";
 export type {} from "./data/Duration.js";
+export type {} from "./data/Diff.js";
 export type {} from "./data/DatumEither.js";
 export type {} from "./data/Datum.js";
 export type {} from "./data/Date.js";

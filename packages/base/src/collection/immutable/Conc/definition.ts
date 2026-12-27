@@ -1,3 +1,9 @@
+import type { DiffComputation } from "@fncts/base/data/Diff/env";
+
+import { succeedNow } from "@fncts/base/control/Pure/core";
+import { diffIterable } from "@fncts/base/data/Diff/api";
+import { different } from "@fncts/base/data/Diff/DiffResult/constructors";
+
 import { Iterable } from "../../Iterable/definition.js";
 export const MAX_CONC_DEPTH     = 256;
 export const BUFFER_SIZE        = 64;
@@ -27,6 +33,10 @@ export abstract class Conc<A> implements Iterable<A>, Hashable, Equatable {
   abstract readonly length: number;
   abstract [Symbol.iterator](): Iterator<A>;
 
+  [Symbol.diff](actual: unknown): DiffComputation {
+    return diffConc(this, actual);
+  }
+
   get [Symbol.hash](): number {
     return Hashable.iterator(this[Symbol.iterator]());
   }
@@ -36,7 +46,15 @@ export abstract class Conc<A> implements Iterable<A>, Hashable, Equatable {
   }
 }
 
+function diffConc(expected: Iterable<unknown>, actual: unknown): DiffComputation {
+  return isConc(actual) ? diffIterable(expected, actual, { label: "Conc" }) : succeedNow(different(expected, actual));
+}
+
 abstract class ConcImplementation<A> implements Iterable<A> {
+  [Symbol.diff](actual: unknown): DiffComputation {
+    return diffConc(this, actual);
+  }
+
   readonly [ConcTypeId]: ConcTypeId = ConcTypeId;
   declare _A: () => A;
   get [Symbol.hash](): number {
