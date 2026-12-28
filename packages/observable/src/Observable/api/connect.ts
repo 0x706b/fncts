@@ -7,20 +7,19 @@ const DEFAULT_CONNECT_CONFIG: ConnectConfig<any, any> = {
 };
 
 /**
- * @@ pipeable fncts.observable.Observable connect
+ * @@ fluent fncts.observable.Observable connect
  */
 export function connect<R, E, A, R1, E1, B>(
+  fa: Observable<R, E, A>,
   selector: (shared: Observable<R, E, A>) => ObservableInput<R1, E1, B>,
   config: ConnectConfig<E, A> = DEFAULT_CONNECT_CONFIG,
-) {
-  return (fa: Observable<R, E, A>): Observable<R | R1, E | E1, B> => {
-    const { connector } = config;
-    return new Observable((subscriber, environment) => {
-      const subject = connector();
-      Observable.from(selector(Observable.fromSubscribable(subject)))
-        .provideEnvironment(environment)
-        .subscribe(subscriber);
-      subscriber.add(fa.provideEnvironment(environment).subscribe(subject));
-    });
-  };
+): Observable<R | R1, E | E1, B> {
+  const { connector } = config;
+  return new Observable((subscriber, environment) => {
+    const subject = connector();
+    Observable.from(selector(Observable.fromSubscribable(subject)))
+      .provideEnvironment(environment)
+      .subscribe(subscriber);
+    subscriber.add(fa.provideEnvironment(environment).subscribe(subject));
+  });
 }

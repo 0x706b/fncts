@@ -86,84 +86,78 @@ export function stream(body: Stream<never, unknown, Uint8Array>, options?: Optio
 }
 
 /**
- * @@ pipeable fncts.http.ServerResponse setHeader
+ * @@ fluent fncts.http.ServerResponse setHeader
  */
-export function setHeader(key: string, value: string) {
-  return (self: ServerResponse): ServerResponse =>
-    new ServerResponse(self.status, self.statusText, self.headers.set(key, value), self.body);
+export function setHeader(self: ServerResponse, key: string, value: string): ServerResponse {
+  return new ServerResponse(self.status, self.statusText, self.headers.set(key, value), self.body);
 }
 
 /**
- * @@ pipeable fncts.http.ServerResponse setHeaders
+ * @@ fluent fncts.http.ServerResponse setHeaders
  */
-export function setHeaders(headers: Headers.Input) {
-  return (self: ServerResponse): ServerResponse =>
-    new ServerResponse(self.status, self.statusText, self.headers.setAll(headers), self.body);
+export function setHeaders(self: ServerResponse, headers: Headers.Input): ServerResponse {
+  return new ServerResponse(self.status, self.statusText, self.headers.setAll(headers), self.body);
 }
 
 /**
- * @@ pipeable fncts.http.ServerResponse setStatus
+ * @@ fluent fncts.http.ServerResponse setStatus
  */
-export function setStatus(status: number, statusText?: string) {
-  return (self: ServerResponse): ServerResponse => new ServerResponse(status, statusText, self.headers, self.body);
+export function setStatus(self: ServerResponse, status: number, statusText?: string): ServerResponse {
+  return new ServerResponse(status, statusText, self.headers, self.body);
 }
 
 /**
- * @@ pipeable fncts.http.ServerResponse setBody
+ * @@ fluent fncts.http.ServerResponse setBody
  */
-export function setBody(body: Body) {
-  return (self: ServerResponse): ServerResponse => {
-    let headers = self.headers;
-    body.concrete();
-    if (body._tag === BodyTag.Empty) {
-      headers = self.headers.remove("content-type").remove("content-length");
-    }
-    return new ServerResponse(self.status, self.statusText, headers, body);
-  };
+export function setBody(self: ServerResponse, body: Body): ServerResponse {
+  let headers = self.headers;
+  body.concrete();
+  if (body._tag === BodyTag.Empty) {
+    headers = self.headers.remove("content-type").remove("content-length");
+  }
+  return new ServerResponse(self.status, self.statusText, headers, body);
 }
 
 /**
- * @@ pipeable fncts.http.ServerResponse toWeb
+ * @@ fluent fncts.http.ServerResponse toWeb
  */
-export function toWeb(withoutBody = false) {
-  return (self: ServerResponse): Response => {
-    if (withoutBody) {
+export function toWeb(self: ServerResponse, withoutBody = false): Response {
+  if (withoutBody) {
+    return new Response(undefined, {
+      status: self.status,
+      statusText: self.statusText,
+      headers: self.headers.toHeadersInit(),
+    });
+  }
+
+  self.body.concrete();
+  switch (self.body._tag) {
+    case BodyTag.Empty:
       return new Response(undefined, {
         status: self.status,
         statusText: self.statusText,
         headers: self.headers.toHeadersInit(),
       });
-    }
-
-    self.body.concrete();
-    switch (self.body._tag) {
-      case BodyTag.Empty:
-        return new Response(undefined, {
-          status: self.status,
-          statusText: self.statusText,
-          headers: self.headers.toHeadersInit(),
-        });
-      case BodyTag.Uint8Array:
-      case BodyTag.Raw:
-        return new Response(self.body.body as any, {
-          status: self.status,
-          statusText: self.statusText,
-          headers: self.headers.toHeadersInit(),
-        });
-      case BodyTag.FormData:
-        return new Response(self.body.formData, {
-          status: self.status,
-          statusText: self.statusText,
-          headers: self.headers.toHeadersInit(),
-        });
-      case BodyTag.Stream:
-        return new Response(self.body.stream.toReadableStream, {
-          status: self.status,
-          statusText: self.statusText,
-          headers: self.headers.toHeadersInit(),
-        });
-    }
-  };
+    case BodyTag.Uint8Array:
+    case BodyTag.Raw:
+      return new Response(self.body.body as any, {
+        status: self.status,
+        statusText: self.statusText,
+        headers: self.headers.toHeadersInit(),
+      });
+    case BodyTag.FormData:
+      return new Response(self.body.formData, {
+        status: self.status,
+        statusText: self.statusText,
+        headers: self.headers.toHeadersInit(),
+      });
+    case BodyTag.Stream:
+      return new Response(self.body.stream.toReadableStream, {
+        status: self.status,
+        statusText: self.statusText,
+        headers: self.headers.toHeadersInit(),
+      });
+  }
 }
 
 function getContentType(options: Options | undefined): string | undefined {

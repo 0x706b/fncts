@@ -2,14 +2,12 @@ import { identity } from "@fncts/base/data/function";
 import { PPrism } from "@fncts/base/optics/Prism/definition";
 
 /**
- * @@ pipeable fncts.optics.PPrism compose
+ * @@ fluent fncts.optics.PPrism compose
  */
-export function compose<A, B, C, D>(that: PPrism<A, B, C, D>) {
-  return <S, T>(self: PPrism<S, T, A, B>): PPrism<S, T, C, D> => {
-    return PPrism({
-      getOrModify: (s) =>
-        self.getOrModify(s).flatMap((a) => that.getOrModify(a).bimap((b) => s.pipe(self.set(b)), identity)),
-      reverseGet: that.reverseGet.compose(self.reverseGet),
-    });
-  };
+export function compose<S, T, A, B, C, D>(self: PPrism<S, T, A, B>, that: PPrism<A, B, C, D>): PPrism<S, T, C, D> {
+  return PPrism({
+    getOrModify: (s) =>
+      self.getOrModify(s).flatMap((a) => that.getOrModify(a).bimap((b) => s.pipe(self.set(b)), identity)),
+    reverseGet: that.reverseGet.compose(self.reverseGet),
+  });
 }

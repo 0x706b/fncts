@@ -7,12 +7,15 @@ import { concrete } from "@fncts/io/Queue/definition";
  * is less than min items available, it'll block until the items are
  * collected.
  *
- * @@ pipeable fncts.io.Queue takeBetween
+ * @@ fluent fncts.io.Queue takeBetween
  */
-export function takeBetween(min: number, max: number, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, A, B>(queue: PDequeue<RA, RB, EA, EB, A, B>): IO<RB, EB, Conc<B>> => {
-    return takeRemainderLoop(queue, min, max, Conc.empty());
-  };
+export function takeBetween<RA, RB, EA, EB, A, B>(
+  queue: PDequeue<RA, RB, EA, EB, A, B>,
+  min: number,
+  max: number,
+  __tsplusTrace?: string,
+): IO<RB, EB, Conc<B>> {
+  return takeRemainderLoop(queue, min, max, Conc.empty());
 }
 
 function takeRemainderLoop<RA, RB, EA, EB, A, B>(

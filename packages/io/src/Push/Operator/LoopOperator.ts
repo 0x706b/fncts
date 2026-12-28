@@ -77,20 +77,21 @@ export function FilterMapSliceOperator<const B, A, C>(
 }
 
 /**
- * @@ pipeable fncts.io.Push.SyncLoopOperator match
+ * @@ fluent fncts.io.Push.SyncLoopOperator match
  */
-export function matchSyncLoopOperator<A, B, C, D, E>(matchers: {
-  Loop: (op: LoopOperator<A, B, C>) => D;
-  FilterMapLoop: (op: FilterMapLoopOperator<A, B, C>) => E;
-}) {
-  return (self: SyncLoopOperator<A, B, C>): D | E => {
-    switch (self._tag) {
-      case SyncLoopOperatorTag.Loop:
-        return matchers.Loop(self);
-      case SyncLoopOperatorTag.FilterMapLoop:
-        return matchers.FilterMapLoop(self);
-    }
-  };
+export function matchSyncLoopOperator<A, B, C, D, E>(
+  self: SyncLoopOperator<A, B, C>,
+  matchers: {
+    Loop: (op: LoopOperator<A, B, C>) => D;
+    FilterMapLoop: (op: FilterMapLoopOperator<A, B, C>) => E;
+  },
+): D | E {
+  switch (self._tag) {
+    case SyncLoopOperatorTag.Loop:
+      return matchers.Loop(self);
+    case SyncLoopOperatorTag.FilterMapLoop:
+      return matchers.FilterMapLoop(self);
+  }
 }
 
 export function fuseSyncOperatorBefore(that: SyncOperator) {

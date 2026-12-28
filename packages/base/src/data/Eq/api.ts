@@ -140,14 +140,12 @@ export function record<K extends PropertyKey, V>(_key: Eq<K>, value: Eq<V>): Eq<
 }
 
 /**
- * @@ pipeable fncts.Eq intersection
+ * @@ fluent fncts.Eq intersection
  */
-export function intersection<B>(that: Eq<B>) {
-  return <A>(self: Eq<A>): Eq<A & B> => {
-    return Eq({
-      equals: (x, y) => self.equals(x, y) && that.equals(x, y),
-    });
-  };
+export function intersection<A, B>(self: Eq<A>, that: Eq<B>): Eq<A & B> {
+  return Eq({
+    equals: (x, y) => self.equals(x, y) && that.equals(x, y),
+  });
 }
 
 /**
@@ -211,10 +209,8 @@ export function all<A>(collection: Iterable<Eq<A>>): Eq<ReadonlyArray<A>> {
 }
 
 /**
- * @@ pipeable fncts.Eq contramap
+ * @@ fluent fncts.Eq contramap
  */
-export function contramap<A, B>(f: (b: B) => A) {
-  return (self: Eq<A>): Eq<B> => {
-    return Eq({ equals: (b1, b2) => self.equals(f(b1), f(b2)) });
-  };
+export function contramap<A, B>(self: Eq<A>, f: (b: B) => A): Eq<B> {
+  return Eq({ equals: (b1, b2) => self.equals(f(b1), f(b2)) });
 }

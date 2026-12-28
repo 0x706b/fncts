@@ -48,24 +48,23 @@ export interface ExecutionStrategyOps {}
 export const ExecutionStrategy: ExecutionStrategyOps = {};
 
 /**
- * @@ pipeable fncts.ExecutionStrategy match
+ * @@ fluent fncts.ExecutionStrategy match
  */
 export function match_<A, B, C>(
+  strategy: ExecutionStrategy,
   sequential: () => A,
   concurrent: () => B,
   concurrentBounded: (fiberBound: number) => C,
-) {
-  return (strategy: ExecutionStrategy): A | B | C => {
-    switch (strategy._tag) {
-      case "Sequential": {
-        return sequential();
-      }
-      case "Concurrent": {
-        return concurrent();
-      }
-      case "ConcurrentBounded": {
-        return concurrentBounded(strategy.fiberBound);
-      }
+): A | B | C {
+  switch (strategy._tag) {
+    case "Sequential": {
+      return sequential();
     }
-  };
+    case "Concurrent": {
+      return concurrent();
+    }
+    case "ConcurrentBounded": {
+      return concurrentBounded(strategy.fiberBound);
+    }
+  }
 }

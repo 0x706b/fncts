@@ -84,65 +84,61 @@ export function rendered(
 }
 
 /**
- * @@ pipeable-operator fncts.test.ExecutionResult &&
+ * @@ operator fncts.test.ExecutionResult &&
  */
-export function and(that: ExecutionResult) {
-  return (self: ExecutionResult): ExecutionResult => {
-    if (self.status._tag === "Ignored") {
-      return that;
-    }
-    if (that.status._tag === "Ignored") {
-      return self;
-    }
-    if (self.status._tag === "Failed" && that.status._tag === "Failed") {
-      return new ExecutionResult(
-        self.resultType,
-        self.label,
-        self.status,
-        self.offset,
-        self.annotations,
-        ShowDoc.lines([self.doc, that.doc]),
-      );
-    }
-    if (self.status._tag === "Passed") {
-      return that;
-    }
-    if (that.status._tag === "Passed") {
-      return self;
-    }
-    throw new Error("BUG");
-  };
+export function and(self: ExecutionResult, that: ExecutionResult): ExecutionResult {
+  if (self.status._tag === "Ignored") {
+    return that;
+  }
+  if (that.status._tag === "Ignored") {
+    return self;
+  }
+  if (self.status._tag === "Failed" && that.status._tag === "Failed") {
+    return new ExecutionResult(
+      self.resultType,
+      self.label,
+      self.status,
+      self.offset,
+      self.annotations,
+      ShowDoc.lines([self.doc, that.doc]),
+    );
+  }
+  if (self.status._tag === "Passed") {
+    return that;
+  }
+  if (that.status._tag === "Passed") {
+    return self;
+  }
+  throw new Error("BUG");
 }
 
 /**
- * @@ pipeable-operator fncts.test.ExecutionResult ||
+ * @@ operator fncts.test.ExecutionResult ||
  */
-export function or(that: ExecutionResult) {
-  return (self: ExecutionResult): ExecutionResult => {
-    if (self.status._tag === "Ignored") {
-      return that;
-    }
-    if (that.status._tag === "Ignored") {
-      return self;
-    }
-    if (self.status._tag === "Failed" && that.status._tag === "Failed") {
-      return new ExecutionResult(
-        self.resultType,
-        self.label,
-        self.status,
-        self.offset,
-        self.annotations,
-        ShowDoc.lines([self.doc, that.doc]),
-      );
-    }
-    if (self.status._tag === "Passed") {
-      return self;
-    }
-    if (that.status._tag === "Passed") {
-      return that;
-    }
-    throw new Error("BUG");
-  };
+export function or(self: ExecutionResult, that: ExecutionResult): ExecutionResult {
+  if (self.status._tag === "Ignored") {
+    return that;
+  }
+  if (that.status._tag === "Ignored") {
+    return self;
+  }
+  if (self.status._tag === "Failed" && that.status._tag === "Failed") {
+    return new ExecutionResult(
+      self.resultType,
+      self.label,
+      self.status,
+      self.offset,
+      self.annotations,
+      ShowDoc.lines([self.doc, that.doc]),
+    );
+  }
+  if (self.status._tag === "Passed") {
+    return self;
+  }
+  if (that.status._tag === "Passed") {
+    return that;
+  }
+  throw new Error("BUG");
 }
 
 /**

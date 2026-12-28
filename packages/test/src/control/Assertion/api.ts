@@ -17,34 +17,30 @@ import { Assertion } from "./definition.js";
  * This function returns a new `Assertion` with `key` set to `value`.
  * It keeps synchronous execution and lazily rewrites self-referential result frames so they point to the new assertion.
  *
- * @@ pipeable fncts.test.Assertion annotate
+ * @@ fluent fncts.test.Assertion annotate
  */
-export function annotate<V>(key: AssertionAnnotation<V>, value: V) {
-  return <A>(self: Assertion<A>): Assertion<A> => {
-    const annotated: LazyValue<Assertion<A>> = LazyValue(
-      () =>
-        new Assertion(
-          self.render,
-          (actual) => rewriteAnnotatedResult(self, annotated, self.run(actual)),
-          self.annotations.annotate(key, value),
-        ),
-    );
-    return annotated.value;
-  };
+export function annotate<A, V>(self: Assertion<A>, key: AssertionAnnotation<V>, value: V): Assertion<A> {
+  const annotated: LazyValue<Assertion<A>> = LazyValue(
+    () =>
+      new Assertion(
+        self.render,
+        (actual) => rewriteAnnotatedResult(self, annotated, self.run(actual)),
+        self.annotations.annotate(key, value),
+      ),
+  );
+  return annotated.value;
 }
 
 /**
- * @@ pipeable fncts.test.Assertion and
- * @@ pipeable-operator fncts.test.Assertion &&
+ * @@ fluent fncts.test.Assertion and
+ * @@ operator fncts.test.Assertion &&
  */
-export function and<A>(that: Assertion<A>) {
-  return (self: Assertion<A>): Assertion<A> => {
-    return new Assertion(
-      Render.infix(RenderParam(self), "&&", RenderParam(that)),
-      (actual) => self.run(actual) && that.run(actual),
-      AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Combinator, { op: "&&", left: self, right: that }),
-    );
-  };
+export function and<A>(self: Assertion<A>, that: Assertion<A>): Assertion<A> {
+  return new Assertion(
+    Render.infix(RenderParam(self), "&&", RenderParam(that)),
+    (actual) => self.run(actual) && that.run(actual),
+    AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Combinator, { op: "&&", left: self, right: that }),
+  );
 }
 
 /**
@@ -300,28 +296,26 @@ export function isGreaterThanOrEqualTo(n: number): Assertion<number> {
 }
 
 /**
- * @@ pipeable fncts.test.Assertion label
+ * @@ fluent fncts.test.Assertion label
  */
-export function label(label: string) {
-  return <A>(self: Assertion<A>): Assertion<A> => {
-    const labeled: LazyValue<Assertion<A>> = LazyValue(
-      () =>
-        new Assertion(
-          Render.infix(RenderParam(self), ":", RenderParam(label)),
-          (actual) => {
-            const innerResult = self.run(actual);
-            const av          = new AssertionValue(
-              labeled,
-              actual,
-              LazyValue(() => innerResult),
-            );
-            return innerResult.isSuccess ? FreeBooleanAlgebra.success(av) : FreeBooleanAlgebra.failure(av);
-          },
-          AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Label, { inner: self, label }),
-        ),
-    );
-    return labeled.value;
-  };
+export function label<A>(self: Assertion<A>, label: string): Assertion<A> {
+  const labeled: LazyValue<Assertion<A>> = LazyValue(
+    () =>
+      new Assertion(
+        Render.infix(RenderParam(self), ":", RenderParam(label)),
+        (actual) => {
+          const innerResult = self.run(actual);
+          const av          = new AssertionValue(
+            labeled,
+            actual,
+            LazyValue(() => innerResult),
+          );
+          return innerResult.isSuccess ? FreeBooleanAlgebra.success(av) : FreeBooleanAlgebra.failure(av);
+        },
+        AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Label, { inner: self, label }),
+      ),
+  );
+  return labeled.value;
 }
 
 /**
@@ -348,17 +342,15 @@ export function not<A>(assertion: Assertion<A>): Assertion<A> {
 }
 
 /**
- * @@ pipeable fncts.test.Assertion or
- * @@ pipeable-operator fncts.test.Assertion ||
+ * @@ fluent fncts.test.Assertion or
+ * @@ operator fncts.test.Assertion ||
  */
-export function or<A>(that: Assertion<A>) {
-  return (self: Assertion<A>): Assertion<A> => {
-    return new Assertion(
-      Render.infix(RenderParam(self), "||", RenderParam(that)),
-      (actual) => self.run(actual) || that.run(actual),
-      AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Combinator, { op: "||", left: self, right: that }),
-    );
-  };
+export function or<A>(self: Assertion<A>, that: Assertion<A>): Assertion<A> {
+  return new Assertion(
+    Render.infix(RenderParam(self), "||", RenderParam(that)),
+    (actual) => self.run(actual) || that.run(actual),
+    AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Combinator, { op: "||", left: self, right: that }),
+  );
 }
 
 /**
@@ -374,12 +366,10 @@ export function succeeds<A>(assertion: Assertion<A>): Assertion<Exit<any, A>> {
 }
 
 /**
- * @@ pipeable fncts.test.Assertion test
+ * @@ fluent fncts.test.Assertion test
  */
-export function test<A>(actual: A) {
-  return (self: Assertion<A>): boolean => {
-    return self.run(actual).isSuccess;
-  };
+export function test<A>(self: Assertion<A>, actual: A): boolean {
+  return self.run(actual).isSuccess;
 }
 
 export const completes = Assertion.make("completes", [], () => true);

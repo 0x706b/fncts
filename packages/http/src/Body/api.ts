@@ -79,28 +79,29 @@ export function stream(
 }
 
 /**
- * @@ pipeable fncts.http.Body match
+ * @@ fluent fncts.http.Body match
  */
-export function match<A, B, C, D, E>(cases: {
-  Empty: (body: Empty) => A;
-  Raw: (body: Raw) => B;
-  Uint8Array: (body: Uint8Array) => C;
-  FormData: (body: FormData) => D;
-  Stream: (body: Stream) => E;
-}) {
-  return (body: Body): A | B | C | D | E => {
-    body.concrete();
-    switch (body._tag) {
-      case BodyTag.Empty:
-        return cases.Empty(body);
-      case BodyTag.Raw:
-        return cases.Raw(body);
-      case BodyTag.Uint8Array:
-        return cases.Uint8Array(body);
-      case BodyTag.FormData:
-        return cases.FormData(body);
-      case BodyTag.Stream:
-        return cases.Stream(body);
-    }
-  };
+export function match<A, B, C, D, E>(
+  body: Body,
+  cases: {
+    Empty: (body: Empty) => A;
+    Raw: (body: Raw) => B;
+    Uint8Array: (body: Uint8Array) => C;
+    FormData: (body: FormData) => D;
+    Stream: (body: Stream) => E;
+  },
+): A | B | C | D | E {
+  body.concrete();
+  switch (body._tag) {
+    case BodyTag.Empty:
+      return cases.Empty(body);
+    case BodyTag.Raw:
+      return cases.Raw(body);
+    case BodyTag.Uint8Array:
+      return cases.Uint8Array(body);
+    case BodyTag.FormData:
+      return cases.FormData(body);
+    case BodyTag.Stream:
+      return cases.Stream(body);
+  }
 }

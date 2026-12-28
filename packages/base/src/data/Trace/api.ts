@@ -1,10 +1,8 @@
 /**
- * @@ pipeable fncts.Trace combine
+ * @@ fluent fncts.Trace combine
  */
-export function combine(that: Trace) {
-  return (self: Trace): Trace => {
-    return new Trace(self.fiberId.combine(that.fiberId), self.stackTrace.concat(that.stackTrace));
-  };
+export function combine(self: Trace, that: Trace): Trace {
+  return new Trace(self.fiberId.combine(that.fiberId), self.stackTrace.concat(that.stackTrace));
 }
 
 /**

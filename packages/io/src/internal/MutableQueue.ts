@@ -288,10 +288,8 @@ export function unsafeDequeueAll<A>(queue: MutableQueue<A>): Conc<A> {
 }
 
 /**
- * @@ pipeable fncts.internal.MutableQueue unsafeRemove
+ * @@ fluent fncts.internal.MutableQueue unsafeRemove
  */
-export function unsafeRemove<A>(a: A) {
-  return (queue: MutableQueue<A>): void => {
-    queue.enqueueAll(queue.unsafeDequeueAll.filter((_) => _ !== a));
-  };
+export function unsafeRemove<A>(queue: MutableQueue<A>, a: A): void {
+  queue.enqueueAll(queue.unsafeDequeueAll.filter((_) => _ !== a));
 }

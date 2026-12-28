@@ -69,25 +69,29 @@ class FilterInputIO<RA, RB, EA, EB, B, A, A1 extends A, R2, E2> extends QueueInt
 /**
  * Like `filterInput`, but uses an effectful function to filter the elements.
  *
- * @@ pipeable fncts.io.Queue filterInputIO
+ * @@ fluent fncts.io.Queue filterInputIO
  */
-export function filterInputIO<A, A1 extends A, R2, E2>(f: (_: A1) => IO<R2, E2, boolean>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, B>(queue: PQueue<RA, RB, EA, EB, A, B>): PQueue<RA | R2, RB, EA | E2, EB, A1, B> => {
-    concrete(queue);
-    return new FilterInputIO(queue, f);
-  };
+export function filterInputIO<RA, RB, EA, EB, B, A, A1 extends A, R2, E2>(
+  queue: PQueue<RA, RB, EA, EB, A, B>,
+  f: (_: A1) => IO<R2, E2, boolean>,
+  __tsplusTrace?: string,
+): PQueue<RA | R2, RB, EA | E2, EB, A1, B> {
+  concrete(queue);
+  return new FilterInputIO(queue, f);
 }
 
 /**
  * Applies a filter to elements enqueued into this queue. Elements that do not
  * pass the filter will be immediately dropped.
  *
- * @@ pipeable fncts.io.Queue filterInput
+ * @@ fluent fncts.io.Queue filterInput
  */
-export function filterInput<A, A1 extends A>(f: Predicate<A1>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, B>(queue: PQueue<RA, RB, EA, EB, A, B>): PQueue<RA, RB, EA, EB, A1, B> => {
-    return queue.filterInputIO((a) => IO.succeedNow(f(a)));
-  };
+export function filterInput<RA, RB, EA, EB, B, A, A1 extends A>(
+  queue: PQueue<RA, RB, EA, EB, A, B>,
+  f: Predicate<A1>,
+  __tsplusTrace?: string,
+): PQueue<RA, RB, EA, EB, A1, B> {
+  return queue.filterInputIO((a) => IO.succeedNow(f(a)));
 }
 
 class FilterInputEnqueueIO<RA, RB, EA, EB, B, A, A1 extends A, R2, E2> implements PEnqueueInternal<
@@ -160,14 +164,13 @@ class FilterInputEnqueueIO<RA, RB, EA, EB, B, A, A1 extends A, R2, E2> implement
 /**
  * Like `filterInput`, but uses an effectful function to filter the elements.
  *
- * @@ pipeable fncts.io.Queue.Enqueue filterInputIO
+ * @@ fluent fncts.io.Queue.Enqueue filterInputIO
  */
-export function filterInputEnqueueIO<A, A1 extends A, R2, E2>(
+export function filterInputEnqueueIO<RA, RB, EA, EB, B, A, A1 extends A, R2, E2>(
+  queue: PEnqueue<RA, RB, EA, EB, A, B>,
   f: (_: A1) => IO<R2, E2, boolean>,
   __tsplusTrace?: string,
-) {
-  return <RA, RB, EA, EB, B>(queue: PEnqueue<RA, RB, EA, EB, A, B>): PEnqueue<RA | R2, RB, EA | E2, EB, A1, B> => {
-    concrete(queue);
-    return new FilterInputEnqueueIO(queue, f);
-  };
+): PEnqueue<RA | R2, RB, EA | E2, EB, A1, B> {
+  concrete(queue);
+  return new FilterInputEnqueueIO(queue, f);
 }

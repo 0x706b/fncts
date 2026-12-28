@@ -80,14 +80,13 @@ function handleSuccess<A1, A2, A3>(
 }
 
 /**
- * @@ pipeable fncts.io.Stream zipWithChunks
+ * @@ fluent fncts.io.Stream zipWithChunks
  */
-export function zipWithChunks<A, R1, E1, B, C>(
+export function zipWithChunks<R, E, A, R1, E1, B, C>(
+  self: Stream<R, E, A>,
   that: Stream<R1, E1, B>,
   f: (as: Conc<A>, bs: Conc<B>) => readonly [Conc<C>, Either<Conc<A>, Conc<B>>],
   __tsplusTrace?: string,
-) {
-  return <R, E>(self: Stream<R, E, A>): Stream<R | R1, E | E1, C> => {
-    return self.combineChunks(that, <State<A, B>>new PullBoth(), (s, l, r) => pull(s, l, r, f));
-  };
+): Stream<R | R1, E | E1, C> {
+  return self.combineChunks(that, <State<A, B>>new PullBoth(), (s, l, r) => pull(s, l, r, f));
 }

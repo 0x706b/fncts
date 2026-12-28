@@ -11,11 +11,9 @@ export interface Has<T> {
 }
 
 /**
- * @@ pipeable-operator fncts.Has &
- * @@ pipeable fncts.Has merge
+ * @@ operator fncts.Has &
+ * @@ fluent fncts.Has merge
  */
-export function merge<B extends Has<any>>(that: B) {
-  return <A extends Has<any>>(self: A): A & B => {
-    return { ...self, ...that };
-  };
+export function merge<A extends Has<any>, B extends Has<any>>(self: A, that: B): A & B {
+  return { ...self, ...that };
 }

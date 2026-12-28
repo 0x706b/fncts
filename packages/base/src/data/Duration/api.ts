@@ -39,30 +39,24 @@ export function days(self: number): Duration {
 }
 
 /**
- * @@ pipeable-operator fncts.Duration *
+ * @@ operator fncts.Duration *
  */
-export function product(multiplicand: number) {
-  return (self: Duration): Duration => {
-    return new Duration(self.milliseconds * Math.round(multiplicand));
-  };
+export function product(self: Duration, multiplicand: number): Duration {
+  return new Duration(self.milliseconds * Math.round(multiplicand));
 }
 
 /**
- * @@ pipeable-operator fncts.Duration +
+ * @@ operator fncts.Duration +
  */
-export function sum(that: Duration) {
-  return (self: Duration): Duration => {
-    return new Duration(self.milliseconds + that.milliseconds);
-  };
+export function sum(self: Duration, that: Duration): Duration {
+  return new Duration(self.milliseconds + that.milliseconds);
 }
 
 /**
- * @@ pipeable-operator fncts.Duration -
+ * @@ operator fncts.Duration -
  */
-export function difference(that: Duration) {
-  return (self: Duration): Duration => {
-    return new Duration(self.milliseconds - that.milliseconds);
-  };
+export function difference(self: Duration, that: Duration): Duration {
+  return new Duration(self.milliseconds - that.milliseconds);
 }
 
 /**
@@ -79,40 +73,32 @@ export const zero: Duration = (0).milliseconds;
 
 /**
  * @@ fluent fncts.Duration lessThanOrEqualTo
- * @@ pipeable-operator fncts.Duration <=
+ * @@ operator fncts.Duration <=
  */
-export function lessThanOrEqualTo(that: Duration) {
-  return (self: Duration): boolean => {
-    return self.milliseconds <= that.milliseconds;
-  };
+export function lessThanOrEqualTo(self: Duration, that: Duration): boolean {
+  return self.milliseconds <= that.milliseconds;
 }
 
 /**
  * @@ fluent fncts.Duration greaterThanOrEqualTo
- * @@ pipeable-operator fncts.Duration >=
+ * @@ operator fncts.Duration >=
  */
-export function greaterThanOrEqualTo(that: Duration) {
-  return (self: Duration): boolean => {
-    return self.milliseconds >= that.milliseconds;
-  };
+export function greaterThanOrEqualTo(self: Duration, that: Duration): boolean {
+  return self.milliseconds >= that.milliseconds;
 }
 
 /**
  * @@ fluent fncts.Duration lessThan
- * @@ pipeable-operator fncts.Duration <
+ * @@ operator fncts.Duration <
  */
-export function lessThan(that: Duration) {
-  return (self: Duration): boolean => {
-    return self.milliseconds < that.milliseconds;
-  };
+export function lessThan(self: Duration, that: Duration): boolean {
+  return self.milliseconds < that.milliseconds;
 }
 
 /**
  * @@ fluent fncts.Duration greaterThan
- * @@ pipeable-operator fncts.Duration >
+ * @@ operator fncts.Duration >
  */
-export function greaterThan(that: Duration) {
-  return (self: Duration): boolean => {
-    return self.milliseconds > that.milliseconds;
-  };
+export function greaterThan(self: Duration, that: Duration): boolean {
+  return self.milliseconds > that.milliseconds;
 }

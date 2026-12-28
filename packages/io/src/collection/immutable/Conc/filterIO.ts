@@ -1,8 +1,10 @@
 /**
- * @@ pipeable fncts.Conc filterIO
+ * @@ fluent fncts.Conc filterIO
  */
-export function filterIO<A, R, E>(p: (a: A) => IO<R, E, boolean>, __tsplusTrace?: string) {
-  return (self: Conc<A>): IO<R, E, Conc<A>> => {
-    return IO.filter(self, p);
-  };
+export function filterIO<A, R, E>(
+  self: Conc<A>,
+  p: (a: A) => IO<R, E, boolean>,
+  __tsplusTrace?: string,
+): IO<R, E, Conc<A>> {
+  return IO.filter(self, p);
 }

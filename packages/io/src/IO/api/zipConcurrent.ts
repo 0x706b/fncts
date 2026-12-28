@@ -4,44 +4,49 @@ import type { Grafter } from "./transplant.js";
 import { AtomicBoolean } from "@fncts/base/internal/AtomicBoolean";
 
 /**
- * @@ pipeable fncts.io.IO zipConcurrent
+ * @@ fluent fncts.io.IO zipConcurrent
  */
-export function zipConcurrent<R1, E1, B>(that: IO<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E, A>(self: IO<R, E, A>): IO<R | R1, E | E1, Zipped.Make<A, B>> => {
-    return self.zipWithConcurrent(that, (a, b) => Zipped(a, b));
-  };
+export function zipConcurrent<R, E, A, R1, E1, B>(
+  self: IO<R, E, A>,
+  that: IO<R1, E1, B>,
+  __tsplusTrace?: string,
+): IO<R | R1, E | E1, Zipped.Make<A, B>> {
+  return self.zipWithConcurrent(that, (a, b) => Zipped(a, b));
 }
 
 /**
- * @@ pipeable fncts.io.IO zipWithConcurrent
+ * @@ fluent fncts.io.IO zipWithConcurrent
  */
-export function zipWithConcurrent<A, R1, E1, B, C>(that: IO<R1, E1, B>, f: (a: A, b: B) => C, __tsplusTrace?: string) {
-  return <R, E>(self: IO<R, E, A>): IO<R | R1, E | E1, C> => {
-    return IO.uninterruptibleMask((restore) => {
-      return IO.transplant((graft) => {
-        const future = Future.unsafeMake<void, void>(FiberId.none);
-        const ref    = new AtomicBoolean(false);
-        return fork(self, restore, graft, future, ref)
-          .zip(fork(that, restore, graft, future, ref))
-          .flatMap(([left, right]) =>
-            restore(future.await).matchCauseIO(
-              (cause) =>
-                left.interruptFork >
-                right.interruptFork >
-                left.await.zip(right.await).flatMap(([left, right]) =>
-                  left
-                    .zipWithCause(right, f, (a, b) => Cause.parallel(a, b))
-                    .match(
-                      (causes) => IO.refailCause(Cause.parallel(cause.stripFailures, causes)),
-                      () => IO.refailCause(cause.stripFailures),
-                    ),
-                ),
-              () => left.join.zipWith(right.join, f),
-            ),
-          );
-      });
+export function zipWithConcurrent<R, E, A, R1, E1, B, C>(
+  self: IO<R, E, A>,
+  that: IO<R1, E1, B>,
+  f: (a: A, b: B) => C,
+  __tsplusTrace?: string,
+): IO<R | R1, E | E1, C> {
+  return IO.uninterruptibleMask((restore) => {
+    return IO.transplant((graft) => {
+      const future = Future.unsafeMake<void, void>(FiberId.none);
+      const ref    = new AtomicBoolean(false);
+      return fork(self, restore, graft, future, ref)
+        .zip(fork(that, restore, graft, future, ref))
+        .flatMap(([left, right]) =>
+          restore(future.await).matchCauseIO(
+            (cause) =>
+              left.interruptFork >
+              right.interruptFork >
+              left.await.zip(right.await).flatMap(([left, right]) =>
+                left
+                  .zipWithCause(right, f, (a, b) => Cause.parallel(a, b))
+                  .match(
+                    (causes) => IO.refailCause(Cause.parallel(cause.stripFailures, causes)),
+                    () => IO.refailCause(cause.stripFailures),
+                  ),
+              ),
+            () => left.join.zipWith(right.join, f),
+          ),
+        );
     });
-  };
+  });
 }
 
 function fork<R, E, A, C>(

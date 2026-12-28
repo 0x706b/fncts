@@ -20,73 +20,162 @@ export function route(method: Method | "*") {
 }
 
 /**
- * @@ pipeable fncts.http.Router get
+ * @@ fluent fncts.http.Router get
+ */
+export function get<R, E, R1, E1>(
+  self: Router<R, E>,
+  path: PathInput,
+  handler: Route.Handler<R1, E1>,
+): Router<R | Router.ExcludeProvided<R1>, E | E1> {
+  return new RouterInternal<any, any>(self.routes.append(new RouteImpl("GET", path, handler)), self.mounts);
+}
+
+/**
  * @@ static fncts.http.RouterOps get
  */
-export const get: <R1, E1>(
+export const getStatic: <R1, E1>(
   path: PathInput,
   handler: Route.Handler<R1, E1>,
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("GET");
 
 /**
- * @@ pipeable fncts.http.Router post
+ * @@ fluent fncts.http.Router post
+ */
+export function post<R, E, R1, E1>(
+  self: Router<R, E>,
+  path: PathInput,
+  handler: Route.Handler<R1, E1>,
+): Router<R | Router.ExcludeProvided<R1>, E | E1> {
+  return new RouterInternal<any, any>(self.routes.append(new RouteImpl("POST", path, handler)), self.mounts);
+}
+
+/**
  * @@ static fncts.http.RouterOps post
  */
-export const post: <R1, E1>(
+export const postStatic: <R1, E1>(
   path: PathInput,
   handler: Route.Handler<R1, E1>,
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("POST");
+
 /**
- * @@ pipeable fncts.http.Router put
+ * @@ fluent fncts.http.Router put
+ */
+export function put<R, E, R1, E1>(
+  self: Router<R, E>,
+  path: PathInput,
+  handler: Route.Handler<R1, E1>,
+): Router<R | Router.ExcludeProvided<R1>, E | E1> {
+  return new RouterInternal<any, any>(self.routes.append(new RouteImpl("PUT", path, handler)), self.mounts);
+}
+
+/**
  * @@ static fncts.http.RouterOps put
  */
-export const put: <R1, E1>(
+export const putStatic: <R1, E1>(
   path: PathInput,
   handler: Route.Handler<R1, E1>,
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("PUT");
+
 /**
- * @@ pipeable fncts.http.Router patch
+ * @@ fluent fncts.http.Router patch
+ */
+export function patch<R, E, R1, E1>(
+  self: Router<R, E>,
+  path: PathInput,
+  handler: Route.Handler<R1, E1>,
+): Router<R | Router.ExcludeProvided<R1>, E | E1> {
+  return new RouterInternal<any, any>(self.routes.append(new RouteImpl("PATCH", path, handler)), self.mounts);
+}
+
+/**
  * @@ static fncts.http.RouterOps patch
  */
-export const patch: <R1, E1>(
+export const patchStatic: <R1, E1>(
   path: PathInput,
   handler: Route.Handler<R1, E1>,
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("PATCH");
+
 /**
- * @@ pipeable fncts.http.Router del
+ * @@ fluent fncts.http.Router del
+ */
+export function del<R, E, R1, E1>(
+  self: Router<R, E>,
+  path: PathInput,
+  handler: Route.Handler<R1, E1>,
+): Router<R | Router.ExcludeProvided<R1>, E | E1> {
+  return new RouterInternal<any, any>(self.routes.append(new RouteImpl("DELETE", path, handler)), self.mounts);
+}
+
+/**
  * @@ static fncts.http.RouterOps del
  */
-export const del: <R1, E1>(
+export const delStatic: <R1, E1>(
   path: PathInput,
   handler: Route.Handler<R1, E1>,
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("DELETE");
+
 /**
- * @@ pipeable fncts.http.Router head
+ * @@ fluent fncts.http.Router head
+ */
+export function head<R, E, R1, E1>(
+  self: Router<R, E>,
+  path: PathInput,
+  handler: Route.Handler<R1, E1>,
+): Router<R | Router.ExcludeProvided<R1>, E | E1> {
+  return new RouterInternal<any, any>(self.routes.append(new RouteImpl("HEAD", path, handler)), self.mounts);
+}
+
+/**
  * @@ static fncts.http.RouterOps head
  */
-export const head: <R1, E1>(
+export const headStatic: <R1, E1>(
   path: PathInput,
   handler: Route.Handler<R1, E1>,
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("HEAD");
+
 /**
- * @@ pipeable fncts.http.Router options
+ * @@ fluent fncts.http.Router options
+ */
+export function options<R, E, R1, E1>(
+  self: Router<R, E>,
+  path: PathInput,
+  handler: Route.Handler<R1, E1>,
+): Router<R | Router.ExcludeProvided<R1>, E | E1> {
+  return new RouterInternal<any, any>(self.routes.append(new RouteImpl("OPTIONS", path, handler)), self.mounts);
+}
+
+/**
  * @@ static fncts.http.RouterOps options
  */
-export const options: <R1, E1>(
+export const optionsStatic: <R1, E1>(
   path: PathInput,
   handler: Route.Handler<R1, E1>,
 ) => <R, E>(self: Router<R, E>) => Router<R | Router.ExcludeProvided<R1>, E | E1> = route("OPTIONS");
 
 /**
- * @@ pipeable fncts.http.Router use
+ * @@ fluent fncts.http.Router use
+ */
+export function use<R, E, R1, E1>(
+  self: Router<R, E>,
+  f: (self: Route.Handler<R, E>) => HttpApp.Default<R1, E1>,
+  __tsplusTrace?: string,
+): Router<Router.ExcludeProvided<R1>, E1> {
+  return new RouterInternal<any, any>(
+    self.routes.map((route) => new RouteImpl(route.method, route.path, f(route.handler as any), route.prefix)),
+    self.mounts.map(({ prefix, httpApp }) => ({ prefix, httpApp: f(httpApp as any) })),
+  );
+}
+
+/**
  * @@ static fncts.http.RouterOps use
  */
-export function use<R, E, R1, E1>(f: (self: Route.Handler<R, E>) => HttpApp.Default<R1, E1>, __tsplusTrace?: string) {
-  return (self: Router<R, E>): Router<Router.ExcludeProvided<R1>, E1> =>
-    new RouterInternal<any, any>(
-      self.routes.map((route) => new RouteImpl(route.method, route.path, f(route.handler as any), route.prefix)),
-      self.mounts.map(({ prefix, httpApp }) => ({ prefix, httpApp: f(httpApp as any) })),
-    );
+export function useStatic<R, E, R1, E1>(
+  f: (self: Route.Handler<R, E>) => HttpApp.Default<R1, E1>,
+  __tsplusTrace?: string,
+) {
+  return (self: Router<R, E>): Router<Router.ExcludeProvided<R1>, E1> => {
+    return use(self, f, __tsplusTrace);
+  };
 }
 
 /**
@@ -114,20 +203,20 @@ export function routes<Rs extends Array<Route<any, any>>>(
 }
 
 /**
- * @@ pipeable fncts.http.Router append
+ * @@ fluent fncts.http.Router append
  */
-export function append<R1, E1>(route: Route<R1, E1>) {
-  return <R, E>(self: Router<R, E>): Router<R | Router.ExcludeProvided<R1>, E | E1> => {
-    return new RouterInternal<any, any>(self.routes.append(route), self.mounts);
-  };
+export function append<R, E, R1, E1>(
+  self: Router<R, E>,
+  route: Route<R1, E1>,
+): Router<R | Router.ExcludeProvided<R1>, E | E1> {
+  return new RouterInternal<any, any>(self.routes.append(route), self.mounts);
 }
 
 /**
- * @@ pipeable fncts.http.Router concat
+ * @@ fluent fncts.http.Router concat
  */
-export function concat<R1, E1>(that: Router<R1, E1>) {
-  return <R, E>(self: Router<R, E>): Router<R | R1, E | E1> =>
-    new RouterInternal(self.routes.concat(that.routes) as Conc<Route<R | R1, E | E1>>, self.mounts);
+export function concat<R, E, R1, E1>(self: Router<R, E>, that: Router<R1, E1>): Router<R | R1, E | E1> {
+  return new RouterInternal(self.routes.concat(that.routes) as Conc<Route<R | R1, E | E1>>, self.mounts);
 }
 
 function removeTrailingSlash(path: PathInput): PathInput {
@@ -135,53 +224,65 @@ function removeTrailingSlash(path: PathInput): PathInput {
 }
 
 /**
- * @@ pipeable fncts.http.Router prefixAll
+ * @@ fluent fncts.http.Router prefixAll
  */
-export function prefixAll(prefix: PathInput) {
-  return <R, E>(self: Router<R, E>): Router<R, E> => {
-    prefix = removeTrailingSlash(prefix);
-    return new RouterInternal(
-      self.routes.map(
-        (route) =>
-          new RouteImpl(
-            route.method,
-            route.path === "/" ? prefix : ((prefix + route.path) as PathInput),
-            route.handler,
-            route.prefix.map((_) => prefix + _).orElse(Just(prefix)),
-          ),
-      ),
-      self.mounts.map(({ prefix: path, httpApp }) => ({ prefix: path === "/" ? prefix : prefix + path, httpApp })),
-    );
-  };
+export function prefixAll<R, E>(self: Router<R, E>, prefix: PathInput): Router<R, E> {
+  prefix = removeTrailingSlash(prefix);
+  return new RouterInternal(
+    self.routes.map(
+      (route) =>
+        new RouteImpl(
+          route.method,
+          route.path === "/" ? prefix : ((prefix + route.path) as PathInput),
+          route.handler,
+          route.prefix.map((_) => prefix + _).orElse(Just(prefix)),
+        ),
+    ),
+    self.mounts.map(({ prefix: path, httpApp }) => ({ prefix: path === "/" ? prefix : prefix + path, httpApp })),
+  );
 }
 
 /**
- * @@ pipeable fncts.http.Router mount
+ * @@ fluent fncts.http.Router mount
  */
-export function mount<R1, E1>(path: `/${string}`, that: Router<R1, E1>) {
-  return <R, E>(self: Router<R, E>): Router<R | R1, E | E1> => self.concat(that.prefixAll(path));
+export function mount<R, E, R1, E1>(
+  self: Router<R, E>,
+  path: `/${string}`,
+  that: Router<R1, E1>,
+): Router<R | R1, E | E1> {
+  return self.concat(that.prefixAll(path));
 }
 
 /**
- * @@ pipeable fncts.http.Router catchAll
+ * @@ fluent fncts.http.Router catchAll
  */
-export function catchAll<E, R1, E1>(f: (e: E) => Route.Handler<R1, E1>, __tsplusTrace?: string) {
-  return <R>(self: Router<R, E>): Router<R | Router.ExcludeProvided<R1>, E1> =>
-    self.use((handler) => handler.catchAll(f));
+export function catchAll<R, E, R1, E1>(
+  self: Router<R, E>,
+  f: (e: E) => Route.Handler<R1, E1>,
+  __tsplusTrace?: string,
+): Router<R | Router.ExcludeProvided<R1>, E1> {
+  return self.use((handler) => handler.catchAll(f));
 }
 
 /**
- * @@ pipeable fncts.http.Router catchAllCause
+ * @@ fluent fncts.http.Router catchAllCause
  */
-export function catchAllCause<E, R1, E1>(f: (e: Cause<E>) => Route.Handler<R1, E1>, __tsplusTrace?: string) {
-  return <R>(self: Router<R, E>): Router<R | Router.ExcludeProvided<R1>, E1> =>
-    self.use((handler) => handler.catchAllCause(f));
+export function catchAllCause<R, E, R1, E1>(
+  self: Router<R, E>,
+  f: (e: Cause<E>) => Route.Handler<R1, E1>,
+  __tsplusTrace?: string,
+): Router<R | Router.ExcludeProvided<R1>, E1> {
+  return self.use((handler) => handler.catchAllCause(f));
 }
 
 /**
- * @@ pipeable fncts.http.Router provideService
+ * @@ fluent fncts.http.Router provideService
  */
-export function provideService<T>(service: T, tag: Tag<T>, __tsplusTrace?: string) {
-  return <R, E>(self: Router<R, E>): Router<Exclude<R, T>, E> =>
-    self.use((handler) => handler.provideSomeService(service, tag));
+export function provideService<R, E, T>(
+  self: Router<R, E>,
+  service: T,
+  tag: Tag<T>,
+  __tsplusTrace?: string,
+): Router<Exclude<R, T>, E> {
+  return self.use((handler) => handler.provideSomeService(service, tag));
 }

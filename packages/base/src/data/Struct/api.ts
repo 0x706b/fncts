@@ -27,102 +27,97 @@ export function makeStruct<A>(a: A): Struct<A> {
 }
 
 /**
- * @@ pipeable fncts.Struct set
+ * @@ fluent fncts.Struct set
  */
-export function set<N extends string, B>(key: EnsureLiteral<N>, value: B) {
-  return <A>(
-    self: Struct<A>,
-  ): Struct<{
-    [P in Exclude<keyof A, N> | N]: P extends Exclude<keyof A, N> ? A[P] : B;
-  }> => {
-    return Struct.get({ ...self.getStruct, [key]: value }) as Struct<any>;
-  };
+export function set<A, N extends string, B>(
+  self: Struct<A>,
+  key: EnsureLiteral<N>,
+  value: B,
+): Struct<{
+  [P in Exclude<keyof A, N> | N]: P extends Exclude<keyof A, N> ? A[P] : B;
+}> {
+  return Struct.get({ ...self.getStruct, [key]: value }) as Struct<any>;
 }
 
 /**
- * @@ pipeable fncts.Struct hmap
+ * @@ fluent fncts.Struct hmap
  */
 export function hmap<
   A extends {},
   F extends {
     [N in keyof A]: (a: A[N]) => any;
   },
->(fs: F) {
-  return (
-    self: Struct<A>,
-  ): Struct<{
-    readonly [K in keyof F]: ReturnType<F[K]>;
-  }> => {
-    const keys = self.keys;
-    const out  = {} as any;
-    for (const key of keys) {
-      out[key] = fs[key](unsafeCoerce(self.getStruct[key]));
-    }
-    return out;
-  };
+>(
+  self: Struct<A>,
+  fs: F,
+): Struct<{
+  readonly [K in keyof F]: ReturnType<F[K]>;
+}> {
+  const keys = self.keys;
+  const out  = {} as any;
+  for (const key of keys) {
+    out[key] = fs[key](unsafeCoerce(self.getStruct[key]));
+  }
+  return out;
 }
 
 /**
- * @@ pipeable fncts.Struct modify
+ * @@ fluent fncts.Struct modify
  */
-export function modify<A, N extends keyof A, B>(key: N, f: (a: A[N]) => B) {
-  return (
-    self: Struct<A>,
-  ): Struct<{
-    readonly [P in Exclude<keyof A, N> | N]: P extends Exclude<keyof A, N> ? A[P] : B;
-  }> => {
-    return Struct.get({ ...self.getStruct, [key]: f(self.getStruct[key]) }) as Struct<any>;
-  };
+export function modify<A, N extends keyof A, B>(
+  self: Struct<A>,
+  key: N,
+  f: (a: A[N]) => B,
+): Struct<{
+  readonly [P in Exclude<keyof A, N> | N]: P extends Exclude<keyof A, N> ? A[P] : B;
+}> {
+  return Struct.get({ ...self.getStruct, [key]: f(self.getStruct[key]) }) as Struct<any>;
 }
 
 /**
- * @@ pipeable fncts.Struct pick
+ * @@ fluent fncts.Struct pick
  */
-export function pick<A, N extends ReadonlyArray<keyof A>>(keys: [...N]) {
-  return (
-    self: Struct<A>,
-  ): Struct<{
-    readonly [P in N[number]]: A[P];
-  }> => {
-    const out = {} as Pick<A, N[number]>;
-    for (const key of keys) {
-      out[key] = self.getStruct[key];
-    }
-    return Struct.get(out);
-  };
+export function pick<A, N extends ReadonlyArray<keyof A>>(
+  self: Struct<A>,
+  keys: [...N],
+): Struct<{
+  readonly [P in N[number]]: A[P];
+}> {
+  const out = {} as Pick<A, N[number]>;
+  for (const key of keys) {
+    out[key] = self.getStruct[key];
+  }
+  return Struct.get(out);
 }
 
 /**
- * @@ pipeable fncts.Struct omit
+ * @@ fluent fncts.Struct omit
  */
-export function omit<A extends {}, N extends ReadonlyArray<keyof A>>(keys: [...N]) {
-  return (
-    self: Struct<A>,
-  ): Struct<{
-    readonly [P in Exclude<keyof A, N[number]>]: A[P];
-  }> => {
-    const newKeys = keys.asReadonlyArray.difference(self.keys, Eq({ equals: (x, y) => x === y }));
-    const out     = {} as any;
-    for (const key of newKeys) {
-      out[key] = self.getStruct[key];
-    }
-    return Struct.get(out);
-  };
+export function omit<A extends {}, N extends ReadonlyArray<keyof A>>(
+  self: Struct<A>,
+  keys: [...N],
+): Struct<{
+  readonly [P in Exclude<keyof A, N[number]>]: A[P];
+}> {
+  const newKeys = keys.asReadonlyArray.difference(self.keys, Eq({ equals: (x, y) => x === y }));
+  const out     = {} as any;
+  for (const key of newKeys) {
+    out[key] = self.getStruct[key];
+  }
+  return Struct.get(out);
 }
 
 /**
- * @@ pipeable fncts.Struct map
+ * @@ fluent fncts.Struct map
  */
-export function map<A, B>(f: (a: A[keyof A]) => B) {
-  return (self: Struct<A>): Struct<Record<keyof A, B>> => {
-    const out  = {} as Record<keyof A, B>;
-    const keys = Object.keys(self);
-    for (let i = 0; i < keys.length; i++) {
-      const k = keys[i]! as keyof A;
-      out[k]  = f(self.getStruct[k]);
-    }
-    return Struct.get(out);
-  };
+export function map<A, B>(self: Struct<A>, f: (a: A[keyof A]) => B): Struct<Record<keyof A, B>> {
+  const out  = {} as Record<keyof A, B>;
+  const keys = Object.keys(self);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i]! as keyof A;
+    out[k]  = f(self.getStruct[k]);
+  }
+  return Struct.get(out);
 }
 
 /**

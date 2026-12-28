@@ -78,30 +78,29 @@ const SyncOperatorFusionMap: SyncOperatorFusionMap = {
 };
 
 /**
- * @@ pipeable fncts.io.Push.SyncOperator fuse
+ * @@ fluent fncts.io.Push.SyncOperator fuse
  */
-export function fuse(that: SyncOperator) {
-  return (self: SyncOperator) => {
-    return SyncOperatorFusionMap[self._tag][that._tag](self as any, that as any);
-  };
+export function fuse(self: SyncOperator, that: SyncOperator) {
+  return SyncOperatorFusionMap[self._tag][that._tag](self as any, that as any);
 }
 
 /**
- * @@ pipeable fncts.io.Push.SyncOperator match
+ * @@ fluent fncts.io.Push.SyncOperator match
  */
-export function match<A, B, C, D, E>(cases: {
-  readonly Map: (f: Map<A, B>) => C;
-  readonly Filter: (f: Filter<A>) => D;
-  readonly FilterMap: (f: FilterMap<A, B>) => E;
-}) {
-  return (self: SyncOperator<A, B>): C | D | E => {
-    switch (self._tag) {
-      case SyncOperatorTag.Map:
-        return cases.Map(self);
-      case SyncOperatorTag.Filter:
-        return cases.Filter(self);
-      case SyncOperatorTag.FilterMap:
-        return cases.FilterMap(self);
-    }
-  };
+export function match<A, B, C, D, E>(
+  self: SyncOperator<A, B>,
+  cases: {
+    readonly Map: (f: Map<A, B>) => C;
+    readonly Filter: (f: Filter<A>) => D;
+    readonly FilterMap: (f: FilterMap<A, B>) => E;
+  },
+): C | D | E {
+  switch (self._tag) {
+    case SyncOperatorTag.Map:
+      return cases.Map(self);
+    case SyncOperatorTag.Filter:
+      return cases.Filter(self);
+    case SyncOperatorTag.FilterMap:
+      return cases.FilterMap(self);
+  }
 }

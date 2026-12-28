@@ -3,36 +3,30 @@ import { show } from "@fncts/base/data/Showable";
 import { AssertionValue } from "./definition.js";
 
 /**
- * @@ pipeable fncts.test.data.AssertionValue label
+ * @@ fluent fncts.test.data.AssertionValue label
  */
-export function label(string: string) {
-  return <A>(self: AssertionValue<A>): AssertionValue<A> => {
-    return new AssertionValue(
-      LazyValue(() => self.assertion.value.label(string)),
-      self.value,
-      self.result,
-      self.expression,
-      self.sourceLocation,
-    );
-  };
+export function label<A>(self: AssertionValue<A>, string: string): AssertionValue<A> {
+  return new AssertionValue(
+    LazyValue(() => self.assertion.value.label(string)),
+    self.value,
+    self.result,
+    self.expression,
+    self.sourceLocation,
+  );
 }
 
 /**
- * @@ pipeable fncts.test.data.AssertionValue isSameAssertionAs
+ * @@ fluent fncts.test.data.AssertionValue isSameAssertionAs
  */
-export function isSameAssertionAs<A>(that: AssertionValue<A>) {
-  return (self: AssertionValue<A>): boolean => {
-    return self.assertion.value === that.assertion.value;
-  };
+export function isSameAssertionAs<A>(self: AssertionValue<A>, that: AssertionValue<A>): boolean {
+  return self.assertion.value === that.assertion.value;
 }
 
 /**
- * @@ pipeable fncts.test.data.AssertionValue showValue
+ * @@ fluent fncts.test.data.AssertionValue showValue
  */
-export function showValue(offset = 0) {
-  return <A>(self: AssertionValue<A>): string => {
-    return show(self.value, { indentationLevel: offset });
-  };
+export function showValue<A>(self: AssertionValue<A>, offset = 0): string {
+  return show(self.value, { indentationLevel: offset });
 }
 
 /**
@@ -43,10 +37,12 @@ export function printAssertion<A>(self: AssertionValue<A>): string {
 }
 
 /**
- * @@ pipeable fncts.test.data.AssertionValue withContext
+ * @@ fluent fncts.test.data.AssertionValue withContext
  */
-export function withContext(expr: Maybe<string>, sourceLocation: Maybe<TraceElement>) {
-  return <A>(self: AssertionValue<A>): AssertionValue<A> => {
-    return new AssertionValue(self.assertion, self.value, self.result, expr, sourceLocation);
-  };
+export function withContext<A>(
+  self: AssertionValue<A>,
+  expr: Maybe<string>,
+  sourceLocation: Maybe<TraceElement>,
+): AssertionValue<A> {
+  return new AssertionValue(self.assertion, self.value, self.result, expr, sourceLocation);
 }

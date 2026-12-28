@@ -1288,53 +1288,45 @@ function unify(candidates: Vector<AST>): Vector<AST> {
 }
 
 /**
- * @@ pipeable fncts.schema.AST combineAnnotations
+ * @@ fluent fncts.schema.AST combineAnnotations
  */
-export function combineAnnotations(annotations: ASTAnnotationMap) {
-  return (self: AST): AST => {
-    return self.clone({ annotations: self.annotations.combine(annotations) });
-  };
+export function combineAnnotations(self: AST, annotations: ASTAnnotationMap): AST {
+  return self.clone({ annotations: self.annotations.combine(annotations) });
 }
 
 /**
- * @@ pipeable fncts.schema.AST setAnnotation
+ * @@ fluent fncts.schema.AST setAnnotation
  */
-export function setAnnotation<A>(annotation: ASTAnnotation<A>, value: A) {
-  return (self: AST): AST => {
-    return self.clone({ annotations: self.annotations.annotate(annotation, value) });
-  };
+export function setAnnotation<A>(self: AST, annotation: ASTAnnotation<A>, value: A): AST {
+  return self.clone({ annotations: self.annotations.annotate(annotation, value) });
 }
 
 /**
- * @@ pipeable fncts.schema.AST appendRestElement
+ * @@ fluent fncts.schema.AST appendRestElement
  */
-export function appendRestElement(restElement: AST) {
-  return (self: Tuple): Tuple => {
-    if (self.rest.isJust()) {
-      throw new Error("A rest element cannot follow another rest element. ts(1265)");
-    }
-    return createTuple(self.elements, Just(Vector(restElement)), self.isReadonly, self.annotations);
-  };
+export function appendRestElement(self: Tuple, restElement: AST): Tuple {
+  if (self.rest.isJust()) {
+    throw new Error("A rest element cannot follow another rest element. ts(1265)");
+  }
+  return createTuple(self.elements, Just(Vector(restElement)), self.isReadonly, self.annotations);
 }
 
 /**
- * @@ pipeable fncts.schema.AST appendElement
+ * @@ fluent fncts.schema.AST appendElement
  */
-export function appendElement(element: Element) {
-  return (self: Tuple): Tuple => {
-    if (self.elements.some((e) => e.isOptional) && !element.isOptional) {
-      throw new Error("A required element cannot follow an optional element. ts(1257)");
-    }
-    return self.rest.match(
-      () => createTuple(self.elements.append(element), Nothing(), self.isReadonly, self.annotations),
-      (rest) => {
-        if (element.isOptional) {
-          throw new Error("A required element cannot follow an optional element. ts(1257)");
-        }
-        return createTuple(self.elements, Just(rest.append(element.type)), self.isReadonly, self.annotations);
-      },
-    );
-  };
+export function appendElement(self: Tuple, element: Element): Tuple {
+  if (self.elements.some((e) => e.isOptional) && !element.isOptional) {
+    throw new Error("A required element cannot follow an optional element. ts(1257)");
+  }
+  return self.rest.match(
+    () => createTuple(self.elements.append(element), Nothing(), self.isReadonly, self.annotations),
+    (rest) => {
+      if (element.isOptional) {
+        throw new Error("A required element cannot follow an optional element. ts(1257)");
+      }
+      return createTuple(self.elements, Just(rest.append(element.type)), self.isReadonly, self.annotations);
+    },
+  );
 }
 
 export function getParameter(
@@ -1488,27 +1480,23 @@ export function createRecord(key: AST, value: AST, isReadonly: boolean): TypeLit
 }
 
 /**
- * @@ pipeable fncts.schema.AST pick
+ * @@ fluent fncts.schema.AST pick
  */
-export function pick(keys: Vector<PropertyKey>) {
-  return (self: AST): TypeLiteral => {
-    return createTypeLiteral(
-      self.getPropertySignatures.filter((ps) => keys.includes(ps.name)),
-      Vector.empty(),
-    );
-  };
+export function pick(self: AST, keys: Vector<PropertyKey>): TypeLiteral {
+  return createTypeLiteral(
+    self.getPropertySignatures.filter((ps) => keys.includes(ps.name)),
+    Vector.empty(),
+  );
 }
 
 /**
- * @@ pipeable fncts.schema.AST omit
+ * @@ fluent fncts.schema.AST omit
  */
-export function omit(keys: Vector<PropertyKey>) {
-  return (self: AST): TypeLiteral => {
-    return createTypeLiteral(
-      self.getPropertySignatures.filter((ps) => !keys.includes(ps.name)),
-      Vector.empty(),
-    );
-  };
+export function omit(self: AST, keys: Vector<PropertyKey>): TypeLiteral {
+  return createTypeLiteral(
+    self.getPropertySignatures.filter((ps) => !keys.includes(ps.name)),
+    Vector.empty(),
+  );
 }
 
 /**
@@ -1723,27 +1711,25 @@ export function getSearchTree(
 }
 
 /**
- * @@ pipeable fncts.schema.AST getFormattedExpected
+ * @@ fluent fncts.schema.AST getFormattedExpected
  */
-export function getFormattedExpected(verbose: boolean = false) {
-  return (self: AST): Maybe<string> => {
-    if (verbose) {
-      const description = self.annotations
-        .get(ASTAnnotation.Description)
-        .orElse(self.annotations.get(ASTAnnotation.Title));
-      return self.annotations.get(ASTAnnotation.Identifier).match(
-        () => description,
-        (identifier) =>
-          description.match(
-            () => Just(identifier),
-            (description) => Just(`${identifier} (${description})`),
-          ),
-      );
-    } else {
-      return self.annotations
-        .get(ASTAnnotation.Identifier)
-        .orElse(self.annotations.get(ASTAnnotation.Title))
-        .orElse(self.annotations.get(ASTAnnotation.Description));
-    }
-  };
+export function getFormattedExpected(self: AST, verbose: boolean = false): Maybe<string> {
+  if (verbose) {
+    const description = self.annotations
+      .get(ASTAnnotation.Description)
+      .orElse(self.annotations.get(ASTAnnotation.Title));
+    return self.annotations.get(ASTAnnotation.Identifier).match(
+      () => description,
+      (identifier) =>
+        description.match(
+          () => Just(identifier),
+          (description) => Just(`${identifier} (${description})`),
+        ),
+    );
+  } else {
+    return self.annotations
+      .get(ASTAnnotation.Identifier)
+      .orElse(self.annotations.get(ASTAnnotation.Title))
+      .orElse(self.annotations.get(ASTAnnotation.Description));
+  }
 }

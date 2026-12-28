@@ -1,10 +1,12 @@
 /**
- * @@ pipeable fncts.Conc takeWhileIO
+ * @@ fluent fncts.Conc takeWhileIO
  */
-export function takeWhileIO<A, R, E>(p: (a: A) => IO<R, E, boolean>, __tsplusTrace?: string) {
-  return (self: Conc<A>): IO<R, E, Conc<A>> => {
-    return IO.defer(takeWhileIOLoop(self, self[Symbol.iterator](), p, 0));
-  };
+export function takeWhileIO<A, R, E>(
+  self: Conc<A>,
+  p: (a: A) => IO<R, E, boolean>,
+  __tsplusTrace?: string,
+): IO<R, E, Conc<A>> {
+  return IO.defer(takeWhileIOLoop(self, self[Symbol.iterator](), p, 0));
 }
 
 function takeWhileIOLoop<A, R, E>(

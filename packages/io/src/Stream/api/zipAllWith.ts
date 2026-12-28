@@ -3,18 +3,17 @@ import { tuple } from "@fncts/base/data/function";
 import { zipChunks } from "../internal/util.js";
 
 /**
- * @@ pipeable fncts.io.Stream zipAllWith
+ * @@ fluent fncts.io.Stream zipAllWith
  */
-export function zipAllWith<A, R1, E1, B, C, D, F>(
+export function zipAllWith<R, E, A, R1, E1, B, C, D, F>(
+  self: Stream<R, E, A>,
   that: Stream<R1, E1, B>,
   left: (a: A) => C,
   right: (b: B) => D,
   both: (a: A, b: B) => F,
   __tsplusTrace?: string,
-) {
-  return <R, E>(self: Stream<R, E, A>): Stream<R | R1, E | E1, C | D | F> => {
-    return self.combineChunks(that, <State<A, B>>new PullBoth(), (s, l, r) => pull(s, l, r, left, right, both));
-  };
+): Stream<R | R1, E | E1, C | D | F> {
+  return self.combineChunks(that, <State<A, B>>new PullBoth(), (s, l, r) => pull(s, l, r, left, right, both));
 }
 
 class DrainLeft {

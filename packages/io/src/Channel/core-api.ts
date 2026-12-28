@@ -8,24 +8,36 @@ import { ChannelPrimitive, ChannelTag } from "./definition.js";
  * Returns a new channel that is the sequential composition of this channel and the specified
  * channel. The returned channel terminates with a tuple of the terminal values of both channels.
  *
- * @@ pipeable fncts.io.Channel cross
+ * @@ fluent fncts.io.Channel cross
  */
-export function cross<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>(
+export function cross<
+  Env,
+  InErr,
+  InElem,
+  InDone,
+  OutErr,
+  OutElem,
+  OutDone,
+  Env1,
+  InErr1,
+  InElem1,
+  InDone1,
+  OutErr1,
+  OutElem1,
+  OutDone1,
+>(
+  self: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
   that: Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>,
-) {
-  return <Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
-    self: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
-  ): Channel<
-    Env | Env1,
-    InErr & InErr1,
-    InElem & InElem1,
-    InDone & InDone1,
-    OutErr | OutErr1,
-    OutElem | OutElem1,
-    readonly [OutDone, OutDone1]
-  > => {
-    return self.flatMap((z) => that.map((z2) => tuple(z, z2)));
-  };
+): Channel<
+  Env | Env1,
+  InErr & InErr1,
+  InElem & InElem1,
+  InDone & InDone1,
+  OutErr | OutErr1,
+  OutElem | OutElem1,
+  readonly [OutDone, OutDone1]
+> {
+  return self.flatMap((z) => that.map((z2) => tuple(z, z2)));
 }
 
 /**
@@ -74,33 +86,45 @@ export function failCauseNow<E>(result: Cause<E>): Channel<never, unknown, unkno
  * The result is a channel that will first perform the functions of this channel, before
  * performing the functions of the created channel (including yielding its terminal value).
  *
- * @@ pipeable fncts.io.Channel flatMap
+ * @@ fluent fncts.io.Channel flatMap
  */
-export function flatMap<OutDone, Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone2>(
+export function flatMap<
+  Env,
+  InErr,
+  InElem,
+  InDone,
+  OutErr,
+  OutElem,
+  OutDone,
+  Env1,
+  InErr1,
+  InElem1,
+  InDone1,
+  OutErr1,
+  OutElem1,
+  OutDone2,
+>(
+  channel: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
   f: (d: OutDone) => Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone2>,
-) {
-  return <Env, InErr, InElem, InDone, OutErr, OutElem>(
-    channel: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
-  ): Channel<
-    Env | Env1,
-    InErr & InErr1,
-    InElem & InElem1,
-    InDone & InDone1,
-    OutErr | OutErr1,
-    OutElem | OutElem1,
-    OutDone2
-  > => {
-    const op = new ChannelPrimitive(ChannelTag.Fold);
+): Channel<
+  Env | Env1,
+  InErr & InErr1,
+  InElem & InElem1,
+  InDone & InDone1,
+  OutErr | OutErr1,
+  OutElem | OutElem1,
+  OutDone2
+> {
+  const op = new ChannelPrimitive(ChannelTag.Fold);
 
-    const continuation = new ChannelPrimitive(ChannelTag.ContinuationK);
-    continuation.i0    = f;
-    continuation.i1    = Channel.failCauseNow;
+  const continuation = new ChannelPrimitive(ChannelTag.ContinuationK);
+  continuation.i0    = f;
+  continuation.i1    = Channel.failCauseNow;
 
-    op.i0 = channel;
-    op.i1 = continuation;
+  op.i0 = channel;
+  op.i1 = continuation;
 
-    return op as any;
-  };
+  return op as any;
 }
 
 /**
@@ -108,14 +132,13 @@ export function flatMap<OutDone, Env1, InErr1, InElem1, InDone1, OutErr1, OutEle
  * returned channel is created by applying the specified function to the terminal value of this
  * channel.
  *
- * @@ pipeable fncts.io.Channel map
+ * @@ fluent fncts.io.Channel map
  */
-export function map<OutDone, OutDone2>(f: (out: OutDone) => OutDone2) {
-  return <Env, InErr, InElem, InDone, OutErr, OutElem>(
-    self: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
-  ): Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone2> => {
-    return self.flatMap((z) => Channel.succeedNow(f(z)));
-  };
+export function map<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone, OutDone2>(
+  self: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
+  f: (out: OutDone) => OutDone2,
+): Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone2> {
+  return self.flatMap((z) => Channel.succeedNow(f(z)));
 }
 
 /**
@@ -140,47 +163,71 @@ export function succeedNow<Z>(z: Z): Channel<never, unknown, unknown, unknown, n
  * Returns a new channel that is the sequential composition of this channel and the specified
  * channel. The returned channel terminates with the terminal value of this channel.
  *
- * @@ pipeable fncts.io.Channel zipLeft
+ * @@ fluent fncts.io.Channel zipLeft
  */
-export function zipLeft<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>(
+export function zipLeft<
+  Env,
+  InErr,
+  InElem,
+  InDone,
+  OutErr,
+  OutElem,
+  OutDone,
+  Env1,
+  InErr1,
+  InElem1,
+  InDone1,
+  OutErr1,
+  OutElem1,
+  OutDone1,
+>(
+  self: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
   that: Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>,
-) {
-  return <Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
-    self: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
-  ): Channel<
-    Env | Env1,
-    InErr & InErr1,
-    InElem & InElem1,
-    InDone & InDone1,
-    OutErr | OutErr1,
-    OutElem | OutElem1,
-    OutDone
-  > => {
-    return self.flatMap((a) => that.map(() => a));
-  };
+): Channel<
+  Env | Env1,
+  InErr & InErr1,
+  InElem & InElem1,
+  InDone & InDone1,
+  OutErr | OutErr1,
+  OutElem | OutElem1,
+  OutDone
+> {
+  return self.flatMap((a) => that.map(() => a));
 }
 
 /**
  * Returns a new channel that is the sequential composition of this channel and the specified
  * channel. The returned channel terminates with the terminal value of the other channel.
  *
- * @@ pipeable fncts.io.Channel zipRight
- * @@ pipeable-operator fncts.io.Channel >
+ * @@ fluent fncts.io.Channel zipRight
+ * @@ operator fncts.io.Channel >
  */
-export function zipRight<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>(
+export function zipRight<
+  Env,
+  InErr,
+  InElem,
+  InDone,
+  OutErr,
+  OutElem,
+  OutDone,
+  Env1,
+  InErr1,
+  InElem1,
+  InDone1,
+  OutErr1,
+  OutElem1,
+  OutDone1,
+>(
+  self: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
   that: Channel<Env1, InErr1, InElem1, InDone1, OutErr1, OutElem1, OutDone1>,
-) {
-  return <Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>(
-    self: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
-  ): Channel<
-    Env | Env1,
-    InErr & InErr1,
-    InElem & InElem1,
-    InDone & InDone1,
-    OutErr1 | OutErr,
-    OutElem1 | OutElem,
-    OutDone1
-  > => {
-    return self.flatMap(() => that);
-  };
+): Channel<
+  Env | Env1,
+  InErr & InErr1,
+  InElem & InElem1,
+  InDone & InDone1,
+  OutErr1 | OutErr,
+  OutElem1 | OutElem,
+  OutDone1
+> {
+  return self.flatMap(() => that);
 }

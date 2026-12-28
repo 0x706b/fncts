@@ -13,76 +13,68 @@ import { AssertionIO } from "./definition.js";
 import { rewriteAnnotatedResult } from "./internal.js";
 
 /**
- * @@ pipeable fncts.test.AssertionIO and
- * @@ pipeable-operator fncts.test.AssertionIO &&
+ * @@ fluent fncts.test.AssertionIO and
+ * @@ operator fncts.test.AssertionIO &&
  */
-export function and<A>(that: AssertionIO<A>) {
-  return (self: AssertionIO<A>): AssertionIO<A> => {
-    return new AssertionIO(
-      Render.infix(RenderParam(self), "&&", RenderParam(that)),
-      (actual) => self.runIO(actual) && that.runIO(actual),
-      AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Combinator, { op: "&&", left: self, right: that }),
-    );
-  };
+export function and<A>(self: AssertionIO<A>, that: AssertionIO<A>): AssertionIO<A> {
+  return new AssertionIO(
+    Render.infix(RenderParam(self), "&&", RenderParam(that)),
+    (actual) => self.runIO(actual) && that.runIO(actual),
+    AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Combinator, { op: "&&", left: self, right: that }),
+  );
 }
 
 /**
- * @@ pipeable fncts.test.AssertionIO or
- * @@ pipeable-operator fncts.test.AssertionIO ||
+ * @@ fluent fncts.test.AssertionIO or
+ * @@ operator fncts.test.AssertionIO ||
  */
-export function or<A>(that: AssertionIO<A>) {
-  return (self: AssertionIO<A>): AssertionIO<A> => {
-    return new AssertionIO(
-      Render.infix(RenderParam(self), "||", RenderParam(that)),
-      (actual) => self.runIO(actual) || that.runIO(actual),
-      AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Combinator, { op: "||", left: self, right: that }),
-    );
-  };
+export function or<A>(self: AssertionIO<A>, that: AssertionIO<A>): AssertionIO<A> {
+  return new AssertionIO(
+    Render.infix(RenderParam(self), "||", RenderParam(that)),
+    (actual) => self.runIO(actual) || that.runIO(actual),
+    AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Combinator, { op: "||", left: self, right: that }),
+  );
 }
 
 /**
- * @@ pipeable fncts.test.AssertionIO label
+ * @@ fluent fncts.test.AssertionIO label
  */
-export function label(label: string) {
-  return <A>(self: AssertionIO<A>): AssertionIO<A> => {
-    const labeled: LazyValue<AssertionIO<A>> = LazyValue(
-      () =>
-        new AssertionIO(
-          Render.infix(RenderParam(self), ":", RenderParam(label)),
-          (actual) =>
-            self.runIO(actual).map((innerResult) => {
-              const av = new AssertionValue(
-                labeled,
-                actual,
-                LazyValue(() => innerResult),
-              );
-              return innerResult.isSuccess ? FreeBooleanAlgebra.success(av) : FreeBooleanAlgebra.failure(av);
-            }),
-          AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Label, { inner: self, label }),
-        ),
-    );
-    return labeled.value;
-  };
+export function label<A>(self: AssertionIO<A>, label: string): AssertionIO<A> {
+  const labeled: LazyValue<AssertionIO<A>> = LazyValue(
+    () =>
+      new AssertionIO(
+        Render.infix(RenderParam(self), ":", RenderParam(label)),
+        (actual) =>
+          self.runIO(actual).map((innerResult) => {
+            const av = new AssertionValue(
+              labeled,
+              actual,
+              LazyValue(() => innerResult),
+            );
+            return innerResult.isSuccess ? FreeBooleanAlgebra.success(av) : FreeBooleanAlgebra.failure(av);
+          }),
+        AssertionAnnotationMap.empty.annotate(AssertionAnnotation.Label, { inner: self, label }),
+      ),
+  );
+  return labeled.value;
 }
 
 /**
  * This function returns a new `AssertionIO` with `key` set to `value`.
  * It keeps effectful execution and lazily rewrites self-referential result frames so they point to the new assertion.
  *
- * @@ pipeable fncts.test.AssertionIO annotate
+ * @@ fluent fncts.test.AssertionIO annotate
  */
-export function annotate<V>(key: AssertionAnnotation<V>, value: V) {
-  return <A>(self: AssertionIO<A>): AssertionIO<A> => {
-    const annotated: LazyValue<AssertionIO<A>> = LazyValue(
-      () =>
-        new AssertionIO(
-          self.render,
-          (actual) => self.runIO(actual).map((result) => rewriteAnnotatedResult(self, annotated, result)),
-          self.annotations.annotate(key, value),
-        ),
-    );
-    return annotated.value;
-  };
+export function annotate<A, V>(self: AssertionIO<A>, key: AssertionAnnotation<V>, value: V): AssertionIO<A> {
+  const annotated: LazyValue<AssertionIO<A>> = LazyValue(
+    () =>
+      new AssertionIO(
+        self.render,
+        (actual) => self.runIO(actual).map((result) => rewriteAnnotatedResult(self, annotated, result)),
+        self.annotations.annotate(key, value),
+      ),
+  );
+  return annotated.value;
 }
 
 /**

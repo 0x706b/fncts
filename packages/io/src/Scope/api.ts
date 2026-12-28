@@ -4,12 +4,10 @@ import { Closeable } from "./definition.js";
 import { ReleaseMap } from "./ReleaseMap.js";
 
 /**
- * @@ pipeable fncts.io.Scope addFinalizer
+ * @@ fluent fncts.io.Scope addFinalizer
  */
-export function addFinalizer(finalizer: Lazy<UIO<any>>, __tsplusTrace?: string) {
-  return (self: Scope): UIO<void> => {
-    return self.addFinalizerExit(Finalizer.get(() => finalizer()));
-  };
+export function addFinalizer(self: Scope, finalizer: Lazy<UIO<any>>, __tsplusTrace?: string): UIO<void> {
+  return self.addFinalizerExit(Finalizer.get(() => finalizer()));
 }
 
 /**
@@ -36,12 +34,14 @@ export function makeAddFinalizerExit(
 export const concurrent: UIO<Scope.Closeable> = makeWith(ExecutionStrategy.concurrent);
 
 /**
- * @@ pipeable fncts.io.Scope extend
+ * @@ fluent fncts.io.Scope extend
  */
-export function extend<R, E, A>(io: Lazy<IO<R, E, A>>, __tsplusTrace?: string) {
-  return (self: Scope): IO<Exclude<R, Scope>, E, A> => {
-    return IO.defer(io).contramapEnvironment((r) => r.union(Environment.empty.add(self, Scope.Tag)));
-  };
+export function extend<R, E, A>(
+  self: Scope,
+  io: Lazy<IO<R, E, A>>,
+  __tsplusTrace?: string,
+): IO<Exclude<R, Scope>, E, A> {
+  return IO.defer(io).contramapEnvironment((r) => r.union(Environment.empty.add(self, Scope.Tag)));
 }
 
 /**
@@ -134,12 +134,14 @@ export function unsafeMakeWith(executionStrategy: ExecutionStrategy, __tsplusTra
 }
 
 /**
- * @@ pipeable fncts.io.Scope.Closeable use
+ * @@ fluent fncts.io.Scope.Closeable use
  */
-export function use<R, E, A>(io: Lazy<IO<R, E, A>>, __tsplusTrace?: string) {
-  return (self: Scope.Closeable): IO<Exclude<R, Scope>, E, A> => {
-    return self.extend(io).onExit((exit) => self.close(exit));
-  };
+export function use<R, E, A>(
+  self: Scope.Closeable,
+  io: Lazy<IO<R, E, A>>,
+  __tsplusTrace?: string,
+): IO<Exclude<R, Scope>, E, A> {
+  return self.extend(io).onExit((exit) => self.close(exit));
 }
 
 /**

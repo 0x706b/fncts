@@ -1,20 +1,16 @@
 /**
- * @@ pipeable fncts.Predicate and
- * @@ pipeable-operator fncts.Predicate &&
+ * @@ fluent fncts.Predicate and
+ * @@ operator fncts.Predicate &&
  */
-export function and<A>(that: Predicate<A>) {
-  return (self: Predicate<A>): Predicate<A> =>
-    (a) =>
-      self(a) && that(a);
+export function and<A>(self: Predicate<A>, that: Predicate<A>): Predicate<A> {
+  return (a) => self(a) && that(a);
 }
 
 /**
- * @@ pipeable fncts.Predicate contramap
+ * @@ fluent fncts.Predicate contramap
  */
-export function contramap<A, B>(f: (b: B) => A) {
-  return (self: Predicate<A>): Predicate<B> => {
-    return (b) => self(f(b));
-  };
+export function contramap<A, B>(self: Predicate<A>, f: (b: B) => A): Predicate<B> {
+  return (b) => self(f(b));
 }
 
 /**

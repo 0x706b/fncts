@@ -45,22 +45,20 @@ export function make<A>(): UIO<Handoff<A>> {
 }
 
 /**
- * @@ pipeable fncts.io.Stream.Handoff offer
+ * @@ fluent fncts.io.Stream.Handoff offer
  */
-export function offer<A>(a: A) {
-  return (handoff: Handoff<A>): UIO<void> => {
-    return Future.make<never, void>().flatMap(
-      (p) =>
-        handoff.ref.modify((s) => {
-          switch (s._tag) {
-            case HandoffStateTag.Full:
-              return tuple(s.notifyProducer.await.zipRight(handoff.offer(a)), s);
-            case HandoffStateTag.Empty:
-              return tuple(s.notifyConsumer.succeed(undefined).zipRight(p.await), new Full(a, p));
-          }
-        }).flatten,
-    );
-  };
+export function offer<A>(handoff: Handoff<A>, a: A): UIO<void> {
+  return Future.make<never, void>().flatMap(
+    (p) =>
+      handoff.ref.modify((s) => {
+        switch (s._tag) {
+          case HandoffStateTag.Full:
+            return tuple(s.notifyProducer.await.zipRight(handoff.offer(a)), s);
+          case HandoffStateTag.Empty:
+            return tuple(s.notifyConsumer.succeed(undefined).zipRight(p.await), new Full(a, p));
+        }
+      }).flatten,
+  );
 }
 
 /**
@@ -160,21 +158,22 @@ export function end(reason: SinkEndReason): HandoffSignal<never, never> {
 }
 
 /**
- * @@ pipeable fncts.io.Stream.HandoffSignal match
+ * @@ fluent fncts.io.Stream.HandoffSignal match
  */
-export function matchSignal<E, A, B, D, F>(cases: {
-  Emit: (_: Emit<A>) => B;
-  Halt: (_: Halt<E>) => D;
-  End: (_: End) => F;
-}) {
-  return (signal: HandoffSignal<E, A>): B | D | F => {
-    switch (signal._tag) {
-      case HandoffSignalTag.Emit:
-        return cases.Emit(signal);
-      case HandoffSignalTag.Halt:
-        return cases.Halt(signal);
-      case HandoffSignalTag.End:
-        return cases.End(signal);
-    }
-  };
+export function matchSignal<E, A, B, D, F>(
+  signal: HandoffSignal<E, A>,
+  cases: {
+    Emit: (_: Emit<A>) => B;
+    Halt: (_: Halt<E>) => D;
+    End: (_: End) => F;
+  },
+): B | D | F {
+  switch (signal._tag) {
+    case HandoffSignalTag.Emit:
+      return cases.Emit(signal);
+    case HandoffSignalTag.Halt:
+      return cases.Halt(signal);
+    case HandoffSignalTag.End:
+      return cases.End(signal);
+  }
 }

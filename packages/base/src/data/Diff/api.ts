@@ -417,7 +417,7 @@ export function set<A>(equals?: (a: A, b: A) => boolean): Diff<Set<A>> {
   return make((a, b) => diffSetEntries(a, b, { open: "Set {", equals }));
 }
 
-/** @@ pipeable fncts.Diff contramap */
-export function contramap<A, B>(f: (b: B) => A) {
-  return (self: Diff<A>): Diff<B> => make((a, b) => runChild(self, f(a), f(b)));
+/** @@ fluent fncts.Diff contramap */
+export function contramap<A, B>(self: Diff<A>, f: (b: B) => A): Diff<B> {
+  return make((a, b) => runChild(self, f(a), f(b)));
 }

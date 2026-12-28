@@ -7,36 +7,30 @@ import { Done, FutureStateTag } from "./State.js";
  * Exits the future with the specified exit, which will be propagated to all
  * fibers waiting on the value of the future.
  *
- * @@ pipeable fncts.io.Future done
+ * @@ fluent fncts.io.Future done
  */
-export function done<E, A>(exit: Exit<E, A>, __tsplusTrace?: string) {
-  return (future: Future<E, A>): UIO<boolean> => {
-    return future.fulfillWith(IO.fromExitNow(exit));
-  };
+export function done<E, A>(future: Future<E, A>, exit: Exit<E, A>, __tsplusTrace?: string): UIO<boolean> {
+  return future.fulfillWith(IO.fromExitNow(exit));
 }
 
 /**
  * Fails the future with the specified error, which will be propagated to all
  * fibers waiting on the value of the future.
  *
- * @@ pipeable fncts.io.Future fail
+ * @@ fluent fncts.io.Future fail
  */
-export function fail<E>(e: E, __tsplusTrace?: string) {
-  return <A>(future: Future<E, A>): UIO<boolean> => {
-    return future.fulfillWith(IO.failNow(e));
-  };
+export function fail<A, E>(future: Future<E, A>, e: E, __tsplusTrace?: string): UIO<boolean> {
+  return future.fulfillWith(IO.failNow(e));
 }
 
 /**
  * Halts the future with the specified cause, which will be propagated to all
  * fibers waiting on the value of the future.
  *
- * @@ pipeable fncts.io.Future failCause
+ * @@ fluent fncts.io.Future failCause
  */
-export function failCause<E>(cause: Cause<E>, __tsplusTrace?: string) {
-  return <A>(future: Future<E, A>): UIO<boolean> => {
-    return future.fulfillWith(IO.failCauseNow(cause));
-  };
+export function failCause<A, E>(future: Future<E, A>, cause: Cause<E>, __tsplusTrace?: string): UIO<boolean> {
+  return future.fulfillWith(IO.failCauseNow(cause));
 }
 
 /**
@@ -46,12 +40,10 @@ export function failCause<E>(cause: Cause<E>, __tsplusTrace?: string) {
  * Note that `Future.fulfillWith` will be much faster, so consider using
  * that if you do not need to memoize the result of the specified effect.
  *
- * @@ pipeable fncts.io.Future fulfill
+ * @@ fluent fncts.io.Future fulfill
  */
-export function fulfill<R, E, A>(io: IO<R, E, A>, __tsplusTrace?: string) {
-  return (future: Future<E, A>): IO<R, never, boolean> => {
-    return IO.uninterruptibleMask((restore) => restore(io).result.flatMap((exit) => future.done(exit)));
-  };
+export function fulfill<R, E, A>(future: Future<E, A>, io: IO<R, E, A>, __tsplusTrace?: string): IO<R, never, boolean> {
+  return IO.uninterruptibleMask((restore) => restore(io).result.flatMap((exit) => future.done(exit)));
 }
 
 /**
@@ -67,24 +59,20 @@ export function fulfill<R, E, A>(io: IO<R, E, A>, __tsplusTrace?: string) {
  * completes the future with the result of an IO see
  * `Future.fulfill`.
  *
- * @@ pipeable fncts.io.Future fulfillWith
+ * @@ fluent fncts.io.Future fulfillWith
  */
-export function fulfillWith<E, A>(io: FIO<E, A>, __tsplusTrace?: string) {
-  return (future: Future<E, A>): UIO<boolean> => {
-    return IO(future.unsafeFulfill(io));
-  };
+export function fulfillWith<E, A>(future: Future<E, A>, io: FIO<E, A>, __tsplusTrace?: string): UIO<boolean> {
+  return IO(future.unsafeFulfill(io));
 }
 
 /**
  * Kills the future with the specified error, which will be propagated to all
  * fibers waiting on the value of the future.
  *
- * @@ pipeable fncts.io.Future halt
+ * @@ fluent fncts.io.Future halt
  */
-export function halt(defect: unknown, __tsplusTrace?: string) {
-  return <E, A>(future: Future<E, A>): UIO<boolean> => {
-    return future.fulfillWith(IO.haltNow(defect));
-  };
+export function halt<E, A>(future: Future<E, A>, defect: unknown, __tsplusTrace?: string): UIO<boolean> {
+  return future.fulfillWith(IO.haltNow(defect));
 }
 
 /**
@@ -101,12 +89,10 @@ export function interrupt<E, A>(future: Future<E, A>, __tsplusTrace?: string): U
  * Completes the future with interruption. This will interrupt all fibers
  * waiting on the value of the future as by the specified fiber.
  *
- * @@ pipeable fncts.io.Future interruptAs
+ * @@ fluent fncts.io.Future interruptAs
  */
-export function interruptAs(id: FiberId, __tsplusTrace?: string) {
-  return <E, A>(future: Future<E, A>): UIO<boolean> => {
-    return future.fulfillWith(IO.interruptAs(id));
-  };
+export function interruptAs<E, A>(future: Future<E, A>, id: FiberId, __tsplusTrace?: string): UIO<boolean> {
+  return future.fulfillWith(IO.interruptAs(id));
 }
 
 function interruptJoiner<E, A>(
@@ -162,62 +148,56 @@ export function poll<E, A>(future: Future<E, A>, __tsplusTrace?: string): UIO<Ma
 /**
  * Completes the future with the specified value.
  *
- * @@ pipeable fncts.io.Future succeed
+ * @@ fluent fncts.io.Future succeed
  */
-export function succeed_<A>(a: A, __tsplusTrace?: string) {
-  return <E>(future: Future<E, A>): UIO<boolean> => future.fulfillWith(IO.succeedNow(a));
+export function succeed_<E, A>(future: Future<E, A>, a: A, __tsplusTrace?: string): UIO<boolean> {
+  return future.fulfillWith(IO.succeedNow(a));
 }
 
 /**
  * Completes the future with the specified value.
  *
- * @@ pipeable fncts.io.Future succeed
+ * @@ fluent fncts.io.Future succeed
  */
-export function succeedVoid_(a: void, __tsplusTrace?: string) {
-  return <E>(future: Future<E, void>): UIO<boolean> => succeed_(a, __tsplusTrace)(future);
+export function succeedVoid_<E>(future: Future<E, void>, a: void, __tsplusTrace?: string): UIO<boolean> {
+  return succeed_(future, a, __tsplusTrace);
 }
 
 /**
  * Retrieves the value of the future, suspending the fiber running the action
  * until the result is available.
  *
- * @@ pipeable fncts.io.Future unsafeDone
+ * @@ fluent fncts.io.Future unsafeDone
  */
-export function unsafeDone<E, A>(io: FIO<E, A>, __tsplusTrace?: string) {
-  return (future: Future<E, A>): void => {
-    future.unsafeFulfill(io);
-  };
+export function unsafeDone<E, A>(future: Future<E, A>, io: FIO<E, A>, __tsplusTrace?: string): void {
+  future.unsafeFulfill(io);
 }
 
 /**
- * @@ pipeable fncts.io.Future unsafeFulfill
+ * @@ fluent fncts.io.Future unsafeFulfill
  */
-export function unsafeFulfill<E, A>(io: FIO<E, A>) {
-  return (future: Future<E, A>): boolean => {
-    future.state.concrete();
+export function unsafeFulfill<E, A>(future: Future<E, A>, io: FIO<E, A>): boolean {
+  future.state.concrete();
 
-    switch (future.state._tag) {
-      case FutureStateTag.Link:
-      case FutureStateTag.Empty: {
-        const pending: Pending<E, A> = future.state;
-        future.state                 = new Done(io);
-        pending.complete(io);
-        return true;
-      }
-      default: {
-        return false;
-      }
+  switch (future.state._tag) {
+    case FutureStateTag.Link:
+    case FutureStateTag.Empty: {
+      const pending: Pending<E, A> = future.state;
+      future.state                 = new Done(io);
+      pending.complete(io);
+      return true;
     }
-  };
+    default: {
+      return false;
+    }
+  }
 }
 
 /**
- * @@ pipeable fncts.io.Future unsafeSucceed
+ * @@ fluent fncts.io.Future unsafeSucceed
  */
-export function unsafeSucceed<A>(a: A, __tsplusTrace?: string) {
-  return (future: Future<never, A>): boolean => {
-    return future.unsafeFulfill(IO.succeedNow(a));
-  };
+export function unsafeSucceed<A>(future: Future<never, A>, a: A, __tsplusTrace?: string): boolean {
+  return future.unsafeFulfill(IO.succeedNow(a));
 }
 
 /**

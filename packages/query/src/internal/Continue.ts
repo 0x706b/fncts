@@ -89,174 +89,184 @@ export function makeContinue<R, E, A extends Request<E, B>, B>(
 }
 
 /**
- * @@ pipeable fncts.query.Continue matchType
+ * @@ fluent fncts.query.Continue matchType
  */
-export function matchType<R, E, A, B, C>(cases: { Effect: (query: Query<R, E, A>) => B; Get: (io: FIO<E, A>) => C }) {
-  return (self: Continue<R, E, A>): B | C => {
-    concrete(self);
-    switch (self._tag) {
-      case ContinueTag.Effect:
-        return cases.Effect(self.query);
-      case ContinueTag.Get:
-        return cases.Get(self.io);
-    }
-  };
+export function matchType<R, E, A, B, C>(
+  self: Continue<R, E, A>,
+  cases: { Effect: (query: Query<R, E, A>) => B; Get: (io: FIO<E, A>) => C },
+): B | C {
+  concrete(self);
+  switch (self._tag) {
+    case ContinueTag.Effect:
+      return cases.Effect(self.query);
+    case ContinueTag.Get:
+      return cases.Get(self.io);
+  }
 }
 
 /**
- * @@ pipeable fncts.query.Continue mapQuery
+ * @@ fluent fncts.query.Continue mapQuery
  */
-export function mapQuery<A, R1, E1, B>(f: (a: A) => Query<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E>(self: Continue<R, E, A>): Continue<R | R1, E | E1, B> => {
-    return self.matchType({
-      Effect: (query) => Effect(query.flatMap(f)),
-      Get: (io) => Effect(Query.fromIO(io).flatMap(f)),
-    });
-  };
+export function mapQuery<R, E, A, R1, E1, B>(
+  self: Continue<R, E, A>,
+  f: (a: A) => Query<R1, E1, B>,
+  __tsplusTrace?: string,
+): Continue<R | R1, E | E1, B> {
+  return self.matchType({
+    Effect: (query) => Effect(query.flatMap(f)),
+    Get: (io) => Effect(Query.fromIO(io).flatMap(f)),
+  });
 }
 
 /**
- * @@ pipeable fncts.query.Continue match
+ * @@ fluent fncts.query.Continue match
  */
-export function match<E, A, B, C>(failure: (e: E) => B, success: (a: A) => C, __tsplusTrace?: string) {
-  return <R>(self: Continue<R, E, A>): Continue<R, never, B | C> => {
-    return self.matchType({
-      Effect: (query) => Effect(query.match(failure, success)),
-      Get: (io) => Get(io.match(failure, success)),
-    });
-  };
+export function match<R, E, A, B, C>(
+  self: Continue<R, E, A>,
+  failure: (e: E) => B,
+  success: (a: A) => C,
+  __tsplusTrace?: string,
+): Continue<R, never, B | C> {
+  return self.matchType({
+    Effect: (query) => Effect(query.match(failure, success)),
+    Get: (io) => Get(io.match(failure, success)),
+  });
 }
 
 /**
- * @@ pipeable fncts.query.Continue matchCauseQuery
+ * @@ fluent fncts.query.Continue matchCauseQuery
  */
-export function matchCauseQuery<E, A, R1, E1, B, R2, E2, C>(
+export function matchCauseQuery<R, E, A, R1, E1, B, R2, E2, C>(
+  self: Continue<R, E, A>,
   failure: (cause: Cause<E>) => Query<R1, E1, B>,
   success: (value: A) => Query<R2, E2, C>,
   __tsplusTrace?: string,
-) {
-  return <R>(self: Continue<R, E, A>): Continue<R | R1 | R2, E1 | E2, B | C> => {
-    return self.matchType({
-      Effect: (query) => Effect(query.matchCauseQuery(failure, success)),
-      Get: (io) => Effect(Query.fromIO(io).matchCauseQuery(failure, success)),
-    });
-  };
+): Continue<R | R1 | R2, E1 | E2, B | C> {
+  return self.matchType({
+    Effect: (query) => Effect(query.matchCauseQuery(failure, success)),
+    Get: (io) => Effect(Query.fromIO(io).matchCauseQuery(failure, success)),
+  });
 }
 
 /**
- * @@ pipeable fncts.query.Continue map
+ * @@ fluent fncts.query.Continue map
  */
-export function map<A, B>(f: (a: A) => B, __tsplusTrace?: string) {
-  return <R, E>(self: Continue<R, E, A>): Continue<R, E, B> => {
-    return self.matchType({
-      Effect: (query) => Effect(query.map(f)),
-      Get: (io) => Get(io.map(f)),
-    });
-  };
+export function map<R, E, A, B>(self: Continue<R, E, A>, f: (a: A) => B, __tsplusTrace?: string): Continue<R, E, B> {
+  return self.matchType({
+    Effect: (query) => Effect(query.map(f)),
+    Get: (io) => Get(io.map(f)),
+  });
 }
 
 /**
- * @@ pipeable fncts.query.Continue mapDataSources
+ * @@ fluent fncts.query.Continue mapDataSources
  */
-export function mapDataSources<R1>(f: DataSourceAspect<R1>, __tsplusTrace?: string) {
-  return <R, E, A>(self: Continue<R, E, A>): Continue<R | R1, E, A> => {
-    return self.matchType({
-      Effect: (query) => Effect(query.mapDataSources(f)),
-      Get: (io) => Get(io),
-    });
-  };
+export function mapDataSources<R, E, A, R1>(
+  self: Continue<R, E, A>,
+  f: DataSourceAspect<R1>,
+  __tsplusTrace?: string,
+): Continue<R | R1, E, A> {
+  return self.matchType({
+    Effect: (query) => Effect(query.mapDataSources(f)),
+    Get: (io) => Get(io),
+  });
 }
 
 /**
- * @@ pipeable fncts.query.Continue mapError
+ * @@ fluent fncts.query.Continue mapError
  */
-export function mapError<E, E1>(f: (e: E) => E1, __tsplusTrace?: string) {
-  return <R, A>(self: Continue<R, E, A>): Continue<R, E1, A> => {
-    return self.matchType({
-      Effect: (query) => Effect(query.mapError(f)),
-      Get: (io) => Get(io.mapError(f)),
-    });
-  };
+export function mapError<R, A, E, E1>(
+  self: Continue<R, E, A>,
+  f: (e: E) => E1,
+  __tsplusTrace?: string,
+): Continue<R, E1, A> {
+  return self.matchType({
+    Effect: (query) => Effect(query.mapError(f)),
+    Get: (io) => Get(io.mapError(f)),
+  });
 }
 
 /**
- * @@ pipeable fncts.query.Continue mapErrorCause
+ * @@ fluent fncts.query.Continue mapErrorCause
  */
-export function mapErrorCause<E, E1>(f: (cause: Cause<E>) => Cause<E1>, __tsplusTrace?: string) {
-  return <R, A>(self: Continue<R, E, A>): Continue<R, E1, A> => {
-    return self.matchType({
-      Effect: (query) => Effect(query.mapErrorCause(f)),
-      Get: (io) => Get(io.mapErrorCause(f)),
-    });
-  };
+export function mapErrorCause<R, A, E, E1>(
+  self: Continue<R, E, A>,
+  f: (cause: Cause<E>) => Cause<E1>,
+  __tsplusTrace?: string,
+): Continue<R, E1, A> {
+  return self.matchType({
+    Effect: (query) => Effect(query.mapErrorCause(f)),
+    Get: (io) => Get(io.mapErrorCause(f)),
+  });
 }
 
 /**
- * @@ pipeable fncts.query.Continue zipWith
+ * @@ fluent fncts.query.Continue zipWith
  */
-export function zipWith<A, R1, E1, B, C>(that: Continue<R1, E1, B>, f: (a: A, b: B) => C, __tsplusTrace?: string) {
-  return <R, E>(self: Continue<R, E, A>): Continue<R | R1, E | E1, C> => {
-    return self.matchType({
-      Effect: (l) =>
-        that.matchType({
-          Effect: (r) => Effect(l.zipWith(r, f)),
-          Get: (r) => Effect(l.zipWith(Query.fromIO(r), f)),
-        }),
-      Get: (l) =>
-        that.matchType({
-          Effect: (r) => Effect(Query.fromIO(l).zipWith(r, f)),
-          Get: (r) => Get(l.zipWith(r, f)),
-        }),
-    });
-  };
-}
-
-/**
- * @@ pipeable fncts.query.Continue zipWithConcurrent
- */
-export function zipWithConcurrent<A, R1, E1, B, C>(
+export function zipWith<R, E, A, R1, E1, B, C>(
+  self: Continue<R, E, A>,
   that: Continue<R1, E1, B>,
   f: (a: A, b: B) => C,
   __tsplusTrace?: string,
-) {
-  return <R, E>(self: Continue<R, E, A>): Continue<R | R1, E | E1, C> => {
-    return self.matchType({
-      Effect: (l) =>
-        that.matchType({
-          Effect: (r) => Effect(l.zipWithConcurrent(r, f)),
-          Get: (r) => Effect(l.zipWith(Query.fromIO(r), f)),
-        }),
-      Get: (l) =>
-        that.matchType({
-          Effect: (r) => Effect(Query.fromIO(l).zipWith(r, f)),
-          Get: (r) => Get(l.zipWith(r, f)),
-        }),
-    });
-  };
+): Continue<R | R1, E | E1, C> {
+  return self.matchType({
+    Effect: (l) =>
+      that.matchType({
+        Effect: (r) => Effect(l.zipWith(r, f)),
+        Get: (r) => Effect(l.zipWith(Query.fromIO(r), f)),
+      }),
+    Get: (l) =>
+      that.matchType({
+        Effect: (r) => Effect(Query.fromIO(l).zipWith(r, f)),
+        Get: (r) => Get(l.zipWith(r, f)),
+      }),
+  });
 }
 
 /**
- * @@ pipeable fncts.query.Continue zipWithBatched
+ * @@ fluent fncts.query.Continue zipWithConcurrent
  */
-export function zipWithBatched<A, R1, E1, B, C>(
+export function zipWithConcurrent<R, E, A, R1, E1, B, C>(
+  self: Continue<R, E, A>,
   that: Continue<R1, E1, B>,
   f: (a: A, b: B) => C,
   __tsplusTrace?: string,
-) {
-  return <R, E>(self: Continue<R, E, A>): Continue<R | R1, E | E1, C> => {
-    return self.matchType({
-      Effect: (l) =>
-        that.matchType({
-          Effect: (r) => Effect(l.zipWithBatched(r, f)),
-          Get: (r) => Effect(l.zipWith(Query.fromIO(r), f)),
-        }),
-      Get: (l) =>
-        that.matchType({
-          Effect: (r) => Effect(Query.fromIO(l).zipWith(r, f)),
-          Get: (r) => Get(l.zipWith(r, f)),
-        }),
-    });
-  };
+): Continue<R | R1, E | E1, C> {
+  return self.matchType({
+    Effect: (l) =>
+      that.matchType({
+        Effect: (r) => Effect(l.zipWithConcurrent(r, f)),
+        Get: (r) => Effect(l.zipWith(Query.fromIO(r), f)),
+      }),
+    Get: (l) =>
+      that.matchType({
+        Effect: (r) => Effect(Query.fromIO(l).zipWith(r, f)),
+        Get: (r) => Get(l.zipWith(r, f)),
+      }),
+  });
+}
+
+/**
+ * @@ fluent fncts.query.Continue zipWithBatched
+ */
+export function zipWithBatched<R, E, A, R1, E1, B, C>(
+  self: Continue<R, E, A>,
+  that: Continue<R1, E1, B>,
+  f: (a: A, b: B) => C,
+  __tsplusTrace?: string,
+): Continue<R | R1, E | E1, C> {
+  return self.matchType({
+    Effect: (l) =>
+      that.matchType({
+        Effect: (r) => Effect(l.zipWithBatched(r, f)),
+        Get: (r) => Effect(l.zipWith(Query.fromIO(r), f)),
+      }),
+    Get: (l) =>
+      that.matchType({
+        Effect: (r) => Effect(Query.fromIO(l).zipWith(r, f)),
+        Get: (r) => Get(l.zipWith(r, f)),
+      }),
+  });
 }
 
 /**
@@ -291,16 +301,15 @@ export function collectAllConcurrent<R, E, A>(continues: Iterable<Continue<R, E,
 }
 
 /**
- * @@ pipeable fncts.query.Continue contramapEnvironment
+ * @@ fluent fncts.query.Continue contramapEnvironment
  */
-export function contramapEnvironment<R0, R>(
+export function contramapEnvironment<E, A, R0, R>(
+  self: Continue<R, E, A>,
   f: Described<(_: Environment<R0>) => Environment<R>>,
   __tsplusTrace?: string,
-) {
-  return <E, A>(self: Continue<R, E, A>): Continue<R0, E, A> => {
-    return self.matchType({
-      Effect: (query) => Continue.effect(query.contramapEnvironment(f)),
-      Get: (io) => Continue.get(io),
-    });
-  };
+): Continue<R0, E, A> {
+  return self.matchType({
+    Effect: (query) => Continue.effect(query.contramapEnvironment(f)),
+    Get: (io) => Continue.get(io),
+  });
 }

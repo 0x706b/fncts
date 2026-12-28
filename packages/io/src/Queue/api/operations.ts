@@ -46,25 +46,29 @@ export function isShutdown<RA, RB, EA, EB, A, B>(
 /**
  * Places one value in the queue.
  *
- * @@ pipeable fncts.io.Queue unsafeOffer
+ * @@ fluent fncts.io.Queue unsafeOffer
  */
-export function unsafeOffer<A>(a: A, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, B>(queue: PEnqueue<RA, RB, EA, EB, A, B>): boolean => {
-    concrete(queue);
-    return queue.unsafeOffer(a);
-  };
+export function unsafeOffer<RA, RB, EA, EB, B, A>(
+  queue: PEnqueue<RA, RB, EA, EB, A, B>,
+  a: A,
+  __tsplusTrace?: string,
+): boolean {
+  concrete(queue);
+  return queue.unsafeOffer(a);
 }
 
 /**
  * Places one value in the queue.
  *
- * @@ pipeable fncts.io.Queue offer
+ * @@ fluent fncts.io.Queue offer
  */
-export function offer<A>(a: A, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, B>(queue: PEnqueue<RA, RB, EA, EB, A, B>): IO<RA, EA, boolean> => {
-    concrete(queue);
-    return queue.offer(a);
-  };
+export function offer<RA, RB, EA, EB, B, A>(
+  queue: PEnqueue<RA, RB, EA, EB, A, B>,
+  a: A,
+  __tsplusTrace?: string,
+): IO<RA, EA, boolean> {
+  concrete(queue);
+  return queue.offer(a);
 }
 
 /**
@@ -83,13 +87,15 @@ export function offer<A>(a: A, __tsplusTrace?: string) {
  * For Dropping Queue: uses `Dropping` Strategy,
  * It places the values in the queue but if there is no room it will not enqueue them and return false.
  *
- * @@ pipeable fncts.io.Queue offerAll
+ * @@ fluent fncts.io.Queue offerAll
  */
-export function offerAll<A>(as: Iterable<A>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, B>(queue: PEnqueue<RA, RB, EA, EB, A, B>) => {
-    concrete(queue);
-    return queue.offerAll(as);
-  };
+export function offerAll<RA, RB, EA, EB, B, A>(
+  queue: PEnqueue<RA, RB, EA, EB, A, B>,
+  as: Iterable<A>,
+  __tsplusTrace?: string,
+) {
+  concrete(queue);
+  return queue.offerAll(as);
 }
 
 /**
@@ -151,11 +157,9 @@ export function takeAll<RA, RB, EA, EB, A, B>(queue: PDequeue<RA, RB, EA, EB, A,
 /**
  * Takes up to max number of values in the queue.
  *
- * @@ pipeable fncts.io.Queue takeUpTo
+ * @@ fluent fncts.io.Queue takeUpTo
  */
-export function takeUpTo(n: number, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, A, B>(queue: PQueue<RA, RB, EA, EB, A, B>) => {
-    concrete(queue);
-    return queue.takeUpTo(n);
-  };
+export function takeUpTo<RA, RB, EA, EB, A, B>(queue: PQueue<RA, RB, EA, EB, A, B>, n: number, __tsplusTrace?: string) {
+  concrete(queue);
+  return queue.takeUpTo(n);
 }

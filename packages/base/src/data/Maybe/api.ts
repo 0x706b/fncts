@@ -5,56 +5,46 @@ import { identity } from "../function.js";
 import { MaybeTag } from "./definition.js";
 
 /**
- * @@ pipeable fncts.Maybe ap
+ * @@ fluent fncts.Maybe ap
  */
-export function ap<A>(fa: Maybe<A>) {
-  return <B>(self: Maybe<(a: A) => B>): Maybe<B> => {
-    self.concrete();
-    fa.concrete();
-    return self._tag === MaybeTag.Just && fa._tag === MaybeTag.Just ? Just(self.value(fa.value)) : Nothing();
-  };
+export function ap<B, A>(self: Maybe<(a: A) => B>, fa: Maybe<A>): Maybe<B> {
+  self.concrete();
+  fa.concrete();
+  return self._tag === MaybeTag.Just && fa._tag === MaybeTag.Just ? Just(self.value(fa.value)) : Nothing();
 }
 
 /**
- * @@ pipeable fncts.Maybe elem
+ * @@ fluent fncts.Maybe elem
  */
-export function elem<A>(elem: A, /** @@ auto */ E: Eq<A>) {
-  return (self: Maybe<A>): boolean => {
-    self.concrete();
-    return self._tag === MaybeTag.Just ? E.equals(self.value, elem) : false;
-  };
+export function elem<A>(self: Maybe<A>, elem: A, /** @@ auto */ E: Eq<A>): boolean {
+  self.concrete();
+  return self._tag === MaybeTag.Just ? E.equals(self.value, elem) : false;
 }
 
 /**
- * @@ pipeable fncts.Maybe filter
+ * @@ fluent fncts.Maybe filter
  */
-export function filter<A>(p: Predicate<A>): (self: Maybe<A>) => Maybe<A>;
-export function filter<A, B extends A>(p: Refinement<A, B>): (self: Maybe<A>) => Maybe<B>;
-export function filter<A>(p: Predicate<A>) {
-  return (self: Maybe<A>): Maybe<A> => {
-    self.concrete();
-    return self._tag === MaybeTag.Just && p(self.value) ? self : Nothing();
-  };
+export function filter<A>(self: Maybe<A>, p: Predicate<A>): Maybe<A>;
+export function filter<A, B extends A>(self: Maybe<A>, p: Refinement<A, B>): Maybe<B>;
+export function filter<A>(self: Maybe<A>, p: Predicate<A>): Maybe<A> {
+  self.concrete();
+  return self._tag === MaybeTag.Just && p(self.value) ? self : Nothing();
 }
 /**
- * @@ pipeable fncts.Maybe filter
+ * @@ fluent fncts.Maybe filter
  */
-export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
-  return (self: Maybe<A>): Maybe<B> => {
-    return self.flatMap(f);
-  };
+export function filterMap<A, B>(self: Maybe<A>, f: (a: A) => Maybe<B>): Maybe<B> {
+  return self.flatMap(f);
 }
 /**
  * Applies `f` to the value contained in `Maybe` if it is `Just` and returns the result,
  * otherwise returns `Nothing`.
  *
- * @@ pipeable fncts.Maybe flatMap
+ * @@ fluent fncts.Maybe flatMap
  */
-export function flatMap<A, B>(f: (a: A) => Maybe<B>) {
-  return (self: Maybe<A>): Maybe<B> => {
-    self.concrete();
-    return self._tag === MaybeTag.Just ? f(self.value) : (self as Nothing);
-  };
+export function flatMap<A, B>(self: Maybe<A>, f: (a: A) => Maybe<B>): Maybe<B> {
+  self.concrete();
+  return self._tag === MaybeTag.Just ? f(self.value) : (self as Nothing);
 }
 
 /**
@@ -65,43 +55,35 @@ export function flatten<A>(self: Maybe<Maybe<A>>): Maybe<A> {
 }
 
 /**
- * @@ pipeable fncts.Maybe foldLeft
+ * @@ fluent fncts.Maybe foldLeft
  */
-export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
-  return (self: Maybe<A>): B => {
-    self.concrete();
-    return self._tag === MaybeTag.Just ? f(b, self.value) : b;
-  };
+export function foldLeft<A, B>(self: Maybe<A>, b: B, f: (b: B, a: A) => B): B {
+  self.concrete();
+  return self._tag === MaybeTag.Just ? f(b, self.value) : b;
 }
 
 /**
- * @@ pipeable fncts.Maybe foldMap
+ * @@ fluent fncts.Maybe foldMap
  */
-export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: Monoid<M>) {
-  return (self: Maybe<A>): M => {
-    self.concrete();
-    return self._tag === MaybeTag.Just ? f(self.value) : M.nat;
-  };
+export function foldMap<A, M>(self: Maybe<A>, f: (a: A) => M, /** @@ auto */ M: Monoid<M>): M {
+  self.concrete();
+  return self._tag === MaybeTag.Just ? f(self.value) : M.nat;
 }
 /**
- * @@ pipeable fncts.Maybe foldRight
+ * @@ fluent fncts.Maybe foldRight
  */
-export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
-  return (self: Maybe<A>): B => {
-    self.concrete();
-    return self._tag === MaybeTag.Just ? f(self.value, b) : b;
-  };
+export function foldRight<A, B>(self: Maybe<A>, b: B, f: (a: A, b: B) => B): B {
+  self.concrete();
+  return self._tag === MaybeTag.Just ? f(self.value, b) : b;
 }
 /**
  * Extracts the value from `Maybe` if it exists, or returns the result of `orElse`.
  *
- * @@ pipeable fncts.Maybe getOrElse
+ * @@ fluent fncts.Maybe getOrElse
  */
-export function getOrElse<B>(orElse: Lazy<B>) {
-  return <A>(self: Maybe<A>): A | B => {
-    self.concrete();
-    return self._tag === MaybeTag.Just ? self.value : orElse();
-  };
+export function getOrElse<A, B>(self: Maybe<A>, orElse: Lazy<B>): A | B {
+  self.concrete();
+  return self._tag === MaybeTag.Just ? self.value : orElse();
 }
 
 /**
@@ -120,72 +102,60 @@ export function getOrThrow<A>(self: Maybe<A>): A {
 /**
  * Applies `f` to the value contained in `Maybe` if it is `Just`, otherwise returns `Nothing`.
  *
- * @@ pipeable fncts.Maybe map
+ * @@ fluent fncts.Maybe map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return (self: Maybe<A>): Maybe<B> => {
-    self.concrete();
-    return self._tag === MaybeTag.Just ? Just(f(self.value)) : (self as Nothing);
-  };
+export function map<A, B>(self: Maybe<A>, f: (a: A) => B): Maybe<B> {
+  self.concrete();
+  return self._tag === MaybeTag.Just ? Just(f(self.value)) : (self as Nothing);
 }
 
 /**
  * `flatMap(fromNullable)`
  *
- * @@ pipeable fncts.Maybe mapNullable
+ * @@ fluent fncts.Maybe mapNullable
  */
-export function mapNullable<A, B>(f: (a: A) => Nullable<B>) {
-  return (self: Maybe<A>): Maybe<NonNullable<B>> => {
-    return self.flatMap(Maybe.fromNullableK(f));
-  };
+export function mapNullable<A, B>(self: Maybe<A>, f: (a: A) => Nullable<B>): Maybe<NonNullable<B>> {
+  return self.flatMap(Maybe.fromNullableK(f));
 }
 
 /**
- * @@ pipeable fncts.Maybe orElse
+ * @@ fluent fncts.Maybe orElse
  */
-export function orElse<B>(fb: Lazy<Maybe<B>>) {
-  return <A>(self: Maybe<A>): Maybe<A | B> => {
-    self.concrete();
-    return self._tag === MaybeTag.Nothing ? fb() : self;
-  };
+export function orElse<A, B>(self: Maybe<A>, fb: Lazy<Maybe<B>>): Maybe<A | B> {
+  self.concrete();
+  return self._tag === MaybeTag.Nothing ? fb() : self;
 }
 /**
- * @@ pipeable fncts.Maybe partition
+ * @@ fluent fncts.Maybe partition
  */
-export function partition<A>(p: Predicate<A>): (self: Maybe<A>) => readonly [Maybe<A>, Maybe<A>];
-export function partition<A, B extends A>(p: Refinement<A, B>): (self: Maybe<A>) => readonly [Maybe<A>, Maybe<B>];
-export function partition<A>(p: Predicate<A>) {
-  return (self: Maybe<A>): readonly [Maybe<A>, Maybe<A>] => {
-    self.concrete();
-    return self._tag === MaybeTag.Just && p(self.value) ? [Nothing(), self] : [self, Nothing()];
-  };
+export function partition<A>(self: Maybe<A>, p: Predicate<A>): readonly [Maybe<A>, Maybe<A>];
+export function partition<A, B extends A>(self: Maybe<A>, p: Refinement<A, B>): readonly [Maybe<A>, Maybe<B>];
+export function partition<A>(self: Maybe<A>, p: Predicate<A>): readonly [Maybe<A>, Maybe<A>] {
+  self.concrete();
+  return self._tag === MaybeTag.Just && p(self.value) ? [Nothing(), self] : [self, Nothing()];
 }
 
 /**
- * @@ pipeable fncts.Maybe partitionMap
+ * @@ fluent fncts.Maybe partitionMap
  */
-export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
-  return (self: Maybe<A>): readonly [Maybe<B>, Maybe<C>] => {
-    self.concrete();
-    if (self._tag === MaybeTag.Just) {
-      return f(self.value).match(
-        (b) => [Just(b), Nothing()],
-        (c) => [Nothing(), Just(c)],
-      );
-    } else {
-      return [Nothing(), Nothing()];
-    }
-  };
+export function partitionMap<A, B, C>(self: Maybe<A>, f: (a: A) => Either<B, C>): readonly [Maybe<B>, Maybe<C>] {
+  self.concrete();
+  if (self._tag === MaybeTag.Just) {
+    return f(self.value).match(
+      (b) => [Just(b), Nothing()],
+      (c) => [Nothing(), Just(c)],
+    );
+  } else {
+    return [Nothing(), Nothing()];
+  }
 }
 
 /**
- * @@ pipeable fncts.Maybe some
+ * @@ fluent fncts.Maybe some
  */
-export function some<A>(p: Predicate<A>) {
-  return (self: Maybe<A>): boolean => {
-    self.concrete();
-    return self._tag === MaybeTag.Just ? p(self.value) : false;
-  };
+export function some<A>(self: Maybe<A>, p: Predicate<A>): boolean {
+  self.concrete();
+  return self._tag === MaybeTag.Just ? p(self.value) : false;
 }
 
 /**
@@ -198,21 +168,17 @@ export function toUndefined<A>(self: Maybe<A>): A | undefined {
 }
 
 /**
- * @@ pipeable fncts.Maybe zip
+ * @@ fluent fncts.Maybe zip
  */
-export function zip<B>(that: Maybe<B>) {
-  return <A>(self: Maybe<A>): Maybe<Zipped.Make<A, B>> => {
-    return self.zipWith(that, (a, b) => Zipped(a, b));
-  };
+export function zip<A, B>(self: Maybe<A>, that: Maybe<B>): Maybe<Zipped.Make<A, B>> {
+  return self.zipWith(that, (a, b) => Zipped(a, b));
 }
 
 /**
- * @@ pipeable fncts.Maybe zipWith
+ * @@ fluent fncts.Maybe zipWith
  */
-export function zipWith<A, B, C>(fb: Maybe<B>, f: (a: A, b: B) => C) {
-  return (self: Maybe<A>): Maybe<C> => {
-    self.concrete();
-    fb.concrete();
-    return self._tag === MaybeTag.Just && fb._tag === MaybeTag.Just ? Just(f(self.value, fb.value)) : Nothing();
-  };
+export function zipWith<A, B, C>(self: Maybe<A>, fb: Maybe<B>, f: (a: A, b: B) => C): Maybe<C> {
+  self.concrete();
+  fb.concrete();
+  return self._tag === MaybeTag.Just && fb._tag === MaybeTag.Just ? Just(f(self.value, fb.value)) : Nothing();
 }

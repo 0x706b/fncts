@@ -3,51 +3,57 @@ import { PurePrimitive, PureTag } from "@fncts/base/control/Pure/definition";
 import { tuple } from "../../data/function.js";
 
 /**
- * @@ pipeable fncts.control.Pure zipLeft
+ * @@ fluent fncts.control.Pure zipLeft
  */
-export function zipLeft<W, S, R1, E1, B>(fb: Pure<W, S, S, R1, E1, B>) {
-  return <R, E, A>(fa: Pure<W, S, S, R, E, A>): Pure<W, S, S, R & R1, E | E1, A> => {
-    return fa.crossWith(fb, (a, _) => a);
-  };
+export function zipLeft<R, E, A, W, S, R1, E1, B>(
+  fa: Pure<W, S, S, R, E, A>,
+  fb: Pure<W, S, S, R1, E1, B>,
+): Pure<W, S, S, R & R1, E | E1, A> {
+  return fa.crossWith(fb, (a, _) => a);
 }
 
 /**
- * @@ pipeable fncts.control.Pure zipRight
+ * @@ fluent fncts.control.Pure zipRight
  */
-export function zipRight<W, S, R1, E1, B>(fb: Pure<W, S, S, R1, E1, B>) {
-  return <R, E, A>(fa: Pure<W, S, S, R, E, A>): Pure<W, S, S, R & R1, E | E1, B> => {
-    return fa.crossWith(fb, (_, b) => b);
-  };
+export function zipRight<R, E, A, W, S, R1, E1, B>(
+  fa: Pure<W, S, S, R, E, A>,
+  fb: Pure<W, S, S, R1, E1, B>,
+): Pure<W, S, S, R & R1, E | E1, B> {
+  return fa.crossWith(fb, (_, b) => b);
 }
 
 /**
- * @@ pipeable fncts.control.Pure flatMap
+ * @@ fluent fncts.control.Pure flatMap
  */
-export function flatMap<S2, A, W1, S3, R1, E1, B>(f: (a: A) => Pure<W1, S2, S3, R1, E1, B>) {
-  return <W, S1, R, E>(ma: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S3, R1 & R, E1 | E, B> => {
-    const z = new PurePrimitive(PureTag.Chain) as any;
-    z.i0    = ma;
-    z.i1    = f;
-    return z;
-  };
+export function flatMap<W, S1, R, E, S2, A, W1, S3, R1, E1, B>(
+  ma: Pure<W, S1, S2, R, E, A>,
+  f: (a: A) => Pure<W1, S2, S3, R1, E1, B>,
+): Pure<W | W1, S1, S3, R1 & R, E1 | E, B> {
+  const z = new PurePrimitive(PureTag.Chain) as any;
+  z.i0    = ma;
+  z.i1    = f;
+  return z;
 }
 
 /**
- * @@ pipeable fncts.control.Pure cross
+ * @@ fluent fncts.control.Pure cross
  */
-export function cross<W, S, R1, E1, B>(fb: Pure<W, S, S, R1, E1, B>) {
-  return <R, E, A>(fa: Pure<W, S, S, R, E, A>): Pure<W, S, S, R & R1, E | E1, readonly [A, B]> => {
-    return fa.crossWith(fb, tuple);
-  };
+export function cross<R, E, A, W, S, R1, E1, B>(
+  fa: Pure<W, S, S, R, E, A>,
+  fb: Pure<W, S, S, R1, E1, B>,
+): Pure<W, S, S, R & R1, E | E1, readonly [A, B]> {
+  return fa.crossWith(fb, tuple);
 }
 
 /**
- * @@ pipeable fncts.control.Pure crossWith
+ * @@ fluent fncts.control.Pure crossWith
  */
-export function crossWith<W, S, A, R1, E1, B, C>(fb: Pure<W, S, S, R1, E1, B>, f: (a: A, b: B) => C) {
-  return <R, E>(fa: Pure<W, S, S, R, E, A>): Pure<W, S, S, R & R1, E | E1, C> => {
-    return fa.flatMap((a) => fb.map((b) => f(a, b)));
-  };
+export function crossWith<R, E, W, S, A, R1, E1, B, C>(
+  fa: Pure<W, S, S, R, E, A>,
+  fb: Pure<W, S, S, R1, E1, B>,
+  f: (a: A, b: B) => C,
+): Pure<W, S, S, R & R1, E | E1, C> {
+  return fa.flatMap((a) => fb.map((b) => f(a, b)));
 }
 
 /**
@@ -115,12 +121,10 @@ export function getsPure<S, W, R, E, A>(f: (s: S) => Pure<W, S, S, R, E, A>): Pu
 }
 
 /**
- * @@ pipeable fncts.control.Pure map
+ * @@ fluent fncts.control.Pure map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return <W, S1, S2, R, E>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, E, B> => {
-    return fa.flatMap((a) => Pure.succeedNow(f(a)));
-  };
+export function map<W, S1, S2, R, E, A, B>(fa: Pure<W, S1, S2, R, E, A>, f: (a: A) => B): Pure<W, S1, S2, R, E, B> {
+  return fa.flatMap((a) => Pure.succeedNow(f(a)));
 }
 
 /**
@@ -135,15 +139,16 @@ export function modify<S1, S2, A>(f: (s: S1) => readonly [A, S2]): Pure<never, S
 }
 
 /**
- * @@ pipeable fncts.control.Pure provideEnvironment
+ * @@ fluent fncts.control.Pure provideEnvironment
  */
-export function provideEnvironment<R>(r: Environment<R>) {
-  return <W, S1, S2, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, never, E, A> => {
-    const z = new PurePrimitive(PureTag.Provide) as any;
-    z.i0    = fa;
-    z.i1    = r;
-    return z;
-  };
+export function provideEnvironment<W, S1, S2, E, A, R>(
+  fa: Pure<W, S1, S2, R, E, A>,
+  r: Environment<R>,
+): Pure<W, S1, S2, never, E, A> {
+  const z = new PurePrimitive(PureTag.Provide) as any;
+  z.i0    = fa;
+  z.i1    = r;
+  return z;
 }
 
 /**

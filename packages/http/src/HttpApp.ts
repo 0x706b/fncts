@@ -26,33 +26,32 @@ export declare namespace HttpApp {
 }
 
 /**
- * @@ pipeable fncts.http.HttpApp toHandled
+ * @@ fluent fncts.http.HttpApp toHandled
  */
-export function toHandled<E, RH>(
+export function toHandled<R, E, RH>(
+  self: HttpApp.Default<R, E>,
   handleResponse: (request: ServerRequest, exit: Exit<E | ResponseError, ServerResponse>) => IO<RH, never, any>,
   middleware?: Middleware,
-) {
-  return <R>(self: HttpApp.Default<R, E>): HttpApp.Default<Exclude<R | RH, Scope>, E | ResponseError> => {
-    const responded = IO.withFiberRuntime<R | RH | ServerRequest, E | ResponseError, ServerResponse>((fiber) => {
-      const request    = fiber.getFiberRef(FiberRef.currentEnvironment).unsafeGet(ServerRequest.Tag);
-      const handler    = fiber.getFiberRef(HttpApp.currentPreResponseHandlers);
-      const preHandled = handler.match(
-        () => self,
-        (handler) => self.flatMap((response) => handler(request, response)),
-      );
-      return preHandled.result.flatMap((exit) => {
-        if (exit.isFailure()) {
-          const haltMaybe = exit.cause.haltMaybe;
-          if (haltMaybe.isJust() && isServerResponse(haltMaybe.value)) {
-            exit = Exit.succeed(haltMaybe.value);
-          }
+): HttpApp.Default<Exclude<R | RH, Scope>, E | ResponseError> {
+  const responded = IO.withFiberRuntime<R | RH | ServerRequest, E | ResponseError, ServerResponse>((fiber) => {
+    const request    = fiber.getFiberRef(FiberRef.currentEnvironment).unsafeGet(ServerRequest.Tag);
+    const handler    = fiber.getFiberRef(HttpApp.currentPreResponseHandlers);
+    const preHandled = handler.match(
+      () => self,
+      (handler) => self.flatMap((response) => handler(request, response)),
+    );
+    return preHandled.result.flatMap((exit) => {
+      if (exit.isFailure()) {
+        const haltMaybe = exit.cause.haltMaybe;
+        if (haltMaybe.isJust() && isServerResponse(haltMaybe.value)) {
+          exit = Exit.succeed(haltMaybe.value);
         }
-        return handleResponse(request, exit) > exit;
-      });
+      }
+      return handleResponse(request, exit) > exit;
     });
+  });
 
-    return (middleware ? middleware(responded) : responded).scoped.uninterruptible;
-  };
+  return (middleware ? middleware(responded) : responded).scoped.uninterruptible;
 }
 
 export type PreResponseHandler = (
@@ -80,17 +79,15 @@ export function appendPreResponseHandler(handler: PreResponseHandler): UIO<void>
 }
 
 /**
- * @@ pipeable fncts.http.HttpApp withPreResponseHandler
+ * @@ fluent fncts.http.HttpApp withPreResponseHandler
  */
-export function withPreResponseHandler(handler: PreResponseHandler) {
-  return <R, E, A>(self: HttpApp<R, E, A>): HttpApp<R, E, A> =>
-    HttpApp.currentPreResponseHandlers.locallyWith((handlers) =>
-      handlers.match(
-        () => Just(handler),
-        (prev) =>
-          Just((request, response) => prev(request, response).flatMap((response) => handler(request, response))),
-      ),
-    )(self);
+export function withPreResponseHandler<R, E, A>(self: HttpApp<R, E, A>, handler: PreResponseHandler): HttpApp<R, E, A> {
+  return HttpApp.currentPreResponseHandlers.locallyWith((handlers) =>
+    handlers.match(
+      () => Just(handler),
+      (prev) => Just((request, response) => prev(request, response).flatMap((response) => handler(request, response))),
+    ),
+  )(self);
 }
 
 export function toWebHandlerRuntime<R>(runtime: Runtime<R>) {

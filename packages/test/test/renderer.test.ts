@@ -130,8 +130,8 @@ function lastWinsAnnotation<V>(
 
 V.describe("test assertion renderer", () => {
   V.describe("traceability and SourceSnippet", () => {
-    V.it("captures __tsplusTrace for pipeable assert and curried assert", () => {
-      for (const result of [(1).assert(deepEqualTo(2)), assert(deepEqualTo(2))(1)]) {
+    V.it("captures __tsplusTrace for fluent assert and direct assert", () => {
+      for (const result of [(1).assert(deepEqualTo(2)), assert(1, deepEqualTo(2))]) {
         const loc = collectFailures(result)
           .map((d) => {
             const ordered = d.failureDetails.assertion.reverse;

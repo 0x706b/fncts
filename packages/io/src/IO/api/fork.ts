@@ -33,14 +33,16 @@ export function fork<R, E, A>(ma: IO<R, E, A>, __tsplusTrace?: string): URIO<R, 
 }
 
 /**
- * @@ pipeable fncts.io.IO forkWithScopeOverride
+ * @@ fluent fncts.io.IO forkWithScopeOverride
  */
-export function forkWithScopeOverride(scopeOverride: FiberScope | null, __tsplusTrace?: string) {
-  return <R, E, A>(self: IO<R, E, A>): URIO<R, FiberRuntime<E, A>> => {
-    return IO.withFiberRuntime((parentFiber, parentStatus) =>
-      IO.succeedNow(unsafeFork(self, parentFiber, parentStatus.runtimeFlags, scopeOverride, __tsplusTrace)),
-    );
-  };
+export function forkWithScopeOverride<R, E, A>(
+  self: IO<R, E, A>,
+  scopeOverride: FiberScope | null,
+  __tsplusTrace?: string,
+): URIO<R, FiberRuntime<E, A>> {
+  return IO.withFiberRuntime((parentFiber, parentStatus) =>
+    IO.succeedNow(unsafeFork(self, parentFiber, parentStatus.runtimeFlags, scopeOverride, __tsplusTrace)),
+  );
 }
 
 export function unsafeFork<R, E, A, E1, B>(

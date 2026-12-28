@@ -1,8 +1,6 @@
 /**
- * @@ pipeable fncts.query.Query mapIO
+ * @@ fluent fncts.query.Query mapIO
  */
-export function mapIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, B>) {
-  return <R, E>(self: Query<R, E, A>): Query<R | R1, E | E1, B> => {
-    return self.flatMap((a) => Query.fromIO(f(a)));
-  };
+export function mapIO<R, E, A, R1, E1, B>(self: Query<R, E, A>, f: (a: A) => IO<R1, E1, B>): Query<R | R1, E | E1, B> {
+  return self.flatMap((a) => Query.fromIO(f(a)));
 }

@@ -38,30 +38,31 @@ export function hasChanges(self: DiffResult): boolean {
 }
 
 /**
- * @@ pipeable fncts.DiffResult match
+ * @@ fluent fncts.DiffResult match
  */
-export function match<A, B, C, D, E, F>(cases: {
-  Identical: (diff: IdenticalDiff) => A;
-  Different: (diff: DifferentDiff) => B;
-  Lines: (diff: LinesDiff) => C;
-  Sequence: (diff: SequenceDiff) => D;
-  Record: (diff: RecordDiff) => E;
-  Set: (diff: SetDiff) => F;
-}): (self: DiffResult) => A | B | C | D | E | F {
-  return (self) => {
-    switch (self._tag) {
-      case DiffResultTag.Identical:
-        return cases.Identical(self);
-      case DiffResultTag.Different:
-        return cases.Different(self);
-      case DiffResultTag.Lines:
-        return cases.Lines(self);
-      case DiffResultTag.Sequence:
-        return cases.Sequence(self);
-      case DiffResultTag.Record:
-        return cases.Record(self);
-      case DiffResultTag.Set:
-        return cases.Set(self);
-    }
-  };
+export function match<A, B, C, D, E, F>(
+  self: DiffResult,
+  cases: {
+    Identical: (diff: IdenticalDiff) => A;
+    Different: (diff: DifferentDiff) => B;
+    Lines: (diff: LinesDiff) => C;
+    Sequence: (diff: SequenceDiff) => D;
+    Record: (diff: RecordDiff) => E;
+    Set: (diff: SetDiff) => F;
+  },
+) {
+  switch (self._tag) {
+    case DiffResultTag.Identical:
+      return cases.Identical(self);
+    case DiffResultTag.Different:
+      return cases.Different(self);
+    case DiffResultTag.Lines:
+      return cases.Lines(self);
+    case DiffResultTag.Sequence:
+      return cases.Sequence(self);
+    case DiffResultTag.Record:
+      return cases.Record(self);
+    case DiffResultTag.Set:
+      return cases.Set(self);
+  }
 }

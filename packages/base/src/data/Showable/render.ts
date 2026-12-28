@@ -9,12 +9,10 @@ import { getStringWidth } from "@fncts/base/data/Showable/util";
  * collapsing, indentation, and multiline column grouping. ANSI escape sequences are
  * always stripped when measuring display widths.
  *
- * @@ pipeable fncts.ShowDoc render
+ * @@ fluent fncts.ShowDoc render
  */
-export function render(config: ShowConfig) {
-  return (self: ShowDoc): string => {
-    return renderDoc(self, config, config.indentationLevel, true);
-  };
+export function render(self: ShowDoc, config: ShowConfig): string {
+  return renderDoc(self, config, config.indentationLevel, true);
 }
 
 function renderDoc(doc: ShowDoc, config: ShowConfig, indent: number, atLineStart: boolean): string {

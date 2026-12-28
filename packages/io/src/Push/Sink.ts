@@ -97,12 +97,13 @@ class ProvideSomeEnvironmentSink<R, E, A, R1> extends UnsafeSink<Exclude<R, R1>,
 }
 
 /**
- * @@ pipeable fncts.io.Push.Sink provideSomeEnvironment
+ * @@ fluent fncts.io.Push.Sink provideSomeEnvironment
  */
-export function provideSomeEnvironment<R1>(environment: Environment<R1>) {
-  return <Env, R, E, A>(self: Sink<Env, R, E, A>): Sink<Env, Exclude<R, R1>, E, A> => {
-    return Sink.get(Sink.reverseGet(self).map((sink) => new ProvideSomeEnvironmentSink(sink, environment)));
-  };
+export function provideSomeEnvironment<Env, R, E, A, R1>(
+  self: Sink<Env, R, E, A>,
+  environment: Environment<R1>,
+): Sink<Env, Exclude<R, R1>, E, A> {
+  return Sink.get(Sink.reverseGet(self).map((sink) => new ProvideSomeEnvironmentSink(sink, environment)));
 }
 
 class MapSink<R, E, A, B> extends UnsafeSink<R, E, A> {

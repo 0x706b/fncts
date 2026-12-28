@@ -65,12 +65,10 @@ export class Update<Value, Patch> extends FiberRefsPatch {
 export const empty: FiberRefsPatch = new Empty();
 
 /**
- * @@ pipeable fncts.io.FiberRefs.Patch combine
+ * @@ fluent fncts.io.FiberRefs.Patch combine
  */
-export function combine(second: FiberRefsPatch) {
-  return (first: FiberRefsPatch): FiberRefsPatch => {
-    return new AndThen(first, second);
-  };
+export function combine(first: FiberRefsPatch, second: FiberRefsPatch): FiberRefsPatch {
+  return new AndThen(first, second);
 }
 
 /**
@@ -98,12 +96,10 @@ export function diff(oldValue: FiberRefs, newValue: FiberRefs): FiberRefsPatch {
 }
 
 /**
- * @@ pipeable fncts.io.FiberRefs.Patch __call
+ * @@ fluent fncts.io.FiberRefs.Patch __call
  */
-export function apply(fiberId: FiberId.Runtime, fiberRefs: FiberRefs) {
-  return (self: FiberRefsPatch): FiberRefs => {
-    return applyLoop(fiberId, fiberRefs, Cons(self));
-  };
+export function apply(self: FiberRefsPatch, fiberId: FiberId.Runtime, fiberRefs: FiberRefs): FiberRefs {
+  return applyLoop(fiberId, fiberRefs, Cons(self));
 }
 
 /**

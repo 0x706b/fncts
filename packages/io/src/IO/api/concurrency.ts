@@ -25,12 +25,10 @@ export function concurrencyWith<R, E, A>(
  * Runs the specified effect with the specified maximum number of fibers for
  * concurrent operators.
  *
- * @@ pipeable fncts.io.IO withConcurrency
+ * @@ fluent fncts.io.IO withConcurrency
  */
-export function withConcurrency(n: number, __tsplusTrace?: string) {
-  return <R, E, A>(ma: IO<R, E, A>): IO<R, E, A> => {
-    return IO.defer(Concurrency.locally(Just(n))(ma));
-  };
+export function withConcurrency<R, E, A>(ma: IO<R, E, A>, n: number, __tsplusTrace?: string): IO<R, E, A> {
+  return IO.defer(Concurrency.locally(Just(n))(ma));
 }
 /**
  * Runs the specified effect with an unbounded maximum number of fibers for

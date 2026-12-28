@@ -15,12 +15,10 @@ export function make<A>(ast: AST): Schema<A> {
 }
 
 /**
- * @@ pipeable fncts.schema.Schema annotate
+ * @@ fluent fncts.schema.Schema annotate
  */
-export function annotate<V>(annotation: ASTAnnotation<V>, value: V) {
-  return <A>(self: Schema<A>): Schema<A> => {
-    return Schema.fromAST(self.ast.clone({ annotations: self.ast.annotations.annotate(annotation, value) }));
-  };
+export function annotate<A, V>(self: Schema<A>, annotation: ASTAnnotation<V>, value: V): Schema<A> {
+  return Schema.fromAST(self.ast.clone({ annotations: self.ast.annotations.annotate(annotation, value) }));
 }
 
 /**
@@ -43,29 +41,28 @@ export function declaration(
 }
 
 /**
- * @@ pipeable fncts.schema.Schema filter
+ * @@ fluent fncts.schema.Schema filter
  */
-export function filter<A, B extends A>(refinement: Refinement<A, B>): (self: Schema<A>) => Schema<B>;
-export function filter<A>(predicate: Predicate<A>): (self: Schema<A>) => Schema<A>;
-export function filter<A>(predicate: Predicate<A>) {
-  return (self: Schema<A>): Schema<A> => {
-    const ast: AST = AST.createRefinement(self.ast, predicate);
-    return Schema.fromAST(ast);
-  };
+export function filter<A, B extends A>(self: Schema<A>, refinement: Refinement<A, B>): Schema<B>;
+export function filter<A>(self: Schema<A>, predicate: Predicate<A>): Schema<A>;
+export function filter<A>(self: Schema<A>, predicate: Predicate<A>): Schema<A> {
+  const ast: AST = AST.createRefinement(self.ast, predicate);
+  return Schema.fromAST(ast);
 }
 
 /**
- * @@ pipeable fncts.schema.Schema brand
+ * @@ fluent fncts.schema.Schema brand
  */
-export function brand<A, K extends string>(validation: Validation<A, K>) {
-  return (self: Schema<A>): Schema<A & Brand.Valid<A, K>> => {
-    const ast = AST.createRefinement(
-      self.ast,
-      validation.validate,
-      self.ast.annotations.annotate(ASTAnnotation.Brand, Vector(validation)),
-    );
-    return Schema.fromAST(ast);
-  };
+export function brand<A, K extends string>(
+  self: Schema<A>,
+  validation: Validation<A, K>,
+): Schema<A & Brand.Valid<A, K>> {
+  const ast = AST.createRefinement(
+    self.ast,
+    validation.validate,
+    self.ast.annotations.annotate(ASTAnnotation.Brand, Vector(validation)),
+  );
+  return Schema.fromAST(ast);
 }
 
 function makeLiteral<Literal extends LiteralValue>(value: Literal): Schema<Literal> {
@@ -474,91 +471,90 @@ function isOverlappingIndexSignatures(x: TypeLiteral, y: TypeLiteral): boolean {
 }
 
 /**
- * @@ pipeable fncts.schema.Schema extend
+ * @@ fluent fncts.schema.Schema extend
  */
-export function extend<B>(that: Schema<B>) {
-  return <A>(self: Schema<A>): Schema<Spread<A & B>> => {
-    const selfTypes = self.ast.isUnion() ? self.ast.types : Vector(self.ast);
-    const thatTypes = that.ast.isUnion() ? that.ast.types : Vector(that.ast);
-    if (selfTypes.every(AST.isTypeLiteral) && thatTypes.every(AST.isTypeLiteral)) {
-      return Schema.fromAST(
-        AST.createUnion(
-          selfTypes.flatMap((x) =>
-            thatTypes.map((y) => {
-              if (isOverlappingPropertySignatures(x, y)) {
-                throw new Error("`extend` cannot handle overlapping property signatures");
-              }
-              if (isOverlappingIndexSignatures(x, y)) {
-                throw new Error("`extend` cannot handle overlapping index signatures");
-              }
-              return AST.createTypeLiteral(
-                x.propertySignatures.concat(y.propertySignatures),
-                x.indexSignatures.concat(y.indexSignatures),
-              );
-            }),
-          ),
+export function extend<A, B>(self: Schema<A>, that: Schema<B>): Schema<Spread<A & B>> {
+  const selfTypes = self.ast.isUnion() ? self.ast.types : Vector(self.ast);
+  const thatTypes = that.ast.isUnion() ? that.ast.types : Vector(that.ast);
+  if (selfTypes.every(AST.isTypeLiteral) && thatTypes.every(AST.isTypeLiteral)) {
+    return Schema.fromAST(
+      AST.createUnion(
+        selfTypes.flatMap((x) =>
+          thatTypes.map((y) => {
+            if (isOverlappingPropertySignatures(x, y)) {
+              throw new Error("`extend` cannot handle overlapping property signatures");
+            }
+            if (isOverlappingIndexSignatures(x, y)) {
+              throw new Error("`extend` cannot handle overlapping index signatures");
+            }
+            return AST.createTypeLiteral(
+              x.propertySignatures.concat(y.propertySignatures),
+              x.indexSignatures.concat(y.indexSignatures),
+            );
+          }),
         ),
-      );
-    }
-    throw new Error("`extend can only handle type literals or unions of type literals`");
-  };
+      ),
+    );
+  }
+  throw new Error("`extend can only handle type literals or unions of type literals`");
 }
 
 /**
- * @@ pipeable fncts.schema.Schema instanceOf
+ * @@ fluent fncts.schema.Schema instanceOf
  */
-export function instanceOf<A extends abstract new (...args: any) => any>(constructor: A) {
-  return (self: Schema<object>): Schema<InstanceType<A>> => {
-    return self
-      .filter((value): value is InstanceType<A> => value instanceof constructor)
-      .annotate(ASTAnnotation.Description, `an instance of ${constructor.name}`);
-  };
+export function instanceOf<A extends abstract new (...args: any) => any>(
+  self: Schema<object>,
+  constructor: A,
+): Schema<InstanceType<A>> {
+  return self
+    .filter((value): value is InstanceType<A> => value instanceof constructor)
+    .annotate(ASTAnnotation.Description, `an instance of ${constructor.name}`);
 }
 
 /**
- * @@ pipeable fncts.schema.Schema transformOrFail
+ * @@ fluent fncts.schema.Schema transformOrFail
  */
 export function transformOrFail<A, B>(
+  from: Schema<A>,
   to: Schema<B>,
   decode: (input: A, options?: ParseOptions) => ParseResult<B>,
   encode: (input: B, options?: ParseOptions) => ParseResult<A>,
-) {
-  return (from: Schema<A>): Schema<B> => {
-    return Schema.fromAST(AST.createTransform(from.ast, to.ast, decode, encode));
-  };
+): Schema<B> {
+  return Schema.fromAST(AST.createTransform(from.ast, to.ast, decode, encode));
 }
 
 /**
- * @@ pipeable fncts.schema.Schema transform
+ * @@ fluent fncts.schema.Schema transform
  */
 export function transform<A, B>(
+  from: Schema<A>,
   to: Schema<B>,
   decode: (input: A, options?: ParseOptions) => B,
   encode: (input: B, options?: ParseOptions) => A,
-) {
-  return (from: Schema<A>): Schema<B> => {
-    return from.transformOrFail(
-      to,
-      (input, options) => ParseResult.succeed(decode(input, options)),
-      (input, options) => ParseResult.succeed(encode(input, options)),
-    );
-  };
+): Schema<B> {
+  return from.transformOrFail(
+    to,
+    (input, options) => ParseResult.succeed(decode(input, options)),
+    (input, options) => ParseResult.succeed(encode(input, options)),
+  );
 }
 
 /**
- * @@ pipeable fncts.schema.Schema pick
+ * @@ fluent fncts.schema.Schema pick
  */
-export function pick<A, Keys extends ReadonlyArray<keyof A>>(...keys: Keys) {
-  return (self: Schema<A>): Schema<Pick<A, Keys[number]>> => {
-    return Schema.fromAST(self.ast.pick(Vector.from(keys)));
-  };
+export function pick<A, Keys extends ReadonlyArray<keyof A>>(
+  self: Schema<A>,
+  ...keys: Keys
+): Schema<Pick<A, Keys[number]>> {
+  return Schema.fromAST(self.ast.pick(Vector.from(keys)));
 }
 
 /**
- * @@ pipeable fncts.schema.Schema omit
+ * @@ fluent fncts.schema.Schema omit
  */
-export function omit<A, Keys extends ReadonlyArray<keyof A>>(...keys: Keys) {
-  return (self: Schema<A>): Schema<Omit<A, Keys[number]>> => {
-    return Schema.fromAST(self.ast.omit(Vector.from(keys)));
-  };
+export function omit<A, Keys extends ReadonlyArray<keyof A>>(
+  self: Schema<A>,
+  ...keys: Keys
+): Schema<Omit<A, Keys[number]>> {
+  return Schema.fromAST(self.ast.omit(Vector.from(keys)));
 }

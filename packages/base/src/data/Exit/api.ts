@@ -4,21 +4,17 @@ import { identity, tuple } from "../function.js";
 import { ExitTag } from "./definition.js";
 
 /**
- * @@ pipeable fncts.Exit ap
+ * @@ fluent fncts.Exit ap
  */
-export function ap<E, A>(that: Exit<E, A>) {
-  return <G, B>(self: Exit<G, (a: A) => B>): Exit<E | G, B> => {
-    return self.flatMap((f) => that.map((a) => f(a)));
-  };
+export function ap<G, B, E, A>(self: Exit<G, (a: A) => B>, that: Exit<E, A>): Exit<E | G, B> {
+  return self.flatMap((f) => that.map((a) => f(a)));
 }
 
 /**
- * @@ pipeable fncts.Exit bimap
+ * @@ fluent fncts.Exit bimap
  */
-export function bimap<E1, A, E2, B>(f: (e: E1) => E2, g: (a: A) => B) {
-  return (self: Exit<E1, A>): Exit<E2, B> => {
-    return self.isFailure() ? Exit.failCause(self.cause.map(f)) : Exit.succeed(g(self.value));
-  };
+export function bimap<E1, A, E2, B>(self: Exit<E1, A>, f: (e: E1) => E2, g: (a: A) => B): Exit<E2, B> {
+  return self.isFailure() ? Exit.failCause(self.cause.map(f)) : Exit.succeed(g(self.value));
 }
 
 /**
@@ -56,12 +52,10 @@ export function collectAllConcurrent<E, A>(exits: Conc<Exit<E, A>>): Maybe<Exit<
 }
 
 /**
- * @@ pipeable fncts.Exit flatMap
+ * @@ fluent fncts.Exit flatMap
  */
-export function flatMap<A, G, B>(f: (a: A) => Exit<G, B>) {
-  return <E>(ma: Exit<E, A>): Exit<E | G, B> => {
-    return ma.isFailure() ? ma : f(ma.value);
-  };
+export function flatMap<E, A, G, B>(ma: Exit<E, A>, f: (a: A) => Exit<G, B>): Exit<E | G, B> {
+  return ma.isFailure() ? ma : f(ma.value);
 }
 
 /**
@@ -84,46 +78,38 @@ export function getOrThrow<E, A>(self: Exit<E, A>): A {
 }
 
 /**
- * @@ pipeable fncts.Exit map
+ * @@ fluent fncts.Exit map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return <E>(fa: Exit<E, A>): Exit<E, B> => {
-    return fa.isFailure() ? fa : Exit.succeed(f(fa.value));
-  };
+export function map<E, A, B>(fa: Exit<E, A>, f: (a: A) => B): Exit<E, B> {
+  return fa.isFailure() ? fa : Exit.succeed(f(fa.value));
 }
 
 /**
- * @@ pipeable fncts.Exit mapError
+ * @@ fluent fncts.Exit mapError
  */
-export function mapError<E1, E2>(f: (e: E1) => E2) {
-  return <A>(self: Exit<E1, A>): Exit<E2, A> => {
-    return self.isFailure() ? Exit.failCause(self.cause.map(f)) : self;
-  };
+export function mapError<A, E1, E2>(self: Exit<E1, A>, f: (e: E1) => E2): Exit<E2, A> {
+  return self.isFailure() ? Exit.failCause(self.cause.map(f)) : self;
 }
 
 /**
- * @@ pipeable fncts.Exit mapErrorCause
+ * @@ fluent fncts.Exit mapErrorCause
  */
-export function mapErrorCause<E1, E2>(f: (e: Cause<E1>) => Cause<E2>) {
-  return <A>(self: Exit<E1, A>): Exit<E2, A> => {
-    return self.isFailure() ? Exit.failCause(f(self.cause)) : self;
-  };
+export function mapErrorCause<A, E1, E2>(self: Exit<E1, A>, f: (e: Cause<E1>) => Cause<E2>): Exit<E2, A> {
+  return self.isFailure() ? Exit.failCause(f(self.cause)) : self;
 }
 
 /**
- * @@ pipeable fncts.Exit match
+ * @@ fluent fncts.Exit match
  */
-export function match<E, A, B, C>(onFailure: (e: Cause<E>) => B, onSuccess: (a: A) => C) {
-  return (exit: Exit<E, A>): B | C => {
-    switch (exit._tag) {
-      case ExitTag.Success: {
-        return onSuccess(exit.value);
-      }
-      case ExitTag.Failure: {
-        return onFailure(exit.cause);
-      }
+export function match<E, A, B, C>(exit: Exit<E, A>, onFailure: (e: Cause<E>) => B, onSuccess: (a: A) => C): B | C {
+  switch (exit._tag) {
+    case ExitTag.Success: {
+      return onSuccess(exit.value);
     }
-  };
+    case ExitTag.Failure: {
+      return onFailure(exit.cause);
+    }
+  }
 }
 
 /**
@@ -139,107 +125,94 @@ export function value<E, A>(self: Exit<E, A>): A | undefined {
 }
 
 /**
- * @@ pipeable fncts.Exit zip
+ * @@ fluent fncts.Exit zip
  */
-export function zip<EB, B>(that: Exit<EB, B>) {
-  return <EA, A>(self: Exit<EA, A>): Exit<EA | EB, readonly [A, B]> => {
-    return self.zipWith(that, tuple);
-  };
+export function zip<EA, A, EB, B>(self: Exit<EA, A>, that: Exit<EB, B>): Exit<EA | EB, readonly [A, B]> {
+  return self.zipWith(that, tuple);
 }
 
 /**
- * @@ pipeable fncts.Exit zipConcurrent
+ * @@ fluent fncts.Exit zipConcurrent
  */
-export function zipConcurrent<EB, B>(that: Exit<EB, B>) {
-  return <EA, A>(self: Exit<EA, A>): Exit<EA | EB, readonly [A, B]> => {
-    return self.zipWithConcurrent(that, tuple);
-  };
+export function zipConcurrent<EA, A, EB, B>(self: Exit<EA, A>, that: Exit<EB, B>): Exit<EA | EB, readonly [A, B]> {
+  return self.zipWithConcurrent(that, tuple);
 }
 
 /**
- * @@ pipeable fncts.Exit zipLeft
+ * @@ fluent fncts.Exit zipLeft
  */
-export function zipLeft<G, B>(that: Exit<G, B>) {
-  return <E, A>(self: Exit<E, A>): Exit<E | G, A> => {
-    return self.zipWithCause(that, (a, _) => a, Cause.sequential);
-  };
+export function zipLeft<E, A, G, B>(self: Exit<E, A>, that: Exit<G, B>): Exit<E | G, A> {
+  return self.zipWithCause(that, (a, _) => a, Cause.sequential);
 }
 
 /**
- * @@ pipeable fncts.Exit zipLeftConcurrent
+ * @@ fluent fncts.Exit zipLeftConcurrent
  */
-export function zipLeftConcurrent<G, B>(that: Exit<G, B>) {
-  return <E, A>(self: Exit<E, A>): Exit<E | G, A> => {
-    return self.zipWithCause(that, (a, _) => a, Cause.parallel);
-  };
+export function zipLeftConcurrent<E, A, G, B>(self: Exit<E, A>, that: Exit<G, B>): Exit<E | G, A> {
+  return self.zipWithCause(that, (a, _) => a, Cause.parallel);
 }
 
 /**
- * @@ pipeable fncts.Exit zipRight
+ * @@ fluent fncts.Exit zipRight
  */
-export function zipRight<G, B>(that: Exit<G, B>) {
-  return <E, A>(self: Exit<E, A>): Exit<E | G, B> => {
-    return self.zipWithCause(that, (_, b) => b, Cause.sequential);
-  };
+export function zipRight<E, A, G, B>(self: Exit<E, A>, that: Exit<G, B>): Exit<E | G, B> {
+  return self.zipWithCause(that, (_, b) => b, Cause.sequential);
 }
 
 /**
- * @@ pipeable fncts.Exit zipRightConcurrent
+ * @@ fluent fncts.Exit zipRightConcurrent
  */
-export function zipRightConcurrent<G, B>(that: Exit<G, B>) {
-  return <E, A>(self: Exit<E, A>): Exit<E | G, B> => {
-    return self.zipWithCause(that, (_, b) => b, Cause.parallel);
-  };
+export function zipRightConcurrent<E, A, G, B>(self: Exit<E, A>, that: Exit<G, B>): Exit<E | G, B> {
+  return self.zipWithCause(that, (_, b) => b, Cause.parallel);
 }
 
 /**
- * @@ pipeable fncts.Exit zipWith
+ * @@ fluent fncts.Exit zipWith
  */
-export function zipWith<A, EB, B, C>(fb: Exit<EB, B>, f: (a: A, b: B) => C) {
-  return <EA>(fa: Exit<EA, A>): Exit<EA | EB, C> => {
-    return fa.zipWithCause(fb, f, Cause.sequential);
-  };
+export function zipWith<EA, A, EB, B, C>(fa: Exit<EA, A>, fb: Exit<EB, B>, f: (a: A, b: B) => C): Exit<EA | EB, C> {
+  return fa.zipWithCause(fb, f, Cause.sequential);
 }
 
 /**
- * @@ pipeable fncts.Exit zipWithCause
+ * @@ fluent fncts.Exit zipWithCause
  */
 export function zipWithCause<E, A, G, B, C>(
+  fa: Exit<E, A>,
   fb: Exit<G, B>,
   f: (a: A, b: B) => C,
   g: (ea: Cause<E>, eb: Cause<G>) => Cause<E | G>,
-) {
-  return (fa: Exit<E, A>): Exit<E | G, C> => {
-    switch (fa._tag) {
-      case ExitTag.Failure: {
-        switch (fb._tag) {
-          case ExitTag.Success: {
-            return fa;
-          }
-          case ExitTag.Failure: {
-            return Exit.failCause(g(fa.cause, fb.cause));
-          }
+): Exit<E | G, C> {
+  switch (fa._tag) {
+    case ExitTag.Failure: {
+      switch (fb._tag) {
+        case ExitTag.Success: {
+          return fa;
         }
-      }
-      case ExitTag.Success: {
-        switch (fb._tag) {
-          case ExitTag.Success: {
-            return Exit.succeed(f(fa.value, fb.value));
-          }
-          case ExitTag.Failure: {
-            return fb;
-          }
+        case ExitTag.Failure: {
+          return Exit.failCause(g(fa.cause, fb.cause));
         }
       }
     }
-  };
+    case ExitTag.Success: {
+      switch (fb._tag) {
+        case ExitTag.Success: {
+          return Exit.succeed(f(fa.value, fb.value));
+        }
+        case ExitTag.Failure: {
+          return fb;
+        }
+      }
+    }
+  }
 }
 
 /**
- * @@ pipeable fncts.Exit zipWithConcurrent
+ * @@ fluent fncts.Exit zipWithConcurrent
  */
-export function zipWithConcurrent<A, EB, B, C>(fb: Exit<EB, B>, f: (a: A, b: B) => C) {
-  return <EA>(fa: Exit<EA, A>): Exit<EA | EB, C> => {
-    return fa.zipWithCause(fb, f, Cause.parallel);
-  };
+export function zipWithConcurrent<EA, A, EB, B, C>(
+  fa: Exit<EA, A>,
+  fb: Exit<EB, B>,
+  f: (a: A, b: B) => C,
+): Exit<EA | EB, C> {
+  return fa.zipWithCause(fb, f, Cause.parallel);
 }

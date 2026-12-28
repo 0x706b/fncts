@@ -14,21 +14,19 @@ export function make(intervals: List<Interval>): Intervals {
 }
 
 /**
- * @@ pipeable fncts.Intervals union
- * @@ pipeable-operator fncts.Intervals ||
+ * @@ fluent fncts.Intervals union
+ * @@ operator fncts.Intervals ||
  */
-export function union(that: Intervals) {
-  return (self: Intervals): Intervals => {
-    if (that.intervals.isEmpty()) {
-      return self;
-    } else if (self.intervals.isEmpty()) {
-      return that;
-    } else if (self.intervals.head.startMilliseconds < that.intervals.head.startMilliseconds) {
-      return unionLoop(self.intervals.tail, that.intervals, self.intervals.head, Nil());
-    } else {
-      return unionLoop(self.intervals, that.intervals.tail, that.intervals.head, Nil());
-    }
-  };
+export function union(self: Intervals, that: Intervals): Intervals {
+  if (that.intervals.isEmpty()) {
+    return self;
+  } else if (self.intervals.isEmpty()) {
+    return that;
+  } else if (self.intervals.head.startMilliseconds < that.intervals.head.startMilliseconds) {
+    return unionLoop(self.intervals.tail, that.intervals, self.intervals.head, Nil());
+  } else {
+    return unionLoop(self.intervals, that.intervals.tail, that.intervals.head, Nil());
+  }
 }
 
 /**
@@ -66,13 +64,11 @@ function unionLoop(left: List<Interval>, right: List<Interval>, interval: Interv
 }
 
 /**
- * @@ pipeable fncts.Intervals intersect
- * @@ pipeable-operator fncts.Intervals &&
+ * @@ fluent fncts.Intervals intersect
+ * @@ operator fncts.Intervals &&
  */
-export function intersect(that: Intervals) {
-  return (self: Intervals): Intervals => {
-    return intersectLoop(self.intervals, that.intervals, Nil());
-  };
+export function intersect(self: Intervals, that: Intervals): Intervals {
+  return intersectLoop(self.intervals, that.intervals, Nil());
 }
 
 /**
@@ -108,22 +104,18 @@ export function end(self: Intervals): number {
 }
 
 /**
- * @@ pipeable fncts.Intervals lt
- * @@ pipeable-operator fncts.Intervals <
+ * @@ fluent fncts.Intervals lt
+ * @@ operator fncts.Intervals <
  */
-export function lt(that: Intervals) {
-  return (self: Intervals): boolean => {
-    return self.start < that.start;
-  };
+export function lt(self: Intervals, that: Intervals): boolean {
+  return self.start < that.start;
 }
 
 /**
- * @@ pipeable fncts.Intervals max
+ * @@ fluent fncts.Intervals max
  */
-export function max(that: Intervals) {
-  return (self: Intervals): Intervals => {
-    return self < that ? that : self;
-  };
+export function max(self: Intervals, that: Intervals): Intervals {
+  return self < that ? that : self;
 }
 
 /**

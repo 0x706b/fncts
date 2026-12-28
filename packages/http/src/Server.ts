@@ -51,32 +51,35 @@ export function make(options: {
 }
 
 /**
- * @@ pipeable fncts.http.HttpApp serve
+ * @@ fluent fncts.http.HttpApp serve
  */
-export function serve(): <R, E>(
+export function serve<R, E>(
   httpApp: HttpApp.Default<R, E>,
-) => Layer<Server | Exclude<R, ServerRequest | Scope>, never, never>;
+): Layer<Server | Exclude<R, ServerRequest | Scope>, never, never>;
 export function serve<R, E, App extends HttpApp.Default<any, any>>(
+  httpApp: HttpApp.Default<R, E>,
   middleware: Middleware.Applied<R, E, App>,
-): (httpApp: HttpApp.Default<R, E>) => Layer<Server | Exclude<R, ServerRequest | Scope>, never, never>;
+): Layer<Server | Exclude<R, ServerRequest | Scope>, never, never>;
 export function serve<R, E, App extends HttpApp.Default<any, any>>(
+  httpApp: HttpApp.Default<R, E>,
   middleware?: Middleware.Applied<R, E, App>,
-): (httpApp: HttpApp.Default<R, E>) => Layer<Server | Exclude<R, ServerRequest | Scope>, never, never> {
-  return (httpApp) =>
-    Layer.scopedDiscard(IO.service(Server.Tag).flatMap((server) => server.serve(httpApp, middleware!))) as any;
+) {
+  return Layer.scopedDiscard(IO.service(Server.Tag).flatMap((server) => server.serve(httpApp, middleware!))) as any;
 }
 
 /**
- * @@ pipeable fncts.http.HttpApp serveIO
+ * @@ fluent fncts.http.HttpApp serveIO
  */
-export function serveIO(): <R, E>(
+export function serveIO<R, E>(
   httpApp: HttpApp.Default<R, E>,
-) => IO<Server | Exclude<R, ServerRequest | Scope>, never, never>;
+): IO<Server | Exclude<R, ServerRequest | Scope>, never, never>;
 export function serveIO<R, E, App extends HttpApp.Default<any, any>>(
+  httpApp: HttpApp.Default<R, E>,
   middleware: Middleware.Applied<R, E, App>,
-): (httpApp: HttpApp.Default<R, E>) => IO<Server | Exclude<R, ServerRequest | Scope>, never, never>;
+): IO<Server | Exclude<R, ServerRequest | Scope>, never, never>;
 export function serveIO<R, E, App extends HttpApp.Default<any, any>>(
+  httpApp: HttpApp.Default<R, E>,
   middleware?: Middleware.Applied<R, E, App>,
-): (httpApp: HttpApp.Default<R, E>) => IO<Server | Exclude<R, ServerRequest | Scope>, never, never> {
-  return (httpApp) => IO.service(Server.Tag).flatMap((server) => server.serve(httpApp, middleware!)) as any;
+) {
+  return IO.service(Server.Tag).flatMap((server) => server.serve(httpApp, middleware!)) as any;
 }

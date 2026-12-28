@@ -33,21 +33,17 @@ export function initial<S>(s: S, tag: Tag<State<S>>, __tsplusTrace?: string): La
 }
 
 /**
- * @@ pipeable fncts.io.State set
+ * @@ fluent fncts.io.State set
  */
-export function set<S>(value: S, __tsplusTrace?: string) {
-  return (self: State<S>): UIO<void> => {
-    concrete(self);
-    return self.set(value);
-  };
+export function set<S>(self: State<S>, value: S, __tsplusTrace?: string): UIO<void> {
+  concrete(self);
+  return self.set(value);
 }
 
 /**
- * @@ pipeable fncts.io.State update
+ * @@ fluent fncts.io.State update
  */
-export function update<S>(f: (s: S) => S, __tsplusTrace?: string) {
-  return (self: State<S>): UIO<void> => {
-    concrete(self);
-    return self.update(f);
-  };
+export function update<S>(self: State<S>, f: (s: S) => S, __tsplusTrace?: string): UIO<void> {
+  concrete(self);
+  return self.update(f);
 }

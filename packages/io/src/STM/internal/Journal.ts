@@ -123,38 +123,34 @@ export function execTodos(todos: Map<TxnId, Todo>) {
 /**
  * Runs all the todos.
  *
- * @@ pipeable fncts.io.Journal completeTodos
+ * @@ fluent fncts.io.Journal completeTodos
  */
-export function completeTodos<E, A>(exit: Exit<E, A>, scheduler: Scheduler) {
-  return (journal: Journal): Done<E, A> => {
-    const todos = collectTodos(journal);
-    if (todos.size > 0) {
-      scheduler.scheduleTask(() => execTodos(todos));
-    }
-    return new Done(exit);
-  };
+export function completeTodos<E, A>(journal: Journal, exit: Exit<E, A>, scheduler: Scheduler): Done<E, A> {
+  const todos = collectTodos(journal);
+  if (todos.size > 0) {
+    scheduler.scheduleTask(() => execTodos(todos));
+  }
+  return new Done(exit);
 }
 
 /**
  * For the given transaction id, adds the specified todo effect to all
  * `TRef` values.
  *
- * @@ pipeable fncts.io.Journal addTodo
+ * @@ fluent fncts.io.Journal addTodo
  */
-export function addTodo(txnId: TxnId, todoEffect: Todo) {
-  return (journal: Journal): boolean => {
-    let added = false;
-    for (const entry of journal.values()) {
-      const tref    = entry.use((entry) => entry.tref as Atomic<unknown>);
-      const oldTodo = tref.todo.get;
-      if (!oldTodo.has(txnId)) {
-        const newTodo = oldTodo.set(txnId, todoEffect);
-        tref.todo.set(newTodo);
-        added = true;
-      }
+export function addTodo(journal: Journal, txnId: TxnId, todoEffect: Todo): boolean {
+  let added = false;
+  for (const entry of journal.values()) {
+    const tref    = entry.use((entry) => entry.tref as Atomic<unknown>);
+    const oldTodo = tref.todo.get;
+    if (!oldTodo.has(txnId)) {
+      const newTodo = oldTodo.set(txnId, todoEffect);
+      tref.todo.set(newTodo);
+      added = true;
     }
-    return added;
-  };
+  }
+  return added;
 }
 
 /**

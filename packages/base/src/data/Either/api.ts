@@ -4,92 +4,77 @@ import { identity } from "../function.js";
 import { EitherTag, Left, Right } from "./definition.js";
 
 /**
- * @@ pipeable fncts.Either ap
+ * @@ fluent fncts.Either ap
  */
-export function ap<A, E2>(fa: Either<E2, A>) {
-  return <E1, B>(self: Either<E1, (a: A) => B>): Either<E1 | E2, B> => {
-    self.concrete();
-    fa.concrete();
-    return self._tag === EitherTag.Left ? self : fa._tag === EitherTag.Left ? fa : Right(self.right(fa.right));
-  };
+export function ap<E1, B, A, E2>(self: Either<E1, (a: A) => B>, fa: Either<E2, A>): Either<E1 | E2, B> {
+  self.concrete();
+  fa.concrete();
+  return self._tag === EitherTag.Left ? self : fa._tag === EitherTag.Left ? fa : Right(self.right(fa.right));
 }
 
 /**
- * @@ pipeable fncts.Either bimap
+ * @@ fluent fncts.Either bimap
  */
-export function bimap<E1, A, E2, B>(f: (e: E1) => E2, g: (a: A) => B) {
-  return (self: Either<E1, A>): Either<E2, B> => {
-    self.concrete();
-    return self._tag === EitherTag.Left ? Left(f(self.left)) : Right(g(self.right));
-  };
+export function bimap<E1, A, E2, B>(self: Either<E1, A>, f: (e: E1) => E2, g: (a: A) => B): Either<E2, B> {
+  self.concrete();
+  return self._tag === EitherTag.Left ? Left(f(self.left)) : Right(g(self.right));
 }
 
 /**
- * @@ pipeable fncts.Either catchAll
+ * @@ fluent fncts.Either catchAll
  */
-export function catchAll<E1, E2, B>(f: (e: E1) => Either<E2, B>) {
-  return <A>(self: Either<E1, A>): Either<E2, A | B> => {
-    self.concrete();
-    return self._tag === EitherTag.Left ? f(self.left) : self;
-  };
+export function catchAll<A, E1, E2, B>(self: Either<E1, A>, f: (e: E1) => Either<E2, B>): Either<E2, A | B> {
+  self.concrete();
+  return self._tag === EitherTag.Left ? f(self.left) : self;
 }
 
 /**
- * @@ pipeable fncts.Either catchJust
+ * @@ fluent fncts.Either catchJust
  */
-export function catchJust<E1, E2, B>(f: (e: E1) => Maybe<Either<E2, B>>) {
-  return <A>(self: Either<E1, A>): Either<E1 | E2, A | B> => {
-    return self.catchAll((e): Either<E1 | E2, A | B> => f(e).getOrElse(self));
-  };
+export function catchJust<A, E1, E2, B>(
+  self: Either<E1, A>,
+  f: (e: E1) => Maybe<Either<E2, B>>,
+): Either<E1 | E2, A | B> {
+  return self.catchAll((e): Either<E1 | E2, A | B> => f(e).getOrElse(self));
 }
 
 /**
- * @@ pipeable fncts.Either catchMap
+ * @@ fluent fncts.Either catchMap
  */
-export function catchMap<E, B>(f: (e: E) => B) {
-  return <A>(self: Either<E, A>): Either<never, A | B> => {
-    return self.catchAll((e) => Right(f(e)));
-  };
+export function catchMap<A, E, B>(self: Either<E, A>, f: (e: E) => B): Either<never, A | B> {
+  return self.catchAll((e) => Right(f(e)));
 }
 
 /**
- * @@ pipeable fncts.Either flatMap
+ * @@ fluent fncts.Either flatMap
  */
-export function flatMap<A, E2, B>(f: (a: A) => Either<E2, B>) {
-  return <E1>(self: Either<E1, A>): Either<E1 | E2, B> => {
-    self.concrete();
-    return self._tag === EitherTag.Left ? self : f(self.right);
-  };
+export function flatMap<E1, A, E2, B>(self: Either<E1, A>, f: (a: A) => Either<E2, B>): Either<E1 | E2, B> {
+  self.concrete();
+  return self._tag === EitherTag.Left ? self : f(self.right);
 }
 
 /**
- * @@ pipeable fncts.Either foldLeft
+ * @@ fluent fncts.Either foldLeft
  */
-export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
-  return <E>(self: Either<E, A>): B => {
-    self.concrete();
-    return self._tag === EitherTag.Left ? b : f(b, self.right);
-  };
+export function foldLeft<E, A, B>(self: Either<E, A>, b: B, f: (b: B, a: A) => B): B {
+  self.concrete();
+  return self._tag === EitherTag.Left ? b : f(b, self.right);
 }
 
 /**
- * @@ pipeable fncts.Either foldMap
+ * @@ fluent fncts.Either foldMap
  */
-export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: P.Monoid<M>) {
-  return <E>(self: Either<E, A>): M => {
-    self.concrete();
-    return self._tag === EitherTag.Left ? M.nat : f(self.right);
-  };
+export function foldMap<E, A, M>(self: Either<E, A>, f: (a: A) => M, /** @@ auto */ M: P.Monoid<M>): M {
+  self.concrete();
+  return self._tag === EitherTag.Left ? M.nat : f(self.right);
 }
 
 /**
- * @@ pipeable fncts.Either foldRight
+ * @@ fluent fncts.Either foldRight
  */
-export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
-  return <E>(self: Either<E, A>): B => {
-    self.concrete();
-    return self._tag === EitherTag.Left ? b : f(self.right, b);
-  };
+export function foldRight<E, A, B>(self: Either<E, A>, b: B, f: (a: A, b: B) => B): B {
+  self.concrete();
+  return self._tag === EitherTag.Left ? b : f(self.right, b);
 }
 
 /**
@@ -103,12 +88,10 @@ export function getLeft<E, A>(self: Either<E, A>): Maybe<E> {
 }
 
 /**
- * @@ pipeable fncts.Either getOrElse
+ * @@ fluent fncts.Either getOrElse
  */
-export function getOrElse<E, B>(orElse: (e: E) => B) {
-  return <A>(self: Either<E, A>): A | B => {
-    return self.match(orElse, identity);
-  };
+export function getOrElse<A, E, B>(self: Either<E, A>, orElse: (e: E) => B): A | B {
+  return self.match(orElse, identity);
 }
 
 /**
@@ -125,23 +108,19 @@ export { isEither, isLeft, isRight } from "./definition.js";
 
 /**
  * @@ static fncts.EitherOps map
- * @@ pipeable fncts.Either map
+ * @@ fluent fncts.Either map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return <E>(self: Either<E, A>): Either<E, B> => {
-    self.concrete();
-    return self._tag === EitherTag.Left ? self : Right(f(self.right));
-  };
+export function map<E, A, B>(self: Either<E, A>, f: (a: A) => B): Either<E, B> {
+  self.concrete();
+  return self._tag === EitherTag.Left ? self : Right(f(self.right));
 }
 
 /**
- * @@ pipeable fncts.Either mapLeft
+ * @@ fluent fncts.Either mapLeft
  */
-export function mapLeft<E1, E2>(f: (e: E1) => E2) {
-  return <A>(self: Either<E1, A>): Either<E2, A> => {
-    self.concrete();
-    return self._tag === EitherTag.Left ? Left(f(self.left)) : self;
-  };
+export function mapLeft<A, E1, E2>(self: Either<E1, A>, f: (e: E1) => E2): Either<E2, A> {
+  self.concrete();
+  return self._tag === EitherTag.Left ? Left(f(self.left)) : self;
 }
 
 /**
@@ -152,13 +131,11 @@ export function merge<E, A>(self: Either<E, A>): E | A {
 }
 
 /**
- * @@ pipeable fncts.Either orElse
+ * @@ fluent fncts.Either orElse
  */
-export function orElse<E2, B>(that: Lazy<Either<E2, B>>) {
-  return <E1, A>(self: Either<E1, A>): Either<E1 | E2, A | B> => {
-    self.concrete();
-    return self._tag === EitherTag.Left ? that() : self;
-  };
+export function orElse<E1, A, E2, B>(self: Either<E1, A>, that: Lazy<Either<E2, B>>): Either<E1 | E2, A | B> {
+  self.concrete();
+  return self._tag === EitherTag.Left ? that() : self;
 }
 
 /**
@@ -190,58 +167,62 @@ export const traverse = <E, G extends Kind<Out<_>>, A, B>(
 ): G<Either<E, B>> => self.traverse(f, G);
 
 /**
- * @@ pipeable fncts.Either filter
+ * @@ fluent fncts.Either filter
  */
-export function filter<E, A>(f: Predicate<A>, /** @@ auto */ M: P.Monoid<E>) {
-  return (self: Either<E, A>): Either<E, A> => {
-    self.concrete();
-    return self._tag === EitherTag.Left ? self : f(self.right) ? self : Left(M.nat);
-  };
+export function filter<E, A>(self: Either<E, A>, f: Predicate<A>, /** @@ auto */ M: P.Monoid<E>): Either<E, A> {
+  self.concrete();
+  return self._tag === EitherTag.Left ? self : f(self.right) ? self : Left(M.nat);
 }
 
 /**
- * @@ pipeable fncts.Either filterMap
+ * @@ fluent fncts.Either filterMap
  */
-export function filterMap<E, A, B>(f: (a: A) => Maybe<B>, /** @@ auto */ M: P.Monoid<E>) {
-  return (self: Either<E, A>): Either<E, B> => {
-    self.concrete();
-    return self._tag === EitherTag.Left
-      ? self
-      : f(self.right).match(
-          () => Left(M.nat),
-          (b) => Right(b),
-        );
-  };
+export function filterMap<E, A, B>(
+  self: Either<E, A>,
+  f: (a: A) => Maybe<B>,
+  /** @@ auto */ M: P.Monoid<E>,
+): Either<E, B> {
+  self.concrete();
+  return self._tag === EitherTag.Left
+    ? self
+    : f(self.right).match(
+        () => Left(M.nat),
+        (b) => Right(b),
+      );
 }
 
 /**
- * @@ pipeable fncts.Either partition
+ * @@ fluent fncts.Either partition
  */
-export function partition<E, A>(p: Predicate<A>, /** @@ auto */ M: P.Monoid<E>) {
-  return (self: Either<E, A>): readonly [Either<E, A>, Either<E, A>] => {
-    self.concrete();
-    return self._tag === EitherTag.Left ? [self, self] : p(self.right) ? [Left(M.nat), self] : [self, Left(M.nat)];
-  };
+export function partition<E, A>(
+  self: Either<E, A>,
+  p: Predicate<A>,
+  /** @@ auto */ M: P.Monoid<E>,
+): readonly [Either<E, A>, Either<E, A>] {
+  self.concrete();
+  return self._tag === EitherTag.Left ? [self, self] : p(self.right) ? [Left(M.nat), self] : [self, Left(M.nat)];
 }
 
 /**
- * @@ pipeable fncts.Either partitionMap
+ * @@ fluent fncts.Either partitionMap
  */
-export function partitionMap<E, A, B, C>(f: (a: A) => Either<B, C>, /** @@ auto */ M: P.Monoid<E>) {
-  return (self: Either<E, A>): readonly [Either<E, B>, Either<E, C>] => {
-    self.concrete();
-    if (self._tag === EitherTag.Left) {
-      return [self, self];
-    }
-    const fb: Either<B, C> = f(self.right);
-    fb.concrete();
-    switch (fb._tag) {
-      case EitherTag.Left:
-        return [Right(fb.left), Left(M.nat)];
-      case EitherTag.Right:
-        return [Left(M.nat), fb];
-    }
-  };
+export function partitionMap<E, A, B, C>(
+  self: Either<E, A>,
+  f: (a: A) => Either<B, C>,
+  /** @@ auto */ M: P.Monoid<E>,
+): readonly [Either<E, B>, Either<E, C>] {
+  self.concrete();
+  if (self._tag === EitherTag.Left) {
+    return [self, self];
+  }
+  const fb: Either<B, C> = f(self.right);
+  fb.concrete();
+  switch (fb._tag) {
+    case EitherTag.Left:
+      return [Right(fb.left), Left(M.nat)];
+    case EitherTag.Right:
+      return [Left(M.nat), fb];
+  }
 }
 
 /**
@@ -255,23 +236,23 @@ export function toMaybe<E, A>(self: Either<E, A>): Maybe<A> {
 }
 
 /**
- * @@ pipeable fncts.Either zip
+ * @@ fluent fncts.Either zip
  */
-export function zip<E1, B>(that: Either<E1, B>) {
-  return <E, A>(self: Either<E, A>): Either<E | E1, Zipped.Make<A, B>> => {
-    return self.zipWith(that, (a, b) => Zipped(a, b));
-  };
+export function zip<E, A, E1, B>(self: Either<E, A>, that: Either<E1, B>): Either<E | E1, Zipped.Make<A, B>> {
+  return self.zipWith(that, (a, b) => Zipped(a, b));
 }
 
 /**
- * @@ pipeable fncts.Either zipWith
+ * @@ fluent fncts.Either zipWith
  */
-export function zipWith<A, E2, B, C>(fb: Either<E2, B>, f: (a: A, b: B) => C) {
-  return <E1>(self: Either<E1, A>): Either<E1 | E2, C> => {
-    self.concrete();
-    fb.concrete();
-    return self._tag === EitherTag.Left ? self : fb._tag === EitherTag.Left ? fb : Right(f(self.right, fb.right));
-  };
+export function zipWith<E1, A, E2, B, C>(
+  self: Either<E1, A>,
+  fb: Either<E2, B>,
+  f: (a: A, b: B) => C,
+): Either<E1 | E2, C> {
+  self.concrete();
+  fb.concrete();
+  return self._tag === EitherTag.Left ? self : fb._tag === EitherTag.Left ? fb : Right(f(self.right, fb.right));
 }
 
 // codegen:start { preset: barrel, include: api/*.ts }

@@ -2,12 +2,14 @@
  * Provides some of the environment required to run this `IO`,
  * leaving the remainder `R0`.
  *
- * @@ pipeable fncts.io.IO contramapEnvironment
+ * @@ fluent fncts.io.IO contramapEnvironment
  */
-export function contramapEnvironment<R0, R>(f: (r0: Environment<R0>) => Environment<R>, __tsplusTrace?: string) {
-  return <E, A>(self: IO<R, E, A>): IO<R0, E, A> => {
-    return IO.environmentWithIO((r0: Environment<R0>) => self.provideEnvironment(f(r0)));
-  };
+export function contramapEnvironment<E, A, R0, R>(
+  self: IO<R, E, A>,
+  f: (r0: Environment<R0>) => Environment<R>,
+  __tsplusTrace?: string,
+): IO<R0, E, A> {
+  return IO.environmentWithIO((r0: Environment<R0>) => self.provideEnvironment(f(r0)));
 }
 
 /**
@@ -46,39 +48,48 @@ export function environmentWithIO<R0, R, E, A>(
  * Provides the `IO` with its required environment, which eliminates
  * its dependency on `R`.
  *
- * @@ pipeable fncts.io.IO provideEnvironment
+ * @@ fluent fncts.io.IO provideEnvironment
  */
-export function provideEnvironment<R>(r: Environment<R>, __tsplusTrace?: string) {
-  return <E, A>(self: IO<R, E, A>): FIO<E, A> => {
-    return FiberRef.currentEnvironment.locallyWith((_) => _.union(r))(self as FIO<E, A>);
-  };
+export function provideEnvironment<E, A, R>(self: IO<R, E, A>, r: Environment<R>, __tsplusTrace?: string): FIO<E, A> {
+  return FiberRef.currentEnvironment.locallyWith((_) => _.union(r))(self as FIO<E, A>);
 }
 
 /**
- * @@ pipeable fncts.io.IO provideSomeEnvironment
+ * @@ fluent fncts.io.IO provideSomeEnvironment
  */
-export function provideSomeEnvironment<R0>(environment: Environment<R0>, __tsplusTrace?: string) {
-  return <R, E, A>(self: IO<R, E, A>): IO<Exclude<R, R0>, E, A> => {
-    return self.contramapEnvironment((r0) => r0.union(environment));
-  };
+export function provideSomeEnvironment<R, E, A, R0>(
+  self: IO<R, E, A>,
+  environment: Environment<R0>,
+  __tsplusTrace?: string,
+): IO<Exclude<R, R0>, E, A> {
+  return self.contramapEnvironment((r0) => r0.union(environment));
 }
 
 /**
- * @@ pipeable fncts.io.IO provideService
+ * @@ fluent fncts.io.IO provideService
  */
-export function provideService<T>(service: T, tag: Tag<T>, __tsplusTrace?: string) {
-  return <E, A>(self: IO<T, E, A>): FIO<E, A> => {
-    return self.provideEnvironment(Environment().add(service, tag));
-  };
+export function provideService<E, A, T>(self: IO<T, E, A>, service: T, tag: Tag<T>, __tsplusTrace?: string): FIO<E, A> {
+  return self.provideEnvironment(Environment().add(service, tag));
 }
 
 /**
- * @@ pipeable fncts.io.IO provideSomeService
+ * @@ fluent fncts.io.IO provideSomeService
+ */
+export function provideSomeService<R, E, A, T>(
+  self: IO<R, E, A>,
+  service: T,
+  tag: Tag<T>,
+  __tsplusTrace?: string,
+): IO<Exclude<R, T>, E, A> {
+  return self.contramapEnvironment((r: Environment<Exclude<R, T>>) => r.add(service, tag) as Environment<R>);
+}
+
+/**
  * @@ static fncts.io.IOAspects provideSomeService
  */
-export function provideSomeService<T>(service: T, tag: Tag<T>, __tsplusTrace?: string) {
+export function provideSomeServiceStatic<T>(service: T, tag: Tag<T>, __tsplusTrace?: string) {
   return <R, E, A>(self: IO<R, E, A>): IO<Exclude<R, T>, E, A> => {
-    return self.contramapEnvironment((r: Environment<Exclude<R, T>>) => r.add(service, tag) as Environment<R>);
+    return provideSomeService(self, service, tag, __tsplusTrace);
   };
 }
 

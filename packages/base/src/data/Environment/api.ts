@@ -1,20 +1,20 @@
 import { ServiceNotFoundError } from "@fncts/base/data/Environment/ServiceNotFoundError";
 
 /**
- * @@ pipeable fncts.Environment add
+ * @@ fluent fncts.Environment add
  */
-export function add<H extends S, S = H>(
+export function add<R, H extends S, S = H>(
+  self: Environment<R>,
   service: H,
   /** @@ auto */ tag: Tag<S>,
-): <R>(self: Environment<R>) => Environment<R | S>;
-export function add<H extends S, S = H, I = S>(
+): Environment<R | S>;
+export function add<R, H extends S, S = H, I = S>(
+  self: Environment<R>,
   service: H,
   /** @@ auto */ tag: Tag<S, I>,
-): <R>(self: Environment<R>) => Environment<R | I>;
-export function add<H extends S, S = H>(service: H, tag: Tag<S>) {
-  return <R>(self: Environment<R>): Environment<R | S> => {
-    return new Environment(self.map.set(tag, service));
-  };
+): Environment<R | I>;
+export function add<R, H extends S, S = H>(self: Environment<R>, service: H, tag: Tag<S>): Environment<R | S> {
+  return new Environment(self.map.set(tag, service));
 }
 
 /**
@@ -25,21 +25,17 @@ export const empty = Environment();
 type Tags<R> = R extends infer S ? Tag<any, S> : never;
 
 /**
- * @@ pipeable fncts.Environment get
+ * @@ fluent fncts.Environment get
  */
-export function get<R, T extends Tags<R>>(tag: T) {
-  return (self: Environment<R>): Tag.Service<T> => {
-    return unsafeCoerce(self.unsafeGet(tag));
-  };
+export function get<R, T extends Tags<R>>(self: Environment<R>, tag: T): Tag.Service<T> {
+  return unsafeCoerce(self.unsafeGet(tag));
 }
 
 /**
- * @@ pipeable fncts.Environment getMaybe
+ * @@ fluent fncts.Environment getMaybe
  */
-export function getMaybe<S, I>(tag: Tag<S, I>) {
-  return <R>(self: Environment<R>): Maybe<S> => {
-    return unsafeCoerce(self.cache.get(tag));
-  };
+export function getMaybe<R, S, I>(self: Environment<R>, tag: Tag<S, I>): Maybe<S> {
+  return unsafeCoerce(self.cache.get(tag));
 }
 
 /**
@@ -50,47 +46,41 @@ export function make(): Environment<never> {
 }
 
 /**
- * @@ pipeable-operator fncts.Environment +
- * @@ pipeable fncts.Environment union
+ * @@ operator fncts.Environment +
+ * @@ fluent fncts.Environment union
  */
-export function union<R1>(that: Environment<R1>) {
-  return <R>(self: Environment<R>): Environment<R & R1> => {
-    return new Environment(self.map.union(that.map));
-  };
+export function union<R, R1>(self: Environment<R>, that: Environment<R1>): Environment<R & R1> {
+  return new Environment(self.map.union(that.map));
 }
 
 /**
- * @@ pipeable fncts.Environment unsafeGet
+ * @@ fluent fncts.Environment unsafeGet
  */
-export function unsafeGet<S, I>(tag: Tag<S, I>) {
-  return <R>(self: Environment<R>): S => {
-    return self.cache.get(tag).match(
-      () => {
-        const iterator = self.map[Symbol.iterator]();
-        let service: S = null!;
-        let r: IteratorResult<readonly [Tag<unknown>, unknown]>;
-        while (!(r = iterator.next()).done) {
-          const [curTag, curService] = r.value;
-          if (curTag == tag) {
-            service = curService as S;
-          }
+export function unsafeGet<R, S, I>(self: Environment<R>, tag: Tag<S, I>): S {
+  return self.cache.get(tag).match(
+    () => {
+      const iterator = self.map[Symbol.iterator]();
+      let service: S = null!;
+      let r: IteratorResult<readonly [Tag<unknown>, unknown]>;
+      while (!(r = iterator.next()).done) {
+        const [curTag, curService] = r.value;
+        if (curTag == tag) {
+          service = curService as S;
         }
-        if (service === null) throw new ServiceNotFoundError(tag);
-        else {
-          self.cache = self.cache.set(tag, service);
-          return service;
-        }
-      },
-      (a) => a as S,
-    );
-  };
+      }
+      if (service === null) throw new ServiceNotFoundError(tag);
+      else {
+        self.cache = self.cache.set(tag, service);
+        return service;
+      }
+    },
+    (a) => a as S,
+  );
 }
 
 /**
- * @@ pipeable fncts.Environment update
+ * @@ fluent fncts.Environment update
  */
-export function update<R, S extends R>(f: (s: S) => S, tag: Tag<S>) {
-  return (self: Environment<R>): Environment<R> => {
-    return self.add(f(self.unsafeGet(tag)), tag);
-  };
+export function update<R, S extends R>(self: Environment<R>, f: (s: S) => S, tag: Tag<S>): Environment<R> {
+  return self.add(f(self.unsafeGet(tag)), tag);
 }

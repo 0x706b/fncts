@@ -18,66 +18,58 @@ import { _Nil } from "@fncts/base/collection/immutable/List/definition";
 import { ListBuffer } from "@fncts/base/collection/mutable/ListBuffer";
 
 /**
- * @@ pipeable fncts.List flatMap
+ * @@ fluent fncts.List flatMap
  */
-export function flatMap<A, B>(f: (a: A) => List<B>) {
-  return (self: List<A>): List<B> => {
-    let rest = self;
-    let h: Cons<B> | undefined;
-    let t: Cons<B> | undefined;
-    while (!rest.isEmpty()) {
-      let bs = f(rest.head);
-      while (!bs.isEmpty()) {
-        const nx = new Cons(bs.head, _Nil);
-        if (t === undefined) {
-          h = nx;
-        } else {
-          t.tail = nx;
-        }
-        t  = nx;
-        bs = bs.tail;
+export function flatMap<A, B>(self: List<A>, f: (a: A) => List<B>): List<B> {
+  let rest = self;
+  let h: Cons<B> | undefined;
+  let t: Cons<B> | undefined;
+  while (!rest.isEmpty()) {
+    let bs = f(rest.head);
+    while (!bs.isEmpty()) {
+      const nx = new Cons(bs.head, _Nil);
+      if (t === undefined) {
+        h = nx;
+      } else {
+        t.tail = nx;
       }
-      rest = rest.tail;
+      t  = nx;
+      bs = bs.tail;
     }
-    if (h === undefined) return _Nil;
-    else return h;
-  };
+    rest = rest.tail;
+  }
+  if (h === undefined) return _Nil;
+  else return h;
 }
 
 /**
- * @@ pipeable fncts.List concat
+ * @@ fluent fncts.List concat
  */
-export function concat<B>(that: List<B>) {
-  return <A>(self: List<A>): List<A | B> => {
-    return that.prependAll(self);
-  };
+export function concat<A, B>(self: List<A>, that: List<B>): List<A | B> {
+  return that.prependAll(self);
 }
 
 /**
- * @@ pipeable fncts.List some
+ * @@ fluent fncts.List some
  */
-export function some<A>(p: Predicate<A>) {
-  return (self: List<A>): boolean => {
-    let these = self;
-    while (!these.isEmpty()) {
-      if (p(these.head)) {
-        return true;
-      }
-      these = these.tail;
+export function some<A>(self: List<A>, p: Predicate<A>): boolean {
+  let these = self;
+  while (!these.isEmpty()) {
+    if (p(these.head)) {
+      return true;
     }
-    return false;
-  };
+    these = these.tail;
+  }
+  return false;
 }
 
 /**
- * @@ pipeable fncts.List filter
+ * @@ fluent fncts.List filter
  */
-export function filter<A, B extends A>(p: Refinement<A, B>): (self: List<A>) => List<B>;
-export function filter<A>(p: Predicate<A>): (self: List<A>) => List<A>;
-export function filter<A>(p: Predicate<A>) {
-  return (self: List<A>): List<A> => {
-    return filterCommon(self, p, false);
-  };
+export function filter<A, B extends A>(self: List<A>, p: Refinement<A, B>): List<B>;
+export function filter<A>(self: List<A>, p: Predicate<A>): List<A>;
+export function filter<A>(self: List<A>, p: Predicate<A>): List<A> {
+  return filterCommon(self, p, false);
 }
 
 function noneIn<A>(l: List<A>, p: Predicate<A>, isFlipped: boolean): List<A> {
@@ -148,16 +140,14 @@ function filterCommon<A>(list: List<A>, p: Predicate<A>, isFlipped: boolean): Li
 }
 
 /**
- * @@ pipeable fncts.List forEach
+ * @@ fluent fncts.List forEach
  */
-export function forEach<A, U>(f: (a: A) => U) {
-  return (self: List<A>): void => {
-    let these = self;
-    while (!these.isEmpty()) {
-      f(these.head);
-      these = these.tail;
-    }
-  };
+export function forEach<A, U>(self: List<A>, f: (a: A) => U): void {
+  let these = self;
+  while (!these.isEmpty()) {
+    f(these.head);
+    these = these.tail;
+  }
 }
 
 /**
@@ -168,15 +158,13 @@ export function head<A>(self: List<A>): Maybe<A> {
 }
 
 /**
- * @@ pipeable fncts.List join
+ * @@ fluent fncts.List join
  */
-export function join(separator: string) {
-  return (self: List<string>): string => {
-    if (self.isEmpty()) {
-      return "";
-    }
-    return self.unsafeTail.foldLeft(self.unsafeHead, (acc, s) => acc + separator + s);
-  };
+export function join(self: List<string>, separator: string): string {
+  if (self.isEmpty()) {
+    return "";
+  }
+  return self.unsafeTail.foldLeft(self.unsafeHead, (acc, s) => acc + separator + s);
 }
 
 /**
@@ -193,34 +181,30 @@ export function length<A>(list: List<A>): number {
 }
 
 /**
- * @@ pipeable fncts.List map
+ * @@ fluent fncts.List map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return (self: List<A>): List<B> => {
-    if (self.isEmpty()) {
-      return self as unknown as List<B>;
-    } else {
-      const h        = new Cons(f(self.head), _Nil);
-      let t: Cons<B> = h;
-      let rest       = self.tail;
-      while (!rest.isEmpty()) {
-        const nx = new Cons(f(rest.head), _Nil);
-        t.tail   = nx;
-        t        = nx;
-        rest     = rest.tail;
-      }
-      return h;
+export function map<A, B>(self: List<A>, f: (a: A) => B): List<B> {
+  if (self.isEmpty()) {
+    return self as unknown as List<B>;
+  } else {
+    const h        = new Cons(f(self.head), _Nil);
+    let t: Cons<B> = h;
+    let rest       = self.tail;
+    while (!rest.isEmpty()) {
+      const nx = new Cons(f(rest.head), _Nil);
+      t.tail   = nx;
+      t        = nx;
+      rest     = rest.tail;
     }
-  };
+    return h;
+  }
 }
 
 /**
- * @@ pipeable fncts.List prepend
+ * @@ fluent fncts.List prepend
  */
-export function prepend<B>(elem: B) {
-  return <A>(self: List<A>): List<A | B> => {
-    return new Cons<A | B>(elem, self);
-  };
+export function prepend<A, B>(self: List<A>, elem: B): List<A | B> {
+  return new Cons<A | B>(elem, self);
 }
 
 /**
@@ -231,27 +215,25 @@ export function prependOperator<A, B>(elem: A, self: List<B>): List<A | B> {
 }
 
 /**
- * @@ pipeable fncts.List prependAll
+ * @@ fluent fncts.List prependAll
  */
-export function prependAll<B>(prefix: List<B>) {
-  return <A>(self: List<A>): List<A | B> => {
-    if (self.isEmpty()) {
-      return prefix;
-    } else if (prefix.isEmpty()) {
-      return self;
-    } else {
-      const result = new Cons<A | B>(prefix.head, self);
-      let curr     = result;
-      let that     = prefix.tail;
-      while (!that.isEmpty()) {
-        const temp = new Cons<A | B>(that.head, self);
-        curr.tail  = temp;
-        curr       = temp;
-        that       = that.tail;
-      }
-      return result;
+export function prependAll<A, B>(self: List<A>, prefix: List<B>): List<A | B> {
+  if (self.isEmpty()) {
+    return prefix;
+  } else if (prefix.isEmpty()) {
+    return self;
+  } else {
+    const result = new Cons<A | B>(prefix.head, self);
+    let curr     = result;
+    let that     = prefix.tail;
+    while (!that.isEmpty()) {
+      const temp = new Cons<A | B>(that.head, self);
+      curr.tail  = temp;
+      curr       = temp;
+      that       = that.tail;
     }
-  };
+    return result;
+  }
 }
 
 /**
@@ -268,36 +250,32 @@ export function reverse<A>(self: List<A>): List<A> {
 }
 
 /**
- * @@ pipeable fncts.List sort
+ * @@ fluent fncts.List sort
  */
-export function sort<A>(/** @@ auto */ O: P.Ord<A>) {
-  return (self: List<A>): List<A> => {
-    return self.sortWith((x, y) => O.compare(x, y));
-  };
+export function sort<A>(self: List<A>, /** @@ auto */ O: P.Ord<A>): List<A> {
+  return self.sortWith((x, y) => O.compare(x, y));
 }
 
 /**
- * @@ pipeable fncts.List sortWith
+ * @@ fluent fncts.List sortWith
  */
-export function sortWith<A>(compare: (x: A, y: A) => P.Ordering) {
-  return (self: List<A>): List<A> => {
-    const len = length(self);
-    const b   = new ListBuffer<A>();
-    if (len === 1) {
-      b.append(unsafeHead(self));
-    } else if (len > 1) {
-      const arr = new Array<[number, A]>(len);
-      copyToArrayWithIndex(self, arr);
-      arr.sort(([i, x], [j, y]) => {
-        const c = compare(x, y);
-        return c !== 0 ? c : i < j ? -1 : 1;
-      });
-      for (let i = 0; i < len; i++) {
-        b.append(arr[i]![1]!);
-      }
+export function sortWith<A>(self: List<A>, compare: (x: A, y: A) => P.Ordering): List<A> {
+  const len = length(self);
+  const b   = new ListBuffer<A>();
+  if (len === 1) {
+    b.append(unsafeHead(self));
+  } else if (len > 1) {
+    const arr = new Array<[number, A]>(len);
+    copyToArrayWithIndex(self, arr);
+    arr.sort(([i, x], [j, y]) => {
+      const c = compare(x, y);
+      return c !== 0 ? c : i < j ? -1 : 1;
+    });
+    for (let i = 0; i < len; i++) {
+      b.append(arr[i]![1]!);
     }
-    return b.toList;
-  };
+  }
+  return b.toList;
 }
 
 /**
@@ -308,30 +286,28 @@ export function tail<A>(self: List<A>): Maybe<List<A>> {
 }
 
 /**
- * @@ pipeable fncts.List take
+ * @@ fluent fncts.List take
  */
-export function take(n: number) {
-  return <A>(self: List<A>): List<A> => {
-    if (self.isEmpty() || n <= 0) {
-      return _Nil;
-    } else {
-      const h  = new Cons(self.head, _Nil);
-      let t    = h;
-      let rest = self.tail;
-      let i    = 1;
-      while (i < n) {
-        if (rest.isEmpty()) {
-          return self;
-        }
-        i       += 1;
-        const nx = new Cons(rest.head, _Nil);
-        t.tail   = nx;
-        t        = nx;
-        rest     = rest.tail;
+export function take<A>(self: List<A>, n: number): List<A> {
+  if (self.isEmpty() || n <= 0) {
+    return _Nil;
+  } else {
+    const h  = new Cons(self.head, _Nil);
+    let t    = h;
+    let rest = self.tail;
+    let i    = 1;
+    while (i < n) {
+      if (rest.isEmpty()) {
+        return self;
       }
-      return h;
+      i       += 1;
+      const nx = new Cons(rest.head, _Nil);
+      t.tail   = nx;
+      t        = nx;
+      rest     = rest.tail;
     }
-  };
+    return h;
+  }
 }
 
 /**

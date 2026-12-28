@@ -4,40 +4,38 @@ import type * as P from "@fncts/base/typeclass";
 import { TheseTag } from "@fncts/base/data/These/definition";
 
 /**
- * @@ pipeable fncts.These ap
+ * @@ fluent fncts.These ap
  */
-export function ap<E, A>(that: These<E, A>, /** @@ auto */ S: P.Semigroup<E>) {
-  return <B>(self: These<E, (a: A) => B>): These<E, B> => {
-    return self.zipWith(that, (f, a) => f(a), S);
-  };
+export function ap<B, E, A>(
+  self: These<E, (a: A) => B>,
+  that: These<E, A>,
+  /** @@ auto */ S: P.Semigroup<E>,
+): These<E, B> {
+  return self.zipWith(that, (f, a) => f(a), S);
 }
 
 /**
- * @@ pipeable fncts.These bimap
+ * @@ fluent fncts.These bimap
  */
-export function bimap<E, A, E1, B>(f: (e: E) => E1, g: (a: A) => B) {
-  return (self: These<E, A>): These<E1, B> => {
-    switch (self._tag) {
-      case TheseTag.Left:
-        return These.left(f(self.left));
-      case TheseTag.Right:
-        return These.right(g(self.right));
-      case TheseTag.Both:
-        return These.both(f(self.left), g(self.right));
-    }
-  };
+export function bimap<E, A, E1, B>(self: These<E, A>, f: (e: E) => E1, g: (a: A) => B): These<E1, B> {
+  switch (self._tag) {
+    case TheseTag.Left:
+      return These.left(f(self.left));
+    case TheseTag.Right:
+      return These.right(g(self.right));
+    case TheseTag.Both:
+      return These.both(f(self.left), g(self.right));
+  }
 }
 
 /**
- * @@ pipeable fncts.These catchAll
+ * @@ fluent fncts.These catchAll
  */
-export function catchAll<E, B>(f: (e: E) => These<E, B>) {
-  return <A>(self: These<E, A>): These<E, A | B> => {
-    if (self._tag === TheseTag.Left) {
-      return f(self.left);
-    }
-    return self;
-  };
+export function catchAll<A, E, B>(self: These<E, A>, f: (e: E) => These<E, B>): These<E, A | B> {
+  if (self._tag === TheseTag.Left) {
+    return f(self.left);
+  }
+  return self;
 }
 
 /**
@@ -51,38 +49,38 @@ export function condemn<E, A>(self: These<E, A>): These<E, A> {
 }
 
 /**
- * @@ pipeable fncts.These condemnWhen
+ * @@ fluent fncts.These condemnWhen
  */
-export function condemnWhen<E>(p: Predicate<E>) {
-  return <A>(self: These<E, A>): These<E, A> => {
-    if (self._tag === TheseTag.Both && p(self.left)) {
-      return These.left(self.left);
-    }
-    return self;
-  };
+export function condemnWhen<A, E>(self: These<E, A>, p: Predicate<E>): These<E, A> {
+  if (self._tag === TheseTag.Both && p(self.left)) {
+    return These.left(self.left);
+  }
+  return self;
 }
 
 /**
- * @@ pipeable fncts.These flatMap
+ * @@ fluent fncts.These flatMap
  */
-export function flatMap<E, A, B>(f: (a: A) => These<E, B>, /** @@ auto */ S: P.Semigroup<E>) {
-  return (self: These<E, A>): These<E, B> => {
-    if (self._tag === TheseTag.Left) {
-      return self;
-    }
-    if (self._tag === TheseTag.Right) {
-      return f(self.right);
-    }
-    const that = f(self.right);
-    switch (that._tag) {
-      case TheseTag.Left:
-        return These.left(S.combine(self.left, that.left));
-      case TheseTag.Right:
-        return These.both(self.left, that.right);
-      case TheseTag.Both:
-        return These.both(S.combine(self.left, that.left), that.right);
-    }
-  };
+export function flatMap<E, A, B>(
+  self: These<E, A>,
+  f: (a: A) => These<E, B>,
+  /** @@ auto */ S: P.Semigroup<E>,
+): These<E, B> {
+  if (self._tag === TheseTag.Left) {
+    return self;
+  }
+  if (self._tag === TheseTag.Right) {
+    return f(self.right);
+  }
+  const that = f(self.right);
+  switch (that._tag) {
+    case TheseTag.Left:
+      return These.left(S.combine(self.left, that.left));
+    case TheseTag.Right:
+      return These.both(self.left, that.right);
+    case TheseTag.Both:
+      return These.both(S.combine(self.left, that.left), that.right);
+  }
 }
 
 /**
@@ -107,79 +105,80 @@ export function isRight<E, A>(self: These<E, A>): self is Right<A> {
 }
 
 /**
- * @@ pipeable fncts.These map
+ * @@ fluent fncts.These map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return <E>(self: These<E, A>): These<E, B> => {
-    switch (self._tag) {
-      case TheseTag.Left:
-        return self;
-      case TheseTag.Right:
-        return These.right(f(self.right));
-      case TheseTag.Both:
-        return These.both(self.left, f(self.right));
-    }
-  };
+export function map<E, A, B>(self: These<E, A>, f: (a: A) => B): These<E, B> {
+  switch (self._tag) {
+    case TheseTag.Left:
+      return self;
+    case TheseTag.Right:
+      return These.right(f(self.right));
+    case TheseTag.Both:
+      return These.both(self.left, f(self.right));
+  }
 }
 
 /**
- * @@ pipeable fncts.These mapLeft
+ * @@ fluent fncts.These mapLeft
  */
-export function mapLeft<E, E1>(f: (e: E) => E1) {
-  return <A>(self: These<E, A>): These<E1, A> => {
-    switch (self._tag) {
-      case TheseTag.Left:
-        return These.left(f(self.left));
-      case TheseTag.Right:
-        return self;
-      case TheseTag.Both:
-        return These.both(f(self.left), self.right);
-    }
-  };
+export function mapLeft<A, E, E1>(self: These<E, A>, f: (e: E) => E1): These<E1, A> {
+  switch (self._tag) {
+    case TheseTag.Left:
+      return These.left(f(self.left));
+    case TheseTag.Right:
+      return self;
+    case TheseTag.Both:
+      return These.both(f(self.left), self.right);
+  }
 }
 
 /**
- * @@ pipeable fncts.These zip
+ * @@ fluent fncts.These zip
  */
-export function zip<E, B>(that: These<E, B>, /** @@ auto */ S: P.Semigroup<E>) {
-  return <A>(self: These<E, A>): These<E, readonly [A, B]> => {
-    return self.zipWith(that, (a, b) => [a, b], S);
-  };
+export function zip<A, E, B>(
+  self: These<E, A>,
+  that: These<E, B>,
+  /** @@ auto */ S: P.Semigroup<E>,
+): These<E, readonly [A, B]> {
+  return self.zipWith(that, (a, b) => [a, b], S);
 }
 
 /**
- * @@ pipeable fncts.These zipWith
+ * @@ fluent fncts.These zipWith
  */
-export function zipWith<E, A, B, C>(that: These<E, B>, f: (a: A, b: B) => C, /** @@ auto */ S: P.Semigroup<E>) {
-  return (self: These<E, A>): These<E, C> => {
-    switch (self._tag) {
-      case TheseTag.Left:
-        switch (that._tag) {
-          case TheseTag.Left:
-            return These.left(S.combine(self.left, that.left));
-          case TheseTag.Right:
-            return self;
-          case TheseTag.Both:
-            return These.left(S.combine(self.left, that.left));
-        }
-      case TheseTag.Right:
-        switch (that._tag) {
-          case TheseTag.Left:
-            return that;
-          case TheseTag.Right:
-            return These.right(f(self.right, that.right));
-          case TheseTag.Both:
-            return These.left(that.left);
-        }
-      case TheseTag.Both:
-        switch (that._tag) {
-          case TheseTag.Left:
-            return These.left(S.combine(self.left, that.left));
-          case TheseTag.Right:
-            return These.both(self.left, f(self.right, that.right));
-          case TheseTag.Both:
-            return These.both(S.combine(self.left, that.left), f(self.right, that.right));
-        }
-    }
-  };
+export function zipWith<E, A, B, C>(
+  self: These<E, A>,
+  that: These<E, B>,
+  f: (a: A, b: B) => C,
+  /** @@ auto */ S: P.Semigroup<E>,
+): These<E, C> {
+  switch (self._tag) {
+    case TheseTag.Left:
+      switch (that._tag) {
+        case TheseTag.Left:
+          return These.left(S.combine(self.left, that.left));
+        case TheseTag.Right:
+          return self;
+        case TheseTag.Both:
+          return These.left(S.combine(self.left, that.left));
+      }
+    case TheseTag.Right:
+      switch (that._tag) {
+        case TheseTag.Left:
+          return that;
+        case TheseTag.Right:
+          return These.right(f(self.right, that.right));
+        case TheseTag.Both:
+          return These.left(that.left);
+      }
+    case TheseTag.Both:
+      switch (that._tag) {
+        case TheseTag.Left:
+          return These.left(S.combine(self.left, that.left));
+        case TheseTag.Right:
+          return These.both(self.left, f(self.right, that.right));
+        case TheseTag.Both:
+          return These.both(S.combine(self.left, that.left), f(self.right, that.right));
+      }
+  }
 }

@@ -5,12 +5,14 @@ import { Fold, Fresh, FromScoped, Layer, To, ZipWithConcurrent } from "@fncts/io
 import { DecisionTag } from "@fncts/io/Schedule";
 
 /**
- * @@ pipeable fncts.io.Layer and
+ * @@ fluent fncts.io.Layer and
  */
-export function and<RIn1, E1, ROut1>(that: Layer<RIn1, E1, ROut1>, __tsplusTrace?: string) {
-  return <RIn, E, ROut>(self: Layer<RIn, E, ROut>): Layer<RIn | RIn1, E | E1, ROut | ROut1> => {
-    return new ZipWithConcurrent(self, that, (a, b) => a.union(b), __tsplusTrace);
-  };
+export function and<RIn, E, ROut, RIn1, E1, ROut1>(
+  self: Layer<RIn, E, ROut>,
+  that: Layer<RIn1, E1, ROut1>,
+  __tsplusTrace?: string,
+): Layer<RIn | RIn1, E | E1, ROut | ROut1> {
+  return new ZipWithConcurrent(self, that, (a, b) => a.union(b), __tsplusTrace);
 }
 
 /**
@@ -18,12 +20,14 @@ export function and<RIn1, E1, ROut1>(that: Layer<RIn1, E1, ROut1>, __tsplusTrace
  * layer, resulting in a new layer with the inputs of this layer, and the
  * outputs of both layers.
  *
- * @@ pipeable fncts.io.Layer andTo
+ * @@ fluent fncts.io.Layer andTo
  */
-export function andTo<RIn1, E1, ROut1>(that: Layer<RIn1, E1, ROut1>, __tsplusTrace?: string) {
-  return <RIn, E, ROut>(self: Layer<RIn, E, ROut>): Layer<RIn | Exclude<RIn1, ROut>, E | E1, ROut | ROut1> => {
-    return self.and(self.to(that));
-  };
+export function andTo<RIn, E, ROut, RIn1, E1, ROut1>(
+  self: Layer<RIn, E, ROut>,
+  that: Layer<RIn1, E1, ROut1>,
+  __tsplusTrace?: string,
+): Layer<RIn | Exclude<RIn1, ROut>, E | E1, ROut | ROut1> {
+  return self.and(self.to(that));
 }
 
 /**
@@ -31,42 +35,47 @@ export function andTo<RIn1, E1, ROut1>(that: Layer<RIn1, E1, ROut1>, __tsplusTra
  * layer, resulting in a new layer with the inputs of this layer, and the
  * outputs of both layers.
  *
- * @@ pipeable fncts.io.Layer andTo
+ * @@ fluent fncts.io.Layer andTo
  */
-export function andUsing<RIn, E, ROut>(that: Layer<RIn, E, ROut>, __tsplusTrace?: string) {
-  return <RIn1, E1, ROut1>(self: Layer<RIn1, E1, ROut1>): Layer<RIn | Exclude<RIn1, ROut>, E | E1, ROut | ROut1> => {
-    return that.and(that.to(self));
-  };
+export function andUsing<RIn1, E1, ROut1, RIn, E, ROut>(
+  self: Layer<RIn1, E1, ROut1>,
+  that: Layer<RIn, E, ROut>,
+  __tsplusTrace?: string,
+): Layer<RIn | Exclude<RIn1, ROut>, E | E1, ROut | ROut1> {
+  return that.and(that.to(self));
 }
 
 /**
- * @@ pipeable fncts.io.Layer catchAll
+ * @@ fluent fncts.io.Layer catchAll
  */
-export function catchAll<E, RIn1, E1, ROut1>(f: (e: E) => Layer<RIn1, E1, ROut1>, __tsplusTrace?: string) {
-  return <RIn, ROut>(self: Layer<RIn, E, ROut>): Layer<RIn | RIn1, E1, ROut | ROut1> => {
-    return self.matchLayer(f, Layer.succeedEnvironmentNow);
-  };
+export function catchAll<RIn, ROut, E, RIn1, E1, ROut1>(
+  self: Layer<RIn, E, ROut>,
+  f: (e: E) => Layer<RIn1, E1, ROut1>,
+  __tsplusTrace?: string,
+): Layer<RIn | RIn1, E1, ROut | ROut1> {
+  return self.matchLayer(f, Layer.succeedEnvironmentNow);
 }
 
 /**
- * @@ pipeable fncts.io.Layer flatMap
+ * @@ fluent fncts.io.Layer flatMap
  */
-export function flatMap<ROut, RIn1, E1, ROut1>(
+export function flatMap<RIn, E, ROut, RIn1, E1, ROut1>(
+  self: Layer<RIn, E, ROut>,
   f: (r: Environment<ROut>) => Layer<RIn1, E1, ROut1>,
   __tsplusTrace?: string,
-) {
-  return <RIn, E>(self: Layer<RIn, E, ROut>): Layer<RIn | RIn1, E | E1, ROut1> => {
-    return self.matchLayer(Layer.failNow, f);
-  };
+): Layer<RIn | RIn1, E | E1, ROut1> {
+  return self.matchLayer(Layer.failNow, f);
 }
 
 /**
- * @@ pipeable fncts.io.Layer compose
+ * @@ fluent fncts.io.Layer compose
  */
-export function compose<ROut, E1, ROut1>(that: Layer<ROut, E1, ROut1>, __tsplusTrace?: string) {
-  return <RIn, E>(self: Layer<RIn, E, ROut>): Layer<RIn, E | E1, ROut1> => {
-    return new To(self, that, __tsplusTrace);
-  };
+export function compose<RIn, E, ROut, E1, ROut1>(
+  self: Layer<RIn, E, ROut>,
+  that: Layer<ROut, E1, ROut1>,
+  __tsplusTrace?: string,
+): Layer<RIn, E | E1, ROut1> {
+  return new To(self, that, __tsplusTrace);
 }
 
 /**
@@ -185,47 +194,49 @@ export function haltNow(defect: unknown, __tsplusTrace?: string): Layer<never, n
 }
 
 /**
- * @@ pipeable fncts.io.Layer matchCauseLayer
+ * @@ fluent fncts.io.Layer matchCauseLayer
  */
-export function matchCauseLayer<E, ROut, RIn1, E1, ROut1, RIn2, E2, ROut2>(
+export function matchCauseLayer<RIn, E, ROut, RIn1, E1, ROut1, RIn2, E2, ROut2>(
+  self: Layer<RIn, E, ROut>,
   failure: (cause: Cause<E>) => Layer<RIn1, E1, ROut1>,
   success: (r: Environment<ROut>) => Layer<RIn2, E2, ROut2>,
   __tsplusTrace?: string,
-) {
-  return <RIn>(self: Layer<RIn, E, ROut>): Layer<RIn | RIn1 | RIn2, E1 | E2, ROut1 | ROut2> => {
-    return new Fold(self, failure, success, __tsplusTrace);
-  };
+): Layer<RIn | RIn1 | RIn2, E1 | E2, ROut1 | ROut2> {
+  return new Fold(self, failure, success, __tsplusTrace);
 }
 
 /**
- * @@ pipeable fncts.io.Layer matchLayer
+ * @@ fluent fncts.io.Layer matchLayer
  */
-export function matchLayer<E, ROut, RIn1, E1, ROut1, RIn2, E2, ROut2>(
+export function matchLayer<RIn, E, ROut, RIn1, E1, ROut1, RIn2, E2, ROut2>(
+  self: Layer<RIn, E, ROut>,
   failure: (e: E) => Layer<RIn1, E1, ROut1>,
   success: (r: Environment<ROut>) => Layer<RIn2, E2, ROut2>,
   __tsplusTrace?: string,
-) {
-  return <RIn>(self: Layer<RIn, E, ROut>): Layer<RIn | RIn1 | RIn2, E1 | E2, ROut1 | ROut2> => {
-    return self.matchCauseLayer((cause) => cause.failureOrCause.match(failure, Layer.failCauseNow), success);
-  };
+): Layer<RIn | RIn1 | RIn2, E1 | E2, ROut1 | ROut2> {
+  return self.matchCauseLayer((cause) => cause.failureOrCause.match(failure, Layer.failCauseNow), success);
 }
 
 /**
- * @@ pipeable fncts.io.Layer map
+ * @@ fluent fncts.io.Layer map
  */
-export function map<ROut, ROut1>(f: (r: Environment<ROut>) => Environment<ROut1>, __tsplusTrace?: string) {
-  return <RIn, E>(self: Layer<RIn, E, ROut>): Layer<RIn, E, ROut1> => {
-    return self.flatMap((a) => Layer.succeedEnvironmentNow(f(a)));
-  };
+export function map<RIn, E, ROut, ROut1>(
+  self: Layer<RIn, E, ROut>,
+  f: (r: Environment<ROut>) => Environment<ROut1>,
+  __tsplusTrace?: string,
+): Layer<RIn, E, ROut1> {
+  return self.flatMap((a) => Layer.succeedEnvironmentNow(f(a)));
 }
 
 /**
- * @@ pipeable fncts.io.Layer mapError
+ * @@ fluent fncts.io.Layer mapError
  */
-export function mapError<E, E1>(f: (e: E) => E1, __tsplusTrace?: string) {
-  return <RIn, ROut>(self: Layer<RIn, E, ROut>): Layer<RIn, E1, ROut> => {
-    return self.catchAll((e) => Layer.failNow(f(e)));
-  };
+export function mapError<RIn, ROut, E, E1>(
+  self: Layer<RIn, E, ROut>,
+  f: (e: E) => E1,
+  __tsplusTrace?: string,
+): Layer<RIn, E1, ROut> {
+  return self.catchAll((e) => Layer.failNow(f(e)));
 }
 
 /**
@@ -239,12 +250,14 @@ export function memoize<RIn, E, ROut>(
 }
 
 /**
- * @@ pipeable fncts.io.Layer orElse
+ * @@ fluent fncts.io.Layer orElse
  */
-export function orElse<RIn1, E1, ROut1>(that: Layer<RIn1, E1, ROut1>, __tsplusTrace?: string) {
-  return <RIn, E, ROut>(self: Layer<RIn, E, ROut>): Layer<RIn | RIn1, E | E1, ROut | ROut1> => {
-    return self.catchAll(() => that);
-  };
+export function orElse<RIn, E, ROut, RIn1, E1, ROut1>(
+  self: Layer<RIn, E, ROut>,
+  that: Layer<RIn1, E1, ROut1>,
+  __tsplusTrace?: string,
+): Layer<RIn | RIn1, E | E1, ROut | ROut1> {
+  return self.catchAll(() => that);
 }
 
 /**
@@ -265,17 +278,19 @@ export function passthrough<RIn extends Spreadable, E, ROut extends Spreadable>(
 }
 
 /**
- * @@ pipeable fncts.io.Layer retry
+ * @@ fluent fncts.io.Layer retry
  */
-export function retry<E, S, RIn1>(schedule: Schedule.WithState<S, RIn1, E, any>, __tsplusTrace?: string) {
-  return <RIn, ROut>(self: Layer<RIn, E, ROut>): Layer<RIn | RIn1, E, ROut> => {
-    const tag = Tag<{
-      readonly state: S;
-    }>("fncts.io.Layer.retryState");
-    return Layer.succeedNow({ state: schedule.initial }, tag).flatMap((environment) =>
-      retryLoop(self, schedule, environment.get(tag).state, tag),
-    );
-  };
+export function retry<RIn, ROut, E, S, RIn1>(
+  self: Layer<RIn, E, ROut>,
+  schedule: Schedule.WithState<S, RIn1, E, any>,
+  __tsplusTrace?: string,
+): Layer<RIn | RIn1, E, ROut> {
+  const tag = Tag<{
+    readonly state: S;
+  }>("fncts.io.Layer.retryState");
+  return Layer.succeedNow({ state: schedule.initial }, tag).flatMap((environment) =>
+    retryLoop(self, schedule, environment.get(tag).state, tag),
+  );
 }
 
 function retryUpdate<S, RIn, E, X>(
@@ -388,27 +403,33 @@ export function succeedNow<A>(resource: A, tag: Tag<A>, __tsplusTrace?: string):
 }
 
 /**
- * @@ pipeable fncts.io.Layer to
+ * @@ fluent fncts.io.Layer to
  */
-export function to<RIn1, E1, ROut1>(
+export function to<RIn, E, ROut, RIn1, E1, ROut1>(
+  self: Layer<RIn, E, ROut>,
   that: Layer<RIn1, E1, ROut1>,
-): <RIn, E, ROut>(self: Layer<RIn, E, ROut>) => Layer<RIn | Exclude<RIn1, ROut>, E | E1, ROut1>;
-export function to<ROut, RIn1, E1, ROut1>(that: Layer<ROut | RIn1, E1, ROut1>, __tsplusTrace?: string) {
-  return <RIn, E>(self: Layer<RIn, E, ROut>): Layer<RIn | RIn1, E | E1, ROut1> => {
-    return new To(Layer(IO.environment<RIn1>(), __tsplusTrace).and(self), that);
-  };
+): Layer<RIn | Exclude<RIn1, ROut>, E | E1, ROut1>;
+export function to<RIn, E, ROut, RIn1, E1, ROut1>(
+  self: Layer<RIn, E, ROut>,
+  that: Layer<ROut | RIn1, E1, ROut1>,
+  __tsplusTrace?: string,
+): Layer<RIn | RIn1, E | E1, ROut1> {
+  return new To(Layer(IO.environment<RIn1>(), __tsplusTrace).and(self), that);
 }
 
 /**
- * @@ pipeable fncts.io.Layer using
+ * @@ fluent fncts.io.Layer using
  */
-export function using<RIn, E, ROut>(
+export function using<RIn1, E1, ROut1, RIn, E, ROut>(
+  self: Layer<RIn1, E1, ROut1>,
   that: Layer<RIn, E, ROut>,
-): <RIn1, E1, ROut1>(self: Layer<RIn1, E1, ROut1>) => Layer<RIn | Exclude<RIn1, ROut>, E | E1, ROut1>;
-export function using<RIn, E, ROut>(that: Layer<RIn, E, ROut>, __tsplusTrace?: string) {
-  return <RIn1, E1, ROut1>(self: Layer<ROut | RIn1, E1, ROut1>): Layer<RIn | RIn1, E | E1, ROut1> => {
-    return new To(Layer(IO.environment<RIn1>(), __tsplusTrace).and(that), self);
-  };
+): Layer<RIn | Exclude<RIn1, ROut>, E | E1, ROut1>;
+export function using<RIn1, E1, ROut1, RIn, E, ROut>(
+  self: Layer<ROut | RIn1, E1, ROut1>,
+  that: Layer<RIn, E, ROut>,
+  __tsplusTrace?: string,
+): Layer<RIn | RIn1, E | E1, ROut1> {
+  return new To(Layer(IO.environment<RIn1>(), __tsplusTrace).and(that), self);
 }
 
 /**

@@ -1,37 +1,31 @@
 import { concrete } from "@fncts/io/FiberRef/definition";
 
 /**
- * @@ pipeable fncts.io.FiberRef modify
+ * @@ fluent fncts.io.FiberRef modify
  */
-export function modify<A, B>(f: (a: A) => readonly [B, A], __tsplusTrace?: string) {
-  return (self: FiberRef<A>): UIO<B> => {
-    concrete(self);
-    return IO.withFiberRuntime((fiber) =>
-      IO(() => {
-        const [result, newValue] = f(fiber.getFiberRef(self));
-        fiber.setFiberRef(self, newValue);
-        return result;
-      }),
-    );
-  };
+export function modify<A, B>(self: FiberRef<A>, f: (a: A) => readonly [B, A], __tsplusTrace?: string): UIO<B> {
+  concrete(self);
+  return IO.withFiberRuntime((fiber) =>
+    IO(() => {
+      const [result, newValue] = f(fiber.getFiberRef(self));
+      fiber.setFiberRef(self, newValue);
+      return result;
+    }),
+  );
 }
 
 /**
- * @@ pipeable fncts.io.FiberRef update
+ * @@ fluent fncts.io.FiberRef update
  */
-export function update<A>(f: (a: A) => A, __tsplusTrace?: string) {
-  return (fiberRef: FiberRef<A>): UIO<void> => {
-    return fiberRef.modify((a) => [undefined, f(a)]);
-  };
+export function update<A>(fiberRef: FiberRef<A>, f: (a: A) => A, __tsplusTrace?: string): UIO<void> {
+  return fiberRef.modify((a) => [undefined, f(a)]);
 }
 
 /**
- * @@ pipeable fncts.io.FiberRef set
+ * @@ fluent fncts.io.FiberRef set
  */
-export function set<A>(a: A, __tsplusTrace?: string) {
-  return (fiberRef: FiberRef<A>): UIO<void> => {
-    return fiberRef.modify(() => [undefined, a]);
-  };
+export function set<A>(fiberRef: FiberRef<A>, a: A, __tsplusTrace?: string): UIO<void> {
+  return fiberRef.modify(() => [undefined, a]);
 }
 
 /**
@@ -42,30 +36,24 @@ export function get<A>(fiberRef: FiberRef<A>, __tsplusTrace?: string): UIO<A> {
 }
 
 /**
- * @@ pipeable fncts.io.FiberRef getAndSet
+ * @@ fluent fncts.io.FiberRef getAndSet
  */
-export function getAndSet<A>(a: A, __tsplusTrace?: string) {
-  return (fiberRef: FiberRef<A>): UIO<A> => {
-    return fiberRef.modify((v) => [v, a]);
-  };
+export function getAndSet<A>(fiberRef: FiberRef<A>, a: A, __tsplusTrace?: string): UIO<A> {
+  return fiberRef.modify((v) => [v, a]);
 }
 
 /**
- * @@ pipeable fncts.io.FiberRef getAndUpdate
+ * @@ fluent fncts.io.FiberRef getAndUpdate
  */
-export function getAndUpdate<A>(f: (a: A) => A, __tsplusTrace?: string) {
-  return (fiberRef: FiberRef<A>): UIO<A> => {
-    return fiberRef.modify((a) => [a, f(a)]);
-  };
+export function getAndUpdate<A>(fiberRef: FiberRef<A>, f: (a: A) => A, __tsplusTrace?: string): UIO<A> {
+  return fiberRef.modify((a) => [a, f(a)]);
 }
 
 /**
- * @@ pipeable fncts.io.FiberRef getAndUpdateJust
+ * @@ fluent fncts.io.FiberRef getAndUpdateJust
  */
-export function getAndUpdateJust<A>(f: (a: A) => Maybe<A>, __tsplusTrace?: string) {
-  return (fiberRef: FiberRef<A>): UIO<A> => {
-    return fiberRef.modify((a) => [a, f(a).getOrElse(a)]);
-  };
+export function getAndUpdateJust<A>(fiberRef: FiberRef<A>, f: (a: A) => Maybe<A>, __tsplusTrace?: string): UIO<A> {
+  return fiberRef.modify((a) => [a, f(a).getOrElse(a)]);
 }
 
 /**
@@ -96,12 +84,14 @@ export function locallyWith<A>(self: FiberRef<A>, f: (a: A) => A, __tsplusTrace?
 }
 
 /**
- * @@ pipeable fncts.io.FiberRef getWith
+ * @@ fluent fncts.io.FiberRef getWith
  */
-export function getWith<A, R, E, B>(f: (a: A) => IO<R, E, B>, __tsplusTrace?: string) {
-  return (fiberRef: FiberRef<A>): IO<R, E, B> => {
-    return fiberRef.get.flatMap(f);
-  };
+export function getWith<A, R, E, B>(
+  fiberRef: FiberRef<A>,
+  f: (a: A) => IO<R, E, B>,
+  __tsplusTrace?: string,
+): IO<R, E, B> {
+  return fiberRef.get.flatMap(f);
 }
 
 /**

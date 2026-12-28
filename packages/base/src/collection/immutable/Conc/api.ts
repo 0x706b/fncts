@@ -16,49 +16,43 @@ import { identity, pipe, tuple } from "@fncts/base/data/function";
 import { Stack } from "@fncts/base/internal/Stack";
 
 /**
- * @@ pipeable fncts.Conc align
+ * @@ fluent fncts.Conc align
  */
-export function align<B>(fb: Conc<B>) {
-  return <A>(self: Conc<A>): Conc<These<A, B>> => {
-    return self.alignWith(fb, identity);
-  };
+export function align<A, B>(self: Conc<A>, fb: Conc<B>): Conc<These<A, B>> {
+  return self.alignWith(fb, identity);
 }
 
 /**
- * @@ pipeable fncts.Conc alignWith
+ * @@ fluent fncts.Conc alignWith
  */
-export function alignWith<A, B, C>(fb: Conc<B>, f: (_: These<A, B>) => C) {
-  return (self: Conc<A>): Conc<C> => {
-    concrete(self);
-    concrete(fb);
-    const out    = builder<C>();
-    const minlen = Math.min(self.length, fb.length);
-    const maxlen = Math.max(self.length, fb.length);
-    for (let i = 0; i < minlen; i++) {
-      out.append(f(These.both(self.get(i), fb.get(i))));
-    }
-    if (minlen === maxlen) {
-      return out.result();
-    } else if (self.length > fb.length) {
-      for (let i = minlen; i < maxlen; i++) {
-        out.append(f(These.left(self.get(i))));
-      }
-    } else {
-      for (let i = minlen; i < maxlen; i++) {
-        out.append(f(These.right(fb.get(i))));
-      }
-    }
+export function alignWith<A, B, C>(self: Conc<A>, fb: Conc<B>, f: (_: These<A, B>) => C): Conc<C> {
+  concrete(self);
+  concrete(fb);
+  const out    = builder<C>();
+  const minlen = Math.min(self.length, fb.length);
+  const maxlen = Math.max(self.length, fb.length);
+  for (let i = 0; i < minlen; i++) {
+    out.append(f(These.both(self.get(i), fb.get(i))));
+  }
+  if (minlen === maxlen) {
     return out.result();
-  };
+  } else if (self.length > fb.length) {
+    for (let i = minlen; i < maxlen; i++) {
+      out.append(f(These.left(self.get(i))));
+    }
+  } else {
+    for (let i = minlen; i < maxlen; i++) {
+      out.append(f(These.right(fb.get(i))));
+    }
+  }
+  return out.result();
 }
 /**
- * @@ pipeable fncts.Conc append
+ * @@ fluent fncts.Conc append
  */
-export function append<A2>(a: A2) {
-  return <A1>(self: Conc<A1>): Conc<A1 | A2> => {
-    concrete(self);
-    return self.append(a);
-  };
+export function append<A1, A2>(self: Conc<A1>, a: A2): Conc<A1 | A2> {
+  concrete(self);
+  return self.append(a);
 }
 
 export class ConcBuilder<A> {
@@ -80,24 +74,22 @@ export function builder<A>(): ConcBuilder<A> {
 }
 
 /**
- * @@ pipeable fncts.Conc flatMap
+ * @@ fluent fncts.Conc flatMap
  */
-export function flatMap<A, B>(f: (a: A) => Conc<B>) {
-  return (ma: Conc<A>): Conc<B> => {
-    concrete(ma);
-    const iterator = ma.arrayIterator();
-    let result: IteratorResult<ArrayLike<A>>;
-    let out        = Conc.empty<B>();
-    while (!(result = iterator.next()).done) {
-      const arr    = result.value;
-      const length = arr.length;
-      for (let i = 0; i < length; i++) {
-        const a = arr[i]!;
-        out     = out.concat(f(a));
-      }
+export function flatMap<A, B>(ma: Conc<A>, f: (a: A) => Conc<B>): Conc<B> {
+  concrete(ma);
+  const iterator = ma.arrayIterator();
+  let result: IteratorResult<ArrayLike<A>>;
+  let out        = Conc.empty<B>();
+  while (!(result = iterator.next()).done) {
+    const arr    = result.value;
+    const length = arr.length;
+    for (let i = 0; i < length; i++) {
+      const a = arr[i]!;
+      out     = out.concat(f(a));
     }
-    return out;
-  };
+  }
+  return out;
 }
 
 /**
@@ -152,60 +144,54 @@ export function chainRecBreadthFirst<A, B>(a: A, f: (a: A) => Conc<Either<A, B>>
 }
 
 /**
- * @@ pipeable fncts.Conc chop
+ * @@ fluent fncts.Conc chop
  */
-export function chop<A, B>(f: (as: Conc<A>) => readonly [B, Conc<A>]) {
-  return (self: Conc<A>): Conc<B> => {
-    const out       = builder<B>();
-    let cs: Conc<A> = self;
-    while (cs.isNonEmpty) {
-      const [b, c] = f(cs);
-      out.append(b);
-      cs = c;
-    }
-    return out.result();
-  };
+export function chop<A, B>(self: Conc<A>, f: (as: Conc<A>) => readonly [B, Conc<A>]): Conc<B> {
+  const out       = builder<B>();
+  let cs: Conc<A> = self;
+  while (cs.isNonEmpty) {
+    const [b, c] = f(cs);
+    out.append(b);
+    cs = c;
+  }
+  return out.result();
 }
 
 /**
- * @@ pipeable fncts.Conc chunksOf
+ * @@ fluent fncts.Conc chunksOf
  */
-export function chunksOf(n: number) {
-  return <A>(self: Conc<A>): Conc<Conc<A>> => {
-    return self.chop((as) => as.splitAt(n));
-  };
+export function chunksOf<A>(self: Conc<A>, n: number): Conc<Conc<A>> {
+  return self.chop((as) => as.splitAt(n));
 }
 
 /**
  * Transforms all elements of the Conc for as long as the specified partial function is defined.
  *
- * @@ pipeable fncts.Conc collectWhile
+ * @@ fluent fncts.Conc collectWhile
  */
-export function collectWhile<A, B>(f: (a: A) => Maybe<B>) {
-  return (as: Conc<A>): Conc<B> => {
-    concrete(as);
-    switch (as._tag) {
-      case ConcTag.Singleton: {
-        return f(as.value).match(() => Conc.empty(), Conc.single);
-      }
-      case ConcTag.Chunk: {
-        const array = as.arrayLike();
-        let dest    = Conc.empty<B>();
-        for (let i = 0; i < array.length; i++) {
-          const rhs = f(array[i]!);
-          if (rhs.isJust()) {
-            dest = dest.append(rhs.value);
-          } else {
-            return dest;
-          }
-        }
-        return dest;
-      }
-      default: {
-        return (as.materialize() as Conc<A>).collectWhile(f);
-      }
+export function collectWhile<A, B>(as: Conc<A>, f: (a: A) => Maybe<B>): Conc<B> {
+  concrete(as);
+  switch (as._tag) {
+    case ConcTag.Singleton: {
+      return f(as.value).match(() => Conc.empty(), Conc.single);
     }
-  };
+    case ConcTag.Chunk: {
+      const array = as.arrayLike();
+      let dest    = Conc.empty<B>();
+      for (let i = 0; i < array.length; i++) {
+        const rhs = f(array[i]!);
+        if (rhs.isJust()) {
+          dest = dest.append(rhs.value);
+        } else {
+          return dest;
+        }
+      }
+      return dest;
+    }
+    default: {
+      return (as.materialize() as Conc<A>).collectWhile(f);
+    }
+  }
 }
 
 /**
@@ -216,241 +202,219 @@ export function compact<A>(self: Conc<Maybe<A>>): Conc<A> {
 }
 
 /**
- * @@ pipeable fncts.Conc concat
+ * @@ fluent fncts.Conc concat
  */
-export function concat<B>(that: Conc<B>) {
-  return <A>(self: Conc<A>): Conc<A | B> => {
-    concrete(self);
-    concrete(that);
-    return self.concat(that);
-  };
+export function concat<A, B>(self: Conc<A>, that: Conc<B>): Conc<A | B> {
+  concrete(self);
+  concrete(that);
+  return self.concat(that);
 }
 
 /**
- * @@ pipeable fncts.Conc elem
+ * @@ fluent fncts.Conc elem
  */
-export function elem<A>(a: A, /** @@ auto */ E: Eq<A>) {
-  return (self: Conc<A>): boolean => {
-    return self.some((el) => E.equals(el, a));
-  };
+export function elem<A>(self: Conc<A>, a: A, /** @@ auto */ E: Eq<A>): boolean {
+  return self.some((el) => E.equals(el, a));
 }
 
 /**
- * @@ pipeable fncts.Conc some
+ * @@ fluent fncts.Conc some
  */
-export function some<A>(predicate: Predicate<A>) {
-  return (as: Conc<A>): boolean => {
-    concrete(as);
-    const iterator = as.arrayIterator();
-    let exists     = false;
-    let result: IteratorResult<ArrayLike<A>>;
-    while (!exists && !(result = iterator.next()).done) {
-      const array = result.value;
-      for (let i = 0; !exists && i < array.length; i++) {
-        exists = predicate(array[i]!);
-      }
+export function some<A>(as: Conc<A>, predicate: Predicate<A>): boolean {
+  concrete(as);
+  const iterator = as.arrayIterator();
+  let exists     = false;
+  let result: IteratorResult<ArrayLike<A>>;
+  while (!exists && !(result = iterator.next()).done) {
+    const array = result.value;
+    for (let i = 0; !exists && i < array.length; i++) {
+      exists = predicate(array[i]!);
     }
-    return exists;
-  };
+  }
+  return exists;
 }
 
 /**
- * @@ pipeable fncts.Conc drop
+ * @@ fluent fncts.Conc drop
  */
-export function drop(n: number) {
-  return <A>(self: Conc<A>): Conc<A> => {
-    concrete(self);
-    const len = self.length;
-    if (len <= 0 || n <= 0) {
-      return self;
-    } else if (n >= len) {
-      return Conc.empty();
-    } else {
-      switch (self._tag) {
-        case ConcTag.Slice:
-          return new Slice(self.conc, self.offset + n, self.l - n);
-        case ConcTag.Singleton:
-          return n > 0 ? Conc.empty() : self;
-        case ConcTag.Empty:
-          return Conc.empty();
-        default:
-          return new Slice(self, n, len - n);
-      }
-    }
-  };
-}
-
-/**
- * @@ pipeable fncts.Conc dropUntil
- */
-export function dropUntil<A>(p: Predicate<A>) {
-  return (self: Conc<A>): Conc<A> => {
-    let cont = true;
-    let i    = 0;
-    for (const elem of self) {
-      if (!cont) {
-        break;
-      }
-      i++;
-      cont = !p(elem);
-    }
-    return self.drop(i);
-  };
-}
-
-/**
- * @@ pipeable fncts.Conc dropWhile
- */
-export function dropWhile<A>(p: Predicate<A>) {
-  return (self: Conc<A>): Conc<A> => {
-    concrete(self);
+export function drop<A>(self: Conc<A>, n: number): Conc<A> {
+  concrete(self);
+  const len = self.length;
+  if (len <= 0 || n <= 0) {
+    return self;
+  } else if (n >= len) {
+    return Conc.empty();
+  } else {
     switch (self._tag) {
-      case ConcTag.Chunk: {
-        const arr = self.arrayLike();
-        let i     = 0;
-        while (i < arr.length && p(arr[i]!)) {
-          i++;
-        }
-        return (self as Conc<A>).drop(i);
-      }
-      default: {
-        const iterator = self.arrayIterator();
-        let result: IteratorResult<ArrayLike<A>>;
-        let cont       = true;
-        let i          = 0;
-        while (cont && !(result = iterator.next()).done) {
-          const array = result.value;
-          let j       = 0;
-          while (cont && j < array.length) {
-            if (p(array[j]!)) {
-              i++;
-              j++;
-            } else {
-              cont = false;
-            }
-          }
-        }
-        return (self as Conc<A>).drop(i);
-      }
+      case ConcTag.Slice:
+        return new Slice(self.conc, self.offset + n, self.l - n);
+      case ConcTag.Singleton:
+        return n > 0 ? Conc.empty() : self;
+      case ConcTag.Empty:
+        return Conc.empty();
+      default:
+        return new Slice(self, n, len - n);
     }
-  };
+  }
 }
 
 /**
- * @@ pipeable fncts.Conc filter
+ * @@ fluent fncts.Conc dropUntil
  */
-export function filter<A, B extends A>(p: Refinement<A, B>): (self: Conc<A>) => Conc<B>;
-export function filter<A>(p: Predicate<A>): (self: Conc<A>) => Conc<A>;
-export function filter<A>(p: Predicate<A>) {
-  return (self: Conc<A>): Conc<A> => {
-    return self.filterWithIndex((_, a) => p(a));
-  };
+export function dropUntil<A>(self: Conc<A>, p: Predicate<A>): Conc<A> {
+  let cont = true;
+  let i    = 0;
+  for (const elem of self) {
+    if (!cont) {
+      break;
+    }
+    i++;
+    cont = !p(elem);
+  }
+  return self.drop(i);
 }
 
 /**
- * @@ pipeable fncts.Conc filterMap
+ * @@ fluent fncts.Conc dropWhile
  */
-export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
-  return (self: Conc<A>): Conc<B> => {
-    return self.filterMapWithIndex((_, a) => f(a));
-  };
-}
-
-/**
- * @@ pipeable fncts.Conc filterMapWithIndex
- */
-export function filterMapWithIndex<A, B>(f: (i: number, a: A) => Maybe<B>) {
-  return (self: Conc<A>): Conc<B> => {
-    concrete(self);
-    const iterator = self.arrayIterator();
-    const out      = builder<B>();
-    let result: IteratorResult<ArrayLike<A>>;
-    let i          = 0;
-    while (!(result = iterator.next()).done) {
-      const array = result.value;
-      for (let j = 0; j < array.length; j++) {
-        const ob = f(i, array[j]!);
-        if (ob.isJust()) {
-          out.append(ob.value);
-        }
+export function dropWhile<A>(self: Conc<A>, p: Predicate<A>): Conc<A> {
+  concrete(self);
+  switch (self._tag) {
+    case ConcTag.Chunk: {
+      const arr = self.arrayLike();
+      let i     = 0;
+      while (i < arr.length && p(arr[i]!)) {
         i++;
       }
+      return (self as Conc<A>).drop(i);
     }
-    return out.result();
-  };
-}
-
-/**
- * @@ pipeable fncts.Conc filterWithIndex
- */
-export function filterWithIndex<A, B extends A>(p: RefinementWithIndex<number, A, B>): (self: Conc<A>) => Conc<B>;
-export function filterWithIndex<A>(p: PredicateWithIndex<number, A>): (self: Conc<A>) => Conc<A>;
-export function filterWithIndex<A>(p: PredicateWithIndex<number, A>) {
-  return (self: Conc<A>): Conc<A> => {
-    concrete(self);
-    switch (self._tag) {
-      case ConcTag.Empty: {
-        return _Empty;
-      }
-      case ConcTag.Chunk: {
-        const arr   = self.arrayLike();
-        let builder = Conc.empty<A>();
-        for (let i = 0; i < arr.length; i++) {
-          const a = arr[i]!;
-          if (p(i, a)) {
-            builder = builder.append(a);
-          }
-        }
-        return builder;
-      }
-      case ConcTag.Singleton: {
-        if (p(0, self.value)) {
-          return self;
-        }
-        return _Empty;
-      }
-      default: {
-        const iterator = self.arrayIterator();
-        let out        = Conc.empty<A>();
-        let result: IteratorResult<ArrayLike<A>>;
-        let i          = 0;
-        while (!(result = iterator.next()).done) {
-          const array = result.value;
-          for (let j = 0; j < array.length; j++) {
-            const a = array[j]!;
-            if (p(i, a)) {
-              out = out.append(a);
-            }
+    default: {
+      const iterator = self.arrayIterator();
+      let result: IteratorResult<ArrayLike<A>>;
+      let cont       = true;
+      let i          = 0;
+      while (cont && !(result = iterator.next()).done) {
+        const array = result.value;
+        let j       = 0;
+        while (cont && j < array.length) {
+          if (p(array[j]!)) {
             i++;
+            j++;
+          } else {
+            cont = false;
           }
         }
-        return out;
       }
+      return (self as Conc<A>).drop(i);
     }
-  };
+  }
 }
 
 /**
- * @@ pipeable fncts.Conc find
+ * @@ fluent fncts.Conc filter
  */
-export function find<A>(f: (a: A) => boolean) {
-  return (self: Conc<A>): Maybe<A> => {
-    concrete(self);
-    const iterator = self.arrayIterator();
-    let out        = Nothing<A>();
-    let result: IteratorResult<ArrayLike<A>>;
-    while (out.isNothing() && !(result = iterator.next()).done) {
-      const array  = result.value;
-      const length = array.length;
-      for (let i = 0; out.isNothing() && i < length; i++) {
-        const a = array[i]!;
-        if (f(a)) {
-          out = Just(a);
+export function filter<A, B extends A>(self: Conc<A>, p: Refinement<A, B>): Conc<B>;
+export function filter<A>(self: Conc<A>, p: Predicate<A>): Conc<A>;
+export function filter<A>(self: Conc<A>, p: Predicate<A>): Conc<A> {
+  return self.filterWithIndex((_, a) => p(a));
+}
+
+/**
+ * @@ fluent fncts.Conc filterMap
+ */
+export function filterMap<A, B>(self: Conc<A>, f: (a: A) => Maybe<B>): Conc<B> {
+  return self.filterMapWithIndex((_, a) => f(a));
+}
+
+/**
+ * @@ fluent fncts.Conc filterMapWithIndex
+ */
+export function filterMapWithIndex<A, B>(self: Conc<A>, f: (i: number, a: A) => Maybe<B>): Conc<B> {
+  concrete(self);
+  const iterator = self.arrayIterator();
+  const out      = builder<B>();
+  let result: IteratorResult<ArrayLike<A>>;
+  let i          = 0;
+  while (!(result = iterator.next()).done) {
+    const array = result.value;
+    for (let j = 0; j < array.length; j++) {
+      const ob = f(i, array[j]!);
+      if (ob.isJust()) {
+        out.append(ob.value);
+      }
+      i++;
+    }
+  }
+  return out.result();
+}
+
+/**
+ * @@ fluent fncts.Conc filterWithIndex
+ */
+export function filterWithIndex<A, B extends A>(self: Conc<A>, p: RefinementWithIndex<number, A, B>): Conc<B>;
+export function filterWithIndex<A>(self: Conc<A>, p: PredicateWithIndex<number, A>): Conc<A>;
+export function filterWithIndex<A>(self: Conc<A>, p: PredicateWithIndex<number, A>): Conc<A> {
+  concrete(self);
+  switch (self._tag) {
+    case ConcTag.Empty: {
+      return _Empty;
+    }
+    case ConcTag.Chunk: {
+      const arr   = self.arrayLike();
+      let builder = Conc.empty<A>();
+      for (let i = 0; i < arr.length; i++) {
+        const a = arr[i]!;
+        if (p(i, a)) {
+          builder = builder.append(a);
         }
       }
+      return builder;
     }
-    return out;
-  };
+    case ConcTag.Singleton: {
+      if (p(0, self.value)) {
+        return self;
+      }
+      return _Empty;
+    }
+    default: {
+      const iterator = self.arrayIterator();
+      let out        = Conc.empty<A>();
+      let result: IteratorResult<ArrayLike<A>>;
+      let i          = 0;
+      while (!(result = iterator.next()).done) {
+        const array = result.value;
+        for (let j = 0; j < array.length; j++) {
+          const a = array[j]!;
+          if (p(i, a)) {
+            out = out.append(a);
+          }
+          i++;
+        }
+      }
+      return out;
+    }
+  }
+}
+
+/**
+ * @@ fluent fncts.Conc find
+ */
+export function find<A>(self: Conc<A>, f: (a: A) => boolean): Maybe<A> {
+  concrete(self);
+  const iterator = self.arrayIterator();
+  let out        = Nothing<A>();
+  let result: IteratorResult<ArrayLike<A>>;
+  while (out.isNothing() && !(result = iterator.next()).done) {
+    const array  = result.value;
+    const length = array.length;
+    for (let i = 0; out.isNothing() && i < length; i++) {
+      const a = array[i]!;
+      if (f(a)) {
+        out = Just(a);
+      }
+    }
+  }
+  return out;
 }
 
 /**
@@ -464,132 +428,112 @@ export function flatten<A>(self: Conc<Conc<A>>): Conc<A> {
  * Folds over the elements in this Conc from the left.
  * Stops the fold early when the condition is not fulfilled.
  *
- * @@ pipeable fncts.Conc foldLeftWhile
+ * @@ fluent fncts.Conc foldLeftWhile
  */
-export function foldLeftWhile<A, B>(b: B, p: Predicate<B>, f: (b: B, a: A) => B) {
-  return (as: Conc<A>): B => {
-    concrete(as);
-    const iterator = as.arrayIterator();
-    let s          = b;
-    let result: IteratorResult<ArrayLike<A>>;
-    while (!(result = iterator.next()).done) {
-      const array = result.value;
-      for (let i = 0; i < array.length; i++) {
-        if (!p(s)) {
-          return s;
-        }
-        s = f(s, array[i]!);
+export function foldLeftWhile<A, B>(as: Conc<A>, b: B, p: Predicate<B>, f: (b: B, a: A) => B): B {
+  concrete(as);
+  const iterator = as.arrayIterator();
+  let s          = b;
+  let result: IteratorResult<ArrayLike<A>>;
+  while (!(result = iterator.next()).done) {
+    const array = result.value;
+    for (let i = 0; i < array.length; i++) {
+      if (!p(s)) {
+        return s;
       }
+      s = f(s, array[i]!);
     }
-    return s;
-  };
+  }
+  return s;
 }
 
 /**
- * @@ pipeable fncts.Conc foldLeft
+ * @@ fluent fncts.Conc foldLeft
  */
-export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
-  return (self: Conc<A>): B => {
-    return self.foldLeftWithIndex(b, (_, b, a) => f(b, a));
-  };
+export function foldLeft<A, B>(self: Conc<A>, b: B, f: (b: B, a: A) => B): B {
+  return self.foldLeftWithIndex(b, (_, b, a) => f(b, a));
 }
 
 /**
- * @@ pipeable fncts.Conc foldLeftWithIndex
+ * @@ fluent fncts.Conc foldLeftWithIndex
  */
-export function foldLeftWithIndex<A, B>(b: B, f: (i: number, b: B, a: A) => B) {
-  return (self: Conc<A>): B => {
-    concrete(self);
-    const iterator = self.arrayIterator();
-    let out        = b;
-    let result: IteratorResult<ArrayLike<A>>;
-    let i          = 0;
-    while (!(result = iterator.next()).done) {
-      const array = result.value;
-      for (let j = 0; j < array.length; j++) {
-        out = f(i, out, array[j]!);
-        i++;
-      }
+export function foldLeftWithIndex<A, B>(self: Conc<A>, b: B, f: (i: number, b: B, a: A) => B): B {
+  concrete(self);
+  const iterator = self.arrayIterator();
+  let out        = b;
+  let result: IteratorResult<ArrayLike<A>>;
+  let i          = 0;
+  while (!(result = iterator.next()).done) {
+    const array = result.value;
+    for (let j = 0; j < array.length; j++) {
+      out = f(i, out, array[j]!);
+      i++;
     }
-    return out;
-  };
+  }
+  return out;
 }
 
 /**
- * @@ pipeable fncts.Conc foldMap
+ * @@ fluent fncts.Conc foldMap
  */
-export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: P.Monoid<M>) {
-  return (fa: Conc<A>): M => {
-    return fa.foldMapWithIndex((_, a) => f(a), M);
-  };
+export function foldMap<A, M>(fa: Conc<A>, f: (a: A) => M, /** @@ auto */ M: P.Monoid<M>): M {
+  return fa.foldMapWithIndex((_, a) => f(a), M);
 }
 
 /**
- * @@ pipeable fncts.Conc foldMapWithIndex
+ * @@ fluent fncts.Conc foldMapWithIndex
  */
-export function foldMapWithIndex<A, M>(f: (i: number, a: A) => M, /** @@ auto */ M: P.Monoid<M>) {
-  return (fa: Conc<A>): M => {
-    return fa.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(b, f(i, a)));
-  };
+export function foldMapWithIndex<A, M>(fa: Conc<A>, f: (i: number, a: A) => M, /** @@ auto */ M: P.Monoid<M>): M {
+  return fa.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(b, f(i, a)));
 }
 
 /**
- * @@ pipeable fncts.Conc foldRight
+ * @@ fluent fncts.Conc foldRight
  */
-export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
-  return (fa: Conc<A>): B => {
-    return fa.foldRightWithIndex(b, (_, a, b) => f(a, b));
-  };
+export function foldRight<A, B>(fa: Conc<A>, b: B, f: (a: A, b: B) => B): B {
+  return fa.foldRightWithIndex(b, (_, a, b) => f(a, b));
 }
 
 /**
- * @@ pipeable fncts.Conc foldRightWithIndex
+ * @@ fluent fncts.Conc foldRightWithIndex
  */
-export function foldRightWithIndex<A, B>(b: B, f: (i: number, a: A, b: B) => B) {
-  return (self: Conc<A>): B => {
-    concrete(self);
-    const iterator = self.reverseArrayIterator();
-    let out        = b;
-    let result: IteratorResult<ArrayLike<A>>;
-    let i          = self.length - 1;
-    while (!(result = iterator.next()).done) {
-      const array = result.value;
-      for (let j = array.length - 1; j >= 0; j--) {
-        out = f(i, array[j]!, out);
-        i--;
-      }
+export function foldRightWithIndex<A, B>(self: Conc<A>, b: B, f: (i: number, a: A, b: B) => B): B {
+  concrete(self);
+  const iterator = self.reverseArrayIterator();
+  let out        = b;
+  let result: IteratorResult<ArrayLike<A>>;
+  let i          = self.length - 1;
+  while (!(result = iterator.next()).done) {
+    const array = result.value;
+    for (let j = array.length - 1; j >= 0; j--) {
+      out = f(i, array[j]!, out);
+      i--;
     }
-    return out;
-  };
+  }
+  return out;
 }
 
 /**
- * @@ pipeable fncts.Conc forEach
+ * @@ fluent fncts.Conc forEach
  */
-export function forEach<A, B>(f: (a: A) => B) {
-  return (self: Conc<A>): void => {
-    concrete(self);
-    return self.forEach(0, (_, a) => f(a));
-  };
+export function forEach<A, B>(self: Conc<A>, f: (a: A) => B): void {
+  concrete(self);
+  return self.forEach(0, (_, a) => f(a));
 }
 
 /**
- * @@ pipeable fncts.Conc forEachWithIndex
+ * @@ fluent fncts.Conc forEachWithIndex
  */
-export function forEachWithIndex<A, B>(f: (i: number, a: A) => B) {
-  return (self: Conc<A>): void => {
-    concrete(self);
-    self.forEach(0, f);
-  };
+export function forEachWithIndex<A, B>(self: Conc<A>, f: (i: number, a: A) => B): void {
+  concrete(self);
+  self.forEach(0, f);
 }
 
 /**
- * @@ pipeable fncts.Conc get
+ * @@ fluent fncts.Conc get
  */
-export function get(n: number) {
-  return <A>(as: Conc<A>): Maybe<A> => {
-    return Maybe.tryCatch(() => as[n]);
-  };
+export function get<A>(as: Conc<A>, n: number): Maybe<A> {
+  return Maybe.tryCatch(() => as[n]);
 }
 
 /**
@@ -614,15 +558,13 @@ export function init<A>(self: Conc<A>): Maybe<Conc<A>> {
 }
 
 /**
- * @@ pipeable fncts.Conc join
+ * @@ fluent fncts.Conc join
  */
-export function join(separator: string) {
-  return (self: Conc<string>): string => {
-    if (self.length === 0) {
-      return "";
-    }
-    return self.unsafeTail.foldLeft(self.unsafeGet(0), (b, s) => b + separator + s);
-  };
+export function join(self: Conc<string>, separator: string): string {
+  if (self.length === 0) {
+    return "";
+  }
+  return self.unsafeTail.foldLeft(self.unsafeGet(0), (b, s) => b + separator + s);
 }
 
 /**
@@ -637,38 +579,34 @@ export function last<A>(self: Conc<A>): Maybe<A> {
 }
 
 /**
- * @@ pipeable fncts.Conc map
+ * @@ fluent fncts.Conc map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return (self: Conc<A>): Conc<B> => {
-    return self.mapWithIndex((_, a) => f(a));
-  };
+export function map<A, B>(self: Conc<A>, f: (a: A) => B): Conc<B> {
+  return self.mapWithIndex((_, a) => f(a));
 }
 
 /**
  * Statefully maps over the Conc, producing new elements of type `B`.
  *
- * @@ pipeable fncts.Conc mapAccum
+ * @@ fluent fncts.Conc mapAccum
  */
-export function mapAccum<A, S, B>(s: S, f: (s: S, a: A) => readonly [S, B]) {
-  return (self: Conc<A>): readonly [S, Conc<B>] => {
-    concrete(self);
-    const iterator = self.arrayIterator();
-    const out      = builder<B>();
-    let state      = s;
-    let result;
-    while (!(result = iterator.next()).done) {
-      const array  = result.value;
-      const length = array.length;
-      for (let i = 0; i < length; i++) {
-        const a   = array[i]!;
-        const tup = f(state, a);
-        out.append(tup[1]);
-        state = tup[0];
-      }
+export function mapAccum<A, S, B>(self: Conc<A>, s: S, f: (s: S, a: A) => readonly [S, B]): readonly [S, Conc<B>] {
+  concrete(self);
+  const iterator = self.arrayIterator();
+  const out      = builder<B>();
+  let state      = s;
+  let result;
+  while (!(result = iterator.next()).done) {
+    const array  = result.value;
+    const length = array.length;
+    for (let i = 0; i < length; i++) {
+      const a   = array[i]!;
+      const tup = f(state, a);
+      out.append(tup[1]);
+      state = tup[0];
     }
-    return tuple(state, out.result());
-  };
+  }
+  return tuple(state, out.result());
 }
 
 function mapArrayLike<A, B>(as: ArrayLike<A>, len: number, startIndex: number, f: (i: number, a: A) => B): Conc<B> {
@@ -730,98 +668,96 @@ class PrependFrame<A, B> {
 type Frame<A, B> = DoneFrame | ConcatLeftFrame<A> | ConcatRightFrame<B> | AppendFrame<A> | PrependFrame<A, B>;
 
 /**
- * @@ pipeable fncts.Conc mapWithIndex
+ * @@ fluent fncts.Conc mapWithIndex
  */
-export function mapWithIndex<A, B>(f: (i: number, a: A) => B) {
-  return (self: Conc<A>): Conc<B> => {
-    let current = self;
-    let index   = 0;
-    const stack = Stack<Frame<A, B>>();
-    stack.push(new DoneFrame());
-    let result: Conc<B> = Conc.empty();
-    recursion: while (stack.hasNext) {
-      pushing: while (true) {
-        concrete<A>(current);
-        switch (current._tag) {
-          case ConcTag.Singleton: {
-            result = new Singleton(f(index++, current.value));
-            break pushing;
-          }
-          case ConcTag.Empty: {
-            result = _Empty;
-            break pushing;
-          }
-          case ConcTag.Chunk: {
-            result = new Chunk(current._array.map((a, i) => f(i + index, a)));
-            index += current.length;
-            break pushing;
-          }
-          case ConcTag.Concat: {
-            stack.push(new ConcatLeftFrame(current, index));
-            current = current.left;
-            continue pushing;
-          }
-          case ConcTag.AppendN: {
-            stack.push(new AppendFrame(current.buffer as ArrayLike<A>, current.bufferUsed, index));
-            current = current.start;
-            continue pushing;
-          }
-          case ConcTag.PrependN: {
-            stack.push(
-              new PrependFrame(
-                mapArrayLikeReverse(
-                  current.buffer as ArrayLike<A>,
-                  current.bufferUsed,
-                  index + current.bufferUsed - 1,
-                  f,
-                ),
-                current.end,
-              ),
-            );
-            index += current.bufferUsed;
-            break pushing;
-          }
-          case ConcTag.Slice: {
-            let r = Conc.empty<B>();
-            for (let i = 0; i < current.length; i++) {
-              r = r.append(f(i + index, current.get(i)));
-            }
-            result = r;
-            index += current.length;
-            break pushing;
-          }
+export function mapWithIndex<A, B>(self: Conc<A>, f: (i: number, a: A) => B): Conc<B> {
+  let current = self;
+  let index   = 0;
+  const stack = Stack<Frame<A, B>>();
+  stack.push(new DoneFrame());
+  let result: Conc<B> = Conc.empty();
+  recursion: while (stack.hasNext) {
+    pushing: while (true) {
+      concrete<A>(current);
+      switch (current._tag) {
+        case ConcTag.Singleton: {
+          result = new Singleton(f(index++, current.value));
+          break pushing;
         }
-      }
-
-      popping: while (true) {
-        const top = stack.pop()!;
-        switch (top._tag) {
-          case "Done": {
-            return result;
+        case ConcTag.Empty: {
+          result = _Empty;
+          break pushing;
+        }
+        case ConcTag.Chunk: {
+          result = new Chunk(current._array.map((a, i) => f(i + index, a)));
+          index += current.length;
+          break pushing;
+        }
+        case ConcTag.Concat: {
+          stack.push(new ConcatLeftFrame(current, index));
+          current = current.left;
+          continue pushing;
+        }
+        case ConcTag.AppendN: {
+          stack.push(new AppendFrame(current.buffer as ArrayLike<A>, current.bufferUsed, index));
+          current = current.start;
+          continue pushing;
+        }
+        case ConcTag.PrependN: {
+          stack.push(
+            new PrependFrame(
+              mapArrayLikeReverse(
+                current.buffer as ArrayLike<A>,
+                current.bufferUsed,
+                index + current.bufferUsed - 1,
+                f,
+              ),
+              current.end,
+            ),
+          );
+          index += current.bufferUsed;
+          break pushing;
+        }
+        case ConcTag.Slice: {
+          let r = Conc.empty<B>();
+          for (let i = 0; i < current.length; i++) {
+            r = r.append(f(i + index, current.get(i)));
           }
-          case "ConcatLeft": {
-            current = top.conc.right;
-            stack.push(new ConcatRightFrame(result));
-            continue recursion;
-          }
-          case "ConcatRight": {
-            result = top.leftResult.concat(result);
-            continue popping;
-          }
-          case "Append": {
-            result = result.concat(mapArrayLike(top.buffer, top.bufferUsed, index, f));
-            continue popping;
-          }
-          case "Prepend": {
-            current = top.end;
-            stack.push(new ConcatRightFrame(top.pre));
-            continue recursion;
-          }
+          result = r;
+          index += current.length;
+          break pushing;
         }
       }
     }
-    throw new Error("bug");
-  };
+
+    popping: while (true) {
+      const top = stack.pop()!;
+      switch (top._tag) {
+        case "Done": {
+          return result;
+        }
+        case "ConcatLeft": {
+          current = top.conc.right;
+          stack.push(new ConcatRightFrame(result));
+          continue recursion;
+        }
+        case "ConcatRight": {
+          result = top.leftResult.concat(result);
+          continue popping;
+        }
+        case "Append": {
+          result = result.concat(mapArrayLike(top.buffer, top.bufferUsed, index, f));
+          continue popping;
+        }
+        case "Prepend": {
+          current = top.end;
+          stack.push(new ConcatRightFrame(top.pre));
+          continue recursion;
+        }
+      }
+    }
+  }
+  throw new Error("bug");
 }
 
 /**
@@ -840,90 +776,84 @@ export function isNonEmpty<A>(conc: Conc<A>): boolean {
 }
 
 /**
- * @@ pipeable fncts.Conc partition
+ * @@ fluent fncts.Conc partition
  */
-export function partition<A, B extends A>(p: Refinement<A, B>): (self: Conc<A>) => readonly [Conc<A>, Conc<B>];
-export function partition<A>(p: Predicate<A>): (self: Conc<A>) => readonly [Conc<A>, Conc<A>];
-export function partition<A>(p: Predicate<A>) {
-  return (self: Conc<A>): readonly [Conc<A>, Conc<A>] => {
-    return self.partitionWithIndex((_, a) => p(a));
-  };
+export function partition<A, B extends A>(self: Conc<A>, p: Refinement<A, B>): readonly [Conc<A>, Conc<B>];
+export function partition<A>(self: Conc<A>, p: Predicate<A>): readonly [Conc<A>, Conc<A>];
+export function partition<A>(self: Conc<A>, p: Predicate<A>): readonly [Conc<A>, Conc<A>] {
+  return self.partitionWithIndex((_, a) => p(a));
 }
 
 /**
- * @@ pipeable fncts.Conc partitionMap
+ * @@ fluent fncts.Conc partitionMap
  */
-export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
-  return (self: Conc<A>): readonly [Conc<B>, Conc<C>] => {
-    return self.partitionMapWithIndex((_, a) => f(a));
-  };
+export function partitionMap<A, B, C>(self: Conc<A>, f: (a: A) => Either<B, C>): readonly [Conc<B>, Conc<C>] {
+  return self.partitionMapWithIndex((_, a) => f(a));
 }
 
 /**
- * @@ pipeable fncts.Conc partitionMapWithIndex
+ * @@ fluent fncts.Conc partitionMapWithIndex
  */
-export function partitionMapWithIndex<A, B, C>(f: (i: number, a: A) => Either<B, C>) {
-  return (fa: Conc<A>): readonly [Conc<B>, Conc<C>] => {
-    concrete(fa);
-    const iterator = fa.arrayIterator();
-    const left     = builder<B>();
-    const right    = builder<C>();
-    let result: IteratorResult<ArrayLike<A>>;
-    let i          = 0;
-    while (!(result = iterator.next()).done) {
-      const array = result.value;
-      for (let j = 0; j < array.length; j++) {
-        const eab = f(i, array[j]!);
-        eab.match(
-          (b) => left.append(b),
-          (c) => right.append(c),
-        );
-        i++;
-      }
+export function partitionMapWithIndex<A, B, C>(
+  fa: Conc<A>,
+  f: (i: number, a: A) => Either<B, C>,
+): readonly [Conc<B>, Conc<C>] {
+  concrete(fa);
+  const iterator = fa.arrayIterator();
+  const left     = builder<B>();
+  const right    = builder<C>();
+  let result: IteratorResult<ArrayLike<A>>;
+  let i          = 0;
+  while (!(result = iterator.next()).done) {
+    const array = result.value;
+    for (let j = 0; j < array.length; j++) {
+      const eab = f(i, array[j]!);
+      eab.match(
+        (b) => left.append(b),
+        (c) => right.append(c),
+      );
+      i++;
     }
-    return [left.result(), right.result()];
-  };
+  }
+  return [left.result(), right.result()];
 }
 
 /**
- * @@ pipeable fncts.Conc partitionWithIndex
+ * @@ fluent fncts.Conc partitionWithIndex
  */
 export function partitionWithIndex<A, B extends A>(
+  self: Conc<A>,
   p: RefinementWithIndex<number, A, B>,
-): (self: Conc<A>) => readonly [Conc<A>, Conc<B>];
-export function partitionWithIndex<A>(p: PredicateWithIndex<number, A>): (self: Conc<A>) => readonly [Conc<A>, Conc<A>];
-export function partitionWithIndex<A>(p: PredicateWithIndex<number, A>) {
-  return (self: Conc<A>): readonly [Conc<A>, Conc<A>] => {
-    concrete(self);
-    const iterator = self.arrayIterator();
-    const left     = builder<A>();
-    const right    = builder<A>();
-    let result: IteratorResult<ArrayLike<A>>;
-    let i          = 0;
-    while (!(result = iterator.next()).done) {
-      const array = result.value;
-      for (let j = 0; j < array.length; j++) {
-        const a = array[j]!;
-        if (p(i, a)) {
-          right.append(a);
-        } else {
-          left.append(a);
-        }
-        i++;
+): readonly [Conc<A>, Conc<B>];
+export function partitionWithIndex<A>(self: Conc<A>, p: PredicateWithIndex<number, A>): readonly [Conc<A>, Conc<A>];
+export function partitionWithIndex<A>(self: Conc<A>, p: PredicateWithIndex<number, A>): readonly [Conc<A>, Conc<A>] {
+  concrete(self);
+  const iterator = self.arrayIterator();
+  const left     = builder<A>();
+  const right    = builder<A>();
+  let result: IteratorResult<ArrayLike<A>>;
+  let i          = 0;
+  while (!(result = iterator.next()).done) {
+    const array = result.value;
+    for (let j = 0; j < array.length; j++) {
+      const a = array[j]!;
+      if (p(i, a)) {
+        right.append(a);
+      } else {
+        left.append(a);
       }
+      i++;
     }
-    return [left.result(), right.result()];
-  };
+  }
+  return [left.result(), right.result()];
 }
 
 /**
- * @@ pipeable fncts.Conc prepend
+ * @@ fluent fncts.Conc prepend
  */
-export function prepend<B>(a: B) {
-  return <A>(self: Conc<A>): Conc<A | B> => {
-    concrete(self);
-    return self.prepend(a);
-  };
+export function prepend<A, B>(self: Conc<A>, a: B): Conc<A | B> {
+  concrete(self);
+  return self.prepend(a);
 }
 
 /**
@@ -962,54 +892,48 @@ export function separate<E, A>(self: Conc<Either<E, A>>): readonly [Conc<E>, Con
 }
 
 /**
- * @@ pipeable fncts.Conc slice
+ * @@ fluent fncts.Conc slice
  */
-export function slice(from: number, to: number) {
-  return <A>(self: Conc<A>): Conc<A> => {
-    concrete(self);
-    const start = from < 0 ? 0 : from > self.length ? self.length : from;
-    const end   = to < start ? start : to > self.length ? self.length : to;
-    return new Slice(self, start, end - start);
-  };
+export function slice<A>(self: Conc<A>, from: number, to: number): Conc<A> {
+  concrete(self);
+  const start = from < 0 ? 0 : from > self.length ? self.length : from;
+  const end   = to < start ? start : to > self.length ? self.length : to;
+  return new Slice(self, start, end - start);
 }
 
 /**
- * @@ pipeable fncts.Conc splitAt
+ * @@ fluent fncts.Conc splitAt
  */
-export function splitAt(n: number) {
-  return <A>(self: Conc<A>): readonly [Conc<A>, Conc<A>] => {
-    return [self.take(n), self.drop(n)];
-  };
+export function splitAt<A>(self: Conc<A>, n: number): readonly [Conc<A>, Conc<A>] {
+  return [self.take(n), self.drop(n)];
 }
 
 /**
  * Splits this Conc on the first element that matches this predicate.
  *
- * @@ pipeable fncts.Conc splitWhere
+ * @@ fluent fncts.Conc splitWhere
  */
-export function splitWhere<A>(f: (a: A) => boolean) {
-  return (self: Conc<A>): readonly [Conc<A>, Conc<A>] => {
-    concrete(self);
-    const iterator = self.arrayIterator();
-    let next;
-    let cont       = true;
-    let i          = 0;
-    while (cont && (next = iterator.next()) && !next.done) {
-      const array = next.value;
-      const len   = array.length;
-      let j       = 0;
-      while (cont && j < len) {
-        const a = array[j]!;
-        if (f(a)) {
-          cont = false;
-        } else {
-          i++;
-          j++;
-        }
+export function splitWhere<A>(self: Conc<A>, f: (a: A) => boolean): readonly [Conc<A>, Conc<A>] {
+  concrete(self);
+  const iterator = self.arrayIterator();
+  let next;
+  let cont       = true;
+  let i          = 0;
+  while (cont && (next = iterator.next()) && !next.done) {
+    const array = next.value;
+    const len   = array.length;
+    let j       = 0;
+    while (cont && j < len) {
+      const a = array[j]!;
+      if (f(a)) {
+        cont = false;
+      } else {
+        i++;
+        j++;
       }
     }
-    return (self as Conc<A>).splitAt(i);
-  };
+  }
+  return (self as Conc<A>).splitAt(i);
 }
 
 /**
@@ -1023,51 +947,47 @@ export function tail<A>(conc: Conc<A>): Maybe<Conc<A>> {
 }
 
 /**
- * @@ pipeable fncts.Conc take
+ * @@ fluent fncts.Conc take
  */
-export function take(n: number) {
-  return <A>(self: Conc<A>): Conc<A> => {
-    concrete(self);
-    return self.take(n);
-  };
+export function take<A>(self: Conc<A>, n: number): Conc<A> {
+  concrete(self);
+  return self.take(n);
 }
 
 /**
- * @@ pipeable fncts.Conc takeWhile
+ * @@ fluent fncts.Conc takeWhile
  */
-export function takeWhile<A>(p: Predicate<A>) {
-  return (self: Conc<A>): Conc<A> => {
-    concrete(self);
-    switch (self._tag) {
-      case ConcTag.Chunk: {
-        const arr = self.arrayLike();
-        let i     = 0;
-        while (i < arr.length && p(arr[i]!)) {
-          i++;
-        }
-        return self.take(i);
+export function takeWhile<A>(self: Conc<A>, p: Predicate<A>): Conc<A> {
+  concrete(self);
+  switch (self._tag) {
+    case ConcTag.Chunk: {
+      const arr = self.arrayLike();
+      let i     = 0;
+      while (i < arr.length && p(arr[i]!)) {
+        i++;
       }
-      default: {
-        const iterator = self.arrayIterator();
-        let result: IteratorResult<ArrayLike<A>>;
-        let cont       = true;
-        let i          = 0;
-        while (cont && !(result = iterator.next()).done) {
-          const array = result.value;
-          let j       = 0;
-          while (cont && j < array.length) {
-            if (!p(array[j]!)) {
-              cont = false;
-            } else {
-              i++;
-              j++;
-            }
+      return self.take(i);
+    }
+    default: {
+      const iterator = self.arrayIterator();
+      let result: IteratorResult<ArrayLike<A>>;
+      let cont       = true;
+      let i          = 0;
+      while (cont && !(result = iterator.next()).done) {
+        const array = result.value;
+        let j       = 0;
+        while (cont && j < array.length) {
+          if (!p(array[j]!)) {
+            cont = false;
+          } else {
+            i++;
+            j++;
           }
         }
-        return self.take(i);
       }
+      return self.take(i);
     }
-  };
+  }
 }
 
 export const traverse: P.Traversable<Conc>["traverse"] = _traverse;
@@ -1123,14 +1043,12 @@ export function unfold<A, B>(b: B, f: (b: B) => Maybe<readonly [A, B]>): Conc<A>
 }
 
 /**
- * @@ pipeable fncts.Conc unsafeGet
- * @@ pipeable-index fncts.Conc
+ * @@ fluent fncts.Conc unsafeGet
+ * @@ index fncts.Conc
  */
-export function unsafeGet(n: number) {
-  return <A>(self: Conc<A>): A => {
-    concrete(self);
-    return self.get(n);
-  };
+export function unsafeGet<A>(self: Conc<A>, n: number): A {
+  concrete(self);
+  return self.get(n);
 }
 
 /**
@@ -1162,78 +1080,70 @@ export function unsafeTail<A>(self: Conc<A>): Conc<A> {
 }
 
 /**
- * @@ pipeable fncts.Conc unsafeUpdateAt
+ * @@ fluent fncts.Conc unsafeUpdateAt
  */
-export function unsafeUpdateAt<A1>(i: number, a: A1) {
-  return <A>(self: Conc<A>): Conc<A | A1> => {
-    concrete(self);
-    return self.update(i, a);
-  };
+export function unsafeUpdateAt<A, A1>(self: Conc<A>, i: number, a: A1): Conc<A | A1> {
+  concrete(self);
+  return self.update(i, a);
 }
 
 /**
- * @@ pipeable fncts.Conc updateAt
+ * @@ fluent fncts.Conc updateAt
  */
-export function updateAt<A1>(i: number, a: A1) {
-  return <A>(self: Conc<A>): Maybe<Conc<A | A1>> => {
-    try {
-      return Just(self.unsafeUpdateAt(i, a));
-    } catch {
-      return Nothing();
-    }
-  };
+export function updateAt<A, A1>(self: Conc<A>, i: number, a: A1): Maybe<Conc<A | A1>> {
+  try {
+    return Just(self.unsafeUpdateAt(i, a));
+  } catch {
+    return Nothing();
+  }
 }
 
 /**
- * @@ pipeable fncts.Conc zip
+ * @@ fluent fncts.Conc zip
  */
-export function zip<B>(fb: Conc<B>) {
-  return <A>(self: Conc<A>): Conc<readonly [A, B]> => {
-    return self.zipWith(fb, tuple);
-  };
+export function zip<A, B>(self: Conc<A>, fb: Conc<B>): Conc<readonly [A, B]> {
+  return self.zipWith(fb, tuple);
 }
 
 /**
- * @@ pipeable fncts.Conc zipWith
+ * @@ fluent fncts.Conc zipWith
  */
-export function zipWith<A, B, C>(fb: Conc<B>, f: (a: A, b: B) => C) {
-  return (self: Conc<A>): Conc<C> => {
-    concrete(self);
-    concrete(fb);
-    const length = Math.min(self.length, fb.length);
-    if (length === 0) {
-      return Conc.empty();
-    } else {
-      const leftIterator  = self.arrayIterator();
-      const rightIterator = fb.arrayIterator();
-      const out           = builder<C>();
-      let left: IteratorResult<ArrayLike<A>>  = null as any;
-      let right: IteratorResult<ArrayLike<B>> = null as any;
-      let leftLength  = 0;
-      let rightLength = 0;
-      let i           = 0;
-      let j           = 0;
-      let k           = 0;
-      while (i < length) {
-        if (j < leftLength && k < rightLength) {
-          const a = left.value[j];
-          const b = right.value[k];
-          const c = f(a, b);
-          out.append(c);
-          i++;
-          j++;
-          k++;
-        } else if (j === leftLength && !(left = leftIterator.next()).done) {
-          leftLength = left.value.length;
-          j          = 0;
-        } else if (k === rightLength && !(right = rightIterator.next()).done) {
-          rightLength = right.value.length;
-          k           = 0;
-        }
+export function zipWith<A, B, C>(self: Conc<A>, fb: Conc<B>, f: (a: A, b: B) => C): Conc<C> {
+  concrete(self);
+  concrete(fb);
+  const length = Math.min(self.length, fb.length);
+  if (length === 0) {
+    return Conc.empty();
+  } else {
+    const leftIterator  = self.arrayIterator();
+    const rightIterator = fb.arrayIterator();
+    const out           = builder<C>();
+    let left: IteratorResult<ArrayLike<A>>  = null as any;
+    let right: IteratorResult<ArrayLike<B>> = null as any;
+    let leftLength  = 0;
+    let rightLength = 0;
+    let i           = 0;
+    let j           = 0;
+    let k           = 0;
+    while (i < length) {
+      if (j < leftLength && k < rightLength) {
+        const a = left.value[j];
+        const b = right.value[k];
+        const c = f(a, b);
+        out.append(c);
+        i++;
+        j++;
+        k++;
+      } else if (j === leftLength && !(left = leftIterator.next()).done) {
+        leftLength = left.value.length;
+        j          = 0;
+      } else if (k === rightLength && !(right = rightIterator.next()).done) {
+        rightLength = right.value.length;
+        k           = 0;
       }
-      return out.result();
     }
-  };
+    return out.result();
+  }
 }
 
 /**
@@ -1244,22 +1154,20 @@ export function zipWithIndex<A>(self: Conc<A>): Conc<readonly [A, number]> {
 }
 
 /**
- * @@ pipeable fncts.Conc zipWithIndexOffset
+ * @@ fluent fncts.Conc zipWithIndexOffset
  */
-export function zipWithIndexOffset(offset: number) {
-  return <A>(as: Conc<A>): Conc<readonly [A, number]> => {
-    concrete(as);
-    const iterator = as.arrayIterator();
-    let next: IteratorResult<ArrayLike<A>>;
-    let i          = offset;
-    const out      = builder<readonly [A, number]>();
-    while (!(next = iterator.next()).done) {
-      const array = next.value;
-      const len   = array.length;
-      for (let j = 0; j < len; j++, i++) {
-        out.append([array[j]!, i]);
-      }
+export function zipWithIndexOffset<A>(as: Conc<A>, offset: number): Conc<readonly [A, number]> {
+  concrete(as);
+  const iterator = as.arrayIterator();
+  let next: IteratorResult<ArrayLike<A>>;
+  let i          = offset;
+  const out      = builder<readonly [A, number]>();
+  while (!(next = iterator.next()).done) {
+    const array = next.value;
+    const len   = array.length;
+    for (let j = 0; j < len; j++, i++) {
+      out.append([array[j]!, i]);
     }
-    return out.result();
-  };
+  }
+  return out.result();
 }

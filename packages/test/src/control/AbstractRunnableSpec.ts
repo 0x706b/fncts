@@ -83,17 +83,18 @@ export abstract class AbstractRunnableSpec<R, E> {
 }
 
 /**
- * @@ pipeable fncts.test.AbstractRunnableSpec combine
- * @@ pipeable-operator fncts.test.AbstractRunnableSpec +
+ * @@ fluent fncts.test.AbstractRunnableSpec combine
+ * @@ operator fncts.test.AbstractRunnableSpec +
  */
-export function combine<R1, E1>(that: AbstractRunnableSpec<R1, E1>) {
-  return <R, E>(self: AbstractRunnableSpec<R, E>): AbstractRunnableSpec<R | R1, E | E1> => {
-    return new (class extends AbstractRunnableSpec<R | R1, E | E1> {
-      bootstrap: Layer<never, never, R1 | R> = self.bootstrap.and(that.bootstrap);
-      spec: Spec<Scope | R1 | R | TestEnvironment, E1 | E> = self.aspects
-        .foldLeft(self.spec, (b, a) => a(b))
-        .combine(that.aspects.foldLeft(that.spec, (b, a) => a(b)));
-      aspects: readonly TestAspect<R1 | R | TestEnvironment, any>[] = [];
-    })();
-  };
+export function combine<R, E, R1, E1>(
+  self: AbstractRunnableSpec<R, E>,
+  that: AbstractRunnableSpec<R1, E1>,
+): AbstractRunnableSpec<R | R1, E | E1> {
+  return new (class extends AbstractRunnableSpec<R | R1, E | E1> {
+    bootstrap: Layer<never, never, R1 | R> = self.bootstrap.and(that.bootstrap);
+    spec: Spec<Scope | R1 | R | TestEnvironment, E1 | E> = self.aspects
+      .foldLeft(self.spec, (b, a) => a(b))
+      .combine(that.aspects.foldLeft(that.spec, (b, a) => a(b)));
+    aspects: readonly TestAspect<R1 | R | TestEnvironment, any>[] = [];
+  })();
 }

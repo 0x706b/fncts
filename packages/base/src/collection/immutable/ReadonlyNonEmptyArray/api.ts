@@ -3,186 +3,191 @@ import { identity } from "@fncts/base/data/function";
 import * as P from "@fncts/base/typeclass";
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray ap
+ * @@ fluent fncts.ReadonlyNonEmptyArray ap
  */
-export function ap_<A>(fa: ReadonlyNonEmptyArray<A>) {
-  return <B>(self: ReadonlyNonEmptyArray<(a: A) => B>): ReadonlyNonEmptyArray<B> => {
-    return self.flatMap((f) => fa.map((a) => f(a))) as unknown as ReadonlyNonEmptyArray<B>;
-  };
+export function ap_<B, A>(
+  self: ReadonlyNonEmptyArray<(a: A) => B>,
+  fa: ReadonlyNonEmptyArray<A>,
+): ReadonlyNonEmptyArray<B> {
+  return self.flatMap((f) => fa.map((a) => f(a))) as unknown as ReadonlyNonEmptyArray<B>;
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray append
+ * @@ fluent fncts.ReadonlyNonEmptyArray append
  */
-export function append<B>(last: B) {
-  return <A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<A | B> => {
-    const len = self.length;
-    const r   = Array<A | B>(len + 1);
-    r[len]    = last;
-    for (let i = 0; i < len; i++) {
-      r[i] = self[i]!;
-    }
-    return r as unknown as ReadonlyNonEmptyArray<A | B>;
-  };
+export function append<A, B>(self: ReadonlyNonEmptyArray<A>, last: B): ReadonlyNonEmptyArray<A | B> {
+  const len = self.length;
+  const r   = Array<A | B>(len + 1);
+  r[len]    = last;
+  for (let i = 0; i < len; i++) {
+    r[i] = self[i]!;
+  }
+  return r as unknown as ReadonlyNonEmptyArray<A | B>;
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray align
+ * @@ fluent fncts.ReadonlyNonEmptyArray align
  */
-export function align<B>(fb: ReadonlyNonEmptyArray<B>) {
-  return <A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<These<A, B>> => {
-    return self.alignWith(fb, identity);
-  };
+export function align<A, B>(
+  self: ReadonlyNonEmptyArray<A>,
+  fb: ReadonlyNonEmptyArray<B>,
+): ReadonlyNonEmptyArray<These<A, B>> {
+  return self.alignWith(fb, identity);
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray alignWith
+ * @@ fluent fncts.ReadonlyNonEmptyArray alignWith
  */
-export function alignWith<A, B, C>(fb: ReadonlyNonEmptyArray<B>, f: (_: These<A, B>) => C) {
-  return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<C> => {
-    const minlen = Math.min(self.length, fb.length);
-    const maxlen = Math.max(self.length, fb.length);
-    const ret    = allocWithHead(f(These.both(self.head, fb.head)), maxlen);
-    for (let i = 1; i < minlen; i++) {
-      ret[i] = f(These.both(self[i]!, fb[i]!));
-    }
-    if (minlen === maxlen) {
-      return ret;
-    } else if (self.length > fb.length) {
-      for (let i = minlen; i < maxlen; i++) {
-        ret[i] = f(These.left(self[i]!));
-      }
-    } else {
-      for (let i = minlen; i < maxlen; i++) {
-        ret[i] = f(These.right(fb[i]!));
-      }
-    }
+export function alignWith<A, B, C>(
+  self: ReadonlyNonEmptyArray<A>,
+  fb: ReadonlyNonEmptyArray<B>,
+  f: (_: These<A, B>) => C,
+): ReadonlyNonEmptyArray<C> {
+  const minlen = Math.min(self.length, fb.length);
+  const maxlen = Math.max(self.length, fb.length);
+  const ret    = allocWithHead(f(These.both(self.head, fb.head)), maxlen);
+  for (let i = 1; i < minlen; i++) {
+    ret[i] = f(These.both(self[i]!, fb[i]!));
+  }
+  if (minlen === maxlen) {
     return ret;
-  };
+  } else if (self.length > fb.length) {
+    for (let i = minlen; i < maxlen; i++) {
+      ret[i] = f(These.left(self[i]!));
+    }
+  } else {
+    for (let i = minlen; i < maxlen; i++) {
+      ret[i] = f(These.right(fb[i]!));
+    }
+  }
+  return ret;
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray flatMap
- * @@ pipeable fncts.ReadonlyNonEmptyArray flatMap1
+ * @@ fluent fncts.ReadonlyNonEmptyArray flatMap
+ * @@ fluent fncts.ReadonlyNonEmptyArray flatMap1
  */
-export function flatMap<A, B>(f: (a: A) => ReadonlyNonEmptyArray<B>) {
-  return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<B> => {
-    return self.flatMapWithIndex((_, a) => f(a));
-  };
+export function flatMap<A, B>(
+  self: ReadonlyNonEmptyArray<A>,
+  f: (a: A) => ReadonlyNonEmptyArray<B>,
+): ReadonlyNonEmptyArray<B> {
+  return self.flatMapWithIndex((_, a) => f(a));
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray flatMapWithIndex
+ * @@ fluent fncts.ReadonlyNonEmptyArray flatMapWithIndex
  */
-export function flatMapWithIndex<A, B>(f: (i: number, a: A) => ReadonlyNonEmptyArray<B>) {
-  return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<B> => {
-    let outLen = 1;
-    const len  = self.length;
-    const temp = allocWithHead(f(0, self[0]), len);
-    for (let i = 1; i < len; i++) {
-      const e   = self[i]!;
-      const arr = f(i, e);
-      outLen   += arr.length;
-      temp[i]   = arr;
+export function flatMapWithIndex<A, B>(
+  self: ReadonlyNonEmptyArray<A>,
+  f: (i: number, a: A) => ReadonlyNonEmptyArray<B>,
+): ReadonlyNonEmptyArray<B> {
+  let outLen = 1;
+  const len  = self.length;
+  const temp = allocWithHead(f(0, self[0]), len);
+  for (let i = 1; i < len; i++) {
+    const e   = self[i]!;
+    const arr = f(i, e);
+    outLen   += arr.length;
+    temp[i]   = arr;
+  }
+  const out  = Array(outLen);
+  const out0 = temp[0];
+  const len0 = temp[0].length;
+  for (let j = 0; j < len0; j++) {
+    out[j] = out0[j]!;
+  }
+  let start = temp[0].length;
+  for (let i = 1; i < len; i++) {
+    const arr = temp[i]!;
+    const l   = arr.length;
+    for (let j = 0; j < l; j++) {
+      out[j + start] = arr[j]!;
     }
-    const out  = Array(outLen);
-    const out0 = temp[0];
-    const len0 = temp[0].length;
-    for (let j = 0; j < len0; j++) {
-      out[j] = out0[j]!;
-    }
-    let start = temp[0].length;
-    for (let i = 1; i < len; i++) {
-      const arr = temp[i]!;
-      const l   = arr.length;
-      for (let j = 0; j < l; j++) {
-        out[j + start] = arr[j]!;
-      }
-      start += l;
-    }
-    return out.unsafeAsNonEmptyArray;
-  };
+    start += l;
+  }
+  return out.unsafeAsNonEmptyArray;
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray chop
+ * @@ fluent fncts.ReadonlyNonEmptyArray chop
  */
-export function chop<A, B>(f: (as: ReadonlyNonEmptyArray<A>) => readonly [B, ReadonlyArray<A>]) {
-  return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<B> => {
-    const [b, rest] = f(self);
-    const result    = [b];
-    let next        = rest;
-    while (next.isNonEmpty()) {
-      const [b, c] = f(next);
-      result.push(b);
-      next = c;
-    }
-    return result.unsafeAsNonEmptyArray;
-  };
+export function chop<A, B>(
+  self: ReadonlyNonEmptyArray<A>,
+  f: (as: ReadonlyNonEmptyArray<A>) => readonly [B, ReadonlyArray<A>],
+): ReadonlyNonEmptyArray<B> {
+  const [b, rest] = f(self);
+  const result    = [b];
+  let next        = rest;
+  while (next.isNonEmpty()) {
+    const [b, c] = f(next);
+    result.push(b);
+    next = c;
+  }
+  return result.unsafeAsNonEmptyArray;
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray chunksOf
+ * @@ fluent fncts.ReadonlyNonEmptyArray chunksOf
  */
-export function chunksOf(n: number) {
-  return <A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<ReadonlyNonEmptyArray<A>> => {
-    return self.chop((as) => as.splitAt(n));
-  };
+export function chunksOf<A>(
+  self: ReadonlyNonEmptyArray<A>,
+  n: number,
+): ReadonlyNonEmptyArray<ReadonlyNonEmptyArray<A>> {
+  return self.chop((as) => as.splitAt(n));
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray concat
+ * @@ fluent fncts.ReadonlyNonEmptyArray concat
  */
-export function concat<B>(that: ReadonlyArray<B>) {
-  return <A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<A | B> => {
-    const leny = that.length;
-    if (leny === 0) {
-      return self;
-    }
-    const lenx = self.length;
-    const r    = Array<A | B>(lenx + leny);
-    for (let i = 0; i < lenx; i++) {
-      r[i] = self[i]!;
-    }
-    for (let i = 0; i < leny; i++) {
-      r[i + lenx] = that[i]!;
-    }
-    return r.unsafeAsNonEmptyArray;
-  };
+export function concat<A, B>(self: ReadonlyNonEmptyArray<A>, that: ReadonlyArray<B>): ReadonlyNonEmptyArray<A | B> {
+  const leny = that.length;
+  if (leny === 0) {
+    return self;
+  }
+  const lenx = self.length;
+  const r    = Array<A | B>(lenx + leny);
+  for (let i = 0; i < lenx; i++) {
+    r[i] = self[i]!;
+  }
+  for (let i = 0; i < leny; i++) {
+    r[i + lenx] = that[i]!;
+  }
+  return r.unsafeAsNonEmptyArray;
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray crossWith
+ * @@ fluent fncts.ReadonlyNonEmptyArray crossWith
  */
-export function crossWith<A, B, C>(fb: ReadonlyNonEmptyArray<B>, f: (a: A, b: B) => C) {
-  return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<C> => {
-    return self.flatMap((a) => fb.map((b) => f(a, b))).unsafeAsNonEmptyArray;
-  };
+export function crossWith<A, B, C>(
+  self: ReadonlyNonEmptyArray<A>,
+  fb: ReadonlyNonEmptyArray<B>,
+  f: (a: A, b: B) => C,
+): ReadonlyNonEmptyArray<C> {
+  return self.flatMap((a) => fb.map((b) => f(a, b))).unsafeAsNonEmptyArray;
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray cross
+ * @@ fluent fncts.ReadonlyNonEmptyArray cross
  */
-export function cross<B>(fb: ReadonlyNonEmptyArray<B>) {
-  return <A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<Zipped.Make<A, B>> => {
-    return self.crossWith(fb, (a, b) => Zipped(a, b));
-  };
+export function cross<A, B>(
+  self: ReadonlyNonEmptyArray<A>,
+  fb: ReadonlyNonEmptyArray<B>,
+): ReadonlyNonEmptyArray<Zipped.Make<A, B>> {
+  return self.crossWith(fb, (a, b) => Zipped(a, b));
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray elem
+ * @@ fluent fncts.ReadonlyNonEmptyArray elem
  */
-export function elem<A>(a: A, /** @@ auto */ E: P.Eq<A>) {
-  return (self: ReadonlyNonEmptyArray<A>): boolean => {
-    const p   = (element: A) => E.equals(a, element);
-    const len = self.length;
-    for (let i = 0; i < len; i++) {
-      if (p(self[i]!)) {
-        return true;
-      }
+export function elem<A>(self: ReadonlyNonEmptyArray<A>, a: A, /** @@ auto */ E: P.Eq<A>): boolean {
+  const p   = (element: A) => E.equals(a, element);
+  const len = self.length;
+  for (let i = 0; i < len; i++) {
+    if (p(self[i]!)) {
+      return true;
     }
-    return false;
-  };
+  }
+  return false;
 }
 
 /**
@@ -193,97 +198,88 @@ export function flatten<A>(self: ReadonlyNonEmptyArray<ReadonlyNonEmptyArray<A>>
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray fold
+ * @@ fluent fncts.ReadonlyNonEmptyArray fold
  */
-export function fold<A>(/** @@ auto */ S: P.Semigroup<A>) {
-  return (self: ReadonlyNonEmptyArray<A>): A => {
-    return self.slice(1).foldLeft(self[0], (b, a) => S.combine(b, a));
-  };
+export function fold<A>(self: ReadonlyNonEmptyArray<A>, /** @@ auto */ S: P.Semigroup<A>): A {
+  return self.slice(1).foldLeft(self[0], (b, a) => S.combine(b, a));
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray foldLeft
+ * @@ fluent fncts.ReadonlyNonEmptyArray foldLeft
  */
-export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
-  return (self: ReadonlyNonEmptyArray<A>): B => {
-    return self.foldLeftWithIndex(b, (_, b, a) => f(b, a));
-  };
+export function foldLeft<A, B>(self: ReadonlyNonEmptyArray<A>, b: B, f: (b: B, a: A) => B): B {
+  return self.foldLeftWithIndex(b, (_, b, a) => f(b, a));
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray foldLeftWithIndex
+ * @@ fluent fncts.ReadonlyNonEmptyArray foldLeftWithIndex
  */
-export function foldLeftWithIndex<A, B>(b: B, f: (i: number, b: B, a: A) => B) {
-  return (self: ReadonlyNonEmptyArray<A>): B => {
-    const len = self.length;
-    let r     = b;
-    for (let i = 0; i < len; i++) {
-      r = f(i, r, self[i]!);
-    }
-    return r;
-  };
+export function foldLeftWithIndex<A, B>(self: ReadonlyNonEmptyArray<A>, b: B, f: (i: number, b: B, a: A) => B): B {
+  const len = self.length;
+  let r     = b;
+  for (let i = 0; i < len; i++) {
+    r = f(i, r, self[i]!);
+  }
+  return r;
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray foldMapWithIndex
+ * @@ fluent fncts.ReadonlyNonEmptyArray foldMapWithIndex
  */
-export function foldMapWithIndex<A, M>(f: (i: number, a: A) => M, /** @@ auto */ M: P.Monoid<M>) {
-  return (self: ReadonlyNonEmptyArray<A>): M => {
-    return self.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(b, f(i, a)));
-  };
+export function foldMapWithIndex<A, M>(
+  self: ReadonlyNonEmptyArray<A>,
+  f: (i: number, a: A) => M,
+  /** @@ auto */ M: P.Monoid<M>,
+): M {
+  return self.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(b, f(i, a)));
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray foldMap
+ * @@ fluent fncts.ReadonlyNonEmptyArray foldMap
  */
-export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: P.Monoid<M>) {
-  return (self: ReadonlyNonEmptyArray<A>): M => {
-    return self.foldMapWithIndex((_, a) => f(a), M);
-  };
+export function foldMap<A, M>(self: ReadonlyNonEmptyArray<A>, f: (a: A) => M, /** @@ auto */ M: P.Monoid<M>): M {
+  return self.foldMapWithIndex((_, a) => f(a), M);
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray foldRight
+ * @@ fluent fncts.ReadonlyNonEmptyArray foldRight
  */
-export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
-  return (self: ReadonlyNonEmptyArray<A>): B => {
-    return self.foldRightWithIndex(b, (_, a, b) => f(a, b));
-  };
+export function foldRight<A, B>(self: ReadonlyNonEmptyArray<A>, b: B, f: (a: A, b: B) => B): B {
+  return self.foldRightWithIndex(b, (_, a, b) => f(a, b));
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray foldRightWithIndex
+ * @@ fluent fncts.ReadonlyNonEmptyArray foldRightWithIndex
  */
-export function foldRightWithIndex<A, B>(b: B, f: (i: number, a: A, b: B) => B) {
-  return (self: ReadonlyNonEmptyArray<A>): B => {
-    let r = b;
-    for (let i = self.length - 1; i >= 0; i--) {
-      r = f(i, self[i]!, r);
-    }
-    return r;
-  };
+export function foldRightWithIndex<A, B>(self: ReadonlyNonEmptyArray<A>, b: B, f: (i: number, a: A, b: B) => B): B {
+  let r = b;
+  for (let i = self.length - 1; i >= 0; i--) {
+    r = f(i, self[i]!, r);
+  }
+  return r;
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray group
+ * @@ fluent fncts.ReadonlyNonEmptyArray group
  */
-export function group<A>(/** @@ auto */ E: P.Eq<A>) {
-  return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<ReadonlyNonEmptyArray<A>> => {
-    return self.chop((as) => {
-      const h   = as[0];
-      const out = [h];
-      let i     = 1;
-      for (; i < as.length; i++) {
-        const a = as[i]!;
-        if (E.equals(a, h)) {
-          out.push(a);
-        } else {
-          break;
-        }
+export function group<A>(
+  self: ReadonlyNonEmptyArray<A>,
+  /** @@ auto */ E: P.Eq<A>,
+): ReadonlyNonEmptyArray<ReadonlyNonEmptyArray<A>> {
+  return self.chop((as) => {
+    const h   = as[0];
+    const out = [h];
+    let i     = 1;
+    for (; i < as.length; i++) {
+      const a = as[i]!;
+      if (E.equals(a, h)) {
+        out.push(a);
+      } else {
+        break;
       }
-      return [out.unsafeAsNonEmptyArray, as.slice(i)];
-    });
-  };
+    }
+    return [out.unsafeAsNonEmptyArray, as.slice(i)];
+  });
 }
 
 /**
@@ -297,56 +293,49 @@ export function groupSort<A>(
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray isOutOfBound
+ * @@ fluent fncts.ReadonlyNonEmptyArray isOutOfBound
  */
-export function isOutOfBound(i: number) {
-  return <A>(as: ReadonlyNonEmptyArray<A>): boolean => {
-    return i < 0 || i >= as.length;
-  };
+export function isOutOfBound<A>(as: ReadonlyNonEmptyArray<A>, i: number): boolean {
+  return i < 0 || i >= as.length;
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray map
+ * @@ fluent fncts.ReadonlyNonEmptyArray map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<B> => {
-    return self.mapWithIndex((_, a) => f(a));
-  };
+export function map<A, B>(self: ReadonlyNonEmptyArray<A>, f: (a: A) => B): ReadonlyNonEmptyArray<B> {
+  return self.mapWithIndex((_, a) => f(a));
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray mapWithIndex
+ * @@ fluent fncts.ReadonlyNonEmptyArray mapWithIndex
  */
-export function mapWithIndex<A, B>(f: (i: number, a: A) => B) {
-  return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<B> => {
-    const out = allocWithHead(f(0, self[0]), self.length);
-    for (let i = 1; i < self.length; i++) {
-      out[i] = f(i, self[i]!);
-    }
-    return out;
-  };
+export function mapWithIndex<A, B>(
+  self: ReadonlyNonEmptyArray<A>,
+  f: (i: number, a: A) => B,
+): ReadonlyNonEmptyArray<B> {
+  const out = allocWithHead(f(0, self[0]), self.length);
+  for (let i = 1; i < self.length; i++) {
+    out[i] = f(i, self[i]!);
+  }
+  return out;
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray max
+ * @@ fluent fncts.ReadonlyNonEmptyArray max
  */
-export function max<A>(/** @@ auto */ O: P.Ord<A>) {
-  return (self: ReadonlyNonEmptyArray<A>): A => {
-    const S            = P.Semigroup.max(O);
-    const [head, tail] = self.unprepend;
-    return tail.isNonEmpty() ? tail.foldLeft(head, (b, a) => S.combine(b, a)) : head;
-  };
+export function max<A>(self: ReadonlyNonEmptyArray<A>, /** @@ auto */ O: P.Ord<A>): A {
+  const S            = P.Semigroup.max(O);
+  const [head, tail] = self.unprepend;
+  return tail.isNonEmpty() ? tail.foldLeft(head, (b, a) => S.combine(b, a)) : head;
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray min
+ * @@ fluent fncts.ReadonlyNonEmptyArray min
  */
-export function min<A>(/** @@ auto */ O: P.Ord<A>) {
-  return (self: ReadonlyNonEmptyArray<A>): A => {
-    const S            = P.Semigroup.min(O);
-    const [head, tail] = self.unprepend;
-    return tail.isNonEmpty() ? tail.foldLeft(head, (b, a) => S.combine(b, a)) : head;
-  };
+export function min<A>(self: ReadonlyNonEmptyArray<A>, /** @@ auto */ O: P.Ord<A>): A {
+  const S            = P.Semigroup.min(O);
+  const [head, tail] = self.unprepend;
+  return tail.isNonEmpty() ? tail.foldLeft(head, (b, a) => S.combine(b, a)) : head;
 }
 
 /**
@@ -357,18 +346,16 @@ export function mutableClone<A>(as: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyA
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray prepend
+ * @@ fluent fncts.ReadonlyNonEmptyArray prepend
  */
-export function prepend<B>(head: B) {
-  return <A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<A | B> => {
-    const len = self.length;
-    const out = Array<A | B>(len + 1);
-    out[0]    = head;
-    for (let i = 0; i < len; i++) {
-      out[i + 1] = self[i]!;
-    }
-    return out as unknown as ReadonlyNonEmptyArray<A | B>;
-  };
+export function prepend<A, B>(self: ReadonlyNonEmptyArray<A>, head: B): ReadonlyNonEmptyArray<A | B> {
+  const len = self.length;
+  const out = Array<A | B>(len + 1);
+  out[0]    = head;
+  for (let i = 0; i < len; i++) {
+    out[i + 1] = self[i]!;
+  }
+  return out as unknown as ReadonlyNonEmptyArray<A | B>;
 }
 
 /**
@@ -386,24 +373,23 @@ export function reverse<A>(self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArra
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray splitAt
+ * @@ fluent fncts.ReadonlyNonEmptyArray splitAt
  */
-export function splitAt(n: number) {
-  return <A>(self: ReadonlyNonEmptyArray<A>): readonly [ReadonlyNonEmptyArray<A>, ReadonlyArray<A>] => {
-    const m = Math.max(1, n);
-    return m >= self.length ? [self, Array.empty()] : [self.slice(0, m).unsafeAsNonEmptyArray, self.slice(m)];
-  };
+export function splitAt<A>(
+  self: ReadonlyNonEmptyArray<A>,
+  n: number,
+): readonly [ReadonlyNonEmptyArray<A>, ReadonlyArray<A>] {
+  const m = Math.max(1, n);
+  return m >= self.length ? [self, Array.empty()] : [self.slice(0, m).unsafeAsNonEmptyArray, self.slice(m)];
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray sort
+ * @@ fluent fncts.ReadonlyNonEmptyArray sort
  */
-export function sort<A>(/** @@ auto */ O: P.Ord<A>) {
-  return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<A> => {
-    return self.length === 1
-      ? self
-      : self.slice().sort((first, second) => O.compare(first, second)).unsafeAsNonEmptyArray;
-  };
+export function sort<A>(self: ReadonlyNonEmptyArray<A>, /** @@ auto */ O: P.Ord<A>): ReadonlyNonEmptyArray<A> {
+  return self.length === 1
+    ? self
+    : self.slice().sort((first, second) => O.compare(first, second)).unsafeAsNonEmptyArray;
 }
 
 /**
@@ -437,35 +423,35 @@ export const traverseWithIndex: P.TraversableWithIndex<ReadonlyNonEmptyArray, nu
 export const traverse: P.Traversable<ReadonlyNonEmptyArray>["traverse"] = _traverse;
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray uniq
+ * @@ fluent fncts.ReadonlyNonEmptyArray uniq
  */
-export function uniq<A>(/** @@ auto */ E: P.Eq<A>) {
-  return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<A> => {
-    if (self.length === 1) {
-      return self;
+export function uniq<A>(self: ReadonlyNonEmptyArray<A>, /** @@ auto */ E: P.Eq<A>): ReadonlyNonEmptyArray<A> {
+  if (self.length === 1) {
+    return self;
+  }
+  const out = [self[0]];
+  const len = self.length;
+  for (let i = 1; i < len; i++) {
+    const a = self[i]!;
+    if (!out.unsafeAsNonEmptyArray.elem(a, E)) {
+      out.push(a);
     }
-    const out = [self[0]];
-    const len = self.length;
-    for (let i = 1; i < len; i++) {
-      const a = self[i]!;
-      if (!out.unsafeAsNonEmptyArray.elem(a, E)) {
-        out.push(a);
-      }
-    }
-    return out.unsafeAsNonEmptyArray;
-  };
+  }
+  return out.unsafeAsNonEmptyArray;
 }
 
 /**
- * @@ pipeable fncts.ReadonlyNonEmptyArray zipWith
+ * @@ fluent fncts.ReadonlyNonEmptyArray zipWith
  */
-export function zipWith<A, B, C>(fb: ReadonlyNonEmptyArray<B>, f: (a: A, b: B) => C) {
-  return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<C> => {
-    const len = Math.min(self.length, fb.length);
-    const cs  = allocWithHead(f(self[0], fb[0]), len);
-    for (let i = 1; i < len; i++) {
-      cs[i] = f(self[i]!, fb[i]!);
-    }
-    return cs;
-  };
+export function zipWith<A, B, C>(
+  self: ReadonlyNonEmptyArray<A>,
+  fb: ReadonlyNonEmptyArray<B>,
+  f: (a: A, b: B) => C,
+): ReadonlyNonEmptyArray<C> {
+  const len = Math.min(self.length, fb.length);
+  const cs  = allocWithHead(f(self[0], fb[0]), len);
+  for (let i = 1; i < len; i++) {
+    cs[i] = f(self[i]!, fb[i]!);
+  }
+  return cs;
 }

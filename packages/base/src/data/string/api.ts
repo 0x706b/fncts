@@ -56,13 +56,20 @@ export function reverse(s: string): string {
  * Surround a string. Equivalent to calling `prepend` and `append` with the
  * same outer value.
  *
- * @@ pipeable fncts.String surround
+ * @@ fluent fncts.String surround
+ */
+export function surround(s: string, x: string): string {
+  return x + s + x;
+}
+
+/**
+ * Surround a string. Equivalent to calling `prepend` and `append` with the
+ * same outer value.
+ *
  * @@ static fncts.StringOps surround
  */
-export function surround(x: string) {
-  return (s: string): string => {
-    return x + s + x;
-  };
+export function surroundStatic(x: string): (s: string) => string {
+  return (s: string): string => surround(s, x);
 }
 
 /**
@@ -75,12 +82,10 @@ export function surround(x: string) {
  *
  * If `n` is a float, it will be rounded down to the nearest integer.
  *
- * @@ pipeable fncts.String take
+ * @@ fluent fncts.String take
  */
-export function take(n: number) {
-  return (s: string): string => {
-    return s.slice(0, Ord.max(Number.Ord)(n)(0));
-  };
+export function take(s: string, n: number): string {
+  return s.slice(0, Ord.max(Number.Ord)(n)(0));
 }
 
 /**
@@ -93,47 +98,66 @@ export function take(n: number) {
  *
  * If `n` is a float, it will be rounded down to the nearest integer.
  *
- * @@ pipeable fncts.String takeLast
+ * @@ fluent fncts.String takeLast
  */
-export function takeLast(n: number) {
-  return (s: string): string => {
-    return s.slice(Ord.max(Number.Ord)(s.length - Math.floor(n))(0), Infinity);
-  };
+export function takeLast(s: string, n: number): string {
+  return s.slice(Ord.max(Number.Ord)(s.length - Math.floor(n))(0), Infinity);
 }
 
 /**
  * Removes the given string from the beginning, if it exists
  *
- * @@ pipeable fncts.String unprepend
+ * @@ fluent fncts.String unprepend
  */
-export function unprepend(s1: string) {
-  return (s: string): string => {
-    return s.startsWith(s1) ? s.slice(s1.length) : s;
-  };
+export function unprepend(s: string, s1: string): string {
+  return s.startsWith(s1) ? s.slice(s1.length) : s;
+}
+
+/**
+ * Remove the end of a string, if it exists.
+ *
+ * @@ fluent fncts.String unappend
+ */
+export function unappend(s: string, x: string): string {
+  return s.endsWith(x) ? s.substring(0, s.lastIndexOf(x)) : s;
 }
 
 /**
  * Remove the end of a string, if it exists.
  *
  * @@ static fncts.StringOps unappend
- * @@ pipeable fncts.String unappend
  */
-export function unappend(x: string) {
-  return (s: string): string => {
-    return s.endsWith(x) ? s.substring(0, s.lastIndexOf(x)) : s;
-  };
+export function unappendStatic(x: string): (s: string) => string {
+  return (s: string): string => unappend(s, x);
+}
+
+/**
+ * Remove the start and end of a string, if they both exist.
+ *
+ * @@ fluent fncts.String unsurround
+ */
+export function unsurround(s: string, x: string): string {
+  return s.startsWith(x) && s.endsWith(x) ? s.unprepend(x).unappend(x) : s;
 }
 
 /**
  * Remove the start and end of a string, if they both exist.
  *
  * @@ static fncts.StringOps unsurround
- * @@ pipeable fncts.String unsurround
  */
-export function unsurround(x: string) {
-  return (s: string): string => {
-    return s.startsWith(x) && s.endsWith(x) ? s.unprepend(x).unappend(x) : s;
-  };
+export function unsurroundStatic(x: string): (s: string) => string {
+  return (s: string): string => unsurround(s, x);
+}
+
+/**
+ * Apply an endomorphism upon an array of characters against a string.
+ * This is useful as it allows you to run many polymorphic functions targeting
+ * arrays against strings without having to rewrite them.
+ *
+ * @@ fluent fncts.String under
+ */
+export function under(s: string, f: (chars: Array<string>) => Array<string>): string {
+  return f(s.split("")).join("");
 }
 
 /**
@@ -142,12 +166,9 @@ export function unsurround(x: string) {
  * arrays against strings without having to rewrite them.
  *
  * @@ static fncts.StringOps under
- * @@ pipeable fncts.String under
  */
-export function under(f: (chars: Array<string>) => Array<string>) {
-  return (s: string): string => {
-    return f(s.split("")).join("");
-  };
+export function underStatic(f: (chars: Array<string>) => Array<string>): (s: string) => string {
+  return (s: string): string => under(s, f);
 }
 
 /**

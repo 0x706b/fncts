@@ -17,21 +17,19 @@ export function make(fiberRefLocals: HashMap<FiberRef<unknown>, Cons<readonly [F
 }
 
 /**
- * @@ pipeable fncts.io.FiberRefs forkAs
+ * @@ fluent fncts.io.FiberRefs forkAs
  */
-export function forkAs(childId: FiberId.Runtime) {
-  return (self: FiberRefs): FiberRefs => {
-    const childFiberRefLocals = self.unFiberRefs.mapWithIndex((fiberRef, stack) => {
-      const oldValue = stack.head[1];
-      const newValue = fiberRef.patch(fiberRef.fork)(oldValue);
-      if (oldValue === newValue) {
-        return stack;
-      } else {
-        return Cons([childId, newValue], stack);
-      }
-    });
-    return FiberRefs(childFiberRefLocals);
-  };
+export function forkAs(self: FiberRefs, childId: FiberId.Runtime): FiberRefs {
+  const childFiberRefLocals = self.unFiberRefs.mapWithIndex((fiberRef, stack) => {
+    const oldValue = stack.head[1];
+    const newValue = fiberRef.patch(fiberRef.fork)(oldValue);
+    if (oldValue === newValue) {
+      return stack;
+    } else {
+      return Cons([childId, newValue], stack);
+    }
+  });
+  return FiberRefs(childFiberRefLocals);
 }
 
 /**
@@ -86,46 +84,44 @@ export function unFiberRefs(self: FiberRefs): HashMap<FiberRef<any>, Cons<readon
 }
 
 /**
- * @@ pipeable fncts.io.FiberRefs join
+ * @@ fluent fncts.io.FiberRefs join
  */
-export function join(fiberId: FiberId.Runtime, that: FiberRefs) {
-  return (self: FiberRefs): FiberRefs => {
-    const parentFiberRefs = FiberRefs.reverseGet(self);
-    const childFiberRefs  = FiberRefs.reverseGet(that);
-    const fiberRefLocals  = childFiberRefs.foldLeftWithIndex(parentFiberRefs, (ref, parentFiberRefs, childStack) => {
-      const childValue = childStack.head[1];
-      if (childStack.head[0] == fiberId) {
-        return parentFiberRefs;
-      }
-      return parentFiberRefs.get(ref).match(
-        () => {
-          if (Equatable.strictEquals(childValue, ref.initial)) return parentFiberRefs;
-          return parentFiberRefs.set(ref, Cons([fiberId, childValue] as const));
-        },
-        (parentStack) => {
-          const [ancestor, wasModified] = findAncestor(ref, parentStack, childStack);
-          if (!wasModified) return parentFiberRefs;
-          const patch    = ref.diff(ancestor, childValue);
-          const oldValue = parentStack.head[1];
-          const newValue = ref.join(oldValue, ref.patch(patch)(oldValue));
-          if (oldValue === newValue) return parentFiberRefs;
-          let newStack: Cons<readonly [FiberId.Runtime, unknown]>;
-          if (parentStack.isEmpty()) {
-            newStack = Cons([fiberId, newValue] as const);
+export function join(self: FiberRefs, fiberId: FiberId.Runtime, that: FiberRefs): FiberRefs {
+  const parentFiberRefs = FiberRefs.reverseGet(self);
+  const childFiberRefs  = FiberRefs.reverseGet(that);
+  const fiberRefLocals  = childFiberRefs.foldLeftWithIndex(parentFiberRefs, (ref, parentFiberRefs, childStack) => {
+    const childValue = childStack.head[1];
+    if (childStack.head[0] == fiberId) {
+      return parentFiberRefs;
+    }
+    return parentFiberRefs.get(ref).match(
+      () => {
+        if (Equatable.strictEquals(childValue, ref.initial)) return parentFiberRefs;
+        return parentFiberRefs.set(ref, Cons([fiberId, childValue] as const));
+      },
+      (parentStack) => {
+        const [ancestor, wasModified] = findAncestor(ref, parentStack, childStack);
+        if (!wasModified) return parentFiberRefs;
+        const patch    = ref.diff(ancestor, childValue);
+        const oldValue = parentStack.head[1];
+        const newValue = ref.join(oldValue, ref.patch(patch)(oldValue));
+        if (oldValue === newValue) return parentFiberRefs;
+        let newStack: Cons<readonly [FiberId.Runtime, unknown]>;
+        if (parentStack.isEmpty()) {
+          newStack = Cons([fiberId, newValue] as const);
+        } else {
+          const [parentFiberId] = parentStack.head;
+          if (parentFiberId == fiberId) {
+            newStack = Cons([parentFiberId, newValue], parentStack.tail);
           } else {
-            const [parentFiberId] = parentStack.head;
-            if (parentFiberId == fiberId) {
-              newStack = Cons([parentFiberId, newValue], parentStack.tail);
-            } else {
-              newStack = Cons([fiberId, newValue], parentStack);
-            }
+            newStack = Cons([fiberId, newValue], parentStack);
           }
-          return parentFiberRefs.set(ref, newStack);
-        },
-      );
-    });
-    return FiberRefs.get(fiberRefLocals);
-  };
+        }
+        return parentFiberRefs.set(ref, newStack);
+      },
+    );
+  });
+  return FiberRefs.get(fiberRefLocals);
 }
 
 function compareFiberId(left: FiberId.Runtime, right: FiberId.Runtime): number {

@@ -7,34 +7,31 @@ import { CompletedRequestMap } from "@fncts/query/CompletedRequestMap";
 import { Batched, DataSource } from "@fncts/query/DataSource/definition";
 
 /**
- * @@ pipeable fncts.query.DataSource contramap
+ * @@ fluent fncts.query.DataSource contramap
  */
-export function contamap<A, B>(f: Described<(b: B) => A>) {
-  return <R>(self: DataSource<R, A>): DataSource<R, B> => {
-    return new (class extends DataSource<R, B> {
-      identifier = `${self.identifier}.contramap(${f.description})`;
-      runAll(requests: Conc<Conc<B>>, __tsplusTrace?: string | undefined): IO<R, never, CompletedRequestMap> {
-        return self.runAll(requests.map((_) => _.map(f.value)));
-      }
-    })();
-  };
+export function contamap<R, A, B>(self: DataSource<R, A>, f: Described<(b: B) => A>): DataSource<R, B> {
+  return new (class extends DataSource<R, B> {
+    identifier = `${self.identifier}.contramap(${f.description})`;
+    runAll(requests: Conc<Conc<B>>, __tsplusTrace?: string | undefined): IO<R, never, CompletedRequestMap> {
+      return self.runAll(requests.map((_) => _.map(f.value)));
+    }
+  })();
 }
 
 /**
- * @@ pipeable fncts.query.DataSource contramapEnvironment
+ * @@ fluent fncts.query.DataSource contramapEnvironment
  */
-export function contramapEnvironment<R0, R>(
+export function contramapEnvironment<A, R0, R>(
+  self: DataSource<R, A>,
   f: Described<(_: Environment<R0>) => Environment<R>>,
   __tsplusTrace?: string,
-) {
-  return <A>(self: DataSource<R, A>): DataSource<R0, A> => {
-    return new (class extends DataSource<R0, A> {
-      identifier = `${self.identifier}.contramapEnvironment(${f.description})`;
-      runAll(requests: Conc<Conc<A>>, __tsplusTrace?: string | undefined): IO<R0, never, CompletedRequestMap> {
-        return self.runAll(requests).contramapEnvironment(f.value);
-      }
-    })();
-  };
+): DataSource<R0, A> {
+  return new (class extends DataSource<R0, A> {
+    identifier = `${self.identifier}.contramapEnvironment(${f.description})`;
+    runAll(requests: Conc<Conc<A>>, __tsplusTrace?: string | undefined): IO<R0, never, CompletedRequestMap> {
+      return self.runAll(requests).contramapEnvironment(f.value);
+    }
+  })();
 }
 
 /**

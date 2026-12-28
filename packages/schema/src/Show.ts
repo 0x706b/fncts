@@ -22,17 +22,17 @@ function goMemo(ast: AST, verbose: boolean): string {
 }
 
 /**
- * @@ pipeable fncts.schema.Schema show
+ * @@ fluent fncts.schema.Schema show
  */
-export function show(verbose: boolean = false) {
-  return <A>(self: Schema<A>): string => goMemo(self.ast, verbose);
+export function show<A>(self: Schema<A>, verbose: boolean = false): string {
+  return goMemo(self.ast, verbose);
 }
 
 /**
- * @@ pipeable fncts.schema.AST show
+ * @@ fluent fncts.schema.AST show
  */
-export function showAST(verbose: boolean = false) {
-  return (self: AST): string => goMemo(self, verbose);
+export function showAST(self: AST, verbose: boolean = false): string {
+  return goMemo(self, verbose);
 }
 
 function go(ast: AST, verbose: boolean): string {

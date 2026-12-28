@@ -4,15 +4,13 @@ import { Either, Left, Right } from "./definition.js";
 
 /**
  * @@ static fncts.EitherOps fromMaybe
- * @@ pipeable fncts.Maybe toEither
+ * @@ fluent fncts.Maybe toEither
  */
-export function fromMaybe<E>(nothing: Lazy<E>) {
-  return <A>(self: Maybe<A>): Either<E, A> => {
-    return self.match(
-      () => Left(nothing()),
-      (a) => Right(a),
-    );
-  };
+export function fromMaybe<A, E>(self: Maybe<A>, nothing: Lazy<E>): Either<E, A> {
+  return self.match(
+    () => Left(nothing()),
+    (a) => Right(a),
+  );
 }
 
 /**

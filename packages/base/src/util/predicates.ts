@@ -87,12 +87,10 @@ export function isPlain(value: unknown): value is object {
 }
 
 /**
- * @@ pipeable global hasProperty
+ * @@ fluent global hasProperty
  */
-export function hasProperty<P extends PropertyKey>(property: P) {
-  return (self: unknown): self is { [K in P]: unknown } => {
-    return isObject(self) && property in self;
-  };
+export function hasProperty<P extends PropertyKey>(self: unknown, property: P): self is { [K in P]: unknown } {
+  return isObject(self) && property in self;
 }
 
 export function isInstanceOf<C extends Constructor<A>, A>(type: C): (value: unknown) => value is A {

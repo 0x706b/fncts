@@ -9,14 +9,16 @@ import { concrete } from "../definition.js";
  * computes a return value for the modification. This is a more powerful
  * version of `update`.
  *
- * @@ pipeable fncts.io.Ref modify
- * @@ pipeable fncts.io.Ref.Synchronized modify
+ * @@ fluent fncts.io.Ref modify
+ * @@ fluent fncts.io.Ref.Synchronized modify
  */
-export function modify<B, A>(f: (a: A) => readonly [B, A], __tsplusTrace?: string) {
-  return <RA, RB, EA, EB>(self: PRef<RA, RB, EA, EB, A, A>): IO<RA | RB, EA | EB, B> => {
-    concrete(self);
-    return self.modify(f);
-  };
+export function modify<RA, RB, EA, EB, B, A>(
+  self: PRef<RA, RB, EA, EB, A, A>,
+  f: (a: A) => readonly [B, A],
+  __tsplusTrace?: string,
+): IO<RA | RB, EA | EB, B> {
+  concrete(self);
+  return self.modify(f);
 }
 
 /**
@@ -25,39 +27,46 @@ export function modify<B, A>(f: (a: A) => readonly [B, A], __tsplusTrace?: strin
  * defined on the current value otherwise it returns a default value. This
  * is a more powerful version of `updateJust`.
  *
- * @@ pipeable fncts.io.Ref modifyJust
- * @@ pipeable fncts.io.Ref.Synchronized modifyJust
+ * @@ fluent fncts.io.Ref modifyJust
+ * @@ fluent fncts.io.Ref.Synchronized modifyJust
  */
-export function modifyJust<A, B>(def: B, f: (a: A) => Maybe<readonly [B, A]>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB>(self: PRef<RA, RB, EA, EB, A, A>): IO<RA | RB, EA | EB, B> => {
-    return self.modify((a) => f(a).getOrElse(tuple(def, a)));
-  };
+export function modifyJust<RA, RB, EA, EB, A, B>(
+  self: PRef<RA, RB, EA, EB, A, A>,
+  def: B,
+  f: (a: A) => Maybe<readonly [B, A]>,
+  __tsplusTrace?: string,
+): IO<RA | RB, EA | EB, B> {
+  return self.modify((a) => f(a).getOrElse(tuple(def, a)));
 }
 
 /**
  * Atomically writes the specified value to the `Ref`, returning the value
  * immediately before modification.
  *
- * @@ pipeable fncts.io.Ref getAndSet
- * @@ pipeable fncts.io.Ref.Synchronized getAndSet
+ * @@ fluent fncts.io.Ref getAndSet
+ * @@ fluent fncts.io.Ref.Synchronized getAndSet
  */
-export function getAndSet<A>(a: A, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB>(self: PRef<RA, RB, EA, EB, A, A>): IO<RA | RB, EA | EB, A> => {
-    return self.modify((a0) => tuple(a0, a));
-  };
+export function getAndSet<RA, RB, EA, EB, A>(
+  self: PRef<RA, RB, EA, EB, A, A>,
+  a: A,
+  __tsplusTrace?: string,
+): IO<RA | RB, EA | EB, A> {
+  return self.modify((a0) => tuple(a0, a));
 }
 
 /**
  * Atomically modifies the `Ref` with the specified function, returning
  * the value immediately before modification.
  *
- * @@ pipeable fncts.io.Ref getAndUpdate
- * @@ pipeable fncts.io.Ref.Synchronized getAndUpdate
+ * @@ fluent fncts.io.Ref getAndUpdate
+ * @@ fluent fncts.io.Ref.Synchronized getAndUpdate
  */
-export function getAndUpdate<A>(f: (a: A) => A, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB>(self: PRef<RA, RB, EA, EB, A, A>): IO<RA | RB, EA | EB, A> => {
-    return self.modify((a0) => tuple(a0, f(a0)));
-  };
+export function getAndUpdate<RA, RB, EA, EB, A>(
+  self: PRef<RA, RB, EA, EB, A, A>,
+  f: (a: A) => A,
+  __tsplusTrace?: string,
+): IO<RA | RB, EA | EB, A> {
+  return self.modify((a0) => tuple(a0, f(a0)));
 }
 
 /**
@@ -65,54 +74,62 @@ export function getAndUpdate<A>(f: (a: A) => A, __tsplusTrace?: string) {
  * returning the value immediately before modification. If the function is
  * undefined on the current value it doesn't change it.
  *
- * @@ pipeable fncts.io.Ref getAndUpdateJust
- * @@ pipeable fncts.io.Ref.Synchronized getAndUpdateJust
+ * @@ fluent fncts.io.Ref getAndUpdateJust
+ * @@ fluent fncts.io.Ref.Synchronized getAndUpdateJust
  */
-export function getAndUpdateJust<A>(f: (a: A) => Maybe<A>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB>(self: PRef<RA, RB, EA, EB, A, A>): IO<RA | RB, EA | EB, A> => {
-    return self.modify((a0) => tuple(a0, f(a0).getOrElse(a0)));
-  };
+export function getAndUpdateJust<RA, RB, EA, EB, A>(
+  self: PRef<RA, RB, EA, EB, A, A>,
+  f: (a: A) => Maybe<A>,
+  __tsplusTrace?: string,
+): IO<RA | RB, EA | EB, A> {
+  return self.modify((a0) => tuple(a0, f(a0).getOrElse(a0)));
 }
 
 /**
  * Atomically modifies the `Ref` with the specified function.
  *
- * @@ pipeable fncts.io.Ref update
- * @@ pipeable fncts.io.Ref.Synchronized update
+ * @@ fluent fncts.io.Ref update
+ * @@ fluent fncts.io.Ref.Synchronized update
  */
-export function update<A>(f: (a: A) => A, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB>(self: PRef<RA, RB, EA, EB, A, A>): IO<RA | RB, EA | EB, void> => {
-    return self.modify((a0) => tuple(undefined, f(a0)));
-  };
+export function update<RA, RB, EA, EB, A>(
+  self: PRef<RA, RB, EA, EB, A, A>,
+  f: (a: A) => A,
+  __tsplusTrace?: string,
+): IO<RA | RB, EA | EB, void> {
+  return self.modify((a0) => tuple(undefined, f(a0)));
 }
 
 /**
  * Atomically modifies the `Ref` with the specified function and returns
  * the updated value.
  *
- * @@ pipeable fncts.io.Ref updateAndGet
- * @@ pipeable fncts.io.Ref.Synchronized updateAndGet
+ * @@ fluent fncts.io.Ref updateAndGet
+ * @@ fluent fncts.io.Ref.Synchronized updateAndGet
  */
-export function updateAndGet<A>(f: (a: A) => A, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB>(self: PRef<RA, RB, EA, EB, A, A>) => {
-    return self.modify((a0) => {
-      const r = f(a0);
-      return tuple(r, r);
-    });
-  };
+export function updateAndGet<RA, RB, EA, EB, A>(
+  self: PRef<RA, RB, EA, EB, A, A>,
+  f: (a: A) => A,
+  __tsplusTrace?: string,
+) {
+  return self.modify((a0) => {
+    const r = f(a0);
+    return tuple(r, r);
+  });
 }
 
 /**
  * Atomically modifies the `Ref` with the specified partial function. If
  * the function is undefined on the current value it doesn't change it.
  *
- * @@ pipeable fncts.io.Ref updateJust
- * @@ pipeable fncts.io.Ref.Synchronized updateJust
+ * @@ fluent fncts.io.Ref updateJust
+ * @@ fluent fncts.io.Ref.Synchronized updateJust
  */
-export function updateJust<A>(f: (a: A) => Maybe<A>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB>(self: PRef<RA, RB, EA, EB, A, A>): IO<RA | RB, EA | EB, void> => {
-    return self.modify((a0) => tuple(undefined, f(a0).getOrElse(a0)));
-  };
+export function updateJust<RA, RB, EA, EB, A>(
+  self: PRef<RA, RB, EA, EB, A, A>,
+  f: (a: A) => Maybe<A>,
+  __tsplusTrace?: string,
+): IO<RA | RB, EA | EB, void> {
+  return self.modify((a0) => tuple(undefined, f(a0).getOrElse(a0)));
 }
 
 /**
@@ -120,14 +137,16 @@ export function updateJust<A>(f: (a: A) => Maybe<A>, __tsplusTrace?: string) {
  * the function is undefined on the current value it returns the old value
  * without changing it.
  *
- * @@ pipeable fncts.io.Ref updateJustAndGet
- * @@ pipeable fncts.io.Ref.Synchronized updateJustAndGet
+ * @@ fluent fncts.io.Ref updateJustAndGet
+ * @@ fluent fncts.io.Ref.Synchronized updateJustAndGet
  */
-export function updateJustAndGet<A>(f: (a: A) => Maybe<A>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB>(self: PRef<RA, RB, EA, EB, A, A>): IO<RA | RB, EA | EB, A> => {
-    return self.modify((a0) => {
-      const r = f(a0).getOrElse(a0);
-      return tuple(r, r);
-    });
-  };
+export function updateJustAndGet<RA, RB, EA, EB, A>(
+  self: PRef<RA, RB, EA, EB, A, A>,
+  f: (a: A) => Maybe<A>,
+  __tsplusTrace?: string,
+): IO<RA | RB, EA | EB, A> {
+  return self.modify((a0) => {
+    const r = f(a0).getOrElse(a0);
+    return tuple(r, r);
+  });
 }

@@ -78,22 +78,26 @@ class FilterOutputIO<RA, RB, EA, EB, A, B, RB1, EB1> extends QueueInternal<RA, R
 }
 
 /**
- * @@ pipeable fncts.io.Queue filterOutputIO
+ * @@ fluent fncts.io.Queue filterOutputIO
  */
-export function filterOutputIO<B, RB1, EB1>(f: (b: B) => IO<RB1, EB1, boolean>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, A>(queue: PQueue<RA, RB, EA, EB, A, B>): PQueue<RA, RB | RB1, EA, EB | EB1, A, B> => {
-    concrete(queue);
-    return new FilterOutputIO(queue, f);
-  };
+export function filterOutputIO<RA, RB, EA, EB, A, B, RB1, EB1>(
+  queue: PQueue<RA, RB, EA, EB, A, B>,
+  f: (b: B) => IO<RB1, EB1, boolean>,
+  __tsplusTrace?: string,
+): PQueue<RA, RB | RB1, EA, EB | EB1, A, B> {
+  concrete(queue);
+  return new FilterOutputIO(queue, f);
 }
 
 /**
- * @@ pipeable fncts.io.Queue filterOutput
+ * @@ fluent fncts.io.Queue filterOutput
  */
-export function filterOutput<B>(p: Predicate<B>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, A>(queue: PQueue<RA, RB, EA, EB, A, B>): PQueue<RA, RB, EA, EB, A, B> => {
-    return queue.filterOutputIO((b) => IO.succeedNow(p(b)));
-  };
+export function filterOutput<RA, RB, EA, EB, A, B>(
+  queue: PQueue<RA, RB, EA, EB, A, B>,
+  p: Predicate<B>,
+  __tsplusTrace?: string,
+): PQueue<RA, RB, EA, EB, A, B> {
+  return queue.filterOutputIO((b) => IO.succeedNow(p(b)));
 }
 
 class FilterOutputDequeueIO<RA, RB, EA, EB, A, B, RB1, EB1> implements PDequeueInternal<
@@ -179,11 +183,13 @@ class FilterOutputDequeueIO<RA, RB, EA, EB, A, B, RB1, EB1> implements PDequeueI
 }
 
 /**
- * @@ pipeable fncts.io.Queue.Dequeue filterOutputIO
+ * @@ fluent fncts.io.Queue.Dequeue filterOutputIO
  */
-export function filterOutputDequeueIO<B, RB1, EB1>(f: (b: B) => IO<RB1, EB1, boolean>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, A>(queue: PDequeue<RA, RB, EA, EB, A, B>): PDequeue<RA, RB | RB1, EA, EB | EB1, A, B> => {
-    concrete(queue);
-    return new FilterOutputDequeueIO(queue, f);
-  };
+export function filterOutputDequeueIO<RA, RB, EA, EB, A, B, RB1, EB1>(
+  queue: PDequeue<RA, RB, EA, EB, A, B>,
+  f: (b: B) => IO<RB1, EB1, boolean>,
+  __tsplusTrace?: string,
+): PDequeue<RA, RB | RB1, EA, EB | EB1, A, B> {
+  concrete(queue);
+  return new FilterOutputDequeueIO(queue, f);
 }

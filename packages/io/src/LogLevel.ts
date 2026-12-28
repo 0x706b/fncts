@@ -11,43 +11,35 @@ export class LogLevel {
 }
 
 /**
- * @@ pipeable fncts.LogLevel lt
- * @@ pipeable-operator fncts.LogLevel <
+ * @@ fluent fncts.LogLevel lt
+ * @@ operator fncts.LogLevel <
  */
-export function lt(that: LogLevel) {
-  return (self: LogLevel): boolean => {
-    return self.ordinal < that.ordinal;
-  };
+export function lt(self: LogLevel, that: LogLevel): boolean {
+  return self.ordinal < that.ordinal;
 }
 
 /**
- * @@ pipeable fncts.LogLevel lte
- * @@ pipeable-operator fncts.LogLevel <=
+ * @@ fluent fncts.LogLevel lte
+ * @@ operator fncts.LogLevel <=
  */
-export function lte(that: LogLevel) {
-  return (self: LogLevel): boolean => {
-    return self.ordinal <= that.ordinal;
-  };
+export function lte(self: LogLevel, that: LogLevel): boolean {
+  return self.ordinal <= that.ordinal;
 }
 
 /**
- * @@ pipeable fncts.LogLevel gte
- * @@ pipeable-operator fncts.LogLevel >=
+ * @@ fluent fncts.LogLevel gte
+ * @@ operator fncts.LogLevel >=
  */
-export function gte(that: LogLevel) {
-  return (self: LogLevel): boolean => {
-    return self.ordinal >= that.ordinal;
-  };
+export function gte(self: LogLevel, that: LogLevel): boolean {
+  return self.ordinal >= that.ordinal;
 }
 
 /**
- * @@ pipeable fncts.LogLevel gt
- * @@ pipeable-operator fncts.LogLevel >
+ * @@ fluent fncts.LogLevel gt
+ * @@ operator fncts.LogLevel >
  */
-export function gt(that: LogLevel) {
-  return (self: LogLevel): boolean => {
-    return self.ordinal > that.ordinal;
-  };
+export function gt(self: LogLevel, that: LogLevel): boolean {
+  return self.ordinal > that.ordinal;
 }
 
 /**

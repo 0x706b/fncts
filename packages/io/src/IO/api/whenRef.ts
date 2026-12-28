@@ -1,9 +1,7 @@
 /**
- * @@ pipeable fncts.io.IO whenRef
+ * @@ fluent fncts.io.IO whenRef
  * @@ static fncts.io.IOOps whenRef
  */
-export function whenRef<S>(ref: Ref<S>, f: Predicate<S>) {
-  return <R, E, A>(self: IO<R, E, A>): IO<R, E, Maybe<A>> => {
-    return self.whenIO(ref.get.map(f));
-  };
+export function whenRef<R, E, A, S>(self: IO<R, E, A>, ref: Ref<S>, f: Predicate<S>): IO<R, E, Maybe<A>> {
+  return self.whenIO(ref.get.map(f));
 }

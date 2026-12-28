@@ -85,14 +85,15 @@ suite("HashMap", () => {
 
   test("fromFoldable", () => {
     const map = hashMapFromFoldable(
+      [
+        [0, "a"],
+        [0, "b"],
+        [1, "c"],
+      ] as const,
       HashMap.empty<number, string>().config,
       { combine: (x: string, y: string) => x + y },
       ReadonlyArray.Foldable,
-    )([
-      [0, "a"],
-      [0, "b"],
-      [1, "c"],
-    ] as const);
+    );
     return numberEntries(map).assert(
       deepEqualTo([
         [0, "ab"],

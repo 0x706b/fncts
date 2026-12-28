@@ -59,12 +59,10 @@ export function concrete(_: SupervisorPatch): asserts _ is Concrete {
 export const empty: SupervisorPatch = new Empty();
 
 /**
- * @@ pipeable fncts.io.SupervisorPatch combine
+ * @@ fluent fncts.io.SupervisorPatch combine
  */
-export function combine(second: SupervisorPatch) {
-  return (first: SupervisorPatch): SupervisorPatch => {
-    return new Combine(first, second);
-  };
+export function combine(first: SupervisorPatch, second: SupervisorPatch): SupervisorPatch {
+  return new Combine(first, second);
 }
 
 /**
@@ -106,10 +104,8 @@ function applyLoop(supervisor: Supervisor<any>, patches: List<SupervisorPatch>):
 }
 
 /**
- * @@ pipeable fncts.io.SupervisorPatch __call
+ * @@ fluent fncts.io.SupervisorPatch __call
  */
-export function apply(supervisor: Supervisor<any>) {
-  return (self: SupervisorPatch): Supervisor<any> => {
-    return applyLoop(supervisor, Cons(self));
-  };
+export function apply(self: SupervisorPatch, supervisor: Supervisor<any>): Supervisor<any> {
+  return applyLoop(supervisor, Cons(self));
 }

@@ -114,10 +114,13 @@ class ContramapEnvironment<R, E, A, R1> extends Push<R1, E, A> {
 }
 
 /**
- * @@ pipeable fncts.io.Push contramapEnvironment
+ * @@ fluent fncts.io.Push contramapEnvironment
  */
-export function contramapEnvironment<R, R1>(f: (r: Environment<R1>) => Environment<R>) {
-  return <E, A>(self: Push<R, E, A>): Push<R1, E, A> => new ContramapEnvironment(self, f);
+export function contramapEnvironment<E, A, R, R1>(
+  self: Push<R, E, A>,
+  f: (r: Environment<R1>) => Environment<R>,
+): Push<R1, E, A> {
+  return new ContramapEnvironment(self, f);
 }
 
 class Defer<R, E, A> extends Push<R, E, A> {
@@ -178,12 +181,12 @@ class Filter<R, E, A, B extends A = A> extends Push<R, E, B> {
 }
 
 /**
- * @@ pipeable fncts.io.Push filter
+ * @@ fluent fncts.io.Push filter
  */
-export function filter<A, B extends A>(p: Refinement<A, B>): <R, E>(self: Push<R, E, A>) => Push<R, E, B>;
-export function filter<A>(p: Predicate<A>): <R, E>(self: Push<R, E, A>) => Push<R, E, A>;
-export function filter<A>(p: Predicate<A>) {
-  return <R, E>(self: Push<R, E, A>): Push<R, E, A> => new Filter(self, p);
+export function filter<R, E, A, B extends A>(self: Push<R, E, A>, p: Refinement<A, B>): Push<R, E, B>;
+export function filter<R, E, A>(self: Push<R, E, A>, p: Predicate<A>): Push<R, E, A>;
+export function filter<R, E, A>(self: Push<R, E, A>, p: Predicate<A>): Push<R, E, A> {
+  return new Filter(self, p);
 }
 class FilterMap<R, E, A, B> extends Push<R, E, B> {
   constructor(
@@ -207,48 +210,50 @@ class FilterMap<R, E, A, B> extends Push<R, E, B> {
 }
 
 /**
- * @@ pipeable fncts.io.Push filterMap
+ * @@ fluent fncts.io.Push filterMap
  */
-export function filterMap<A, B>(f: (value: A) => Maybe<B>) {
-  return <R, E>(self: Push<R, E, A>): Push<R, E, B> => new FilterMap(self, f);
+export function filterMap<R, E, A, B>(self: Push<R, E, A>, f: (value: A) => Maybe<B>): Push<R, E, B> {
+  return new FilterMap(self, f);
 }
 
 /**
- * @@ pipeable fncts.io.Push flatMap
+ * @@ fluent fncts.io.Push flatMap
  */
-export function flatMap<A, R1, E1, B>(f: (a: A) => Push<R1, E1, B>) {
-  return <R, E>(self: Push<R, E, A>): Push<R | R1, E | E1, B> => {
-    const op = new PushPrimitive(PushTag.OnSuccess);
-    op.i0    = self;
-    op.i1    = f;
-    return op;
-  };
+export function flatMap<R, E, A, R1, E1, B>(
+  self: Push<R, E, A>,
+  f: (a: A) => Push<R1, E1, B>,
+): Push<R | R1, E | E1, B> {
+  const op = new PushPrimitive(PushTag.OnSuccess);
+  op.i0    = self;
+  op.i1    = f;
+  return op;
 }
 
 /**
- * @@ pipeable fncts.io.Push flatMapUnbounded
+ * @@ fluent fncts.io.Push flatMapUnbounded
  */
-export function flatMapUnbounded<A, R1, E1, B>(f: (a: A) => Push<R1, E1, B>) {
-  return <R, E>(self: Push<R, E, A>): Push<R | R1, E | E1, B> =>
-    self.flatMapWithStrategy(f, FlattenStrategy.Unbounded, ExecutionStrategy.concurrent);
+export function flatMapUnbounded<R, E, A, R1, E1, B>(
+  self: Push<R, E, A>,
+  f: (a: A) => Push<R1, E1, B>,
+): Push<R | R1, E | E1, B> {
+  return self.flatMapWithStrategy(f, FlattenStrategy.Unbounded, ExecutionStrategy.concurrent);
 }
 
 /**
- * @@ pipeable fncts.io.Push flatMapWithStrategy
+ * @@ fluent fncts.io.Push flatMapWithStrategy
  */
-export function flatMapWithStrategy<A, R1, E1, B>(
+export function flatMapWithStrategy<R, E, A, R1, E1, B>(
+  self: Push<R, E, A>,
   f: (a: A) => Push<R1, E1, B>,
   flattenStrategy: FlattenStrategy,
   executionStrategy: ExecutionStrategy,
-) {
-  return <R, E>(self: Push<R, E, A>): Push<R | R1, E | E1, B> => {
-    const op = new PushPrimitive(PushTag.OnSuccessWithStrategy);
-    op.i0    = self;
-    op.i1    = f;
-    op.i2    = flattenStrategy;
-    op.i3    = executionStrategy;
-    return op;
-  };
+): Push<R | R1, E | E1, B> {
+  const op = new PushPrimitive(PushTag.OnSuccessWithStrategy);
+  op.i0    = self;
+  op.i1    = f;
+  op.i2    = flattenStrategy;
+  op.i3    = executionStrategy;
+  return op;
 }
 
 /**
@@ -345,10 +350,10 @@ class Map<R, E, A, B> extends Push<R, E, B> {
 }
 
 /**
- * @@ pipeable fncts.io.Push map
+ * @@ fluent fncts.io.Push map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return <R, E>(self: Push<R, E, A>): Push<R, E, B> => new Map(self, f);
+export function map<R, E, A, B>(self: Push<R, E, A>, f: (a: A) => B): Push<R, E, B> {
+  return new Map(self, f);
 }
 
 class MapAccum<R, E, A, S, B> extends Push<R, E, B> {
@@ -378,10 +383,14 @@ class MapAccum<R, E, A, S, B> extends Push<R, E, B> {
 }
 
 /**
- * @@ pipeable fncts.io.Push mapAccum
+ * @@ fluent fncts.io.Push mapAccum
  */
-export function mapAccum<A, S, B>(seed: S, f: (acc: S, a: A) => readonly [S, B]) {
-  return <R, E>(self: Push<R, E, A>): Push<R, E, B> => new MapAccum(self, seed, f);
+export function mapAccum<R, E, A, S, B>(
+  self: Push<R, E, A>,
+  seed: S,
+  f: (acc: S, a: A) => readonly [S, B],
+): Push<R, E, B> {
+  return new MapAccum(self, seed, f);
 }
 
 class MapIO<R, E, A, R1, E1, B> extends Push<R | R1, E | E1, B> {
@@ -403,22 +412,22 @@ class MapIO<R, E, A, R1, E1, B> extends Push<R | R1, E | E1, B> {
 }
 
 /**
- * @@ pipeable fncts.io.Push mapIO
+ * @@ fluent fncts.io.Push mapIO
  */
-export function mapIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, B>) {
-  return <R, E>(self: Push<R, E, A>): Push<R | R1, E | E1, B> => new MapIO(self, f);
+export function mapIO<R, E, A, R1, E1, B>(self: Push<R, E, A>, f: (a: A) => IO<R1, E1, B>): Push<R | R1, E | E1, B> {
+  return new MapIO(self, f);
 }
 
 /**
- * @@ pipeable fncts.io.Push mapIOWithStrategy
+ * @@ fluent fncts.io.Push mapIOWithStrategy
  */
-export function mapIOWithStrategy<A, R1, E1, B>(
+export function mapIOWithStrategy<R, E, A, R1, E1, B>(
+  self: Push<R, E, A>,
   f: (a: A) => IO<R1, E1, B>,
   flattenStrategy: FlattenStrategy,
   executionStrategy: ExecutionStrategy,
-) {
-  return <R, E>(self: Push<R, E, A>): Push<R | R1, E | E1, B> =>
-    self.flatMapWithStrategy((a) => Push.fromIO(f(a)), flattenStrategy, executionStrategy);
+): Push<R | R1, E | E1, B> {
+  return self.flatMapWithStrategy((a) => Push.fromIO(f(a)), flattenStrategy, executionStrategy);
 }
 
 class MergeWithStrategy<Ps extends ReadonlyArray<Push<any, any, any>>> extends Push<
@@ -451,12 +460,10 @@ export function mergeWithStrategy<Ps extends ReadonlyArray<Push<any, any, any>>>
 }
 
 /**
- * @@ pipeable fncts.io.Push observe
+ * @@ fluent fncts.io.Push observe
  */
-export function observe<A, R1>(f: (a: A) => IO<R1, never, void>) {
-  return <R, E>(self: Push<R, E, A>): IO<R | R1, never, void> => {
-    return self.run(Sink.unsafeMake(f, (cause) => IO.failCause(cause).orHalt));
-  };
+export function observe<R, E, A, R1>(self: Push<R, E, A>, f: (a: A) => IO<R1, never, void>): IO<R | R1, never, void> {
+  return self.run(Sink.unsafeMake(f, (cause) => IO.failCause(cause).orHalt));
 }
 
 class OrElseCause<R, E, A, R1, E1, B> extends Push<R | R1, E | E1, A | B> {
@@ -472,17 +479,20 @@ class OrElseCause<R, E, A, R1, E1, B> extends Push<R | R1, E | E1, A | B> {
 }
 
 /**
- * @@ pipeable fncts.io.Push orElseCause
+ * @@ fluent fncts.io.Push orElseCause
  */
-export function orElseCause<E, R1, E1, B>(that: (cause: Cause<E>) => Push<R1, E1, B>) {
-  return <R, A>(self: Push<R, E, A>): Push<R | R1, E | E1, A | B> => new OrElseCause(self, that);
+export function orElseCause<R, A, E, R1, E1, B>(
+  self: Push<R, E, A>,
+  that: (cause: Cause<E>) => Push<R1, E1, B>,
+): Push<R | R1, E | E1, A | B> {
+  return new OrElseCause(self, that);
 }
 
 /**
- * @@ pipeable fncts.io.Push provideEnvironment
+ * @@ fluent fncts.io.Push provideEnvironment
  */
-export function provideEnvironment<R>(environment: Environment<R>) {
-  return <E, A>(self: Push<R, E, A>): Push<never, E, A> => self.provideSomeEnvironment(environment);
+export function provideEnvironment<E, A, R>(self: Push<R, E, A>, environment: Environment<R>): Push<never, E, A> {
+  return self.provideSomeEnvironment(environment);
 }
 
 class ProvideLayer<R, E, A, R1, E1, R2> extends Push<Exclude<R, R2> | R1, E | E1, A> {
@@ -505,18 +515,23 @@ class ProvideLayer<R, E, A, R1, E1, R2> extends Push<Exclude<R, R2> | R1, E | E1
 }
 
 /**
- * @@ pipeable fncts.io.Push provideLayer
+ * @@ fluent fncts.io.Push provideLayer
  */
-export function provideLayer<R1, E1, R2>(layer: Layer<R1, E1, R2>) {
-  return <R, E, A>(self: Push<R, E, A>): Push<Exclude<R, R2> | R1, E | E1, A> => new ProvideLayer(self, layer);
+export function provideLayer<R, E, A, R1, E1, R2>(
+  self: Push<R, E, A>,
+  layer: Layer<R1, E1, R2>,
+): Push<Exclude<R, R2> | R1, E | E1, A> {
+  return new ProvideLayer(self, layer);
 }
 
 /**
- * @@ pipeable fncts.io.Push provideSomeEnvironment
+ * @@ fluent fncts.io.Push provideSomeEnvironment
  */
-export function provideSomeEnvironment<R1>(environment: Environment<R1>) {
-  return <R, E, A>(self: Push<R, E, A>): Push<Exclude<R, R1>, E, A> =>
-    self.contramapEnvironment((r) => r.union(environment));
+export function provideSomeEnvironment<R, E, A, R1>(
+  self: Push<R, E, A>,
+  environment: Environment<R1>,
+): Push<Exclude<R, R1>, E, A> {
+  return self.contramapEnvironment((r) => r.union(environment));
 }
 
 /**
@@ -541,23 +556,27 @@ export function succeedNow<A>(value: A): Push<never, never, A> {
 }
 
 /**
- * @@ pipeable fncts.io.Push switchMap
+ * @@ fluent fncts.io.Push switchMap
  */
-export function switchMap<A, R1, E1, B>(f: (a: A) => Push<R1, E1, B>, executionStrategy?: ExecutionStrategy) {
-  return <R, E>(self: Push<R, E, A>): Push<R | R1, E | E1, B> =>
-    self.flatMapWithStrategy(f, FlattenStrategy.Switch, executionStrategy ?? ExecutionStrategy.sequential);
+export function switchMap<R, E, A, R1, E1, B>(
+  self: Push<R, E, A>,
+  f: (a: A) => Push<R1, E1, B>,
+  executionStrategy?: ExecutionStrategy,
+): Push<R | R1, E | E1, B> {
+  return self.flatMapWithStrategy(f, FlattenStrategy.Switch, executionStrategy ?? ExecutionStrategy.sequential);
 }
 
 /**
- * @@ pipeable fncts.io.Push transform
+ * @@ fluent fncts.io.Push transform
  */
-export function transform<R, R1>(f: (io: IO<R, never, void>) => IO<R1, never, void>) {
-  return <E, A>(self: Push<R, E, A>): Push<R | R1, E, A> => {
-    const op = new PushPrimitive(PushTag.Transform);
-    op.i0    = self;
-    op.i1    = f;
-    return op;
-  };
+export function transform<E, A, R, R1>(
+  self: Push<R, E, A>,
+  f: (io: IO<R, never, void>) => IO<R1, never, void>,
+): Push<R | R1, E, A> {
+  const op = new PushPrimitive(PushTag.Transform);
+  op.i0    = self;
+  op.i1    = f;
+  return op;
 }
 
 class Unwrap<R, E, R1, E1, A> extends Push<R | R1, E | E1, A> {

@@ -6,17 +6,18 @@ declare global {
 }
 
 /**
- * @@ pipeable fncts.Array groupBy
- * @@ pipeable fncts.ReadonlyArray groupBy
+ * @@ fluent fncts.Array groupBy
+ * @@ fluent fncts.ReadonlyArray groupBy
  */
-export function groupBy<A, K extends PropertyKey>(f: (a: A) => K) {
-  return (self: ReadonlyArray<A>): Record<K, ReadonlyArray<A>> => {
-    const out = {} as Record<K, Array<A>>;
-    for (let i = 0; i < self.length; i++) {
-      const a = self[i]!;
-      const k = f(a);
-      (out[k] ??= []).push(a);
-    }
-    return out;
-  };
+export function groupBy<A, K extends PropertyKey>(
+  self: ReadonlyArray<A>,
+  f: (a: A) => K,
+): Record<K, ReadonlyArray<A>> {
+  const out = {} as Record<K, Array<A>>;
+  for (let i = 0; i < self.length; i++) {
+    const a = self[i]!;
+    const k = f(a);
+    (out[k] ??= []).push(a);
+  }
+  return out;
 }

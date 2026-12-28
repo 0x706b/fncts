@@ -1,27 +1,23 @@
 /**
- * @@ pipeable fncts.io.TFuture done
+ * @@ fluent fncts.io.TFuture done
  */
-export function done<E, A>(v: Either<E, A>, __tsplusTrace?: string) {
-  return (self: TFuture<E, A>): USTM<boolean> => {
-    return TFuture.reverseGet(self).get.flatMap((mea) =>
-      mea.match(
-        () =>
-          TFuture.reverseGet(self)
-            .set(Just(v))
-            .flatMap(() => STM.succeedNow(true)),
-        () => STM.succeedNow(false),
-      ),
-    );
-  };
+export function done<E, A>(self: TFuture<E, A>, v: Either<E, A>, __tsplusTrace?: string): USTM<boolean> {
+  return TFuture.reverseGet(self).get.flatMap((mea) =>
+    mea.match(
+      () =>
+        TFuture.reverseGet(self)
+          .set(Just(v))
+          .flatMap(() => STM.succeedNow(true)),
+      () => STM.succeedNow(false),
+    ),
+  );
 }
 
 /**
- * @@ pipeable fncts.io.TFuture fail
+ * @@ fluent fncts.io.TFuture fail
  */
-export function fail<E>(e: E, __tsplusTrace?: string) {
-  return <A>(self: TFuture<E, A>): USTM<boolean> => {
-    return self.done(Either.left(e));
-  };
+export function fail<A, E>(self: TFuture<E, A>, e: E, __tsplusTrace?: string): USTM<boolean> {
+  return self.done(Either.left(e));
 }
 
 /**
@@ -32,12 +28,10 @@ export function poll<E, A>(self: TFuture<E, A>, __tsplusTrace?: string): USTM<Ma
 }
 
 /**
- * @@ pipeable fncts.io.TFuture succeed
+ * @@ fluent fncts.io.TFuture succeed
  */
-export function succeed<A>(a: A, __tsplusTrace?: string) {
-  return <E>(self: TFuture<E, A>): USTM<boolean> => {
-    return self.done(Either.right(a));
-  };
+export function succeed<E, A>(self: TFuture<E, A>, a: A, __tsplusTrace?: string): USTM<boolean> {
+  return self.done(Either.right(a));
 }
 
 /**

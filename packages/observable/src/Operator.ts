@@ -60,11 +60,12 @@ export function operatorSubscriber<E, A, E1, A1>(
 }
 
 /**
- * @@ pipeable fncts.observable.Subscriber operate
+ * @@ fluent fncts.observable.Subscriber operate
  */
-export function operate_<E1, A1>(config: SubscriberOverrides<E1, A1>) {
-  return <E, A>(destination: Subscriber<E, A>): Subscriber<E1, A1> => {
-    // @ts-expect-error
-    return new Subscriber<E1, A1>(destination, config);
-  };
+export function operate_<E, A, E1, A1>(
+  destination: Subscriber<E, A>,
+  config: SubscriberOverrides<E1, A1>,
+): Subscriber<E1, A1> {
+  // @ts-expect-error
+  return new Subscriber<E1, A1>(destination, config);
 }

@@ -104,79 +104,79 @@ export function build<R, E, A>(self: Layer<R, E, A>, __tsplusTrace?: string): IO
 }
 
 /**
- * @@ pipeable fncts.io.Layer build
+ * @@ fluent fncts.io.Layer build
  */
-export function build_(scope: Scope, __tsplusTrace?: string) {
-  return <R, E, A>(self: Layer<R, E, A>): IO<R, E, Environment<A>> => {
-    return Do((_) => {
-      const memoMap = _(makeMemoMap());
-      const run     = _(self.scope(scope));
-      return _(run(memoMap));
-    });
-  };
+export function build_<R, E, A>(self: Layer<R, E, A>, scope: Scope, __tsplusTrace?: string): IO<R, E, Environment<A>> {
+  return Do((_) => {
+    const memoMap = _(makeMemoMap());
+    const run     = _(self.scope(scope));
+    return _(run(memoMap));
+  });
 }
 
 /**
- * @@ pipeable fncts.io.Layer scope
+ * @@ fluent fncts.io.Layer scope
  */
-export function scope(scope: Scope, __tsplusTrace?: string) {
-  return <R, E, A>(layer: Layer<R, E, A>): IO<never, never, (_: MemoMap) => IO<R, E, Environment<A>>> => {
-    layer.concrete();
-    switch (layer._tag) {
-      case LayerTag.Fold: {
-        return IO.succeed(
-          () => (memoMap: MemoMap) =>
-            memoMap.getOrElseMemoize(scope, layer.self, layer.trace).matchCauseIO(
-              (cause) => memoMap.getOrElseMemoize(scope, layer.failure(cause), layer.trace),
-              (r) => memoMap.getOrElseMemoize(scope, layer.success(r)),
+export function scope<R, E, A>(
+  layer: Layer<R, E, A>,
+  scope: Scope,
+  __tsplusTrace?: string,
+): IO<never, never, (_: MemoMap) => IO<R, E, Environment<A>>> {
+  layer.concrete();
+  switch (layer._tag) {
+    case LayerTag.Fold: {
+      return IO.succeed(
+        () => (memoMap: MemoMap) =>
+          memoMap.getOrElseMemoize(scope, layer.self, layer.trace).matchCauseIO(
+            (cause) => memoMap.getOrElseMemoize(scope, layer.failure(cause), layer.trace),
+            (r) => memoMap.getOrElseMemoize(scope, layer.success(r)),
+            layer.trace,
+          ),
+      );
+    }
+    case LayerTag.Fresh: {
+      return IO.succeed(() => () => layer.self.build(scope, layer.trace));
+    }
+    case LayerTag.Scoped: {
+      return IO.succeed(() => () => scope.extend(layer.self, layer.trace));
+    }
+    case LayerTag.Defer: {
+      return IO.succeed(() => (memoMap: MemoMap) => memoMap.getOrElseMemoize(scope, layer.self(), layer.trace));
+    }
+    case LayerTag.To: {
+      return IO.succeed(
+        () => (memoMap: MemoMap) =>
+          memoMap
+            .getOrElseMemoize(scope, layer.self, layer.trace)
+            .flatMap(
+              (r) => memoMap.getOrElseMemoize(scope, layer.that, layer.trace).provideEnvironment(r),
               layer.trace,
             ),
-        );
-      }
-      case LayerTag.Fresh: {
-        return IO.succeed(() => () => layer.self.build(scope, layer.trace));
-      }
-      case LayerTag.Scoped: {
-        return IO.succeed(() => () => scope.extend(layer.self, layer.trace));
-      }
-      case LayerTag.Defer: {
-        return IO.succeed(() => (memoMap: MemoMap) => memoMap.getOrElseMemoize(scope, layer.self(), layer.trace));
-      }
-      case LayerTag.To: {
-        return IO.succeed(
-          () => (memoMap: MemoMap) =>
-            memoMap
-              .getOrElseMemoize(scope, layer.self, layer.trace)
-              .flatMap(
-                (r) => memoMap.getOrElseMemoize(scope, layer.that, layer.trace).provideEnvironment(r),
-                layer.trace,
-              ),
-        );
-      }
-      case LayerTag.ZipWith: {
-        return IO.succeed(
-          () => (memoMap: MemoMap) =>
-            memoMap
-              .getOrElseMemoize(scope, layer.self, layer.trace)
-              .zipWith(memoMap.getOrElseMemoize(scope, layer.that, layer.trace), layer.f, layer.trace),
-        );
-      }
-      case LayerTag.ZipWithConcurrent: {
-        return IO.succeed(
-          () => (memoMap: MemoMap) =>
-            Do((Δ) => {
-              const concurrent = Δ(scope.forkWith(ExecutionStrategy.concurrent));
-              const left       = Δ(concurrent.forkWith(scope.executionStrategy));
-              const right      = Δ(concurrent.forkWith(scope.executionStrategy));
-              const out        = Δ(
-                memoMap
-                  .getOrElseMemoize(left, layer.self, layer.trace)
-                  .zipWithConcurrent(memoMap.getOrElseMemoize(right, layer.that, layer.trace), layer.f, layer.trace),
-              );
-              return out;
-            }),
-        );
-      }
+      );
     }
-  };
+    case LayerTag.ZipWith: {
+      return IO.succeed(
+        () => (memoMap: MemoMap) =>
+          memoMap
+            .getOrElseMemoize(scope, layer.self, layer.trace)
+            .zipWith(memoMap.getOrElseMemoize(scope, layer.that, layer.trace), layer.f, layer.trace),
+      );
+    }
+    case LayerTag.ZipWithConcurrent: {
+      return IO.succeed(
+        () => (memoMap: MemoMap) =>
+          Do((Δ) => {
+            const concurrent = Δ(scope.forkWith(ExecutionStrategy.concurrent));
+            const left       = Δ(concurrent.forkWith(scope.executionStrategy));
+            const right      = Δ(concurrent.forkWith(scope.executionStrategy));
+            const out        = Δ(
+              memoMap
+                .getOrElseMemoize(left, layer.self, layer.trace)
+                .zipWithConcurrent(memoMap.getOrElseMemoize(right, layer.that, layer.trace), layer.f, layer.trace),
+            );
+            return out;
+          }),
+      );
+    }
+  }
 }

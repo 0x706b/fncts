@@ -55,161 +55,146 @@ import {
  *
  * @complexity O(n)
  *
- * @@ pipeable fncts.Vector append
- * @@ pipeable-operator fncts.Vector +
+ * @@ fluent fncts.Vector append
+ * @@ operator fncts.Vector +
  */
-export function append<A>(a: A) {
-  return (self: Vector<A>): Vector<A> => {
-    const suffixSize = getSuffixSize(self);
-    if (suffixSize < 32) {
-      return new Vector(
-        incrementSuffix(self.bits),
-        self.offset,
-        self.length + 1,
-        self.prefix,
-        self.root,
-        affixPush(a, self.suffix, suffixSize),
-      );
-    }
-    const newSuffix = [a];
-    const newVector = mutableClone(self);
-    appendNodeToTree(newVector, self.suffix);
-    newVector.suffix = newSuffix;
-    newVector.length++;
-    newVector.bits = setSuffix(1, newVector.bits);
-    return newVector;
-  };
+export function append<A>(self: Vector<A>, a: A): Vector<A> {
+  const suffixSize = getSuffixSize(self);
+  if (suffixSize < 32) {
+    return new Vector(
+      incrementSuffix(self.bits),
+      self.offset,
+      self.length + 1,
+      self.prefix,
+      self.root,
+      affixPush(a, self.suffix, suffixSize),
+    );
+  }
+  const newSuffix = [a];
+  const newVector = mutableClone(self);
+  appendNodeToTree(newVector, self.suffix);
+  newVector.suffix = newSuffix;
+  newVector.length++;
+  newVector.bits = setSuffix(1, newVector.bits);
+  return newVector;
 }
 
 /**
  * Splits the Vector into chunks of the given size.
  *
- * @@ pipeable fncts.Vector chunksOf
+ * @@ fluent fncts.Vector chunksOf
  */
-export function chunksOf(size: number) {
-  return <A>(self: Vector<A>): Vector<Vector<A>> => {
-    const { buffer, l2 } = self.foldLeft(
-      { l2: Vector.emptyPushable<Vector<A>>(), buffer: Vector.emptyPushable<A>() },
-      ({ buffer, l2 }, elem) => {
-        buffer.push(elem);
-        if (buffer.length === size) {
-          return { l2: l2.push(buffer), buffer: Vector.emptyPushable<A>() };
-        } else {
-          return { l2, buffer };
-        }
-      },
-    );
-    return buffer.length === 0 ? l2 : l2.push(buffer);
-  };
+export function chunksOf<A>(self: Vector<A>, size: number): Vector<Vector<A>> {
+  const { buffer, l2 } = self.foldLeft(
+    { l2: Vector.emptyPushable<Vector<A>>(), buffer: Vector.emptyPushable<A>() },
+    ({ buffer, l2 }, elem) => {
+      buffer.push(elem);
+      if (buffer.length === size) {
+        return { l2: l2.push(buffer), buffer: Vector.emptyPushable<A>() };
+      } else {
+        return { l2, buffer };
+      }
+    },
+  );
+  return buffer.length === 0 ? l2 : l2.push(buffer);
 }
 
 /**
  * Concatenates two Vectors.
  *
  * @complexity O(log(n))
- * @@ pipeable fncts.Vector concat
- * @@ pipeable-operator fncts.Vector + 1
+ * @@ fluent fncts.Vector concat
+ * @@ operator fncts.Vector + 1
  */
-export function concat<B>(that: Vector<B>): <A>(self: Vector<A>) => Vector<A | B>;
-export function concat<A>(that: Vector<A>) {
-  return (self: Vector<A>): Vector<A> => {
-    if (self.length === 0) {
-      return that;
-    } else if (that.length === 0) {
-      return self;
+export function concat<A, B>(self: Vector<A>, that: Vector<B>): Vector<A | B>;
+export function concat<A>(self: Vector<A>, that: Vector<A>): Vector<A> {
+  if (self.length === 0) {
+    return that;
+  } else if (that.length === 0) {
+    return self;
+  }
+  const newSize         = self.length + that.length;
+  const rightSuffixSize = getSuffixSize(that);
+  let newVector         = self.mutableClone;
+  if (that.root === undefined) {
+    // right is nothing but a prefix and a suffix
+    const nrOfAffixes = concatAffixes(self, that);
+    for (let i = 0; i < nrOfAffixes; ++i) {
+      newVector         = appendNodeToTree(newVector, concatBuffer[i]);
+      newVector.length += concatBuffer[i].length;
+      // wipe pointer, otherwise it might end up keeping the array alive
+      concatBuffer[i] = undefined;
     }
-    const newSize         = self.length + that.length;
-    const rightSuffixSize = getSuffixSize(that);
-    let newVector         = self.mutableClone;
-    if (that.root === undefined) {
-      // right is nothing but a prefix and a suffix
-      const nrOfAffixes = concatAffixes(self, that);
-      for (let i = 0; i < nrOfAffixes; ++i) {
-        newVector         = appendNodeToTree(newVector, concatBuffer[i]);
-        newVector.length += concatBuffer[i].length;
-        // wipe pointer, otherwise it might end up keeping the array alive
-        concatBuffer[i] = undefined;
-      }
-      newVector.length          = newSize;
-      newVector.suffix          = concatBuffer[nrOfAffixes];
-      newVector.bits            = setSuffix(concatBuffer[nrOfAffixes].length, newVector.bits);
-      concatBuffer[nrOfAffixes] = undefined;
-      return newVector;
-    } else {
-      const leftSuffixSize = getSuffixSize(self);
-      if (leftSuffixSize > 0) {
-        newVector         = appendNodeToTree(newVector, self.suffix.slice(0, leftSuffixSize));
-        newVector.length += leftSuffixSize;
-      }
-      newVector      = appendNodeToTree(newVector, that.prefix.slice(0, getPrefixSize(that)).reverse());
-      const newNode  = concatSubTree(newVector.root!, getDepth(newVector), that.root, getDepth(that), true);
-      const newDepth = getHeight(newNode);
-      setSizes(newNode, newDepth);
-      newVector.root    = newNode;
-      newVector.offset &= ~(mask << (getDepth(self) * branchBits));
-      newVector.length  = newSize;
-      newVector.bits    = setSuffix(rightSuffixSize, setDepth(newDepth, newVector.bits));
-      newVector.suffix  = that.suffix;
-      return newVector;
+    newVector.length          = newSize;
+    newVector.suffix          = concatBuffer[nrOfAffixes];
+    newVector.bits            = setSuffix(concatBuffer[nrOfAffixes].length, newVector.bits);
+    concatBuffer[nrOfAffixes] = undefined;
+    return newVector;
+  } else {
+    const leftSuffixSize = getSuffixSize(self);
+    if (leftSuffixSize > 0) {
+      newVector         = appendNodeToTree(newVector, self.suffix.slice(0, leftSuffixSize));
+      newVector.length += leftSuffixSize;
     }
-  };
+    newVector      = appendNodeToTree(newVector, that.prefix.slice(0, getPrefixSize(that)).reverse());
+    const newNode  = concatSubTree(newVector.root!, getDepth(newVector), that.root, getDepth(that), true);
+    const newDepth = getHeight(newNode);
+    setSizes(newNode, newDepth);
+    newVector.root    = newNode;
+    newVector.offset &= ~(mask << (getDepth(self) * branchBits));
+    newVector.length  = newSize;
+    newVector.bits    = setSuffix(rightSuffixSize, setDepth(newDepth, newVector.bits));
+    newVector.suffix  = that.suffix;
+    return newVector;
+  }
 }
 /**
- * @@ pipeable fncts.Vector filter
+ * @@ fluent fncts.Vector filter
  */
-export function filter<A, B extends A>(refinement: Refinement<A, B>): (self: Vector<A>) => Vector<B>;
-export function filter<A>(predicate: Predicate<A>): (self: Vector<A>) => Vector<A>;
-export function filter<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): Vector<A> => {
-    return self.filterWithIndex((_, a) => predicate(a));
-  };
+export function filter<A, B extends A>(self: Vector<A>, refinement: Refinement<A, B>): Vector<B>;
+export function filter<A>(self: Vector<A>, predicate: Predicate<A>): Vector<A>;
+export function filter<A>(self: Vector<A>, predicate: Predicate<A>): Vector<A> {
+  return self.filterWithIndex((_, a) => predicate(a));
 }
 /**
- * @@ pipeable fncts.Vector filterMap
+ * @@ fluent fncts.Vector filterMap
  */
-export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
-  return (self: Vector<A>): Vector<B> => {
-    return self.filterMapWithIndex((_, a) => f(a));
-  };
+export function filterMap<A, B>(self: Vector<A>, f: (a: A) => Maybe<B>): Vector<B> {
+  return self.filterMapWithIndex((_, a) => f(a));
 }
 
 /**
- * @@ pipeable fncts.Vector filterMapWithIndex
+ * @@ fluent fncts.Vector filterMapWithIndex
  */
-export function filterMapWithIndex<A, B>(f: (i: number, a: A) => Maybe<B>) {
-  return (self: Vector<A>): Vector<B> => {
-    return self.foldLeftWithIndex(Vector.emptyPushable(), (i, acc, a) =>
-      f(i, a).match(
-        () => acc,
-        (b) => acc.push(b),
-      ),
-    );
-  };
+export function filterMapWithIndex<A, B>(self: Vector<A>, f: (i: number, a: A) => Maybe<B>): Vector<B> {
+  return self.foldLeftWithIndex(Vector.emptyPushable(), (i, acc, a) =>
+    f(i, a).match(
+      () => acc,
+      (b) => acc.push(b),
+    ),
+  );
 }
 
 /**
- * @@ pipeable fncts.Vector filterWithIndex
+ * @@ fluent fncts.Vector filterWithIndex
  */
 export function filterWithIndex<A, B extends A>(
+  self: Vector<A>,
   refinement: RefinementWithIndex<number, A, B>,
-): (self: Vector<A>) => Vector<B>;
-export function filterWithIndex<A>(predicate: PredicateWithIndex<number, A>): (self: Vector<A>) => Vector<A>;
-export function filterWithIndex<A>(predicate: PredicateWithIndex<number, A>) {
-  return (self: Vector<A>): Vector<A> => {
-    return self.foldLeftWithIndex(Vector.emptyPushable(), (i, acc, a) => (predicate(i, a) ? acc.push(a) : acc));
-  };
+): Vector<B>;
+export function filterWithIndex<A>(self: Vector<A>, predicate: PredicateWithIndex<number, A>): Vector<A>;
+export function filterWithIndex<A>(self: Vector<A>, predicate: PredicateWithIndex<number, A>): Vector<A> {
+  return self.foldLeftWithIndex(Vector.emptyPushable(), (i, acc, a) => (predicate(i, a) ? acc.push(a) : acc));
 }
 
 /**
  * Maps a function over a Vector and concatenates all the resulting
  * Vectors together.
  *
- * @@ pipeable fncts.Vector flatMap
+ * @@ fluent fncts.Vector flatMap
  */
-export function flatMap<A, B>(f: (a: A) => Vector<B>) {
-  return (self: Vector<A>): Vector<B> => {
-    return self.map(f).flatten;
-  };
+export function flatMap<A, B>(self: Vector<A>, f: (a: A) => Vector<B>): Vector<B> {
+  return self.map(f).flatten;
 }
 
 const containsState: ContainsState = {
@@ -261,14 +246,12 @@ type PredState = {
  * Otherwise it returns `false`.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector contains
+ * @@ fluent fncts.Vector contains
  */
-export function contains<A>(element: A) {
-  return (self: Vector<A>): boolean => {
-    containsState.element = element;
-    containsState.result  = false;
-    return foldLeftCb(containsCb, containsState, self).result;
-  };
+export function contains<A>(self: Vector<A>, element: A): boolean {
+  containsState.element = element;
+  containsState.result  = false;
+  return foldLeftCb(containsCb, containsState, self).result;
 }
 
 function containsCb(value: any, state: ContainsState): boolean {
@@ -279,24 +262,20 @@ function containsCb(value: any, state: ContainsState): boolean {
  * Returns a new Vector without the first `n` elements.
  *
  * @complexity `O(log(n))`
- * @@ pipeable fncts.Vector drop
+ * @@ fluent fncts.Vector drop
  */
-export function drop(n: number) {
-  return <A>(self: Vector<A>): Vector<A> => {
-    return self.slice(n, self.length);
-  };
+export function drop<A>(self: Vector<A>, n: number): Vector<A> {
+  return self.slice(n, self.length);
 }
 
 /**
  * Returns a new Vector without the last `n` elements.
  *
  * @complexity `O(log(n))`
- * @@ pipeable fncts.Vector dropLast
+ * @@ fluent fncts.Vector dropLast
  */
-export function dropLast(n: number) {
-  return <A>(self: Vector<A>): Vector<A> => {
-    return n >= self.length ? empty() : self.slice(0, self.length - n);
-  };
+export function dropLast<A>(self: Vector<A>, n: number): Vector<A> {
+  return n >= self.length ? empty() : self.slice(0, self.length - n);
 }
 
 /**
@@ -314,14 +293,12 @@ export function dropRepeats<A>(self: Vector<A>): Vector<A> {
  * function to determine when elements are equal.
  *
  * @complexity `O(n)`
- * @@ pipeable fncts.Vector dropRepeatsWith
+ * @@ fluent fncts.Vector dropRepeatsWith
  */
-export function dropRepeatsWith<A>(predicate: (a: A, b: A) => boolean) {
-  return (self: Vector<A>): Vector<A> => {
-    return self.foldLeft(Vector.emptyPushable(), (acc, a) =>
-      acc.length !== 0 && predicate((acc as Vector<A>).unsafeLast!, a) ? acc : acc.push(a),
-    );
-  };
+export function dropRepeatsWith<A>(self: Vector<A>, predicate: (a: A, b: A) => boolean): Vector<A> {
+  return self.foldLeft(Vector.emptyPushable(), (acc, a) =>
+    acc.length !== 0 && predicate((acc as Vector<A>).unsafeLast!, a) ? acc : acc.push(a),
+  );
 }
 
 /**
@@ -330,24 +307,21 @@ export function dropRepeatsWith<A>(predicate: (a: A, b: A) => boolean) {
  *
  * @complexity `O(k + log(n))` where `k` is the number of elements
  * satisfying the predicate.
- * @@ pipeable fncts.Vector dropWhile
+ * @@ fluent fncts.Vector dropWhile
  */
-export function dropWhile<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): Vector<A> => {
-    const { index } = foldLeftCb(findNotIndexCb, { predicate, index: 0 }, self);
-    return self.slice(index, self.length);
-  };
+export function dropWhile<A>(self: Vector<A>, predicate: Predicate<A>): Vector<A> {
+  const { index } = foldLeftCb(findNotIndexCb, { predicate, index: 0 }, self);
+  return self.slice(index, self.length);
 }
 
 /**
- * @@ pipeable fncts.Vector elem
+ * @@ fluent fncts.Vector elem
  */
-export function elem<A>(a: A, /** @@ auto */ E: Eq<A>) {
+export function elem<A>(self: Vector<A>, a: A, /** @@ auto */ E: Eq<A>): boolean {
   const elemState: ElemState = { equals: E.equals, element: undefined, result: false };
-  return (self: Vector<A>): boolean => {
-    elemState.element = a;
-    return foldLeftCb(elemCb, elemState, self).result;
-  };
+
+  elemState.element = a;
+  return foldLeftCb(elemCb, elemState, self).result;
 }
 
 function elemCb(value: any, state: ElemState): boolean {
@@ -375,12 +349,10 @@ export function emptyPushable<A = never>(): MutableVector<A> {
  * Returns true if the two Vectors are equivalent.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector equals
+ * @@ fluent fncts.Vector equals
  */
-export function equals<A>(that: Vector<A>) {
-  return (self: Vector<A>): boolean => {
-    return self.corresponds(that, Equatable.strictEquals);
-  };
+export function equals<A>(self: Vector<A>, that: Vector<A>): boolean {
+  return self.corresponds(that, Equatable.strictEquals);
 }
 
 /**
@@ -388,14 +360,12 @@ export function equals<A>(that: Vector<A>) {
  * for all elements in the given Vector.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector every
+ * @@ fluent fncts.Vector every
  */
-export function every<A, B extends A>(refinement: Refinement<A, B>): (self: Vector<A>) => self is Vector<B>;
-export function every<A>(predicate: Predicate<A>): (self: Vector<A>) => boolean;
-export function every<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): boolean => {
-    return foldLeftCb<A, PredState>(everyCb, { predicate, result: true }, self).result;
-  };
+export function every<A, B extends A>(self: Vector<A>, refinement: Refinement<A, B>): self is Vector<B>;
+export function every<A>(self: Vector<A>, predicate: Predicate<A>): boolean;
+export function every<A>(self: Vector<A>, predicate: Predicate<A>): boolean {
+  return foldLeftCb<A, PredState>(everyCb, { predicate, result: true }, self).result;
 }
 
 function everyCb<A>(value: A, state: any): boolean {
@@ -407,12 +377,10 @@ function everyCb<A>(value: A, state: any): boolean {
  * If no such element is found the function returns `undefined`.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector find
+ * @@ fluent fncts.Vector find
  */
-export function find<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): Maybe<A> => {
-    return Maybe.fromNullable(self.unsafeFind(predicate));
-  };
+export function find<A>(self: Vector<A>, predicate: Predicate<A>): Maybe<A> {
+  return Maybe.fromNullable(self.unsafeFind(predicate));
 }
 
 function findCb<A>(value: A, state: PredState): boolean {
@@ -430,13 +398,11 @@ function findCb<A>(value: A, state: PredState): boolean {
  * `-1`.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector findIndex
+ * @@ fluent fncts.Vector findIndex
  */
-export function findIndex<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): number => {
-    const { found, index } = foldLeftCb<A, FindIndexState>(findIndexCb, { predicate, found: false, index: -1 }, self);
-    return found ? index : -1;
-  };
+export function findIndex<A>(self: Vector<A>, predicate: Predicate<A>): number {
+  const { found, index } = foldLeftCb<A, FindIndexState>(findIndexCb, { predicate, found: false, index: -1 }, self);
+  return found ? index : -1;
 }
 
 function findIndexCb<A>(value: A, state: FindIndexState): boolean {
@@ -449,12 +415,10 @@ function findIndexCb<A>(value: A, state: FindIndexState): boolean {
  * If no such element is found the function returns `undefined`.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector findLast
+ * @@ fluent fncts.Vector findLast
  */
-export function findLast<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): Maybe<A> => {
-    return Maybe.fromNullable(self.unsafeFindLast(predicate));
-  };
+export function findLast<A>(self: Vector<A>, predicate: Predicate<A>): Maybe<A> {
+  return Maybe.fromNullable(self.unsafeFindLast(predicate));
 }
 
 /**
@@ -463,13 +427,11 @@ export function findLast<A>(predicate: Predicate<A>) {
  * `-1`.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector findLastIndex
+ * @@ fluent fncts.Vector findLastIndex
  */
-export function findLastIndex<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): number => {
-    const { found, index } = foldRightCb<A, FindIndexState>(findIndexCb, { predicate, found: false, index: -0 }, self);
-    return found ? index : -1;
-  };
+export function findLastIndex<A>(self: Vector<A>, predicate: Predicate<A>): number {
+  const { found, index } = foldRightCb<A, FindIndexState>(findIndexCb, { predicate, found: false, index: -0 }, self);
+  return found ? index : -1;
 }
 
 function findNotIndexCb(value: any, state: FindNotIndexState): boolean {
@@ -496,29 +458,25 @@ export function flatten<A>(self: Vector<Vector<A>>): Vector<A> {
 /**
  * Folds a function over a Vector. Left-associative.
  *
- * @@ pipeable fncts.Vector foldLeft
+ * @@ fluent fncts.Vector foldLeft
  */
-export function foldLeft<A, B>(initial: B, f: (acc: B, a: A) => B) {
-  return (self: Vector<A>): B => {
-    return self.foldLeftWithIndex(initial, (_, b, a) => f(b, a));
-  };
+export function foldLeft<A, B>(self: Vector<A>, initial: B, f: (acc: B, a: A) => B): B {
+  return self.foldLeftWithIndex(initial, (_, b, a) => f(b, a));
 }
 
 /**
- * @@ pipeable fncts.Vector foldLeftWhile
+ * @@ fluent fncts.Vector foldLeftWhile
  */
-export function foldLeftWhile<A, B>(b: B, cont: Predicate<B>, f: (b: B, a: A) => B) {
-  return (self: Vector<A>): B => {
-    return foldLeftCb<A, FoldWhileState<A, B>>(
-      foldLeftWhileCb,
-      {
-        predicate: (_i, b, _a) => cont(b),
-        f: (_i, b, a) => f(b, a),
-        result: b,
-      },
-      self,
-    ).result;
-  };
+export function foldLeftWhile<A, B>(self: Vector<A>, b: B, cont: Predicate<B>, f: (b: B, a: A) => B): B {
+  return foldLeftCb<A, FoldWhileState<A, B>>(
+    foldLeftWhileCb,
+    {
+      predicate: (_i, b, _a) => cont(b),
+      f: (_i, b, a) => f(b, a),
+      result: b,
+    },
+    self,
+  ).result;
 }
 
 /**
@@ -534,66 +492,56 @@ function foldLeftWhileCb<A, B>(a: A, state: FoldWhileState<A, B>, i: number): bo
 }
 
 /**
- * @@ pipeable fncts.Vector foldLeftWithIndex
+ * @@ fluent fncts.Vector foldLeftWithIndex
  */
-export function foldLeftWithIndex<A, B>(b: B, f: (i: number, b: B, a: A) => B) {
-  return (self: Vector<A>): B => {
-    const suffixSize = getSuffixSize(self);
-    const prefixSize = getPrefixSize(self);
-    let [acc, index] = foldLeftPrefix(f, b, self.prefix, prefixSize);
-    if (self.root !== undefined) {
-      [acc, index] = foldLeftNode(f, acc, self.root, getDepth(self), index);
-    }
-    return foldLeftSuffix(f, acc, self.suffix, suffixSize, index)[0];
-  };
+export function foldLeftWithIndex<A, B>(self: Vector<A>, b: B, f: (i: number, b: B, a: A) => B): B {
+  const suffixSize = getSuffixSize(self);
+  const prefixSize = getPrefixSize(self);
+  let [acc, index] = foldLeftPrefix(f, b, self.prefix, prefixSize);
+  if (self.root !== undefined) {
+    [acc, index] = foldLeftNode(f, acc, self.root, getDepth(self), index);
+  }
+  return foldLeftSuffix(f, acc, self.suffix, suffixSize, index)[0];
 }
 
 /**
- * @@ pipeable fncts.Vector foldMap
+ * @@ fluent fncts.Vector foldMap
  */
-export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: Monoid<M>) {
-  return (self: Vector<A>): M => {
-    return self.foldMapWithIndex((_, a) => f(a), M);
-  };
+export function foldMap<A, M>(self: Vector<A>, f: (a: A) => M, /** @@ auto */ M: Monoid<M>): M {
+  return self.foldMapWithIndex((_, a) => f(a), M);
 }
 
 /**
- * @@ pipeable fncts.Vector foldMapWithIndex
+ * @@ fluent fncts.Vector foldMapWithIndex
  */
-export function foldMapWithIndex<A, M>(f: (i: number, a: A) => M, /** @@ auto */ M: Monoid<M>) {
-  return (self: Vector<A>): M => {
-    return self.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(b, f(i, a)));
-  };
+export function foldMapWithIndex<A, M>(self: Vector<A>, f: (i: number, a: A) => M, /** @@ auto */ M: Monoid<M>): M {
+  return self.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(b, f(i, a)));
 }
 
 /**
  * Folds a function over a Vector. Right-associative.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector foldRight
+ * @@ fluent fncts.Vector foldRight
  */
-export function foldRight<A, B>(initial: B, f: (value: A, acc: B) => B) {
-  return (self: Vector<A>): B => {
-    return self.foldRightWithIndex(initial, (_, a, b) => f(a, b));
-  };
+export function foldRight<A, B>(self: Vector<A>, initial: B, f: (value: A, acc: B) => B): B {
+  return self.foldRightWithIndex(initial, (_, a, b) => f(a, b));
 }
 
 /**
  * Folds a function over a Vector. Right-associative.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector foldRightWithIndex
+ * @@ fluent fncts.Vector foldRightWithIndex
  */
-export function foldRightWithIndex<A, B>(b: B, f: (i: number, a: A, b: B) => B) {
-  return (self: Vector<A>): B => {
-    const suffixSize = getSuffixSize(self);
-    const prefixSize = getPrefixSize(self);
-    let [acc, j]     = foldRightSuffix(f, b, self.suffix, suffixSize, self.length - 1);
-    if (self.root !== undefined) {
-      [acc, j] = foldRightNode(f, acc, self.root, getDepth(self), j);
-    }
-    return foldRightPrefix(f, acc, self.prefix, prefixSize, j)[0];
-  };
+export function foldRightWithIndex<A, B>(self: Vector<A>, b: B, f: (i: number, a: A, b: B) => B): B {
+  const suffixSize = getSuffixSize(self);
+  const prefixSize = getPrefixSize(self);
+  let [acc, j]     = foldRightSuffix(f, b, self.suffix, suffixSize, self.length - 1);
+  if (self.root !== undefined) {
+    [acc, j] = foldRightNode(f, acc, self.root, getDepth(self), j);
+  }
+  return foldRightPrefix(f, acc, self.prefix, prefixSize, j)[0];
 }
 
 /**
@@ -606,21 +554,17 @@ export function foldRightWithIndex<A, B>(b: B, f: (i: number, a: A, b: B) => B) 
  * makes `forEach` faster when the new Vector is unneeded.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector forEach
+ * @@ fluent fncts.Vector forEach
  */
-export function forEach<A>(f: (a: A) => void) {
-  return (self: Vector<A>): void => {
-    self.foldLeft(undefined as void, (_, element) => f(element));
-  };
+export function forEach<A>(self: Vector<A>, f: (a: A) => void): void {
+  self.foldLeft(undefined as void, (_, element) => f(element));
 }
 
 /**
- * @@ pipeable fncts.Vector forEachWithIndex
+ * @@ fluent fncts.Vector forEachWithIndex
  */
-export function forEachWithIndex<A>(f: (i: number, a: A) => void) {
-  return (self: Vector<A>): void => {
-    self.foldLeftWithIndex(undefined as void, (index, _, element) => f(index, element));
-  };
+export function forEachWithIndex<A>(self: Vector<A>, f: (i: number, a: A) => void): void {
+  self.foldLeftWithIndex(undefined as void, (index, _, element) => f(index, element));
 }
 
 /**
@@ -651,12 +595,10 @@ export function from<A>(sequence: any): Vector<A> {
  * `undefined` is returned.
  *
  * @complexity O(log(n))
- * @@ pipeable fncts.Vector get
+ * @@ fluent fncts.Vector get
  */
-export function get(index: number) {
-  return <A>(self: Vector<A>): Maybe<A> => {
-    return Maybe.fromNullable(self.unsafeGet(index));
-  };
+export function get<A>(self: Vector<A>, index: number): Maybe<A> {
+  return Maybe.fromNullable(self.unsafeGet(index));
 }
 
 /**
@@ -667,21 +609,19 @@ export function get(index: number) {
  * equal elements should be grouped together the Vector should be sorted
  * before grouping.
  *
- * @@ pipeable fncts.Vector groupWith
+ * @@ fluent fncts.Vector groupWith
  */
-export function groupWith<A>(f: (a: A, b: A) => boolean) {
-  return (self: Vector<A>): Vector<Vector<A>> => {
-    const result = Vector.emptyPushable<MutableVector<A>>();
-    let buffer   = Vector.emptyPushable<A>();
-    self.forEach((a) => {
-      if (buffer.length !== 0 && !f(unsafeLast(buffer)!, a)) {
-        result.push(buffer);
-        buffer = emptyPushable();
-      }
-      buffer.push(a);
-    });
-    return buffer.length === 0 ? result : result.push(buffer);
-  };
+export function groupWith<A>(self: Vector<A>, f: (a: A, b: A) => boolean): Vector<Vector<A>> {
+  const result = Vector.emptyPushable<MutableVector<A>>();
+  let buffer   = Vector.emptyPushable<A>();
+  self.forEach((a) => {
+    if (buffer.length !== 0 && !f(unsafeLast(buffer)!, a)) {
+      result.push(buffer);
+      buffer = emptyPushable();
+    }
+    buffer.push(a);
+  });
+  return buffer.length === 0 ? result : result.push(buffer);
 }
 
 /**
@@ -695,16 +635,14 @@ export function head<A>(self: Vector<A>): Maybe<NonNullable<A>> {
 }
 
 /**
- * @@ pipeable fncts.Vector includes
+ * @@ fluent fncts.Vector includes
  */
-export function includes<A>(element: A) {
-  return (self: Vector<A>): boolean => {
-    return self.foldLeftWhile(
-      false,
-      (found) => !found,
-      (__, a) => a === element,
-    );
-  };
+export function includes<A>(self: Vector<A>, element: A): boolean {
+  return self.foldLeftWhile(
+    false,
+    (found) => !found,
+    (__, a) => a === element,
+  );
 }
 
 /**
@@ -712,14 +650,12 @@ export function includes<A>(element: A) {
  * to the given element. If no such element is found `-1` is returned.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector indexOf
+ * @@ fluent fncts.Vector indexOf
  */
-export function indexOf<A>(element: A) {
-  return (self: Vector<A>): number => {
-    const state = { element, found: false, index: -1 };
-    foldLeftCb(indexOfCb, state, self);
-    return state.found ? state.index : -1;
-  };
+export function indexOf<A>(self: Vector<A>, element: A): number {
+  const state = { element, found: false, index: -1 };
+  foldLeftCb(indexOfCb, state, self);
+  return state.found ? state.index : -1;
 }
 
 function indexOfCb(value: any, state: IndexOfState): boolean {
@@ -731,35 +667,29 @@ function indexOfCb(value: any, state: IndexOfState): boolean {
  * Inserts the given Vector of elements at the given index in the Vector.
  *
  * @complexity `O(log(n))`
- * @@ pipeable fncts.Vector insertAllAt
+ * @@ fluent fncts.Vector insertAllAt
  */
-export function insertAllAt<A>(index: number, elements: Vector<A>) {
-  return (self: Vector<A>): Vector<A> => {
-    return self.slice(0, index).concat(elements).concat(self.slice(index, self.length));
-  };
+export function insertAllAt<A>(self: Vector<A>, index: number, elements: Vector<A>): Vector<A> {
+  return self.slice(0, index).concat(elements).concat(self.slice(index, self.length));
 }
 
 /**
  * Inserts the given element at the given index in the Vector.
  *
  * @complexity O(log(n))
- * @@ pipeable fncts.Vector insertAt
+ * @@ fluent fncts.Vector insertAt
  */
-export function insertAt<A>(index: number, element: A) {
-  return (self: Vector<A>): Vector<A> => {
-    return self.slice(0, index).append(element).concat(self.slice(index, self.length));
-  };
+export function insertAt<A>(self: Vector<A>, index: number, element: A): Vector<A> {
+  return self.slice(0, index).append(element).concat(self.slice(index, self.length));
 }
 
 /**
  * Inserts a separator between each element in a Vector.
  *
- * @@ pipeable fncts.Vector intersperse
+ * @@ fluent fncts.Vector intersperse
  */
-export function intersperse<A>(separator: A) {
-  return (self: Vector<A>): Vector<A> => {
-    return (self.foldLeft(Vector.emptyPushable(), (l2, a) => l2.push(a).push(separator)) as Vector<A>).pop;
-  };
+export function intersperse<A>(self: Vector<A>, separator: A): Vector<A> {
+  return (self.foldLeft(Vector.emptyPushable(), (l2, a) => l2.push(a).push(separator)) as Vector<A>).pop;
 }
 
 /**
@@ -779,12 +709,10 @@ export function isNonEmpty<A>(self: Vector<A>): boolean {
 /**
  * Concatenates the strings in the Vector separated by a specified separator.
  *
- * @@ pipeable fncts.Vector join
+ * @@ fluent fncts.Vector join
  */
-export function join(separator: string) {
-  return (self: Vector<string>): string => {
-    return self.foldLeft("", (a, b) => (a.length === 0 ? b : a + separator + b));
-  };
+export function join(self: Vector<string>, separator: string): string {
+  return self.foldLeft("", (a, b) => (a.length === 0 ? b : a + separator + b));
 }
 
 /**
@@ -802,14 +730,12 @@ export function last<A>(self: Vector<A>): Maybe<NonNullable<A>> {
  * to the given element. If no such element is found `-1` is returned.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector lastIndexOf
+ * @@ fluent fncts.Vector lastIndexOf
  */
-export function lastIndexOf<A>(element: A) {
-  return (self: Vector<A>): number => {
-    const state = { element, found: false, index: 0 };
-    foldRightCb(indexOfCb, state, self);
-    return state.found ? self.length - state.index : -1;
-  };
+export function lastIndexOf<A>(self: Vector<A>, element: A): number {
+  const state = { element, found: false, index: 0 };
+  foldRightCb(indexOfCb, state, self);
+  return state.found ? self.length - state.index : -1;
 }
 
 /**
@@ -832,25 +758,21 @@ export function makeBy<A>(n: number, f: (index: number) => A): Vector<A> {
  * new Vector of the values that the function return.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector map
+ * @@ fluent fncts.Vector map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return (self: Vector<A>): Vector<B> => {
-    return self.mapWithIndex((_, a) => f(a));
-  };
+export function map<A, B>(self: Vector<A>, f: (a: A) => B): Vector<B> {
+  return self.mapWithIndex((_, a) => f(a));
 }
 
 /**
- * @@ pipeable fncts.Vector mapAccum
+ * @@ fluent fncts.Vector mapAccum
  */
-export function mapAccum<A, S, B>(s: S, f: (s: S, a: A) => readonly [B, S]) {
-  return (self: Vector<A>): readonly [Vector<B>, S] => {
-    return self.foldLeft([Vector.emptyPushable(), s], ([acc, s], a) => {
-      const r = f(s, a);
-      acc.push(r[0]);
-      return [acc, r[1]];
-    });
-  };
+export function mapAccum<A, S, B>(self: Vector<A>, s: S, f: (s: S, a: A) => readonly [B, S]): readonly [Vector<B>, S] {
+  return self.foldLeft([Vector.emptyPushable(), s], ([acc, s], a) => {
+    const r = f(s, a);
+    acc.push(r[0]);
+    return [acc, r[1]];
+  });
 }
 
 /**
@@ -858,19 +780,17 @@ export function mapAccum<A, S, B>(s: S, f: (s: S, a: A) => readonly [B, S]) {
  * new Vector of the values that the function return.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector mapWithIndex
+ * @@ fluent fncts.Vector mapWithIndex
  */
-export function mapWithIndex<A, B>(f: (i: number, a: A) => B) {
-  return (self: Vector<A>): Vector<B> => {
-    return new Vector(
-      self.bits,
-      self.offset,
-      self.length,
-      mapPrefix(f, self.prefix, getPrefixSize(self)),
-      self.root === undefined ? undefined : mapNode(f, self.root, getDepth(self), getPrefixSize(self), 1)[0],
-      mapAffix(f, self.suffix, getSuffixSize(self), self.length),
-    );
-  };
+export function mapWithIndex<A, B>(self: Vector<A>, f: (i: number, a: A) => B): Vector<B> {
+  return new Vector(
+    self.bits,
+    self.offset,
+    self.length,
+    mapPrefix(f, self.prefix, getPrefixSize(self)),
+    self.root === undefined ? undefined : mapNode(f, self.root, getDepth(self), getPrefixSize(self), 1)[0],
+    mapAffix(f, self.suffix, getSuffixSize(self), self.length),
+  );
 }
 
 /**
@@ -882,15 +802,13 @@ export function mapWithIndex<A, B>(f: (i: number, a: A) => B) {
  *
  * @complexity `O(log(n))`
  *
- * @@ pipeable fncts.Vector modifyAt
+ * @@ fluent fncts.Vector modifyAt
  */
-export function modifyAt<A>(i: number, f: (a: A) => A) {
-  return (self: Vector<A>): Vector<A> => {
-    if (i < 0 || self.length <= i) {
-      return self;
-    }
-    return self.updateAt(i, f(self.unsafeGet(i)!));
-  };
+export function modifyAt<A>(self: Vector<A>, i: number, f: (a: A) => A): Vector<A> {
+  if (i < 0 || self.length <= i) {
+    return self;
+  }
+  return self.updateAt(i, f(self.unsafeGet(i)!));
 }
 
 /**
@@ -906,12 +824,10 @@ export function mutableClone<A>(self: Vector<A>): MutableVector<A> {
  *
  * @complexity O(n)
  *
- * @@ pipeable fncts.Vector none
+ * @@ fluent fncts.Vector none
  */
-export function none<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): boolean => {
-    return !self.some(predicate);
-  };
+export function none<A>(self: Vector<A>, predicate: Predicate<A>): boolean {
+  return !self.some(predicate);
 }
 
 /**
@@ -940,30 +856,28 @@ export function pop<A>(self: Vector<A>): Vector<A> {
  *
  * @complexity O(1)
  *
- * @@ pipeable fncts.Vector prepend
+ * @@ fluent fncts.Vector prepend
  */
-export function prepend<A>(a: A) {
-  return (self: Vector<A>): Vector<A> => {
-    const prefixSize = getPrefixSize(self);
-    if (prefixSize < 32) {
-      return new Vector<A>(
-        incrementPrefix(self.bits),
-        self.offset,
-        self.length + 1,
-        affixPush(a, self.prefix, prefixSize),
-        self.root,
-        self.suffix,
-      );
-    } else {
-      const newVector = mutableClone(self);
-      prependNodeToTree(newVector, reverseArray(self.prefix));
-      const newPrefix  = [a];
-      newVector.prefix = newPrefix;
-      newVector.length++;
-      newVector.bits = setPrefix(1, newVector.bits);
-      return newVector;
-    }
-  };
+export function prepend<A>(self: Vector<A>, a: A): Vector<A> {
+  const prefixSize = getPrefixSize(self);
+  if (prefixSize < 32) {
+    return new Vector<A>(
+      incrementPrefix(self.bits),
+      self.offset,
+      self.length + 1,
+      affixPush(a, self.prefix, prefixSize),
+      self.root,
+      self.suffix,
+    );
+  } else {
+    const newVector = mutableClone(self);
+    prependNodeToTree(newVector, reverseArray(self.prefix));
+    const newPrefix  = [a];
+    newVector.prefix = newPrefix;
+    newVector.length++;
+    newVector.bits = setPrefix(1, newVector.bits);
+    return newVector;
+  }
 }
 
 /**
@@ -994,12 +908,10 @@ export function range(start: number, end: number): Vector<number> {
  *
  * @complexity `O(log(n))`
  *
- * @@ pipeable fncts.Vector remove
+ * @@ fluent fncts.Vector remove
  */
-export function remove(from: number, amount: number) {
-  return <A>(self: Vector<A>): Vector<A> => {
-    return self.slice(0, from).concat(self.slice(from + amount, self.length));
-  };
+export function remove<A>(self: Vector<A>, from: number, amount: number): Vector<A> {
+  return self.slice(0, from).concat(self.slice(from + amount, self.length));
 }
 
 /**
@@ -1029,12 +941,10 @@ export function reverse<A>(self: Vector<A>): Vector<A> {
  * Folds a function over a Vector from left to right while collecting
  * all the intermediate steps in a resulting Vector.
  *
- * @@ pipeable fncts.Vector scanLeft
+ * @@ fluent fncts.Vector scanLeft
  */
-export function scanLeft<A, B>(initial: B, f: (acc: B, value: A) => B) {
-  return (self: Vector<A>): Vector<B> => {
-    return self.foldLeft(emptyPushable<B>().push(initial), (l2, a) => l2.push(f((l2 as Vector<B>).unsafeLast!, a)));
-  };
+export function scanLeft<A, B>(self: Vector<A>, initial: B, f: (acc: B, value: A) => B): Vector<B> {
+  return self.foldLeft(emptyPushable<B>().push(initial), (l2, a) => l2.push(f((l2 as Vector<B>).unsafeLast!, a)));
 }
 
 /**
@@ -1053,111 +963,109 @@ export function single<A>(a: A): Vector<A> {
  * from the right end of the Vector.
  *
  * @complexity `O(log(n))`
- * @@ pipeable fncts.Vector slice
+ * @@ fluent fncts.Vector slice
  */
-export function slice(from: number, to: number) {
-  return <A>(self: Vector<A>): Vector<A> => {
-    let { bits, length } = self;
-    // eslint-disable-next-line no-useless-assignment
-    let _to   = to;
-    let _from = from;
-    _to       = Math.min(length, to);
-    // Handle negative indices
-    if (_from < 0) {
-      _from = length + from;
-    }
-    if (_to < 0) {
-      _to = length + to;
-    }
-    // Should we just return the empty Vector?
-    if (_to <= _from || _to <= 0 || length <= _from) {
-      return empty();
-    }
-    // Return Vector unchanged if we are slicing nothing off
-    if (_from <= 0 && length <= _to) {
-      return self;
-    }
-    const newLength  = _to - _from;
-    let prefixSize   = getPrefixSize(self);
-    const suffixSize = getSuffixSize(self);
-    // Both indices lie in the prefix
-    if (_to <= prefixSize) {
-      return new Vector(
-        setPrefix(newLength, 0),
-        0,
-        newLength,
-        self.prefix.slice(prefixSize - _to, prefixSize - _from),
-        undefined,
-        emptyAffix,
-      );
-    }
-    const suffixStart = length - suffixSize;
-    // Both indices lie in the suffix
-    if (suffixStart <= _from) {
-      return new Vector(
-        setSuffix(newLength, 0),
-        0,
-        newLength,
-        emptyAffix,
-        undefined,
-        self.suffix.slice(_from - suffixStart, _to - suffixStart),
-      );
-    }
-    const newVector  = mutableClone(self);
-    newVector.length = newLength;
-    // Both indices lie in the tree
-    if (prefixSize <= _from && _to <= suffixStart) {
-      sliceTreeVector(
-        _from - prefixSize + self.offset,
-        _to - prefixSize + self.offset - 1,
-        self.root!,
-        getDepth(self),
-        self.offset,
-        newVector,
-      );
-      return newVector;
-    }
-    if (0 < _from) {
-      // we need _to slice something off of the left
-      if (_from < prefixSize) {
-        // shorten the prefix even though it's not strictly needed,
-        // so that referenced items can be GC'd
-        newVector.prefix = self.prefix.slice(0, prefixSize - _from);
-        bits             = setPrefix(prefixSize - _from, bits);
-      } else {
-        // if we're here `_to` can't lie in the tree, so we can set the
-        // root
-        zeroOffset();
-        newVector.root   = sliceLeft(newVector.root!, getDepth(self), _from - prefixSize, self.offset, true);
-        newVector.offset = newOffset;
-        if (newVector.root === undefined) {
-          bits = setDepth(0, bits);
-        }
-        bits             = setPrefix(newAffix.length, bits);
-        prefixSize       = newAffix.length;
-        newVector.prefix = newAffix;
-      }
-    }
-    if (_to < length) {
-      // we need _to slice something off of the right
-      if (length - _to < suffixSize) {
-        bits = setSuffix(suffixSize - (length - _to), bits);
-        // slice the suffix even though it's not strictly needed,
-        // _to allow the removed items _to be GC'd
-        newVector.suffix = self.suffix.slice(0, suffixSize - (length - _to));
-      } else {
-        newVector.root = sliceRight(newVector.root!, getDepth(self), _to - prefixSize - 1, newVector.offset);
-        if (newVector.root === undefined) {
-          bits             = setDepth(0, bits);
-          newVector.offset = 0;
-        }
-        bits             = setSuffix(newAffix.length, bits);
-        newVector.suffix = newAffix;
-      }
-    }
-    newVector.bits = bits;
+export function slice<A>(self: Vector<A>, from: number, to: number): Vector<A> {
+  let { bits, length } = self;
+  // eslint-disable-next-line no-useless-assignment
+  let _to   = to;
+  let _from = from;
+  _to       = Math.min(length, to);
+  // Handle negative indices
+  if (_from < 0) {
+    _from = length + from;
+  }
+  if (_to < 0) {
+    _to = length + to;
+  }
+  // Should we just return the empty Vector?
+  if (_to <= _from || _to <= 0 || length <= _from) {
+    return empty();
+  }
+  // Return Vector unchanged if we are slicing nothing off
+  if (_from <= 0 && length <= _to) {
+    return self;
+  }
+  const newLength  = _to - _from;
+  let prefixSize   = getPrefixSize(self);
+  const suffixSize = getSuffixSize(self);
+  // Both indices lie in the prefix
+  if (_to <= prefixSize) {
+    return new Vector(
+      setPrefix(newLength, 0),
+      0,
+      newLength,
+      self.prefix.slice(prefixSize - _to, prefixSize - _from),
+      undefined,
+      emptyAffix,
+    );
+  }
+  const suffixStart = length - suffixSize;
+  // Both indices lie in the suffix
+  if (suffixStart <= _from) {
+    return new Vector(
+      setSuffix(newLength, 0),
+      0,
+      newLength,
+      emptyAffix,
+      undefined,
+      self.suffix.slice(_from - suffixStart, _to - suffixStart),
+    );
+  }
+  const newVector  = mutableClone(self);
+  newVector.length = newLength;
+  // Both indices lie in the tree
+  if (prefixSize <= _from && _to <= suffixStart) {
+    sliceTreeVector(
+      _from - prefixSize + self.offset,
+      _to - prefixSize + self.offset - 1,
+      self.root!,
+      getDepth(self),
+      self.offset,
+      newVector,
+    );
     return newVector;
-  };
+  }
+  if (0 < _from) {
+    // we need _to slice something off of the left
+    if (_from < prefixSize) {
+      // shorten the prefix even though it's not strictly needed,
+      // so that referenced items can be GC'd
+      newVector.prefix = self.prefix.slice(0, prefixSize - _from);
+      bits             = setPrefix(prefixSize - _from, bits);
+    } else {
+      // if we're here `_to` can't lie in the tree, so we can set the
+      // root
+      zeroOffset();
+      newVector.root   = sliceLeft(newVector.root!, getDepth(self), _from - prefixSize, self.offset, true);
+      newVector.offset = newOffset;
+      if (newVector.root === undefined) {
+        bits = setDepth(0, bits);
+      }
+      bits             = setPrefix(newAffix.length, bits);
+      prefixSize       = newAffix.length;
+      newVector.prefix = newAffix;
+    }
+  }
+  if (_to < length) {
+    // we need _to slice something off of the right
+    if (length - _to < suffixSize) {
+      bits = setSuffix(suffixSize - (length - _to), bits);
+      // slice the suffix even though it's not strictly needed,
+      // _to allow the removed items _to be GC'd
+      newVector.suffix = self.suffix.slice(0, suffixSize - (length - _to));
+    } else {
+      newVector.root = sliceRight(newVector.root!, getDepth(self), _to - prefixSize - 1, newVector.offset);
+      if (newVector.root === undefined) {
+        bits             = setDepth(0, bits);
+        newVector.offset = 0;
+      }
+      bits             = setSuffix(newAffix.length, bits);
+      newVector.suffix = newAffix;
+    }
+  }
+  newVector.bits = bits;
+  return newVector;
 }
 
 /**
@@ -1166,12 +1074,10 @@ export function slice(from: number, to: number) {
  *
  * @complexity O(n)
  *
- * @@ pipeable fncts.Vector some
+ * @@ fluent fncts.Vector some
  */
-export function some<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): boolean => {
-    return foldLeftCb<A, PredState>(someCb, { predicate, result: false }, self).result;
-  };
+export function some<A>(self: Vector<A>, predicate: Predicate<A>): boolean {
+  return foldLeftCb<A, PredState>(someCb, { predicate, result: false }, self).result;
 }
 
 function someCb<A>(value: A, state: PredState): boolean {
@@ -1179,12 +1085,10 @@ function someCb<A>(value: A, state: PredState): boolean {
 }
 
 /**
- * @@ pipeable fncts.Vector sort
+ * @@ fluent fncts.Vector sort
  */
-export function sort<A>(/** @@ auto */ O: Ord<A>) {
-  return (self: Vector<A>): Vector<A> => {
-    return self.sortWith((a, b) => O.compare(a, b));
-  };
+export function sort<A>(self: Vector<A>, /** @@ auto */ O: Ord<A>): Vector<A> {
+  return self.sortWith((a, b) => O.compare(a, b));
 }
 
 /**
@@ -1196,26 +1100,24 @@ export function sort<A>(/** @@ auto */ O: Ord<A>) {
  *
  * @complexity O(n * log(n))
  *
- * @@ pipeable fncts.Vector sortWith
+ * @@ fluent fncts.Vector sortWith
  */
-export function sortWith<A>(compare: (a: A, b: A) => Ordering) {
-  return (self: Vector<A>): Vector<A> => {
-    const arr: {
-      idx: number;
-      elm: A;
-    }[] = [];
-    let i = 0;
-    self.forEach((elm) => arr.push({ idx: i++, elm }));
-    arr.sort(({ elm: a, idx: i }, { elm: b, idx: j }) => {
-      const c = compare(a, b);
-      return c !== 0 ? c : i < j ? -1 : 1;
-    });
-    const newL = emptyPushable<A>();
-    for (let i = 0; i < arr.length; ++i) {
-      newL.push(arr[i]!.elm);
-    }
-    return newL;
-  };
+export function sortWith<A>(self: Vector<A>, compare: (a: A, b: A) => Ordering): Vector<A> {
+  const arr: {
+    idx: number;
+    elm: A;
+  }[] = [];
+  let i = 0;
+  self.forEach((elm) => arr.push({ idx: i++, elm }));
+  arr.sort(({ elm: a, idx: i }, { elm: b, idx: j }) => {
+    const c = compare(a, b);
+    return c !== 0 ? c : i < j ? -1 : 1;
+  });
+  const newL = emptyPushable<A>();
+  for (let i = 0; i < arr.length; ++i) {
+    newL.push(arr[i]!.elm);
+  }
+  return newL;
 }
 
 /**
@@ -1226,12 +1128,10 @@ export function sortWith<A>(compare: (a: A, b: A) => Ordering) {
  *
  * @complexity `O(log(n))`
  *
- * @@ pipeable fncts.Vector splitAt
+ * @@ fluent fncts.Vector splitAt
  */
-export function splitAt(index: number) {
-  return <A>(self: Vector<A>): [Vector<A>, Vector<A>] => {
-    return [self.slice(0, index), self.slice(index, self.length)];
-  };
+export function splitAt<A>(self: Vector<A>, index: number): [Vector<A>, Vector<A>] {
+  return [self.slice(0, index), self.slice(index, self.length)];
 }
 
 /**
@@ -1240,13 +1140,11 @@ export function splitAt(index: number) {
  *
  * @complexity `O(n)`
  *
- * @@ pipeable fncts.Vector splitWhen
+ * @@ fluent fncts.Vector splitWhen
  */
-export function splitWhen<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): [Vector<A>, Vector<A>] => {
-    const idx = self.findIndex(predicate);
-    return idx === -1 ? [self, Vector.empty()] : self.splitAt(idx);
-  };
+export function splitWhen<A>(self: Vector<A>, predicate: Predicate<A>): [Vector<A>, Vector<A>] {
+  const idx = self.findIndex(predicate);
+  return idx === -1 ? [self, Vector.empty()] : self.splitAt(idx);
 }
 
 /**
@@ -1265,12 +1163,10 @@ export function tail<A>(self: Vector<A>): Vector<A> {
  * Takes the first `n` elements from a Vector and returns them in a new Vector.
  *
  * @complexity `O(log(n))`
- * @@ pipeable fncts.Vector take
+ * @@ fluent fncts.Vector take
  */
-export function take(n: number) {
-  return <A>(self: Vector<A>): Vector<A> => {
-    return self.slice(0, n);
-  };
+export function take<A>(self: Vector<A>, n: number): Vector<A> {
+  return self.slice(0, n);
 }
 
 /**
@@ -1278,12 +1174,10 @@ export function take(n: number) {
  * Vector.
  *
  * @complexity `O(log(n))`
- * @@ pipeable fncts.Vector takeLast
+ * @@ fluent fncts.Vector takeLast
  */
-export function takeLast(n: number) {
-  return <A>(self: Vector<A>): Vector<A> => {
-    return n >= self.length ? self : self.slice(self.length - n, self.length);
-  };
+export function takeLast<A>(self: Vector<A>, n: number): Vector<A> {
+  return n >= self.length ? self : self.slice(self.length - n, self.length);
 }
 
 /**
@@ -1293,13 +1187,11 @@ export function takeLast(n: number) {
  * @complexity `O(k + log(n))` where `k` is the number of elements
  * satisfying the predicate.
  *
- * @@ pipeable fncts.Vector takeLastWhile
+ * @@ fluent fncts.Vector takeLastWhile
  */
-export function takeLastWhile<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): Vector<A> => {
-    const { index } = foldRightCb(findNotIndexCb, { predicate, index: 0 }, self);
-    return self.slice(self.length - index, self.length);
-  };
+export function takeLastWhile<A>(self: Vector<A>, predicate: Predicate<A>): Vector<A> {
+  const { index } = foldRightCb(findNotIndexCb, { predicate, index: 0 }, self);
+  return self.slice(self.length - index, self.length);
 }
 
 /**
@@ -1309,13 +1201,11 @@ export function takeLastWhile<A>(predicate: Predicate<A>) {
  * @complexity `O(k + log(n))` where `k` is the number of elements satisfying
  * the predicate.
  *
- * @@ pipeable fncts.Vector takeWhile
+ * @@ fluent fncts.Vector takeWhile
  */
-export function takeWhile<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): Vector<A> => {
-    const { index } = foldLeftCb(findNotIndexCb, { predicate, index: 0 }, self);
-    return self.slice(0, index);
-  };
+export function takeWhile<A>(self: Vector<A>, predicate: Predicate<A>): Vector<A> {
+  const { index } = foldLeftCb(findNotIndexCb, { predicate, index: 0 }, self);
+  return self.slice(0, index);
 }
 
 /**
@@ -1400,10 +1290,10 @@ export function unfold<A, B>(b: B, f: (b: B) => Maybe<readonly [A, B]>): Vector<
  * Eq instance to determine when elements are equal
  *
  * @complexity `O(n)`
- * @@ pipeable fncts.Vector uniq
+ * @@ fluent fncts.Vector uniq
  */
-export function uniq<A>(/** @@ auto */ E: Eq<A>) {
-  return (self: Vector<A>) => self.dropRepeatsWith((a, b) => E.equals(a, b));
+export function uniq<A>(self: Vector<A>, /** @@ auto */ E: Eq<A>) {
+  return self.dropRepeatsWith((a, b) => E.equals(a, b));
 }
 
 /**
@@ -1411,12 +1301,10 @@ export function uniq<A>(/** @@ auto */ E: Eq<A>) {
  * If no such element is found the function returns `undefined`.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector unsafeFind
+ * @@ fluent fncts.Vector unsafeFind
  */
-export function unsafeFind<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): A | undefined => {
-    return foldLeftCb<A, PredState>(findCb, { predicate, result: undefined }, self).result;
-  };
+export function unsafeFind<A>(self: Vector<A>, predicate: Predicate<A>): A | undefined {
+  return foldLeftCb<A, PredState>(findCb, { predicate, result: undefined }, self).result;
 }
 
 /**
@@ -1424,12 +1312,10 @@ export function unsafeFind<A>(predicate: Predicate<A>) {
  * If no such element is found the function returns `undefined`.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector unsafeFindLast
+ * @@ fluent fncts.Vector unsafeFindLast
  */
-export function unsafeFindLast<A>(predicate: Predicate<A>) {
-  return (self: Vector<A>): A | undefined => {
-    return foldRightCb<A, PredState>(findCb, { predicate, result: undefined }, self).result;
-  };
+export function unsafeFindLast<A>(self: Vector<A>, predicate: Predicate<A>): A | undefined {
+  return foldRightCb<A, PredState>(findCb, { predicate, result: undefined }, self).result;
 }
 
 /**
@@ -1437,31 +1323,29 @@ export function unsafeFindLast<A>(predicate: Predicate<A>) {
  * `undefined` is returned.
  *
  * @complexity O(log(n))
- * @@ pipeable fncts.Vector unsafeGet
- * @@ pipeable-index fncts.Vector
+ * @@ fluent fncts.Vector unsafeGet
+ * @@ index fncts.Vector
  */
-export function unsafeGet(index: number) {
-  return <A>(self: Vector<A>): A | undefined => {
-    if (index < 0 || self.length <= index) {
-      return undefined;
-    }
-    const prefixSize = getPrefixSize(self);
-    const suffixSize = getSuffixSize(self);
-    if (index < prefixSize) {
-      return self.prefix[prefixSize - index - 1];
-    } else if (index >= self.length - suffixSize) {
-      return self.suffix[index - (self.length - suffixSize)];
-    }
-    const { offset } = self;
-    const depth      = getDepth(self);
-    return self.root!.sizes === undefined
-      ? nodeNthDense(
-          self.root!,
-          depth,
-          offset === 0 ? index - prefixSize : handleOffset(depth, offset, index - prefixSize),
-        )
-      : nodeNth(self.root!, depth, offset, index - prefixSize);
-  };
+export function unsafeGet<A>(self: Vector<A>, index: number): A | undefined {
+  if (index < 0 || self.length <= index) {
+    return undefined;
+  }
+  const prefixSize = getPrefixSize(self);
+  const suffixSize = getSuffixSize(self);
+  if (index < prefixSize) {
+    return self.prefix[prefixSize - index - 1];
+  } else if (index >= self.length - suffixSize) {
+    return self.suffix[index - (self.length - suffixSize)];
+  }
+  const { offset } = self;
+  const depth      = getDepth(self);
+  return self.root!.sizes === undefined
+    ? nodeNthDense(
+        self.root!,
+        depth,
+        offset === 0 ? index - prefixSize : handleOffset(depth, offset, index - prefixSize),
+      )
+    : nodeNth(self.root!, depth, offset, index - prefixSize);
 }
 
 /**
@@ -1494,29 +1378,27 @@ export function unsafeLast<A>(self: Vector<A>): A | undefined {
  * If the index is out of bounds the given Vector is returned unchanged.
  *
  * @complexity O(log(n))
- * @@ pipeable fncts.Vector updateAt
+ * @@ fluent fncts.Vector updateAt
  */
-export function updateAt<A>(i: number, a: A) {
-  return (self: Vector<A>): Vector<A> => {
-    if (i < 0 || self.length <= i) {
-      return self;
-    }
-    const prefixSize = getPrefixSize(self);
-    const suffixSize = getSuffixSize(self);
-    const newVector  = mutableClone(self);
-    if (i < prefixSize) {
-      const newPrefix                     = copyArray(newVector.prefix);
-      newPrefix[newPrefix.length - i - 1] = a;
-      newVector.prefix                    = newPrefix;
-    } else if (i >= self.length - suffixSize) {
-      const newSuffix = copyArray(newVector.suffix);
-      newSuffix[i - (self.length - suffixSize)] = a;
-      newVector.suffix = newSuffix;
-    } else {
-      newVector.root = updateNode(self.root!, getDepth(self), i - prefixSize, self.offset, a);
-    }
-    return newVector;
-  };
+export function updateAt<A>(self: Vector<A>, i: number, a: A): Vector<A> {
+  if (i < 0 || self.length <= i) {
+    return self;
+  }
+  const prefixSize = getPrefixSize(self);
+  const suffixSize = getSuffixSize(self);
+  const newVector  = mutableClone(self);
+  if (i < prefixSize) {
+    const newPrefix                     = copyArray(newVector.prefix);
+    newPrefix[newPrefix.length - i - 1] = a;
+    newVector.prefix                    = newPrefix;
+  } else if (i >= self.length - suffixSize) {
+    const newSuffix = copyArray(newVector.suffix);
+    newSuffix[i - (self.length - suffixSize)] = a;
+    newVector.suffix = newSuffix;
+  } else {
+    newVector.root = updateNode(self.root!, getDepth(self), i - prefixSize, self.offset, a);
+  }
+  return newVector;
 }
 
 /**

@@ -46,55 +46,52 @@ export function makeRuntime<R, E, A>(): IO<
 }
 
 /**
- * @@ pipeable fncts.io.FiberSet unsafeAdd
+ * @@ fluent fncts.io.FiberSet unsafeAdd
  */
-export function unsafeAdd<XE extends E, XA extends A, E, A>(fiber: Fiber.Runtime<XE, XA>) {
-  return (self: FiberSet<E, A>): void => {
-    if (self.backing.has(fiber)) {
-      return;
+export function unsafeAdd<XE extends E, XA extends A, E, A>(self: FiberSet<E, A>, fiber: Fiber.Runtime<XE, XA>): void {
+  if (self.backing.has(fiber)) {
+    return;
+  }
+  self.backing.add(fiber);
+  fiber.addObserver((exit) => {
+    self.backing.delete(fiber);
+    if (exit.isFailure() && !exit.cause.isInterruptedOnly) {
+      self.future.unsafeDone(exit);
     }
-    self.backing.add(fiber);
-    fiber.addObserver((exit) => {
-      self.backing.delete(fiber);
-      if (exit.isFailure() && !exit.cause.isInterruptedOnly) {
-        self.future.unsafeDone(exit);
-      }
-    });
-  };
+  });
 }
 
 /**
- * @@ pipeable fncts.io.FiberSet add
+ * @@ fluent fncts.io.FiberSet add
  */
-export function add<XE extends E, XA extends A, E, A>(fiber: Fiber.Runtime<XE, XA>) {
-  return (self: FiberSet<E, A>): UIO<void> => IO(self.unsafeAdd(fiber));
+export function add<XE extends E, XA extends A, E, A>(self: FiberSet<E, A>, fiber: Fiber.Runtime<XE, XA>): UIO<void> {
+  return IO(self.unsafeAdd(fiber));
 }
 
 /**
- * @@ pipeable fncts.io.FiberSet runtime
+ * @@ fluent fncts.io.FiberSet runtime
  */
-export function runtime<R = never>() {
-  return <E, A>(
-    self: FiberSet<E, A>,
-  ): IO<R, never, <XE extends E, XA extends A>(io: IO<R, XE, XA>) => Fiber.Runtime<XE, XA>> => {
-    return IO.runtime<R>().map((runtime) => {
-      const runFork = runtime.unsafeRunFiber;
-      return (io) => {
-        const fiber = runFork(io);
-        self.unsafeAdd(fiber);
-        return fiber;
-      };
-    });
-  };
+export function runtime<E, A, R = never>(
+  self: FiberSet<E, A>,
+): IO<R, never, <XE extends E, XA extends A>(io: IO<R, XE, XA>) => Fiber.Runtime<XE, XA>> {
+  return IO.runtime<R>().map((runtime) => {
+    const runFork = runtime.unsafeRunFiber;
+    return (io) => {
+      const fiber = runFork(io);
+      self.unsafeAdd(fiber);
+      return fiber;
+    };
+  });
 }
 
 /**
- * @@ pipeable fncts.io.FiberSet run
+ * @@ fluent fncts.io.FiberSet run
  */
-export function run<R, XE extends E, XA extends A, E, A>(io: IO<R, XE, XA>) {
-  return (self: FiberSet<E, A>): IO<R, never, Fiber.Runtime<XE, XA>> => {
-    return io.forkDaemon.tap((fiber) => self.add(fiber));
-  };
+export function run<R, XE extends E, XA extends A, E, A>(
+  self: FiberSet<E, A>,
+  io: IO<R, XE, XA>,
+): IO<R, never, Fiber.Runtime<XE, XA>> {
+  return io.forkDaemon.tap((fiber) => self.add(fiber));
 }
 
 /**

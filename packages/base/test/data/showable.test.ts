@@ -410,14 +410,14 @@ suite("Showable", () => {
     });
 
     suite("render", () => {
-      test("method and pipeable render produce identical output", () => {
+      test("method and direct render produce identical output", () => {
         const config = resolveShowConfig({
           stylize: (str, group) => `<${group}>${str}</${group}>`,
         });
         const doc = ShowDoc.concat(ShowDoc.text("x = "), ShowDoc.styled("42", "number"));
         return (
           doc.render(config).assert(strictEqualTo("x = <number>42</number>")) &&
-          render(config)(doc).assert(strictEqualTo("x = <number>42</number>"))
+          render(doc, config).assert(strictEqualTo("x = <number>42</number>"))
         );
       });
 

@@ -80,51 +80,42 @@ class ZipWithIO<RA, RB, EA, EB, A, B, RA1, RB1, EA1, EB1, A1 extends A, B1, R3, 
  * For example, a dropping queue and a bounded queue composed together may apply `f`
  * to different elements.
  *
- * @@ pipeable fncts.io.Queue zipWithIO
+ * @@ fluent fncts.io.Queue zipWithIO
  */
-export function zipWithIO<A, B, RA1, RB1, EA1, EB1, A1 extends A, B1, R3, E3, D>(
+export function zipWithIO<RA, RB, EA, EB, A, B, RA1, RB1, EA1, EB1, A1 extends A, B1, R3, E3, D>(
+  fa: PQueue<RA, RB, EA, EB, A, B>,
   fb: PQueue<RA1, RB1, EA1, EB1, A1, B1>,
   f: (b: B, c: B1) => IO<R3, E3, D>,
   __tsplusTrace?: string,
-) {
-  return <RA, RB, EA, EB>(
-    fa: PQueue<RA, RB, EA, EB, A, B>,
-  ): PQueue<RA | RA1, RB | RB1 | R3, EA | EA1, E3 | EB | EB1, A1, D> => {
-    concrete(fa);
-    concrete(fb);
-    return new ZipWithIO(fa, fb, f);
-  };
+): PQueue<RA | RA1, RB | RB1 | R3, EA | EA1, E3 | EB | EB1, A1, D> {
+  concrete(fa);
+  concrete(fb);
+  return new ZipWithIO(fa, fb, f);
 }
 
 /**
  * Like `zipWithIO`, but uses a pure function.
  *
- * @@ pipeable fncts.io.Queue zipWith
+ * @@ fluent fncts.io.Queue zipWith
  */
-export function zipWith<A, B, RA1, RB1, EA1, EB1, A1 extends A, B1, C>(
+export function zipWith<RA, RB, EA, EB, A, B, RA1, RB1, EA1, EB1, A1 extends A, B1, C>(
+  queue: PQueue<RA, RB, EA, EB, A, B>,
   that: PQueue<RA1, RB1, EA1, EB1, A1, B1>,
   f: (a: B, b: B1) => C,
   __tsplusTrace?: string,
-) {
-  return <RA, RB, EA, EB>(
-    queue: PQueue<RA, RB, EA, EB, A, B>,
-  ): PQueue<RA | RA1, RB | RB1, EA | EA1, EB | EB1, A1, C> => {
-    return queue.zipWithIO(that, (b, c) => IO.succeedNow(f(b, c)));
-  };
+): PQueue<RA | RA1, RB | RB1, EA | EA1, EB | EB1, A1, C> {
+  return queue.zipWithIO(that, (b, c) => IO.succeedNow(f(b, c)));
 }
 
 /**
  * Like `zipWith`, but tuples the elements instead of applying a function.
  *
- * @@ pipeable fncts.io.Queue zip
+ * @@ fluent fncts.io.Queue zip
  */
-export function zip<A, B, RA1, RB1, EA1, EB1, A1 extends A, B1>(
+export function zip<RA, RB, EA, EB, A, B, RA1, RB1, EA1, EB1, A1 extends A, B1>(
+  queue: PQueue<RA, RB, EA, EB, A, B>,
   that: PQueue<RA1, RB1, EA1, EB1, A1, B1>,
   __tsplusTrace?: string,
-) {
-  return <RA, RB, EA, EB>(
-    queue: PQueue<RA, RB, EA, EB, A, B>,
-  ): PQueue<RA | RA1, RB | RB1, EA | EA1, EB | EB1, A1, readonly [B, B1]> => {
-    return queue.zipWith(that, tuple);
-  };
+): PQueue<RA | RA1, RB | RB1, EA | EA1, EB | EB1, A1, readonly [B, B1]> {
+  return queue.zipWith(that, tuple);
 }

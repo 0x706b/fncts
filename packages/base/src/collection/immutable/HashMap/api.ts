@@ -66,63 +66,58 @@ export function empty<K, V>(): HashMap<K, V> {
 /**
  * Makes a new map from a Foldable of key-value pairs
  *
- * @@ pipeable fncts.HashMapOps fromFoldable
+ * @@ fluent fncts.HashMapOps fromFoldable
  */
-export function fromFoldable<F extends Kind<Out<_>>, K, A>(config: P.HashEq<K>, S: P.Semigroup<A>, F: P.Foldable<F>) {
-  return (self: F<readonly [K, A]>): HashMap<K, A> => {
-    return F.foldLeft(self, makeWith(config), (b, [k, a]) => {
-      const oa: Maybe<A> = b.get(k);
-      if (oa.isJust()) {
-        return b.set(k, S.combine(oa.value, a));
-      } else {
-        return b.set(k, a);
-      }
-    });
-  };
+export function fromFoldable<F extends Kind<Out<_>>, K, A>(
+  self: F<readonly [K, A]>,
+  config: P.HashEq<K>,
+  S: P.Semigroup<A>,
+  F: P.Foldable<F>,
+): HashMap<K, A> {
+  return F.foldLeft(self, makeWith(config), (b, [k, a]) => {
+    const oa: Maybe<A> = b.get(k);
+    if (oa.isJust()) {
+      return b.set(k, S.combine(oa.value, a));
+    } else {
+      return b.set(k, a);
+    }
+  });
 }
 
 /**
  * Lookup the value for `key` in `map` using custom hash.
  *
- * @@ pipeable fncts.HashMap getHash
+ * @@ fluent fncts.HashMap getHash
  */
-export function getHash<K>(key: K, hash: number) {
-  return <V>(self: HashMap<K, V>): Maybe<V> => {
-    return tryGetHash(self, key, hash);
-  };
+export function getHash<V, K>(self: HashMap<K, V>, key: K, hash: number): Maybe<V> {
+  return tryGetHash(self, key, hash);
 }
 
 /**
  * Lookup the value for `key` in `map` using internal hash function.
  *
- * @@ pipeable fncts.HashMap get
+ * @@ fluent fncts.HashMap get
  */
-export function get<K>(key: K) {
-  return <V>(self: HashMap<K, V>): Maybe<V> => {
-    return tryGetHash(self, key, self.config.hash(key));
-  };
+export function get<V, K>(self: HashMap<K, V>, key: K): Maybe<V> {
+  return tryGetHash(self, key, self.config.hash(key));
 }
 
 /**
  * Does an entry exist for `key` in `map`? Uses custom `hash`.
  *
- * @@ pipeable fncts.HashMap hasHash
+ * @@ fluent fncts.HashMap hasHash
  */
-export function hasHash<K>(key: K, hash: number) {
-  return <V>(self: HashMap<K, V>): boolean => {
-    return tryGetHash(self, key, hash).isJust();
-  };
+export function hasHash<V, K>(self: HashMap<K, V>, key: K, hash: number): boolean {
+  return tryGetHash(self, key, hash).isJust();
 }
 
 /**
  * Does an entry exist for `key` in `map`? Uses internal hash function.
  *
- * @@ pipeable fncts.HashMap has
+ * @@ fluent fncts.HashMap has
  */
-export function has<K>(key: K) {
-  return <V>(self: HashMap<K, V>): boolean => {
-    return tryGetHash(self, key, self.config.hash(key)).isJust();
-  };
+export function has<V, K>(self: HashMap<K, V>, key: K): boolean {
+  return tryGetHash(self, key, self.config.hash(key)).isJust();
 }
 
 /**
@@ -134,24 +129,22 @@ export function has<K>(key: K) {
  * `modify` will always either update or insert a value into the map.
  * Returns a map with the modified value. Does not alter `map`.
  *
- * @@ pipeable fncts.HashMap modifyHash
+ * @@ fluent fncts.HashMap modifyHash
  */
-export function modifyHash<K, V>(key: K, hash: number, f: UpdateFn<V>) {
-  return (self: HashMap<K, V>): HashMap<K, V> => {
-    const size    = { value: self.size };
-    const newRoot = modifyNode(
-      self.root,
-      mapLeafOps,
-      self.editable ? self.edit : NaN,
-      self.config.equals,
-      0,
-      f,
-      hash,
-      key,
-      size,
-    );
-    return setTree(self, newRoot, size.value);
-  };
+export function modifyHash<K, V>(self: HashMap<K, V>, key: K, hash: number, f: UpdateFn<V>): HashMap<K, V> {
+  const size    = { value: self.size };
+  const newRoot = modifyNode(
+    self.root,
+    mapLeafOps,
+    self.editable ? self.edit : NaN,
+    self.config.equals,
+    0,
+    f,
+    hash,
+    key,
+    size,
+  );
+  return setTree(self, newRoot, size.value);
 }
 
 /**
@@ -163,49 +156,41 @@ export function modifyHash<K, V>(key: K, hash: number, f: UpdateFn<V>) {
  * `modify` will always either update or insert a value into the map.
  * Returns a map with the modified value. Does not alter `map`.
  *
- * @@ pipeable fncts.HashMap modify
+ * @@ fluent fncts.HashMap modify
  */
-export function modify<K, V>(key: K, f: UpdateFn<V>) {
-  return (self: HashMap<K, V>): HashMap<K, V> => {
-    return self.modifyHash(key, self.config.hash(key), f);
-  };
+export function modify<K, V>(self: HashMap<K, V>, key: K, f: UpdateFn<V>): HashMap<K, V> {
+  return self.modifyHash(key, self.config.hash(key), f);
 }
 
 /**
  * Store `value` for `key` in `map` using internal hash function.
  *
- * @@ pipeable fncts.HashMap set
+ * @@ fluent fncts.HashMap set
  */
-export function set<K, V>(key: K, value: V) {
-  return (self: HashMap<K, V>): HashMap<K, V> => {
-    return self.modify(key, () => Just(value));
-  };
+export function set<K, V>(self: HashMap<K, V>, key: K, value: V): HashMap<K, V> {
+  return self.modify(key, () => Just(value));
 }
 
 /**
  * Remove the entry for `key` in `map` using internal hash.
  *
- * @@ pipeable fncts.HashMap remove
+ * @@ fluent fncts.HashMap remove
  */
-export function remove<K>(key: K) {
-  return <V>(self: HashMap<K, V>): HashMap<K, V> => {
-    return self.modify(key, () => Nothing());
-  };
+export function remove<V, K>(self: HashMap<K, V>, key: K): HashMap<K, V> {
+  return self.modify(key, () => Nothing());
 }
 
 /**
  * Remove many keys
  *
- * @@ pipeable fncts.HashMap removeMany
+ * @@ fluent fncts.HashMap removeMany
  */
-export function removeMany<K>(keys: Iterable<K>) {
-  return <V>(self: HashMap<K, V>): HashMap<K, V> => {
-    return self.mutate((m) => {
-      for (const k of keys) {
-        m.remove(k);
-      }
-    });
-  };
+export function removeMany<V, K>(self: HashMap<K, V>, keys: Iterable<K>): HashMap<K, V> {
+  return self.mutate((m) => {
+    for (const k of keys) {
+      m.remove(k);
+    }
+  });
 }
 
 /**
@@ -232,14 +217,12 @@ export function endMutation<K, V>(self: HashMap<K, V>): HashMap<K, V> {
 /**
  * Mutate `map` within the context of `f`.
  *
- * @@ pipeable fncts.HashMap mutate
+ * @@ fluent fncts.HashMap mutate
  */
-export function mutate<K, V>(f: (map: HashMap<K, V>) => void) {
-  return (self: HashMap<K, V>): HashMap<K, V> => {
-    const transient = self.beginMutation;
-    f(transient);
-    return transient.endMutation;
-  };
+export function mutate<K, V>(self: HashMap<K, V>, f: (map: HashMap<K, V>) => void): HashMap<K, V> {
+  const transient = self.beginMutation;
+  f(transient);
+  return transient.endMutation;
 }
 
 /**
@@ -317,84 +300,70 @@ export function values<K, V>(self: HashMap<K, V>): IterableIterator<V> {
 /**
  * Update a value if exists
  *
- * @@ pipeable fncts.HashMap update
+ * @@ fluent fncts.HashMap update
  */
-export function update<K, V>(key: K, f: (v: V) => V) {
-  return (self: HashMap<K, V>): HashMap<K, V> => {
-    return self.modify(key, (v) => v.map(f));
-  };
+export function update<K, V>(self: HashMap<K, V>, key: K, f: (v: V) => V): HashMap<K, V> {
+  return self.modify(key, (v) => v.map(f));
 }
 
 /**
  * Apply f to each element
  *
- * @@ pipeable fncts.HashMap forEachWithIndex
+ * @@ fluent fncts.HashMap forEachWithIndex
  */
-export function forEachWithIndex<K, V>(f: (k: K, v: V, m: HashMap<K, V>) => void) {
-  return (self: HashMap<K, V>): void => {
-    self.foldLeftWithIndex(undefined as void, (key, _, value) => f(key, value, self));
-  };
+export function forEachWithIndex<K, V>(self: HashMap<K, V>, f: (k: K, v: V, m: HashMap<K, V>) => void): void {
+  self.foldLeftWithIndex(undefined as void, (key, _, value) => f(key, value, self));
 }
 
 /**
  * Apply f to each element
  *
- * @@ pipeable fncts.HashMap forEach
+ * @@ fluent fncts.HashMap forEach
  */
-export function forEach<K, V>(f: (v: V, m: HashMap<K, V>) => void) {
-  return (self: HashMap<K, V>): void => {
-    return self.forEachWithIndex((_, v, m) => f(v, m));
-  };
+export function forEach<K, V>(self: HashMap<K, V>, f: (v: V, m: HashMap<K, V>) => void): void {
+  return self.forEachWithIndex((_, v, m) => f(v, m));
 }
 
 /**
  * Maps over the map entries
  *
- * @@ pipeable fncts.HashMap mapWithIndex
+ * @@ fluent fncts.HashMap mapWithIndex
  */
-export function mapWithIndex<K, V, A>(f: (k: K, v: V) => A) {
-  return (self: HashMap<K, V>): HashMap<K, A> => {
-    return self.foldLeftWithIndex(makeWith<K, A>(self.config), (k, z, v) => z.set(k, f(k, v)));
-  };
+export function mapWithIndex<K, V, A>(self: HashMap<K, V>, f: (k: K, v: V) => A): HashMap<K, A> {
+  return self.foldLeftWithIndex(makeWith<K, A>(self.config), (k, z, v) => z.set(k, f(k, v)));
 }
 
 /**
  * Maps over the map entries
  *
- * @@ pipeable fncts.HashMap map
+ * @@ fluent fncts.HashMap map
  */
-export function map<V, A>(f: (v: V) => A) {
-  return <K>(self: HashMap<K, V>): HashMap<K, A> => {
-    return self.mapWithIndex((_, a) => f(a));
-  };
+export function map<K, V, A>(self: HashMap<K, V>, f: (v: V) => A): HashMap<K, A> {
+  return self.mapWithIndex((_, a) => f(a));
 }
 
 /**
  * Chain over the map entries, the hash and equal of the 2 maps has to be the same
  *
- * @@ pipeable fncts.HashMap flatMapWithIndex
+ * @@ fluent fncts.HashMap flatMapWithIndex
  */
-export function flatMapWithIndex<K, V, A>(f: (k: K, v: V) => HashMap<K, A>) {
-  return (self: HashMap<K, V>): HashMap<K, A> => {
-    return self.foldLeftWithIndex(makeWith<K, A>(self.config), (k, z, v) =>
-      z.mutate((m) => {
-        f(k, v).forEachWithIndex((k1, a1) => {
-          m.set(k1, a1);
-        });
-      }),
-    );
-  };
+export function flatMapWithIndex<K, V, A>(self: HashMap<K, V>, f: (k: K, v: V) => HashMap<K, A>): HashMap<K, A> {
+  return self.foldLeftWithIndex(makeWith<K, A>(self.config), (k, z, v) =>
+    z.mutate((m) => {
+      f(k, v).forEachWithIndex((k1, a1) => {
+        m.set(k1, a1);
+      });
+    }),
+  );
 }
 
 /**
  * Chain over the map entries, the hash and equal of the 2 maps has to be the same
  *
- * @@ pipeable fncts.HashMap flatMap
+ * @@ fluent fncts.HashMap flatMap
  */
-export function flatMap<K, V, A>(f: (v: V) => HashMap<K, A>) {
-  return (self: HashMap<K, V>): HashMap<K, A> => {
-    return self.flatMapWithIndex((_, a) => f(a));
-  };
+export function flatMap<K, V, A>(self: HashMap<K, V>, f: (v: V) => HashMap<K, A>): HashMap<K, A> {
+  return self.flatMapWithIndex((_, a) => f(a));
 }
 
 /**
@@ -418,252 +387,242 @@ export function separate<K, A, B>(self: HashMap<K, Either<A, B>>): readonly [Has
 /**
  * Filter out None and map
  *
- * @@ pipeable fncts.HashMap filterMapWithIndex
+ * @@ fluent fncts.HashMap filterMapWithIndex
  */
-export function filterMapWithIndex<K, A, B>(f: (k: K, a: A) => Maybe<B>) {
-  return (self: HashMap<K, A>): HashMap<K, B> => {
-    return makeWith<K, B>(self.config).mutate((m) => {
-      for (const [k, a] of self) {
-        const o = f(k, a);
-        if (o.isJust()) {
-          m.set(k, o.value);
-        }
+export function filterMapWithIndex<K, A, B>(self: HashMap<K, A>, f: (k: K, a: A) => Maybe<B>): HashMap<K, B> {
+  return makeWith<K, B>(self.config).mutate((m) => {
+    for (const [k, a] of self) {
+      const o = f(k, a);
+      if (o.isJust()) {
+        m.set(k, o.value);
       }
-    });
-  };
+    }
+  });
 }
 
 /**
  * Filter out None and map
  *
- * @@ pipeable fncts.HashMap filterMap
+ * @@ fluent fncts.HashMap filterMap
  */
-export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
-  return <K>(self: HashMap<K, A>): HashMap<K, B> => {
-    return self.filterMapWithIndex((_, a) => f(a));
-  };
+export function filterMap<K, A, B>(self: HashMap<K, A>, f: (a: A) => Maybe<B>): HashMap<K, B> {
+  return self.filterMapWithIndex((_, a) => f(a));
 }
 
 /**
  * Filter out by predicate
  *
- * @@ pipeable fncts.HashMap filterWithIndex
+ * @@ fluent fncts.HashMap filterWithIndex
  */
 export function filterWithIndex<K, A, B extends A>(
+  self: HashMap<K, A>,
   refinement: RefinementWithIndex<K, A, B>,
-): (self: HashMap<K, A>) => HashMap<K, B>;
-export function filterWithIndex<K, A>(predicate: PredicateWithIndex<K, A>): (self: HashMap<K, A>) => HashMap<K, A>;
-export function filterWithIndex<K, A>(predicate: PredicateWithIndex<K, A>) {
-  return (self: HashMap<K, A>): HashMap<K, A> => {
-    return makeWith<K, A>(self.config).mutate((m) => {
-      for (const [k, a] of self) {
-        if (predicate(k, a)) {
-          m.set(k, a);
-        }
+): HashMap<K, B>;
+export function filterWithIndex<K, A>(self: HashMap<K, A>, predicate: PredicateWithIndex<K, A>): HashMap<K, A>;
+export function filterWithIndex<K, A>(self: HashMap<K, A>, predicate: PredicateWithIndex<K, A>): HashMap<K, A> {
+  return makeWith<K, A>(self.config).mutate((m) => {
+    for (const [k, a] of self) {
+      if (predicate(k, a)) {
+        m.set(k, a);
       }
-    });
-  };
+    }
+  });
 }
 
 /**
  * Filter out by predicate
  *
- * @@ pipeable fncts.HashMap filter
+ * @@ fluent fncts.HashMap filter
  */
-export function filter<A, B extends A>(refinement: Refinement<A, B>): <K>(self: HashMap<K, A>) => HashMap<K, B>;
-export function filter<A>(predicate: Predicate<A>): <K>(self: HashMap<K, A>) => HashMap<K, A>;
-export function filter<A>(predicate: Predicate<A>) {
-  return <K>(self: HashMap<K, A>): HashMap<K, A> => {
-    return self.filterWithIndex((_, a) => predicate(a));
-  };
+export function filter<K, A, B extends A>(self: HashMap<K, A>, refinement: Refinement<A, B>): HashMap<K, B>;
+export function filter<K, A>(self: HashMap<K, A>, predicate: Predicate<A>): HashMap<K, A>;
+export function filter<K, A>(self: HashMap<K, A>, predicate: Predicate<A>): HashMap<K, A> {
+  return self.filterWithIndex((_, a) => predicate(a));
 }
 
 /**
- * @@ pipeable fncts.HashMap partitionMapWithIndex
+ * @@ fluent fncts.HashMap partitionMapWithIndex
  */
-export function partitionMapWithIndex<K, V, A, B>(f: (i: K, a: V) => Either<A, B>) {
-  return (self: HashMap<K, V>): readonly [HashMap<K, A>, HashMap<K, B>] => {
-    const left  = makeWith<K, A>(self.config).beginMutation;
-    const right = makeWith<K, B>(self.config).beginMutation;
-    self.forEachWithIndex((k, v) => {
-      f(k, v).match(
-        (a) => {
-          left.set(k, a);
-        },
-        (b) => {
-          right.set(k, b);
-        },
-      );
-    });
-    return [left.endMutation, right.endMutation];
-  };
+export function partitionMapWithIndex<K, V, A, B>(
+  self: HashMap<K, V>,
+  f: (i: K, a: V) => Either<A, B>,
+): readonly [HashMap<K, A>, HashMap<K, B>] {
+  const left  = makeWith<K, A>(self.config).beginMutation;
+  const right = makeWith<K, B>(self.config).beginMutation;
+  self.forEachWithIndex((k, v) => {
+    f(k, v).match(
+      (a) => {
+        left.set(k, a);
+      },
+      (b) => {
+        right.set(k, b);
+      },
+    );
+  });
+  return [left.endMutation, right.endMutation];
 }
 
 /**
- * @@ pipeable fncts.HashMap partitionMap
+ * @@ fluent fncts.HashMap partitionMap
  */
-export function partitionMap<V, A, B>(f: (a: V) => Either<A, B>) {
-  return <K>(self: HashMap<K, V>): readonly [HashMap<K, A>, HashMap<K, B>] => {
-    return self.partitionMapWithIndex((_, a) => f(a));
-  };
+export function partitionMap<K, V, A, B>(
+  self: HashMap<K, V>,
+  f: (a: V) => Either<A, B>,
+): readonly [HashMap<K, A>, HashMap<K, B>] {
+  return self.partitionMapWithIndex((_, a) => f(a));
 }
 
 /**
- * @@ pipeable fncts.HashMap partitionWithIndex
+ * @@ fluent fncts.HashMap partitionWithIndex
  */
 export function partitionWithIndex<K, V, B extends V>(
+  self: HashMap<K, V>,
   refinement: RefinementWithIndex<K, V, B>,
-): (self: HashMap<K, V>) => readonly [HashMap<K, V>, HashMap<K, B>];
+): readonly [HashMap<K, V>, HashMap<K, B>];
 export function partitionWithIndex<K, V>(
+  self: HashMap<K, V>,
   predicate: PredicateWithIndex<K, V>,
-): (self: HashMap<K, V>) => readonly [HashMap<K, V>, HashMap<K, V>];
-export function partitionWithIndex<K, V>(predicate: PredicateWithIndex<K, V>) {
-  return (self: HashMap<K, V>): readonly [HashMap<K, V>, HashMap<K, V>] => {
-    const left  = makeWith<K, V>(self.config).beginMutation;
-    const right = makeWith<K, V>(self.config).beginMutation;
-    self.forEachWithIndex((k, v) => {
-      if (predicate(k, v)) {
-        right.set(k, v);
-      } else {
-        left.set(k, v);
-      }
-    });
-    return [left.endMutation, right.endMutation];
-  };
+): readonly [HashMap<K, V>, HashMap<K, V>];
+export function partitionWithIndex<K, V>(
+  self: HashMap<K, V>,
+  predicate: PredicateWithIndex<K, V>,
+): readonly [HashMap<K, V>, HashMap<K, V>] {
+  const left  = makeWith<K, V>(self.config).beginMutation;
+  const right = makeWith<K, V>(self.config).beginMutation;
+  self.forEachWithIndex((k, v) => {
+    if (predicate(k, v)) {
+      right.set(k, v);
+    } else {
+      left.set(k, v);
+    }
+  });
+  return [left.endMutation, right.endMutation];
 }
 
 /**
- * @@ pipeable fncts.HashMap partition
+ * @@ fluent fncts.HashMap partition
  */
-export function partition<V, B extends V>(
+export function partition<K, V, B extends V>(
+  self: HashMap<K, V>,
   refinement: Refinement<V, B>,
-): <K>(self: HashMap<K, V>) => readonly [HashMap<K, V>, HashMap<K, B>];
-export function partition<V>(
-  predicate: Predicate<V>,
-): <K>(self: HashMap<K, V>) => readonly [HashMap<K, V>, HashMap<K, V>];
-export function partition<V>(predicate: Predicate<V>) {
-  return <K>(self: HashMap<K, V>): readonly [HashMap<K, V>, HashMap<K, V>] => {
-    return self.partitionWithIndex((_, a) => predicate(a));
-  };
+): readonly [HashMap<K, V>, HashMap<K, B>];
+export function partition<K, V>(self: HashMap<K, V>, predicate: Predicate<V>): readonly [HashMap<K, V>, HashMap<K, V>];
+export function partition<K, V>(self: HashMap<K, V>, predicate: Predicate<V>): readonly [HashMap<K, V>, HashMap<K, V>] {
+  return self.partitionWithIndex((_, a) => predicate(a));
 }
 
 /**
  * Reduce a state over the map entries
  *
- * @@ pipeable fncts.HashMap foldLeftWithIndexWhile
+ * @@ fluent fncts.HashMap foldLeftWithIndexWhile
  */
-export function foldLeftWithIndexWhile<K, V, Z>(z: Z, f: (k: K, z: Z, v: V) => Z, p: Predicate<Z>) {
-  return (self: HashMap<K, V>): Z => {
-    const root = self.root;
-    if (root._tag === "LeafNode") return root.value.isJust() && p(z) ? f(root.key, z, root.value.value) : z;
-    if (root._tag === "EmptyNode") {
-      return z;
-    }
-    const toVisit = [root.children];
-    let children;
-    let acc       = z;
-    loop: while ((children = toVisit.pop())) {
-      for (let i = 0, len = children.length; i < len;) {
-        const child = children[i++];
-        if (child && !isEmptyNode(child)) {
-          if (child._tag === "LeafNode") {
-            if (child.value.isJust()) {
-              if (!p(acc)) {
-                break loop;
-              }
-              acc = f(child.key, acc, child.value.value);
+export function foldLeftWithIndexWhile<K, V, Z>(
+  self: HashMap<K, V>,
+  z: Z,
+  f: (k: K, z: Z, v: V) => Z,
+  p: Predicate<Z>,
+): Z {
+  const root = self.root;
+  if (root._tag === "LeafNode") return root.value.isJust() && p(z) ? f(root.key, z, root.value.value) : z;
+  if (root._tag === "EmptyNode") {
+    return z;
+  }
+  const toVisit = [root.children];
+  let children;
+  let acc       = z;
+  loop: while ((children = toVisit.pop())) {
+    for (let i = 0, len = children.length; i < len;) {
+      const child = children[i++];
+      if (child && !isEmptyNode(child)) {
+        if (child._tag === "LeafNode") {
+          if (child.value.isJust()) {
+            if (!p(acc)) {
+              break loop;
             }
-          } else {
-            toVisit.push(child.children);
+            acc = f(child.key, acc, child.value.value);
           }
+        } else {
+          toVisit.push(child.children);
         }
       }
     }
-    return acc;
-  };
+  }
+  return acc;
 }
 
 /**
  * Reduce a state over the map entries
  *
- * @@ pipeable fncts.HashMap foldLeftWithIndex
+ * @@ fluent fncts.HashMap foldLeftWithIndex
  */
-export function foldLeftWithIndex<K, V, Z>(z: Z, f: (k: K, z: Z, v: V) => Z) {
-  return (self: HashMap<K, V>): Z => {
-    const root = self.root;
-    if (root._tag === "LeafNode") return root.value.isJust() ? f(root.key, z, root.value.value) : z;
-    if (root._tag === "EmptyNode") {
-      return z;
-    }
-    const toVisit = [root.children];
-    let children;
-    let acc       = z;
-    while ((children = toVisit.pop())) {
-      for (let i = 0, len = children.length; i < len;) {
-        const child = children[i++];
-        if (child && !isEmptyNode(child)) {
-          if (child._tag === "LeafNode") {
-            if (child.value.isJust()) {
-              acc = f(child.key, acc, child.value.value);
-            }
-          } else {
-            toVisit.push(child.children);
+export function foldLeftWithIndex<K, V, Z>(self: HashMap<K, V>, z: Z, f: (k: K, z: Z, v: V) => Z): Z {
+  const root = self.root;
+  if (root._tag === "LeafNode") return root.value.isJust() ? f(root.key, z, root.value.value) : z;
+  if (root._tag === "EmptyNode") {
+    return z;
+  }
+  const toVisit = [root.children];
+  let children;
+  let acc       = z;
+  while ((children = toVisit.pop())) {
+    for (let i = 0, len = children.length; i < len;) {
+      const child = children[i++];
+      if (child && !isEmptyNode(child)) {
+        if (child._tag === "LeafNode") {
+          if (child.value.isJust()) {
+            acc = f(child.key, acc, child.value.value);
           }
+        } else {
+          toVisit.push(child.children);
         }
       }
     }
-    return acc;
-  };
+  }
+  return acc;
 }
 
 /**
  * Reduce a state over the map entries
  *
- * @@ pipeable fncts.HashMap foldLeftWhile
+ * @@ fluent fncts.HashMap foldLeftWhile
  */
-export function foldLeftWhile<V, Z>(z: Z, f: (z: Z, v: V) => Z, p: Predicate<Z>) {
-  return <K>(self: HashMap<K, V>): Z => {
-    return self.foldLeftWithIndexWhile(z, (_, z, v) => f(z, v), p);
-  };
+export function foldLeftWhile<K, V, Z>(self: HashMap<K, V>, z: Z, f: (z: Z, v: V) => Z, p: Predicate<Z>): Z {
+  return self.foldLeftWithIndexWhile(z, (_, z, v) => f(z, v), p);
 }
 
 /**
  * Reduce a state over the map entries
  *
- * @@ pipeable fncts.HashMap foldLeft
+ * @@ fluent fncts.HashMap foldLeft
  */
-export function foldLeft<V, Z>(z: Z, f: (z: Z, v: V) => Z) {
-  return <K>(self: HashMap<K, V>): Z => {
-    return self.foldLeftWithIndex(z, (_, b, a) => f(b, a));
-  };
+export function foldLeft<K, V, Z>(self: HashMap<K, V>, z: Z, f: (z: Z, v: V) => Z): Z {
+  return self.foldLeftWithIndex(z, (_, b, a) => f(b, a));
 }
 
 /**
- * @@ pipeable fncts.HashMap findWithIndex
+ * @@ fluent fncts.HashMap findWithIndex
  */
-export function findWithIndex<K, V, B extends V>(p: RefinementWithIndex<K, V, B>): (self: HashMap<K, V>) => Maybe<B>;
-export function findWithIndex<K, V>(p: PredicateWithIndex<K, V>): (self: HashMap<K, V>) => Maybe<V>;
-export function findWithIndex<K, V>(p: PredicateWithIndex<K, V>) {
-  return (self: HashMap<K, V>): Maybe<V> =>
-    self.foldLeftWithIndexWhile(
-      Nothing(),
-      (k, _, v) => (p(k, v) ? Just(v) : Nothing()),
-      (v) => v.isNothing(),
-    );
+export function findWithIndex<K, V, B extends V>(self: HashMap<K, V>, p: RefinementWithIndex<K, V, B>): Maybe<B>;
+export function findWithIndex<K, V>(self: HashMap<K, V>, p: PredicateWithIndex<K, V>): Maybe<V>;
+export function findWithIndex<K, V>(self: HashMap<K, V>, p: PredicateWithIndex<K, V>): Maybe<V> {
+  return self.foldLeftWithIndexWhile(
+    Nothing(),
+    (k, _, v) => (p(k, v) ? Just(v) : Nothing()),
+    (v) => v.isNothing(),
+  );
 }
 
 /**
- * @@ pipeable fncts.HashMap find
+ * @@ fluent fncts.HashMap find
  */
-export function find<V, B extends V>(p: Refinement<V, B>): <K>(self: HashMap<K, V>) => Maybe<B>;
-export function find<V>(p: Predicate<V>): <K>(self: HashMap<K, V>) => Maybe<V>;
-export function find<V>(p: Predicate<V>) {
-  return <K>(self: HashMap<K, V>): Maybe<V> =>
-    self.foldLeftWhile(
-      Nothing(),
-      (_, v) => (p(v) ? Just(v) : Nothing()),
-      (v) => v.isNothing(),
-    );
+export function find<K, V, B extends V>(self: HashMap<K, V>, p: Refinement<V, B>): Maybe<B>;
+export function find<K, V>(self: HashMap<K, V>, p: Predicate<V>): Maybe<V>;
+export function find<K, V>(self: HashMap<K, V>, p: Predicate<V>): Maybe<V> {
+  return self.foldLeftWhile(
+    Nothing(),
+    (_, v) => (p(v) ? Just(v) : Nothing()),
+    (v) => v.isNothing(),
+  );
 }
 
 /**
@@ -703,12 +662,10 @@ export const traverse = <K, G extends Kind<Out<_>>, A, B>(
 ): G<HashMap<K, B>> => ta.traverseWithIndex((_, a) => f(a), G);
 
 /**
- * @@ pipeable fncts.HashMap unsafeGet
+ * @@ fluent fncts.HashMap unsafeGet
  */
-export function unsafeGet<K>(key: K) {
-  return <V>(self: HashMap<K, V>): V | undefined => {
-    return self.getHash(key, self.config.hash(key)).value;
-  };
+export function unsafeGet<V, K>(self: HashMap<K, V>, key: K): V | undefined {
+  return self.getHash(key, self.config.hash(key)).value;
 }
 
 /**
@@ -780,43 +737,41 @@ export const wilt = <K, G extends Kind<Out<_>>, A, B, B2>(
 ): G<readonly [HashMap<K, B>, HashMap<K, B2>]> => wa.wiltWithIndex((_, a) => f(a), G);
 
 /**
- * @@ pipeable fncts.HashMap unionWith
+ * @@ fluent fncts.HashMap unionWith
  */
-export function unionWith<K, A>(that: Iterable<readonly [K, A]>, f: (x: A, y: A) => A) {
-  return (self: HashMap<K, A>): HashMap<K, A> => {
-    return self.mutate((m) => {
-      for (const [k, a] of that) {
-        m.modify(k, (v) =>
-          v.match(
-            () => Just(a),
-            (a0) => Just(f(a0, a)),
-          ),
-        );
-      }
-    });
-  };
+export function unionWith<K, A>(
+  self: HashMap<K, A>,
+  that: Iterable<readonly [K, A]>,
+  f: (x: A, y: A) => A,
+): HashMap<K, A> {
+  return self.mutate((m) => {
+    for (const [k, a] of that) {
+      m.modify(k, (v) =>
+        v.match(
+          () => Just(a),
+          (a0) => Just(f(a0, a)),
+        ),
+      );
+    }
+  });
 }
 
 /**
- * @@ pipeable fncts.HashMap union
+ * @@ fluent fncts.HashMap union
  */
-export function union<K, A>(that: Iterable<readonly [K, A]>) {
-  return (self: HashMap<K, A>): HashMap<K, A> => {
-    return self.mutate((m) => {
-      for (const [k, a] of that) {
-        m.set(k, a);
-      }
-    });
-  };
+export function union<K, A>(self: HashMap<K, A>, that: Iterable<readonly [K, A]>): HashMap<K, A> {
+  return self.mutate((m) => {
+    for (const [k, a] of that) {
+      m.set(k, a);
+    }
+  });
 }
 
 /**
- * @@ pipeable fncts.HashMap pop
+ * @@ fluent fncts.HashMap pop
  */
-export function pop<K>(k: K) {
-  return <A>(self: HashMap<K, A>): Maybe<readonly [A, HashMap<K, A>]> => {
-    return self.get(k).map((a) => [a, self.remove(k)]);
-  };
+export function pop<A, K>(self: HashMap<K, A>, k: K): Maybe<readonly [A, HashMap<K, A>]> {
+  return self.get(k).map((a) => [a, self.remove(k)]);
 }
 
 /**

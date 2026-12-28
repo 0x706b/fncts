@@ -41,11 +41,9 @@ export function fork<Value, Patch>(self: FiberRef.WithPatch<Value, Patch>): Patc
 }
 
 /**
- * @@ pipeable fncts.io.FiberRef join
+ * @@ fluent fncts.io.FiberRef join
  */
-export function join<Value>(oldValue: Value, newValue: Value) {
-  return <Patch>(self: FiberRef.WithPatch<Value, Patch>): Value => {
-    concrete(self);
-    return self._join(oldValue, newValue);
-  };
+export function join<Patch, Value>(self: FiberRef.WithPatch<Value, Patch>, oldValue: Value, newValue: Value): Value {
+  concrete(self);
+  return self._join(oldValue, newValue);
 }

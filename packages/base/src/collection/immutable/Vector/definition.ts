@@ -103,17 +103,15 @@ export function isVector(u: unknown): u is Vector<unknown> {
  * pair of elements with the given comparison function.
  *
  * @complexity O(n)
- * @@ pipeable fncts.Vector corresponds
+ * @@ fluent fncts.Vector corresponds
  */
-export function corresponds<A, B>(bs: Vector<B>, f: (a: A, b: B) => boolean) {
-  return (as: Vector<A>): boolean => {
-    if (as.length !== bs.length) {
-      return false;
-    } else {
-      const s = { iterator: bs[Symbol.iterator](), equals: true, f };
-      return foldLeftCb<A, EqualsState<A, B>>(equalsCb, s, as).equals;
-    }
-  };
+export function corresponds<A, B>(as: Vector<A>, bs: Vector<B>, f: (a: A, b: B) => boolean): boolean {
+  if (as.length !== bs.length) {
+    return false;
+  } else {
+    const s = { iterator: bs[Symbol.iterator](), equals: true, f };
+    return foldLeftCb<A, EqualsState<A, B>>(equalsCb, s, as).equals;
+  }
 }
 
 type EqualsState<A, B> = {

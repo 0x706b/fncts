@@ -17,24 +17,23 @@ export function focus<S, T, A, B>(self: S, lens: PLens<S, T, A, B>): PLensPartia
 }
 
 /**
- * @@ pipeable fncts.optics.PLens component
+ * @@ fluent fncts.optics.PLens component
  */
-export function component<A extends ReadonlyArray<unknown>, P extends keyof A>(component: P) {
-  return <S>(self: Lens<S, A>): Lens<S, A[P]> => {
-    return self.compose(Lens.getComponent<A>()(component));
-  };
+export function component<S, A extends ReadonlyArray<unknown>, P extends keyof A>(
+  self: Lens<S, A>,
+  component: P,
+): Lens<S, A[P]> {
+  return self.compose(Lens.getComponent<A>()(component));
 }
 
 /**
- * @@ pipeable fncts.optics.PLens compose
+ * @@ fluent fncts.optics.PLens compose
  */
-export function compose<A, B, C, D>(that: PLens<A, B, C, D>) {
-  return <S, T>(self: PLens<S, T, A, B>): PLens<S, T, C, D> => {
-    return PLens({
-      get: self.get.compose(that.get),
-      set: (d) => self.modify(that.set(d)),
-    });
-  };
+export function compose<S, T, A, B, C, D>(self: PLens<S, T, A, B>, that: PLens<A, B, C, D>): PLens<S, T, C, D> {
+  return PLens({
+    get: self.get.compose(that.get),
+    set: (d) => self.modify(that.set(d)),
+  });
 }
 
 /**
@@ -89,24 +88,20 @@ export function id<A>(): Lens<A, A> {
 }
 
 /**
- * @@ pipeable fncts.optics.PLensOps invmap
+ * @@ fluent fncts.optics.PLensOps invmap
  */
-export function invmap_<A, B>(f: (a: A) => B, g: (b: B) => A) {
-  return <S>(self: Lens<S, A>): Lens<S, B> => {
-    return Lens({
-      get: self.get.compose(f),
-      set: (b) => self.set(g(b)),
-    });
-  };
+export function invmap_<S, A, B>(self: Lens<S, A>, f: (a: A) => B, g: (b: B) => A): Lens<S, B> {
+  return Lens({
+    get: self.get.compose(f),
+    set: (b) => self.set(g(b)),
+  });
 }
 
 /**
- * @@ pipeable fncts.optics.Lens prop
+ * @@ fluent fncts.optics.Lens prop
  */
-export function prop<A extends Record<string, any>, P extends keyof A>(prop: P) {
-  return <S>(self: Lens<S, A>): Lens<S, A[P]> => {
-    return self.compose(Lens.getProp<A>()(prop));
-  };
+export function prop<S, A extends Record<string, any>, P extends keyof A>(self: Lens<S, A>, prop: P): Lens<S, A[P]> {
+  return self.compose(Lens.getProp<A>()(prop));
 }
 
 function nestPath<A>(p: ReadonlyNonEmptyArray<string>, a: A): Record<string, unknown> {
@@ -143,12 +138,13 @@ function anyPath(path: ReadonlyArray<string>) {
 }
 
 /**
- * @@ pipeable fncts.optics.Lens path
+ * @@ fluent fncts.optics.Lens path
  */
-export function path<A extends object, P extends Array<string>>(path: readonly [...AutoPath<A, P>]) {
-  return <S>(self: Lens<S, A>): Lens<S, Path<A, P>> => {
-    return anyPath(path)(self);
-  };
+export function path<S, A extends object, P extends Array<string>>(
+  self: Lens<S, A>,
+  path: readonly [...AutoPath<A, P>],
+): Lens<S, Path<A, P>> {
+  return anyPath(path)(self);
 }
 
 /**

@@ -214,44 +214,45 @@ export class TransformError {
 }
 
 /**
- * @@ pipeable fncts.io.Stream transform
+ * @@ fluent fncts.io.Stream transform
  */
-export function transform(transform: Lazy<stream.Transform>) {
-  return <R, E>(self: Stream<R, E, Byte>): Stream<R, E | TransformError, Byte> => {
-    const scopedSink = IO.succeed(transform)
-      .acquireRelease((transform) => IO.succeed(transform.destroy()))
-      .map((transform) => {
-        const endTransform = IO.succeed(transform.end());
-        const reader: Channel<never, E, Conc<Byte>, unknown, E | TransformError, Conc<Byte>, void> = Channel.readWith(
-          (inp: Conc<Byte>) =>
-            Channel.unwrap(
-              IO.async<never, TransformError, typeof reader>((cb) => {
-                transform.write(inp.toBuffer, (err) => {
-                  err ? cb(IO.failNow(new TransformError(err))) : IO.succeedNow(reader);
-                });
-              }),
-            ),
-          (err) => Channel.unwrap(endTransform.map(() => Channel.failNow(err))),
-          () => Channel.unwrap(endTransform.map(() => Channel.unit)),
-        );
-        return [transform, new Sink(reader)] as const;
-      });
-    return Stream.scoped(scopedSink).flatMap(([transform, sink]) =>
-      Stream.asyncIO<never, TransformError, Byte, R, E | TransformError>((cb) =>
-        IO.succeed(() => {
-          transform.on("data", (chunk) => {
-            cb(IO.succeed(Conc.fromBuffer(chunk)));
-          });
-          transform.on("error", (err) => {
-            cb(IO.failNow(Just(new TransformError(err))));
-          });
-          transform.on("end", () => {
-            cb(IO.failNow(Nothing()));
-          });
-        }).zipRight(self.run(sink)),
-      ).ensuring(IO(transform.removeAllListeners())),
-    );
-  };
+export function transform<R, E>(
+  self: Stream<R, E, Byte>,
+  transform: Lazy<stream.Transform>,
+): Stream<R, E | TransformError, Byte> {
+  const scopedSink = IO.succeed(transform)
+    .acquireRelease((transform) => IO.succeed(transform.destroy()))
+    .map((transform) => {
+      const endTransform = IO.succeed(transform.end());
+      const reader: Channel<never, E, Conc<Byte>, unknown, E | TransformError, Conc<Byte>, void> = Channel.readWith(
+        (inp: Conc<Byte>) =>
+          Channel.unwrap(
+            IO.async<never, TransformError, typeof reader>((cb) => {
+              transform.write(inp.toBuffer, (err) => {
+                err ? cb(IO.failNow(new TransformError(err))) : IO.succeedNow(reader);
+              });
+            }),
+          ),
+        (err) => Channel.unwrap(endTransform.map(() => Channel.failNow(err))),
+        () => Channel.unwrap(endTransform.map(() => Channel.unit)),
+      );
+      return [transform, new Sink(reader)] as const;
+    });
+  return Stream.scoped(scopedSink).flatMap(([transform, sink]) =>
+    Stream.asyncIO<never, TransformError, Byte, R, E | TransformError>((cb) =>
+      IO.succeed(() => {
+        transform.on("data", (chunk) => {
+          cb(IO.succeed(Conc.fromBuffer(chunk)));
+        });
+        transform.on("error", (err) => {
+          cb(IO.failNow(Just(new TransformError(err))));
+        });
+        transform.on("end", () => {
+          cb(IO.failNow(Nothing()));
+        });
+      }).zipRight(self.run(sink)),
+    ).ensuring(IO(transform.removeAllListeners())),
+  );
 }
 
 export function toString<E>(

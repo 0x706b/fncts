@@ -120,9 +120,9 @@ function renderRows<A extends object>(
     .map((docs) => ShowDoc.lines(docs));
 }
 
-/** @@ pipeable fncts.DiffResult render */
-export function render(options?: DiffRenderOptions) {
-  return (self: DiffResult): ShowComputation => renderDiffResult(self, options);
+/** @@ fluent fncts.DiffResult render */
+export function render(self: DiffResult, options?: DiffRenderOptions): ShowComputation {
+  return renderDiffResult(self, options);
 }
 
 export function renderDiffResult(result: DiffResult, options?: DiffRenderOptions): ShowComputation {

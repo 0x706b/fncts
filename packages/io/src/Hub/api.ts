@@ -40,39 +40,46 @@ export function capacity<RA, RB, EA, EB, A, B>(self: PHub<RA, RB, EA, EB, A, B>,
  * Transforms messages published to the hub using the specified effectual
  * function.
  *
- * @@ pipeable fncts.io.Hub contramapIO
+ * @@ fluent fncts.io.Hub contramapIO
  */
-export function contramapIO<A, RC, EC, C>(f: (c: C) => IO<RC, EC, A>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, B>(self: PHub<RA, RB, EA, EB, A, B>): PHub<RC | RA, RB, EA | EC, EB, C, B> => {
-    return self.dimapIO(f, IO.succeedNow);
-  };
+export function contramapIO<RA, RB, EA, EB, B, A, RC, EC, C>(
+  self: PHub<RA, RB, EA, EB, A, B>,
+  f: (c: C) => IO<RC, EC, A>,
+  __tsplusTrace?: string,
+): PHub<RC | RA, RB, EA | EC, EB, C, B> {
+  return self.dimapIO(f, IO.succeedNow);
 }
 
 /**
  * Transforms messages published to and taken from the hub using the
  * specified functions.
  *
- * @@ pipeable fncts.io.Hub dimap
+ * @@ fluent fncts.io.Hub dimap
  */
-export function dimap<A, B, C, D>(f: (c: C) => A, g: (b: B) => D, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB>(self: PHub<RA, RB, EA, EB, A, B>): PHub<RA, RB, EA, EB, C, D> => {
-    return self.dimapIO(
-      (c) => IO.succeedNow(f(c)),
-      (b) => IO.succeedNow(g(b)),
-    );
-  };
+export function dimap<RA, RB, EA, EB, A, B, C, D>(
+  self: PHub<RA, RB, EA, EB, A, B>,
+  f: (c: C) => A,
+  g: (b: B) => D,
+  __tsplusTrace?: string,
+): PHub<RA, RB, EA, EB, C, D> {
+  return self.dimapIO(
+    (c) => IO.succeedNow(f(c)),
+    (b) => IO.succeedNow(g(b)),
+  );
 }
 
 /**
  * Transforms messages taken from the hub using the specified effectual
  * function.
  *
- * @@ pipeable fncts.io.Hub mapIO
+ * @@ fluent fncts.io.Hub mapIO
  */
-export function mapIO<B, RC, EC, C>(f: (b: B) => IO<RC, EC, C>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, A>(self: PHub<RA, RB, EA, EB, A, B>): PHub<RA, RC | RB, EA, EB | EC, A, C> => {
-    return self.dimapIO(IO.succeedNow, f);
-  };
+export function mapIO<RA, RB, EA, EB, A, B, RC, EC, C>(
+  self: PHub<RA, RB, EA, EB, A, B>,
+  f: (b: B) => IO<RC, EC, C>,
+  __tsplusTrace?: string,
+): PHub<RA, RC | RB, EA, EB | EC, A, C> {
+  return self.dimapIO(IO.succeedNow, f);
 }
 
 class DimapIO<RA, RB, RC, RD, EA, EB, EC, ED, A, B, C, D> extends PHubInternal<
@@ -116,28 +123,29 @@ class DimapIO<RA, RB, RC, RD, EA, EB, EC, ED, A, B, C, D> extends PHubInternal<
  * Transforms messages published to and taken from the hub using the
  * specified effectual functions.
  *
- * @@ pipeable fncts.io.Hub dimapIO
+ * @@ fluent fncts.io.Hub dimapIO
  */
-export function dimapIO<A, B, RC, EC, C, RD, ED, D>(
+export function dimapIO<RA, RB, EA, EB, A, B, RC, EC, C, RD, ED, D>(
+  source: PHub<RA, RB, EA, EB, A, B>,
   f: (c: C) => IO<RC, EC, A>,
   g: (b: B) => IO<RD, ED, D>,
   __tsplusTrace?: string,
-) {
-  return <RA, RB, EA, EB>(source: PHub<RA, RB, EA, EB, A, B>): PHub<RC | RA, RD | RB, EA | EC, EB | ED, C, D> => {
-    concrete(source);
-    return new DimapIO(source, f, g);
-  };
+): PHub<RC | RA, RD | RB, EA | EC, EB | ED, C, D> {
+  concrete(source);
+  return new DimapIO(source, f, g);
 }
 
 /**
  * Filters messages published to the hub using the specified function.
  *
- * @@ pipeable fncts.io.Hub filterInput
+ * @@ fluent fncts.io.Hub filterInput
  */
-export function filterInput<A>(f: (a: A) => boolean, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, B>(self: PHub<RA, RB, EA, EB, A, B>) => {
-    return self.filterInputIO((a) => IO.succeedNow(f(a)));
-  };
+export function filterInput<RA, RB, EA, EB, B, A>(
+  self: PHub<RA, RB, EA, EB, A, B>,
+  f: (a: A) => boolean,
+  __tsplusTrace?: string,
+) {
+  return self.filterInputIO((a) => IO.succeedNow(f(a)));
 }
 
 class FilterInputIO<RA, RA1, RB, EA, EA1, EB, A, B> extends PHubInternal<RA | RA1, RB, EA | EA1, EB, A, B> {
@@ -173,37 +181,43 @@ class FilterInputIO<RA, RA1, RB, EA, EA1, EB, A, B> extends PHubInternal<RA | RA
  * Filters messages published to the hub using the specified effectual
  * function.
  *
- * @@ pipeable fncts.io.Hub filterInputIO
+ * @@ fluent fncts.io.Hub filterInputIO
  */
-export function filterInputIO<A, R1, E1>(f: (a: A) => IO<R1, E1, boolean>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, B>(source: PHub<RA, RB, EA, EB, A, B>): PHub<RA | R1, RB, EA | E1, EB, A, B> => {
-    concrete(source);
-    return new FilterInputIO(source, f);
-  };
+export function filterInputIO<RA, RB, EA, EB, B, A, R1, E1>(
+  source: PHub<RA, RB, EA, EB, A, B>,
+  f: (a: A) => IO<R1, E1, boolean>,
+  __tsplusTrace?: string,
+): PHub<RA | R1, RB, EA | E1, EB, A, B> {
+  concrete(source);
+  return new FilterInputIO(source, f);
 }
 
 /**
  * Filters messages taken from the hub using the specified function.
  *
- * @@ pipeable fncts.io.Hub filterOutput
+ * @@ fluent fncts.io.Hub filterOutput
  */
-export function filterOutput<B>(f: (b: B) => boolean, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, A>(self: PHub<RA, RB, EA, EB, A, B>): PHub<RA, RB, EA, EB, A, B> => {
-    return self.filterOutputIO((b) => IO.succeedNow(f(b)));
-  };
+export function filterOutput<RA, RB, EA, EB, A, B>(
+  self: PHub<RA, RB, EA, EB, A, B>,
+  f: (b: B) => boolean,
+  __tsplusTrace?: string,
+): PHub<RA, RB, EA, EB, A, B> {
+  return self.filterOutputIO((b) => IO.succeedNow(f(b)));
 }
 
 /**
  * Filters messages taken from the hub using the specified effectual
  * function.
  *
- * @@ pipeable fncts.io.Hub filterOutputIO
+ * @@ fluent fncts.io.Hub filterOutputIO
  */
-export function filterOutputIO<B, R1, E1>(f: (a: B) => IO<R1, E1, boolean>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, A>(source: PHub<RA, RB, EA, EB, A, B>): PHub<RA, RB | R1, EA, EB | E1, A, B> => {
-    concrete(source);
-    return new FilterOutputIO(source, f);
-  };
+export function filterOutputIO<RA, RB, EA, EB, A, B, R1, E1>(
+  source: PHub<RA, RB, EA, EB, A, B>,
+  f: (a: B) => IO<R1, E1, boolean>,
+  __tsplusTrace?: string,
+): PHub<RA, RB | R1, EA, EB | E1, A, B> {
+  concrete(source);
+  return new FilterOutputIO(source, f);
 }
 
 class FilterOutputIO<RA, RB, RB1, EA, EB, EB1, A, B> extends PHubInternal<RA, RB | RB1, EA, EB | EB1, A, B> {
@@ -301,38 +315,44 @@ export function makeUnbounded<A>(__tsplusTrace?: string): UIO<Hub<A>> {
 /**
  * Transforms messages taken from the hub using the specified function.
  *
- * @@ pipeable fncts.io.Hub map
+ * @@ fluent fncts.io.Hub map
  */
-export function map<B, C>(f: (b: B) => C, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, A>(self: PHub<RA, RB, EA, EB, A, B>): PHub<RA, RB, EA, EB, A, C> => {
-    return self.mapIO((b) => IO.succeedNow(f(b)));
-  };
+export function map<RA, RB, EA, EB, A, B, C>(
+  self: PHub<RA, RB, EA, EB, A, B>,
+  f: (b: B) => C,
+  __tsplusTrace?: string,
+): PHub<RA, RB, EA, EB, A, C> {
+  return self.mapIO((b) => IO.succeedNow(f(b)));
 }
 
 /**
  * Publishes a message to the hub, returning whether the message was
  * published to the hub.
  *
- * @@ pipeable fncts.io.Hub publish
+ * @@ fluent fncts.io.Hub publish
  */
-export function publish<A>(a: A, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, B>(self: PHub<RA, RB, EA, EB, A, B>): IO<RA, EA, boolean> => {
-    concrete(self);
-    return self.publish(a);
-  };
+export function publish<RA, RB, EA, EB, B, A>(
+  self: PHub<RA, RB, EA, EB, A, B>,
+  a: A,
+  __tsplusTrace?: string,
+): IO<RA, EA, boolean> {
+  concrete(self);
+  return self.publish(a);
 }
 
 /**
  * Publishes all of the specified messages to the hub, returning whether
  * they were published to the hub.
  *
- * @@ pipeable fncts.io.Hub publishAll
+ * @@ fluent fncts.io.Hub publishAll
  */
-export function publishAll<A>(as: Iterable<A>, __tsplusTrace?: string) {
-  return <RA, RB, EA, EB, B>(self: PHub<RA, RB, EA, EB, A, B>): IO<RA, EA, boolean> => {
-    concrete(self);
-    return self.publishAll(as);
-  };
+export function publishAll<RA, RB, EA, EB, B, A>(
+  self: PHub<RA, RB, EA, EB, A, B>,
+  as: Iterable<A>,
+  __tsplusTrace?: string,
+): IO<RA, EA, boolean> {
+  concrete(self);
+  return self.publishAll(as);
 }
 
 /**

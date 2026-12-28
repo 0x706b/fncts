@@ -58,10 +58,10 @@ export declare namespace Push {
 }
 
 /**
- * @@ pipeable fncts.io.Push unsafeRun
+ * @@ fluent fncts.io.Push unsafeRun
  */
-export function unsafeRun<E, A, R1>(sink: UnsafeSink<R1, E, A>) {
-  return <R>(push: Push<R, E, A>): IO<R | R1, never, void> => unsafeRunPush(push, sink);
+export function unsafeRun<R, E, A, R1>(push: Push<R, E, A>, sink: UnsafeSink<R1, E, A>): IO<R | R1, never, void> {
+  return unsafeRunPush(push, sink);
 }
 
 export type PushOp<Tag extends string | number | null, Body = {}> = Push<never, any, any> &

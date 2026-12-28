@@ -4,19 +4,17 @@ import { FiberRefsPatch } from "@fncts/io/FiberRefs";
 import { defaultRuntime } from "@fncts/io/IO";
 
 /**
- * @@ pipeable fncts.io.IO provideSomeRuntime
+ * @@ fluent fncts.io.IO provideSomeRuntime
  */
-export function provideSomeRuntime<R>(runtime: Runtime<R>) {
-  return <R1, E, A>(self: IO<R1, E, A>): IO<Exclude<R1, R>, E, A> => {
-    const patchFlags        = defaultRuntime.runtimeFlags.diff(runtime.runtimeFlags);
-    const inversePatchFlags = runtime.runtimeFlags.diff(defaultRuntime.runtimeFlags);
-    const patchRefs         = FiberRefsPatch.diff(defaultRuntime.fiberRefs, runtime.fiberRefs);
-    const inversePatchRefs  = FiberRefsPatch.diff(runtime.fiberRefs, defaultRuntime.fiberRefs);
+export function provideSomeRuntime<R1, E, A, R>(self: IO<R1, E, A>, runtime: Runtime<R>): IO<Exclude<R1, R>, E, A> {
+  const patchFlags        = defaultRuntime.runtimeFlags.diff(runtime.runtimeFlags);
+  const inversePatchFlags = runtime.runtimeFlags.diff(defaultRuntime.runtimeFlags);
+  const patchRefs         = FiberRefsPatch.diff(defaultRuntime.fiberRefs, runtime.fiberRefs);
+  const inversePatchRefs  = FiberRefsPatch.diff(runtime.fiberRefs, defaultRuntime.fiberRefs);
 
-    return IO.bracket(
-      IO.updateRuntimeFlags(patchFlags) > IO.patchFiberRefs(patchRefs),
-      () => self.provideSomeEnvironment(runtime.environment),
-      () => IO.updateRuntimeFlags(inversePatchFlags) > IO.patchFiberRefs(inversePatchRefs),
-    );
-  };
+  return IO.bracket(
+    IO.updateRuntimeFlags(patchFlags) > IO.patchFiberRefs(patchRefs),
+    () => self.provideSomeEnvironment(runtime.environment),
+    () => IO.updateRuntimeFlags(inversePatchFlags) > IO.patchFiberRefs(inversePatchRefs),
+  );
 }

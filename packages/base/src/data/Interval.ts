@@ -36,24 +36,20 @@ export function isEmpty(self: Interval): boolean {
 }
 
 /**
- * @@ pipeable fncts.io.Schedule.Interval intersect
+ * @@ fluent fncts.io.Schedule.Interval intersect
  */
-export function intersect_(that: Interval) {
-  return (self: Interval): Interval => {
-    const start = Math.max(self.startMilliseconds, that.startMilliseconds);
-    const end   = Math.min(self.endMilliseconds, that.endMilliseconds);
-    return Interval(start, end);
-  };
+export function intersect_(self: Interval, that: Interval): Interval {
+  const start = Math.max(self.startMilliseconds, that.startMilliseconds);
+  const end   = Math.min(self.endMilliseconds, that.endMilliseconds);
+  return Interval(start, end);
 }
 
 /**
- * @@ pipeable fncts.io.Schedule.Interval lt
- * @@ pipeable-operator fncts.io.Schedule.Interval <
+ * @@ fluent fncts.io.Schedule.Interval lt
+ * @@ operator fncts.io.Schedule.Interval <
  */
-export function lt(that: Interval) {
-  return (self: Interval): boolean => {
-    return self.min(that) === self;
-  };
+export function lt(self: Interval, that: Interval): boolean {
+  return self.min(that) === self;
 }
 
 /**
@@ -65,28 +61,24 @@ export function makeInterval(start: number, end: number): Interval {
 }
 
 /**
- * @@ pipeable fncts.io.Schedule.Interval max
+ * @@ fluent fncts.io.Schedule.Interval max
  */
-export function max(that: Interval) {
-  return (self: Interval): Interval => {
-    const m = self.min(that);
-    if (m === self) return that;
-    else return self;
-  };
+export function max(self: Interval, that: Interval): Interval {
+  const m = self.min(that);
+  if (m === self) return that;
+  else return self;
 }
 
 /**
- * @@ pipeable fncts.io.Schedule.Interval min
+ * @@ fluent fncts.io.Schedule.Interval min
  */
-export function min(that: Interval) {
-  return (self: Interval): Interval => {
-    if (self.endMilliseconds <= that.startMilliseconds) return self;
-    if (that.endMilliseconds <= self.startMilliseconds) return that;
-    if (self.startMilliseconds < that.startMilliseconds) return self;
-    if (that.startMilliseconds < self.startMilliseconds) return that;
-    if (self.endMilliseconds <= that.endMilliseconds) return self;
-    return that;
-  };
+export function min(self: Interval, that: Interval): Interval {
+  if (self.endMilliseconds <= that.startMilliseconds) return self;
+  if (that.endMilliseconds <= self.startMilliseconds) return that;
+  if (self.startMilliseconds < that.startMilliseconds) return self;
+  if (that.startMilliseconds < self.startMilliseconds) return that;
+  if (self.endMilliseconds <= that.endMilliseconds) return self;
+  return that;
 }
 
 /**
@@ -104,13 +96,11 @@ export function size(self: Interval): Duration {
 }
 
 /**
- * @@ pipeable fncts.io.Schedule.Interval union
+ * @@ fluent fncts.io.Schedule.Interval union
  */
-export function union(that: Interval) {
-  return (self: Interval): Maybe<Interval> => {
-    const istart = Math.max(self.startMilliseconds, that.startMilliseconds);
-    const iend   = Math.min(self.endMilliseconds, that.endMilliseconds);
-    if (istart <= iend) return Nothing();
-    else return Just(Interval(istart, iend));
-  };
+export function union(self: Interval, that: Interval): Maybe<Interval> {
+  const istart = Math.max(self.startMilliseconds, that.startMilliseconds);
+  const iend   = Math.min(self.endMilliseconds, that.endMilliseconds);
+  if (istart <= iend) return Nothing();
+  else return Just(Interval(istart, iend));
 }

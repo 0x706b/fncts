@@ -1,25 +1,25 @@
 import type { IncomingMessage } from "./definition.js";
 
 /**
- * @@ pipeable fncts.http.IncomingMessage schemaBodyJson
+ * @@ fluent fncts.http.IncomingMessage schemaBodyJson
  */
-export function schemaBodyJson<A>(schema: Schema<A>) {
+export function schemaBodyJson<E, A>(self: IncomingMessage<E>, schema: Schema<A>): IO<never, E | ParseError, A> {
   const decode = schema.decode;
-  return <E>(self: IncomingMessage<E>): IO<never, E | ParseError, A> => self.json.flatMap(decode);
+  return self.json.flatMap(decode);
 }
 
 /**
- * @@ pipeable fncts.http.IncomingMessage schemaBodyUrlParams
+ * @@ fluent fncts.http.IncomingMessage schemaBodyUrlParams
  */
-export function schemaBodyUrlParams<A>(schema: Schema<A>) {
+export function schemaBodyUrlParams<E, A>(self: IncomingMessage<E>, schema: Schema<A>): IO<never, E | ParseError, A> {
   const decode = schema.decode;
-  return <E>(self: IncomingMessage<E>): IO<never, E | ParseError, A> => self.urlParamsBody.flatMap(decode);
+  return self.urlParamsBody.flatMap(decode);
 }
 
 /**
- * @@ pipeable fncts.http.IncomingMessage schemaHeaders
+ * @@ fluent fncts.http.IncomingMessage schemaHeaders
  */
-export function schemaHeaders<A>(schema: Schema<A>) {
+export function schemaHeaders<E, A>(self: IncomingMessage<E>, schema: Schema<A>): IO<never, E | ParseError, A> {
   const decode = schema.decode;
-  return <E>(self: IncomingMessage<E>): IO<never, E | ParseError, A> => decode(self.headers);
+  return decode(self.headers);
 }

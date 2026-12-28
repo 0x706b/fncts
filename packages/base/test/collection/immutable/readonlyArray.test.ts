@@ -878,7 +878,7 @@ suite("ReadonlyArray", () => {
     test.io(
       "filter then length <= original",
       Gen.int.array.check((as) => {
-        const filtered: ReadonlyArray<number> = filter((n: number) => n % 2 === 0)(as);
+        const filtered: ReadonlyArray<number> = filter(as, (n: number) => n % 2 === 0);
         const expected: number[]              = [];
         for (const n of as) {
           if (n % 2 === 0) expected.push(n);
@@ -912,7 +912,7 @@ suite("ReadonlyArray", () => {
         for (const n of as) {
           expected = expected && n % 2 === 0;
         }
-        return every((n: number) => n % 2 === 0)(as).assert(strictEqualTo(expected));
+        return every(as, (n: number) => n % 2 === 0).assert(strictEqualTo(expected));
       }),
     );
   });

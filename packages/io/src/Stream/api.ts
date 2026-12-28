@@ -65,27 +65,28 @@ export function acquireReleaseExit<R, E, A, R1>(
  * Any sink can be used here, but see `Sink.foldWeightedM` and `Sink.foldUntilM` for
  * sinks that cover the common usecases.
  *
- * @@ pipeable fncts.io.Stream aggregateAsync
+ * @@ fluent fncts.io.Stream aggregateAsync
  */
-export function aggregateAsync<R1, E1, A1, B>(sink: Sink<R1, E1, A1, A1, B>, __tsplusTrace?: string) {
-  return <R, E, A extends A1>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return stream.aggregateAsyncWithin(sink, Schedule.forever);
-  };
+export function aggregateAsync<R, E, A extends A1, R1, E1, A1, B>(
+  stream: Stream<R, E, A>,
+  sink: Sink<R1, E1, A1, A1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, B> {
+  return stream.aggregateAsyncWithin(sink, Schedule.forever);
 }
 
 /**
  * Like `aggregateAsyncWithinEither`, but only returns the `Right` results.
  *
- * @@ pipeable fncts.io.Stream aggregateAsyncWithin
+ * @@ fluent fncts.io.Stream aggregateAsyncWithin
  */
-export function aggregateAsyncWithin<R1, E1, A1, B, R2, C>(
+export function aggregateAsyncWithin<R, E, A extends A1, R1, E1, A1, B, R2, C>(
+  stream: Stream<R, E, A>,
   sink: Sink<R1, E1, A1, A1, B>,
   schedule: Schedule<R2, Maybe<B>, C>,
   __tsplusTrace?: string,
-) {
-  return <R, E, A extends A1>(stream: Stream<R, E, A>): Stream<R | R1 | R2, E | E1, B> => {
-    return stream.aggregateAsyncWithinEither(sink, schedule).filterMap((cb) => cb.match(() => Nothing(), Maybe.just));
-  };
+): Stream<R | R1 | R2, E | E1, B> {
+  return stream.aggregateAsyncWithinEither(sink, schedule).filterMap((cb) => cb.match(() => Nothing(), Maybe.just));
 }
 
 /**
@@ -100,135 +101,132 @@ export function aggregateAsyncWithin<R1, E1, A1, B, R2, C>(
  * Aggregated elements will be fed into the schedule to determine the delays between
  * pulls.
  *
- * @@ pipeable fncts.io.Stream aggregateAsyncWithinEither
+ * @@ fluent fncts.io.Stream aggregateAsyncWithinEither
  */
-export function aggregateAsyncWithinEither<R1, E1, A1, B, R2, C>(
+export function aggregateAsyncWithinEither<R, E, A extends A1, R1, E1, A1, B, R2, C>(
+  stream: Stream<R, E, A>,
   sink: Sink<R1, E1, A1, A1, B>,
   schedule: Schedule<R2, Maybe<B>, C>,
   __tsplusTrace?: string,
-) {
-  return <R, E, A extends A1>(stream: Stream<R, E, A>): Stream<R | R1 | R2, E | E1, Either<C, B>> => {
-    type LocalHandoffSignal = HandoffSignal<E | E1, A1>;
-    const deps = IO.all([
-      Handoff<LocalHandoffSignal>(),
-      Ref.make<SinkEndReason>(new ScheduleEnd()),
-      Ref.make(Conc.empty<A1>()),
-      schedule.driver,
-      Ref.make(false),
-    ]);
-    return Stream.fromIO(deps).flatMap(([handoff, sinkEndReason, sinkLeftovers, scheduleDriver, consumed]) => {
-      const handoffProducer: Channel<never, E | E1, Conc<A1>, unknown, never, never, any> = Channel.readWithCause(
-        (_in: Conc<A1>) => Channel.fromIO(handoff.offer(HandoffSignal.Emit(_in))).zipRight(handoffProducer),
-        (cause: Cause<E | E1>) => Channel.fromIO(handoff.offer(HandoffSignal.Halt(cause))),
-        (_: any) => Channel.fromIO(handoff.offer(HandoffSignal.End(new UpstreamEnd()))),
-      );
-      const handoffConsumer: Channel<never, unknown, unknown, unknown, E | E1, Conc<A1>, void> = Channel.unwrap(
-        sinkLeftovers.getAndSet(Conc.empty<A>()).flatMap((leftovers) => {
-          if (leftovers.isNonEmpty) {
-            return consumed.set(true) > IO.succeedNow(Channel.writeNow(leftovers) > handoffConsumer);
-          } else {
-            return handoff.take.map((signal) =>
-              signal.match({
-                Emit: ({ els }) => Channel.fromIO(consumed.set(true)) > Channel.writeNow(els) > handoffConsumer,
-                Halt: ({ error }) => Channel.failCause(error),
-                End: ({ reason }) => {
-                  if (reason._tag === SinkEndReasonTag.ScheduleEnd) {
-                    return Channel.unwrap(
-                      consumed.get.map((p) =>
-                        p
-                          ? Channel.fromIO(sinkEndReason.set(new ScheduleEnd()))
-                          : Channel.fromIO(sinkEndReason.set(new ScheduleEnd())) > handoffConsumer,
-                      ),
-                    );
-                  } else {
-                    return Channel.fromIO(sinkEndReason.set(reason));
-                  }
-                },
-              }),
-            );
-          }
-        }),
-      );
-      function timeout(lastB: Maybe<B>, __tsplusTrace?: string): IO<R2, Nothing, C> {
-        return scheduleDriver.next(lastB);
-      }
-      const scheduledAggregator = (
-        sinkFiber: Fiber.Runtime<E | E1, readonly [Conc<Conc<A1>>, B]>,
-        scheduleFiber: Fiber.Runtime<Nothing, C>,
-      ): Channel<R1 | R2, unknown, unknown, unknown, E | E1, Conc<Either<C, B>>, any> => {
-        const forkSink =
-          consumed.set(false) > handoffConsumer.pipeToOrFail(sink.channel).doneCollect.runScoped.forkScoped;
-        function handleSide(leftovers: Conc<Conc<A1>>, b: B, c: Maybe<C>, __tsplusTrace?: string) {
-          return Channel.unwrap(
-            sinkLeftovers.set(leftovers.flatten) >
-              sinkEndReason.get.map((reason) =>
-                reason.match({
-                  ScheduleEnd: () =>
-                    Channel.unwrapScoped(
-                      Do((Δ) => {
-                        const consumed_     = Δ(consumed.get);
-                        const sinkFiber     = Δ(forkSink);
-                        const scheduleFiber = Δ(timeout(Just(b)).forkScoped);
-                        const toWrite       = c.match(
-                          () => Conc(Either.right(b)),
-                          (c) => Conc(Either.right(b), Either.left(c)),
-                        );
-                        return consumed_
-                          ? Channel.write(toWrite) > scheduledAggregator(sinkFiber, scheduleFiber)
-                          : scheduledAggregator(sinkFiber, scheduleFiber);
-                      }),
+): Stream<R | R1 | R2, E | E1, Either<C, B>> {
+  type LocalHandoffSignal = HandoffSignal<E | E1, A1>;
+  const deps = IO.all([
+    Handoff<LocalHandoffSignal>(),
+    Ref.make<SinkEndReason>(new ScheduleEnd()),
+    Ref.make(Conc.empty<A1>()),
+    schedule.driver,
+    Ref.make(false),
+  ]);
+  return Stream.fromIO(deps).flatMap(([handoff, sinkEndReason, sinkLeftovers, scheduleDriver, consumed]) => {
+    const handoffProducer: Channel<never, E | E1, Conc<A1>, unknown, never, never, any> = Channel.readWithCause(
+      (_in: Conc<A1>) => Channel.fromIO(handoff.offer(HandoffSignal.Emit(_in))).zipRight(handoffProducer),
+      (cause: Cause<E | E1>) => Channel.fromIO(handoff.offer(HandoffSignal.Halt(cause))),
+      (_: any) => Channel.fromIO(handoff.offer(HandoffSignal.End(new UpstreamEnd()))),
+    );
+    const handoffConsumer: Channel<never, unknown, unknown, unknown, E | E1, Conc<A1>, void> = Channel.unwrap(
+      sinkLeftovers.getAndSet(Conc.empty<A>()).flatMap((leftovers) => {
+        if (leftovers.isNonEmpty) {
+          return consumed.set(true) > IO.succeedNow(Channel.writeNow(leftovers) > handoffConsumer);
+        } else {
+          return handoff.take.map((signal) =>
+            signal.match({
+              Emit: ({ els }) => Channel.fromIO(consumed.set(true)) > Channel.writeNow(els) > handoffConsumer,
+              Halt: ({ error }) => Channel.failCause(error),
+              End: ({ reason }) => {
+                if (reason._tag === SinkEndReasonTag.ScheduleEnd) {
+                  return Channel.unwrap(
+                    consumed.get.map((p) =>
+                      p
+                        ? Channel.fromIO(sinkEndReason.set(new ScheduleEnd()))
+                        : Channel.fromIO(sinkEndReason.set(new ScheduleEnd())) > handoffConsumer,
                     ),
-                  UpstreamEnd: () =>
-                    Channel.unwrap(consumed.get.map((p) => (p ? Channel.write(Conc(Either.right(b))) : Channel.unit))),
-                }),
-              ),
+                  );
+                } else {
+                  return Channel.fromIO(sinkEndReason.set(reason));
+                }
+              },
+            }),
           );
         }
+      }),
+    );
+    function timeout(lastB: Maybe<B>, __tsplusTrace?: string): IO<R2, Nothing, C> {
+      return scheduleDriver.next(lastB);
+    }
+    const scheduledAggregator = (
+      sinkFiber: Fiber.Runtime<E | E1, readonly [Conc<Conc<A1>>, B]>,
+      scheduleFiber: Fiber.Runtime<Nothing, C>,
+    ): Channel<R1 | R2, unknown, unknown, unknown, E | E1, Conc<Either<C, B>>, any> => {
+      const forkSink =
+        consumed.set(false) > handoffConsumer.pipeToOrFail(sink.channel).doneCollect.runScoped.forkScoped;
+      function handleSide(leftovers: Conc<Conc<A1>>, b: B, c: Maybe<C>, __tsplusTrace?: string) {
         return Channel.unwrap(
-          sinkFiber.join.raceWith(
-            scheduleFiber.join,
-            (sinkExit, scheduleFiber) =>
-              scheduleFiber.interrupt >
-              IO.fromExit(sinkExit).map(([leftovers, b]) => handleSide(leftovers, b, Nothing())),
-            (scheduleExit, sinkFiber) =>
-              IO.fromExit(scheduleExit).matchCauseIO(
-                (cause) =>
-                  cause.failureOrCause.match(
-                    () =>
-                      handoff.offer(HandoffSignal.End(new ScheduleEnd())).forkDaemon >
-                      sinkFiber.join.map(([leftovers, b]) => handleSide(leftovers, b, Nothing())),
-                    (cause) =>
-                      handoff.offer(HandoffSignal.Halt(cause)).forkDaemon >
-                      sinkFiber.join.map(([leftovers, b]) => handleSide(leftovers, b, Nothing())),
+          sinkLeftovers.set(leftovers.flatten) >
+            sinkEndReason.get.map((reason) =>
+              reason.match({
+                ScheduleEnd: () =>
+                  Channel.unwrapScoped(
+                    Do((Δ) => {
+                      const consumed_     = Δ(consumed.get);
+                      const sinkFiber     = Δ(forkSink);
+                      const scheduleFiber = Δ(timeout(Just(b)).forkScoped);
+                      const toWrite       = c.match(
+                        () => Conc(Either.right(b)),
+                        (c) => Conc(Either.right(b), Either.left(c)),
+                      );
+                      return consumed_
+                        ? Channel.write(toWrite) > scheduledAggregator(sinkFiber, scheduleFiber)
+                        : scheduledAggregator(sinkFiber, scheduleFiber);
+                    }),
                   ),
-                (c) =>
-                  handoff.offer(HandoffSignal.End(new ScheduleEnd())).forkDaemon >
-                  sinkFiber.join.map(([leftovers, b]) => handleSide(leftovers, b, Just(c))),
-              ),
-          ),
+                UpstreamEnd: () =>
+                  Channel.unwrap(consumed.get.map((p) => (p ? Channel.write(Conc(Either.right(b))) : Channel.unit))),
+              }),
+            ),
         );
-      };
-      return Stream.unwrapScoped(
-        Do((Δ) => {
-          Δ(stream.channel.pipeTo(handoffProducer).runScoped.forkScoped);
-          const sinkFiber     = Δ(handoffConsumer.pipeToOrFail(sink.channel).doneCollect.runScoped.forkScoped);
-          const scheduleFiber = Δ(timeout(Nothing()).forkScoped);
-          return new Stream(scheduledAggregator(sinkFiber, scheduleFiber));
-        }),
+      }
+      return Channel.unwrap(
+        sinkFiber.join.raceWith(
+          scheduleFiber.join,
+          (sinkExit, scheduleFiber) =>
+            scheduleFiber.interrupt >
+            IO.fromExit(sinkExit).map(([leftovers, b]) => handleSide(leftovers, b, Nothing())),
+          (scheduleExit, sinkFiber) =>
+            IO.fromExit(scheduleExit).matchCauseIO(
+              (cause) =>
+                cause.failureOrCause.match(
+                  () =>
+                    handoff.offer(HandoffSignal.End(new ScheduleEnd())).forkDaemon >
+                    sinkFiber.join.map(([leftovers, b]) => handleSide(leftovers, b, Nothing())),
+                  (cause) =>
+                    handoff.offer(HandoffSignal.Halt(cause)).forkDaemon >
+                    sinkFiber.join.map(([leftovers, b]) => handleSide(leftovers, b, Nothing())),
+                ),
+              (c) =>
+                handoff.offer(HandoffSignal.End(new ScheduleEnd())).forkDaemon >
+                sinkFiber.join.map(([leftovers, b]) => handleSide(leftovers, b, Just(c))),
+            ),
+        ),
       );
-    });
-  };
+    };
+    return Stream.unwrapScoped(
+      Do((Δ) => {
+        Δ(stream.channel.pipeTo(handoffProducer).runScoped.forkScoped);
+        const sinkFiber     = Δ(handoffConsumer.pipeToOrFail(sink.channel).doneCollect.runScoped.forkScoped);
+        const scheduleFiber = Δ(timeout(Nothing()).forkScoped);
+        return new Stream(scheduledAggregator(sinkFiber, scheduleFiber));
+      }),
+    );
+  });
 }
 
 /**
  * Maps the success values of this stream to the specified constant value.
  *
- * @@ pipeable fncts.io.Stream as
+ * @@ fluent fncts.io.Stream as
  */
-export function as<B>(b: Lazy<B>, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, B> => {
-    return stream.map(() => b());
-  };
+export function as<R, E, A, B>(stream: Stream<R, E, A>, b: Lazy<B>, __tsplusTrace?: string): Stream<R, E, B> {
+  return stream.map(() => b());
 }
 
 /**
@@ -356,10 +354,15 @@ export function asyncMaybe<R, E, A>(
  * Returns a stream whose failure and success channels have been mapped by
  * the specified pair of functions, `f` and `g`.
  *
- * @@ pipeable fncts.io.Stream bimap
+ * @@ fluent fncts.io.Stream bimap
  */
-export function bimap<E, E1, A, A1>(f: (e: E) => E1, g: (a: A) => A1, __tsplusTrace?: string) {
-  return <R>(stream: Stream<R, E, A>): Stream<R, E1, A1> => stream.mapError(f).map(g);
+export function bimap<R, E, E1, A, A1>(
+  stream: Stream<R, E, A>,
+  f: (e: E) => E1,
+  g: (a: A) => A1,
+  __tsplusTrace?: string,
+): Stream<R, E1, A1> {
+  return stream.mapError(f).map(g);
 }
 
 /**
@@ -367,14 +370,17 @@ export function bimap<E, E1, A, A1>(f: (e: E) => E1, g: (a: A) => A1, __tsplusTr
  * The driver stream will only ever advance of the `maximumLag` chunks before the
  * slowest downstream stream.
  *
- * @@ pipeable fncts.io.Stream broadcast
+ * @@ fluent fncts.io.Stream broadcast
  */
-export function broadcast(n: number, maximumLag: number, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Conc<Stream<unknown, E, A>>> => {
-    return stream
-      .broadcastedQueues(n, maximumLag)
-      .map((c) => c.map((hub) => Stream.fromQueueWithShutdown(hub).flattenTake));
-  };
+export function broadcast<R, E, A>(
+  stream: Stream<R, E, A>,
+  n: number,
+  maximumLag: number,
+  __tsplusTrace?: string,
+): IO<R | Scope, never, Conc<Stream<unknown, E, A>>> {
+  return stream
+    .broadcastedQueues(n, maximumLag)
+    .map((c) => c.map((hub) => Stream.fromQueueWithShutdown(hub).flattenTake));
 }
 
 /**
@@ -382,14 +388,16 @@ export function broadcast(n: number, maximumLag: number, __tsplusTrace?: string)
  * The driver stream will only ever advance of the `maximumLag` chunks before the
  * slowest downstream stream.
  *
- * @@ pipeable fncts.io.Stream broadcastDynamic
+ * @@ fluent fncts.io.Stream broadcastDynamic
  */
-export function broadcastDynamic(maximumLag: number, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Stream<unknown, E, A>> => {
-    return stream
-      .broadcastedQueuesDynamic(maximumLag)
-      .map((scoped) => Stream.scoped(scoped).flatMap(Stream.fromQueue).flattenTake);
-  };
+export function broadcastDynamic<R, E, A>(
+  stream: Stream<R, E, A>,
+  maximumLag: number,
+  __tsplusTrace?: string,
+): IO<R | Scope, never, Stream<unknown, E, A>> {
+  return stream
+    .broadcastedQueuesDynamic(maximumLag)
+    .map((scoped) => Stream.scoped(scoped).flatMap(Stream.fromQueue).flattenTake);
 }
 
 /**
@@ -398,17 +406,20 @@ export function broadcastDynamic(maximumLag: number, __tsplusTrace?: string) {
  *
  * Queues can unsubscribe from upstream by shutting down.
  *
- * @@ pipeable fncts.io.Stream broadcastedQueues
+ * @@ fluent fncts.io.Stream broadcastedQueues
  */
-export function broadcastedQueues(n: number, maximumLag: number, __tsplusTrace?: string) {
-  return <R, E, A>(self: Stream<R, E, A>): IO<R | Scope, never, Conc<Queue.Dequeue<Take<E, A>>>> => {
-    return Do((Δ) => {
-      const hub    = Δ(Hub.makeBounded<Take<E, A>>(maximumLag));
-      const queues = Δ(IO.sequenceIterable(Conc.replicate(n, hub.subscribe)));
-      Δ(self.runIntoHubScoped(hub).fork);
-      return queues;
-    });
-  };
+export function broadcastedQueues<R, E, A>(
+  self: Stream<R, E, A>,
+  n: number,
+  maximumLag: number,
+  __tsplusTrace?: string,
+): IO<R | Scope, never, Conc<Queue.Dequeue<Take<E, A>>>> {
+  return Do((Δ) => {
+    const hub    = Δ(Hub.makeBounded<Take<E, A>>(maximumLag));
+    const queues = Δ(IO.sequenceIterable(Conc.replicate(n, hub.subscribe)));
+    Δ(self.runIntoHubScoped(hub).fork);
+    return queues;
+  });
 }
 
 /**
@@ -417,62 +428,62 @@ export function broadcastedQueues(n: number, maximumLag: number, __tsplusTrace?:
  *
  * Queues can unsubscribe from upstream by shutting down.
  *
- * @@ pipeable fncts.io.Stream broadcastedQueuesDynamic
+ * @@ fluent fncts.io.Stream broadcastedQueuesDynamic
  */
-export function broadcastedQueuesDynamic(maximumLag: number, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, IO<Scope, never, Queue.Dequeue<Take<E, A>>>> => {
-    return stream.toHub(maximumLag).map((hub) => hub.subscribe);
-  };
+export function broadcastedQueuesDynamic<R, E, A>(
+  stream: Stream<R, E, A>,
+  maximumLag: number,
+  __tsplusTrace?: string,
+): IO<R | Scope, never, IO<Scope, never, Queue.Dequeue<Take<E, A>>>> {
+  return stream.toHub(maximumLag).map((hub) => hub.subscribe);
 }
 
 /**
  * Allows a faster producer to progress independently of a slower consumer by buffering
  * up to `capacity` elements in a queue.
  *
- * @@ pipeable fncts.io.Stream buffer
+ * @@ fluent fncts.io.Stream buffer
  */
-export function buffer(capacity: number, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, A> => {
-    const queue = stream.toQueueOfElements(capacity);
-    return new Stream(
-      Channel.unwrapScoped(
-        queue.map((queue) => {
-          const process: Channel<never, unknown, unknown, unknown, E, Conc<A>, void> = Channel.fromIO(
-            queue.take,
-          ).flatMap((exit: Exit<Maybe<E>, A>) =>
+export function buffer<R, E, A>(stream: Stream<R, E, A>, capacity: number, __tsplusTrace?: string): Stream<R, E, A> {
+  const queue = stream.toQueueOfElements(capacity);
+  return new Stream(
+    Channel.unwrapScoped(
+      queue.map((queue) => {
+        const process: Channel<never, unknown, unknown, unknown, E, Conc<A>, void> = Channel.fromIO(queue.take).flatMap(
+          (exit: Exit<Maybe<E>, A>) =>
             exit.match(
               (cause) => cause.flipCauseMaybe.match(() => Channel.endNow(undefined), Channel.failCauseNow),
               (value) => Channel.writeNow(Conc.single(value)).zipRight(process),
             ),
-          );
-          return process;
-        }),
-      ),
-    );
-  };
+        );
+        return process;
+      }),
+    ),
+  );
 }
 
 /**
- * @@ pipeable fncts.io.Stream bufferChunks
+ * @@ fluent fncts.io.Stream bufferChunks
  */
-export function bufferChunks(capacity: number, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, A> => {
-    const queue = stream.toQueue(capacity);
-    return new Stream(
-      Channel.unwrapScoped(
-        queue.map((queue) => {
-          const process: Channel<never, unknown, unknown, unknown, E, Conc<A>, void> = Channel.fromIO(
-            queue.take,
-          ).flatMap((take: Take<E, A>) =>
+export function bufferChunks<R, E, A>(
+  stream: Stream<R, E, A>,
+  capacity: number,
+  __tsplusTrace?: string,
+): Stream<R, E, A> {
+  const queue = stream.toQueue(capacity);
+  return new Stream(
+    Channel.unwrapScoped(
+      queue.map((queue) => {
+        const process: Channel<never, unknown, unknown, unknown, E, Conc<A>, void> = Channel.fromIO(queue.take).flatMap(
+          (take: Take<E, A>) =>
             take.match(Channel.endNow(undefined), Channel.failCauseNow, (value) =>
               Channel.writeNow(value).zipRight(process),
             ),
-          );
-          return process;
-        }),
-      ),
-    );
-  };
+        );
+        return process;
+      }),
+    ),
+  );
 }
 
 function bufferSignalConsumer<R, E, A>(
@@ -547,12 +558,14 @@ export function bufferUnbounded<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?
  * Switches over to the stream produced by the provided function in case this one
  * fails with a typed error.
  *
- * @@ pipeable fncts.io.Stream catchAll
+ * @@ fluent fncts.io.Stream catchAll
  */
-export function catchAll<R1, E, E1, A1>(f: (e: E) => Stream<R1, E1, A1>, __tsplusTrace?: string) {
-  return <R, A>(stream: Stream<R, E, A>): Stream<R | R1, E1, A | A1> => {
-    return stream.catchAllCause((cause) => cause.failureOrCause.match(f, Stream.failCauseNow));
-  };
+export function catchAll<R, A, R1, E, E1, A1>(
+  stream: Stream<R, E, A>,
+  f: (e: E) => Stream<R1, E1, A1>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E1, A | A1> {
+  return stream.catchAllCause((cause) => cause.failureOrCause.match(f, Stream.failCauseNow));
 }
 
 /**
@@ -560,27 +573,31 @@ export function catchAll<R1, E, E1, A1>(f: (e: E) => Stream<R1, E1, A1>, __tsplu
  * fails. Allows recovery from all causes of failure, including interruption if the
  * stream is uninterruptible.
  *
- * @@ pipeable fncts.io.Stream catchAllCause
+ * @@ fluent fncts.io.Stream catchAllCause
  */
-export function catchAllCause<R1, E, E1, A1>(f: (cause: Cause<E>) => Stream<R1, E1, A1>, __tsplusTrace?: string) {
-  return <R, A>(stream: Stream<R, E, A>): Stream<R | R1, E1, A | A1> => {
-    const channel: Channel<R | R1, unknown, unknown, unknown, E1, Conc<A | A1>, unknown> = stream.channel.catchAllCause(
-      (cause) => f(cause).channel,
-    );
-    return new Stream(channel);
-  };
+export function catchAllCause<R, A, R1, E, E1, A1>(
+  stream: Stream<R, E, A>,
+  f: (cause: Cause<E>) => Stream<R1, E1, A1>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E1, A | A1> {
+  const channel: Channel<R | R1, unknown, unknown, unknown, E1, Conc<A | A1>, unknown> = stream.channel.catchAllCause(
+    (cause) => f(cause).channel,
+  );
+  return new Stream(channel);
 }
 
 /**
  * Switches over to the stream produced by the provided function in case this one
  * fails with some typed error.
  *
- * @@ pipeable fncts.io.Stream catchJust
+ * @@ fluent fncts.io.Stream catchJust
  */
-export function catchJust<R1, E, E1, A1>(pf: (e: E) => Maybe<Stream<R1, E1, A1>>, __tsplusTrace?: string) {
-  return <R, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A | A1> => {
-    return stream.catchAll((e) => pf(e).getOrElse(Stream.failNow(e)));
-  };
+export function catchJust<R, A, R1, E, E1, A1>(
+  stream: Stream<R, E, A>,
+  pf: (e: E) => Maybe<Stream<R1, E1, A1>>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A | A1> {
+  return stream.catchAll((e) => pf(e).getOrElse(Stream.failNow(e)));
 }
 
 /**
@@ -588,12 +605,14 @@ export function catchJust<R1, E, E1, A1>(pf: (e: E) => Maybe<Stream<R1, E1, A1>>
  * fails with some errors. Allows recovery from all causes of failure, including interruption if the
  * stream is uninterruptible.
  *
- * @@ pipeable fncts.io.Stream catchJustCause
+ * @@ fluent fncts.io.Stream catchJustCause
  */
-export function catchJustCause<R1, E, E1, A1>(pf: (e: Cause<E>) => Maybe<Stream<R1, E1, A1>>, __tsplusTrace?: string) {
-  return <R, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A | A1> => {
-    return stream.catchAllCause((cause) => pf(cause).getOrElse(Stream.failCauseNow(cause)));
-  };
+export function catchJustCause<R, A, R1, E, E1, A1>(
+  stream: Stream<R, E, A>,
+  pf: (e: Cause<E>) => Maybe<Stream<R1, E1, A1>>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A | A1> {
+  return stream.catchAllCause((cause) => pf(cause).getOrElse(Stream.failCauseNow(cause)));
 }
 
 /**
@@ -601,12 +620,14 @@ export function catchJustCause<R1, E, E1, A1>(pf: (e: Cause<E>) => Maybe<Stream<
  * previous element emitted, using the specified function to determine
  * whether two elements are equal.
  *
- * @@ pipeable fncts.io.Stream changesWith
+ * @@ fluent fncts.io.Stream changesWith
  */
-export function changesWith<A>(f: (x: A, y: A) => boolean, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R, E, A> => {
-    return new Stream(stream.channel.pipeTo(changesWithWriter<R, E, A>(f, Nothing())));
-  };
+export function changesWith<R, E, A>(
+  stream: Stream<R, E, A>,
+  f: (x: A, y: A) => boolean,
+  __tsplusTrace?: string,
+): Stream<R, E, A> {
+  return new Stream(stream.channel.pipeTo(changesWithWriter<R, E, A>(f, Nothing())));
 }
 
 function changesWithWriter<R, E, A>(
@@ -642,38 +663,39 @@ export function chunks<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?: string)
  * Performs the specified stream transformation with the chunk structure of
  * the stream exposed.
  *
- * @@ pipeable fncts.io.Stream chunksWith
+ * @@ fluent fncts.io.Stream chunksWith
  */
 export function chunksWith<R, E, A, R1, E1, B>(
+  self: Stream<R, E, A>,
   f: (_: Stream<R, E, Conc<A>>) => Stream<R1, E1, Conc<B>>,
   __tsplusTrace?: string,
-) {
-  return (self: Stream<R, E, A>): Stream<R1, E1, B> => {
-    return f(self.chunks).flattenChunks;
-  };
+): Stream<R1, E1, B> {
+  return f(self.chunks).flattenChunks;
 }
 
 /**
  * Transforms all elements of the stream for as long as the specified partial function is defined.
  *
- * @@ pipeable fncts.io.Stream collectWhile
+ * @@ fluent fncts.io.Stream collectWhile
  */
-export function collectWhile<A, A1>(pf: (a: A) => Maybe<A1>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R, E, A1> => {
-    const loop: Channel<R, E, Conc<A>, unknown, E, Conc<A1>, any> = Channel.readWith(
-      (inp) => {
-        const mapped = inp.collectWhile(pf);
-        if (mapped.length === inp.length) {
-          return Channel.writeNow(mapped).zipRight(loop);
-        } else {
-          return Channel.writeNow(mapped);
-        }
-      },
-      Channel.failNow,
-      Channel.succeedNow,
-    );
-    return new Stream(stream.channel.pipeTo(loop));
-  };
+export function collectWhile<R, E, A, A1>(
+  stream: Stream<R, E, A>,
+  pf: (a: A) => Maybe<A1>,
+  __tsplusTrace?: string,
+): Stream<R, E, A1> {
+  const loop: Channel<R, E, Conc<A>, unknown, E, Conc<A1>, any> = Channel.readWith(
+    (inp) => {
+      const mapped = inp.collectWhile(pf);
+      if (mapped.length === inp.length) {
+        return Channel.writeNow(mapped).zipRight(loop);
+      } else {
+        return Channel.writeNow(mapped);
+      }
+    },
+    Channel.failNow,
+    Channel.succeedNow,
+  );
+  return new Stream(stream.channel.pipeTo(loop));
 }
 
 /**
@@ -717,9 +739,10 @@ function collectWhileIOLoop<R, E, A, R1, E1, B>(
  *
  * Where possible, prefer `Stream#combineChunks` for a more efficient implementation.
  *
- * @@ pipeable fncts.io.Stream combine
+ * @@ fluent fncts.io.Stream combine
  */
 export function combine<R, E, A, R1, E1, A1, S, R2, A2>(
+  stream: Stream<R, E, A>,
   that: Stream<R1, E1, A1>,
   s: S,
   f: (
@@ -728,27 +751,25 @@ export function combine<R, E, A, R1, E1, A1, S, R2, A2>(
     eff2: IO<R1, Maybe<E1>, A1>,
   ) => IO<R2, never, Exit<Maybe<E | E1>, readonly [A2, S]>>,
   __tsplusTrace?: string,
-) {
-  return (stream: Stream<R, E, A>): Stream<R | R1 | R2, E | E1, A2> => {
-    return new Stream(
-      Channel.unwrapScoped(
-        Do((Δ) => {
-          const left   = Δ(Handoff<Exit<Maybe<E>, A>>());
-          const right  = Δ(Handoff<Exit<Maybe<E1>, A1>>());
-          const latchL = Δ(Handoff<void>());
-          const latchR = Δ(Handoff<void>());
-          Δ(stream.channel.concatMap(Channel.writeChunk).pipeTo(combineProducer(left, latchL)).runScoped.fork);
-          Δ(that.channel.concatMap(Channel.writeChunk).pipeTo(combineProducer(right, latchR)).runScoped.fork);
-          return tuple(left, right, latchL, latchR);
-        }).map(([left, right, latchL, latchR]) => {
-          const pullLeft  = latchL.offer(undefined).zipRight(left.take).flatMap(IO.fromExitNow);
-          const pullRight = latchR.offer(undefined).zipRight(right.take).flatMap(IO.fromExitNow);
-          return Stream.unfoldIO(s, (s) => f(s, pullLeft, pullRight).flatMap((exit) => IO.fromExitNow(exit).optional))
-            .channel;
-        }),
-      ),
-    );
-  };
+): Stream<R | R1 | R2, E | E1, A2> {
+  return new Stream(
+    Channel.unwrapScoped(
+      Do((Δ) => {
+        const left   = Δ(Handoff<Exit<Maybe<E>, A>>());
+        const right  = Δ(Handoff<Exit<Maybe<E1>, A1>>());
+        const latchL = Δ(Handoff<void>());
+        const latchR = Δ(Handoff<void>());
+        Δ(stream.channel.concatMap(Channel.writeChunk).pipeTo(combineProducer(left, latchL)).runScoped.fork);
+        Δ(that.channel.concatMap(Channel.writeChunk).pipeTo(combineProducer(right, latchR)).runScoped.fork);
+        return tuple(left, right, latchL, latchR);
+      }).map(([left, right, latchL, latchR]) => {
+        const pullLeft  = latchL.offer(undefined).zipRight(left.take).flatMap(IO.fromExitNow);
+        const pullRight = latchR.offer(undefined).zipRight(right.take).flatMap(IO.fromExitNow);
+        return Stream.unfoldIO(s, (s) => f(s, pullLeft, pullRight).flatMap((exit) => IO.fromExitNow(exit).optional))
+          .channel;
+      }),
+    ),
+  );
 }
 
 /**
@@ -757,9 +778,10 @@ export function combine<R, E, A, R1, E1, A1, S, R2, A2>(
  * it to the destination stream. `f` can maintain some internal state to control
  * the combining process, with the initial state being specified by `s`.
  *
- * @@ pipeable fncts.io.Stream combineChunks
+ * @@ fluent fncts.io.Stream combineChunks
  */
 export function combineChunks<R, E, A, R1, E1, A1, S, R2, A2>(
+  stream: Stream<R, E, A>,
   that: Stream<R1, E1, A1>,
   s: S,
   f: (
@@ -768,33 +790,31 @@ export function combineChunks<R, E, A, R1, E1, A1, S, R2, A2>(
     r: IO<R1, Maybe<E1>, Conc<A1>>,
   ) => IO<R2, never, Exit<Maybe<E | E1>, readonly [Conc<A2>, S]>>,
   __tsplusTrace?: string,
-) {
-  return (stream: Stream<R, E, A>): Stream<R1 | R | R2, E | E1, A2> => {
-    return new Stream(
-      Channel.unwrapScoped(
-        Do((Δ) => {
-          const left   = Δ(Handoff<Take<E, A>>());
-          const right  = Δ(Handoff<Take<E1, A1>>());
-          const latchL = Δ(Handoff<void>());
-          const latchR = Δ(Handoff<void>());
-          Δ(stream.channel.pipeTo(combineChunksProducer(left, latchL)).runScoped.fork);
-          Δ(that.channel.pipeTo(combineChunksProducer(right, latchR)).runScoped.fork);
-          return tuple(left, right, latchL, latchR);
-        }).map(([left, right, latchL, latchR]) => {
-          const pullLeft = latchL
-            .offer(undefined)
-            .zipRight(left.take)
-            .flatMap((take) => take.done);
-          const pullRight = latchR
-            .offer(undefined)
-            .zipRight(right.take)
-            .flatMap((take) => take.done);
-          return Stream.unfoldChunkIO(s, (s) => f(s, pullLeft, pullRight).flatMap((exit) => IO.fromExit(exit).optional))
-            .channel;
-        }),
-      ),
-    );
-  };
+): Stream<R1 | R | R2, E | E1, A2> {
+  return new Stream(
+    Channel.unwrapScoped(
+      Do((Δ) => {
+        const left   = Δ(Handoff<Take<E, A>>());
+        const right  = Δ(Handoff<Take<E1, A1>>());
+        const latchL = Δ(Handoff<void>());
+        const latchR = Δ(Handoff<void>());
+        Δ(stream.channel.pipeTo(combineChunksProducer(left, latchL)).runScoped.fork);
+        Δ(that.channel.pipeTo(combineChunksProducer(right, latchR)).runScoped.fork);
+        return tuple(left, right, latchL, latchR);
+      }).map(([left, right, latchL, latchR]) => {
+        const pullLeft = latchL
+          .offer(undefined)
+          .zipRight(left.take)
+          .flatMap((take) => take.done);
+        const pullRight = latchR
+          .offer(undefined)
+          .zipRight(right.take)
+          .flatMap((take) => take.done);
+        return Stream.unfoldChunkIO(s, (s) => f(s, pullLeft, pullRight).flatMap((exit) => IO.fromExit(exit).optional))
+          .channel;
+      }),
+    ),
+  );
 }
 
 function combineChunksProducer<Err, Elem>(
@@ -830,38 +850,44 @@ function combineProducer<Err, Elem>(
  * Concatenates the specified stream with this stream, resulting in a stream
  * that emits the elements from this stream and then the elements from the specified stream.
  *
- * @@ pipeable fncts.io.Stream concat
+ * @@ fluent fncts.io.Stream concat
  */
-export function concat<R1, E1, A1>(that: Stream<R1, E1, A1>, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A | A1> => {
-    return new Stream<R | R1, E | E1, A | A1>(stream.channel.zipRight(that.channel));
-  };
+export function concat<R, E, A, R1, E1, A1>(
+  stream: Stream<R, E, A>,
+  that: Stream<R1, E1, A1>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A | A1> {
+  return new Stream<R | R1, E | E1, A | A1>(stream.channel.zipRight(that.channel));
 }
 
 /**
  * Provides some of the environment required to run this effect,
  * leaving the remainder `R0`.
  *
- * @@ pipeable fncts.io.Stream contramapEnvironment
+ * @@ fluent fncts.io.Stream contramapEnvironment
  */
-export function contramapEnvironment<R, R0>(f: (r0: Environment<R0>) => Environment<R>, __tsplusTrace?: string) {
-  return <E, A>(ra: Stream<R, E, A>): Stream<R0, E, A> => {
-    return Stream.environment<R0>().flatMap((r0) => ra.provideEnvironment(f(r0)));
-  };
+export function contramapEnvironment<E, A, R, R0>(
+  ra: Stream<R, E, A>,
+  f: (r0: Environment<R0>) => Environment<R>,
+  __tsplusTrace?: string,
+): Stream<R0, E, A> {
+  return Stream.environment<R0>().flatMap((r0) => ra.provideEnvironment(f(r0)));
 }
 
 /**
  * Composes this stream with the specified stream to create a cartesian product of elements.
  * The `that` stream would be run multiple times, for every element in the `this` stream.
  *
- * @@ pipeable fncts.io.Stream cross
+ * @@ fluent fncts.io.Stream cross
  */
-export function cross<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, readonly [A, B]> => {
-    return new Stream(
-      stream.channel.concatMap((as) => that.channel.mapOut((bs) => as.flatMap((a) => bs.map((b) => tuple(a, b))))),
-    );
-  };
+export function cross<R, E, A, R1, E1, B>(
+  stream: Stream<R, E, A>,
+  that: Stream<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, readonly [A, B]> {
+  return new Stream(
+    stream.channel.concatMap((as) => that.channel.mapOut((bs) => as.flatMap((a) => bs.map((b) => tuple(a, b))))),
+  );
 }
 
 /**
@@ -869,97 +895,104 @@ export function cross<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string
  * with a specified function.
  * The `fb` stream would be run multiple times, for every element in the `fa` stream.
  *
- * @@ pipeable fncts.io.Stream crossWith
+ * @@ fluent fncts.io.Stream crossWith
  */
-export function crossWith<A, R1, E1, B, C>(fb: Stream<R1, E1, B>, f: (a: A, b: B) => C, __tsplusTrace?: string) {
-  return <R, E>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, C> => {
-    return fa.flatMap((a) => fb.map((b) => f(a, b)));
-  };
+export function crossWith<R, E, A, R1, E1, B, C>(
+  fa: Stream<R, E, A>,
+  fb: Stream<R1, E1, B>,
+  f: (a: A, b: B) => C,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, C> {
+  return fa.flatMap((a) => fb.map((b) => f(a, b)));
 }
 
 /**
- * @@ pipeable fncts.io.Stream debounce
+ * @@ fluent fncts.io.Stream debounce
  */
-export function debounce(duration: Lazy<Duration>, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, A> => {
-    return Stream.unwrap(
-      IO.transplant((grafter) =>
-        Do((Δ) => {
-          const handoff = Δ(Handoff<HandoffSignal<E, A>>());
-          const enqueue = (last: Conc<A>, __tsplusTrace?: string) =>
-            grafter.graft(Clock.sleep(duration).as(last).fork).map((f) => consumer(DebounceState.Previous(f)));
-          const producer: Channel<R, E, Conc<A>, unknown, E, never, unknown> = Channel.readWithCause(
-            (inp: Conc<A>) =>
-              inp.last.match(
-                () => producer,
-                (last) => Channel.fromIO(handoff.offer(HandoffSignal.Emit(Conc.single(last)))).zipRight(producer),
-              ),
-            (cause: Cause<E>) => Channel.fromIO(handoff.offer(HandoffSignal.Halt(cause))),
-            () => Channel.fromIO(handoff.offer(HandoffSignal.End(new UpstreamEnd()))),
+export function debounce<R, E, A>(
+  stream: Stream<R, E, A>,
+  duration: Lazy<Duration>,
+  __tsplusTrace?: string,
+): Stream<R, E, A> {
+  return Stream.unwrap(
+    IO.transplant((grafter) =>
+      Do((Δ) => {
+        const handoff = Δ(Handoff<HandoffSignal<E, A>>());
+        const enqueue = (last: Conc<A>, __tsplusTrace?: string) =>
+          grafter.graft(Clock.sleep(duration).as(last).fork).map((f) => consumer(DebounceState.Previous(f)));
+        const producer: Channel<R, E, Conc<A>, unknown, E, never, unknown> = Channel.readWithCause(
+          (inp: Conc<A>) =>
+            inp.last.match(
+              () => producer,
+              (last) => Channel.fromIO(handoff.offer(HandoffSignal.Emit(Conc.single(last)))).zipRight(producer),
+            ),
+          (cause: Cause<E>) => Channel.fromIO(handoff.offer(HandoffSignal.Halt(cause))),
+          () => Channel.fromIO(handoff.offer(HandoffSignal.End(new UpstreamEnd()))),
+        );
+        const consumer = function (
+          state: DebounceState<E, A>,
+          __tsplusTrace?: string,
+        ): Channel<R, unknown, unknown, unknown, E, Conc<A>, unknown> {
+          return Channel.unwrap(
+            state.match({
+              NotStarted: () =>
+                handoff.take.map((signal) =>
+                  signal.match({
+                    Emit: ({ els }) => Channel.unwrap(enqueue(els)),
+                    Halt: ({ error }) => Channel.failCauseNow(error),
+                    End: () => Channel.unit,
+                  }),
+                ),
+              Current: ({ fiber }) =>
+                fiber.join.map((signal) =>
+                  signal.match({
+                    Emit: ({ els }) => Channel.unwrap(enqueue(els)),
+                    Halt: ({ error }) => Channel.failCauseNow(error),
+                    End: () => Channel.unit,
+                  }),
+                ),
+              Previous: ({ fiber }) =>
+                fiber.join.raceWith(
+                  handoff.take,
+                  (ex, current) =>
+                    ex.match(
+                      (cause) => current.interrupt.as(Channel.failCauseNow(cause)),
+                      (chunk) =>
+                        IO.succeedNow(Channel.writeNow(chunk).zipRight(consumer(DebounceState.Current(current)))),
+                    ),
+                  (ex, previous) =>
+                    ex.match(
+                      (cause) => previous.interrupt.as(Channel.failCauseNow(cause)),
+                      (signal) =>
+                        signal.match({
+                          Emit: ({ els }) => previous.interrupt.zipRight(enqueue(els)),
+                          Halt: ({ error }) => previous.interrupt.as(Channel.failCauseNow(error)),
+                          End: () => previous.join.map((chunk) => Channel.writeNow(chunk).zipRight(Channel.unit)),
+                        }),
+                    ),
+                ),
+            }),
           );
-          const consumer = function (
-            state: DebounceState<E, A>,
-            __tsplusTrace?: string,
-          ): Channel<R, unknown, unknown, unknown, E, Conc<A>, unknown> {
-            return Channel.unwrap(
-              state.match({
-                NotStarted: () =>
-                  handoff.take.map((signal) =>
-                    signal.match({
-                      Emit: ({ els }) => Channel.unwrap(enqueue(els)),
-                      Halt: ({ error }) => Channel.failCauseNow(error),
-                      End: () => Channel.unit,
-                    }),
-                  ),
-                Current: ({ fiber }) =>
-                  fiber.join.map((signal) =>
-                    signal.match({
-                      Emit: ({ els }) => Channel.unwrap(enqueue(els)),
-                      Halt: ({ error }) => Channel.failCauseNow(error),
-                      End: () => Channel.unit,
-                    }),
-                  ),
-                Previous: ({ fiber }) =>
-                  fiber.join.raceWith(
-                    handoff.take,
-                    (ex, current) =>
-                      ex.match(
-                        (cause) => current.interrupt.as(Channel.failCauseNow(cause)),
-                        (chunk) =>
-                          IO.succeedNow(Channel.writeNow(chunk).zipRight(consumer(DebounceState.Current(current)))),
-                      ),
-                    (ex, previous) =>
-                      ex.match(
-                        (cause) => previous.interrupt.as(Channel.failCauseNow(cause)),
-                        (signal) =>
-                          signal.match({
-                            Emit: ({ els }) => previous.interrupt.zipRight(enqueue(els)),
-                            Halt: ({ error }) => previous.interrupt.as(Channel.failCauseNow(error)),
-                            End: () => previous.join.map((chunk) => Channel.writeNow(chunk).zipRight(Channel.unit)),
-                          }),
-                      ),
-                  ),
-              }),
-            );
-          };
-          return Stream.scoped(stream.channel.pipeTo(producer).runScoped.fork).zipRight(
-            new Stream(consumer(DebounceState.NotStarted)),
-          );
-        }),
-      ),
-    );
-  };
+        };
+        return Stream.scoped(stream.channel.pipeTo(producer).runScoped.fork).zipRight(
+          new Stream(consumer(DebounceState.NotStarted)),
+        );
+      }),
+    ),
+  );
 }
 
 /**
  * Switches to the provided stream in case this one is empty.
  *
- * @@ pipeable fncts.io.Stream defaultIfEmpty
+ * @@ fluent fncts.io.Stream defaultIfEmpty
  */
-export function defaultIfEmpty<R1, E1, B>(fb: Stream<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E, A>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, A | B> => {
-    return new Stream(fa.channel.pipeTo(defaultIfEmptyWriter(fb)));
-  };
+export function defaultIfEmpty<R, E, A, R1, E1, B>(
+  fa: Stream<R, E, A>,
+  fb: Stream<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A | B> {
+  return new Stream(fa.channel.pipeTo(defaultIfEmptyWriter(fb)));
 }
 
 function defaultIfEmptyWriter<R, E, A, R1, E1, B>(
@@ -986,35 +1019,34 @@ export function defer<R, E, A>(self: Lazy<Stream<R, E, A>>): Stream<R, E, A> {
  * queues should receive which elements. The decide function will receive the indices of the queues
  * in the resulting list.
  *
- * @@ pipeable fncts.io.Stream distributedWith
+ * @@ fluent fncts.io.Stream distributedWith
  */
-export function distributedWith<A>(
+export function distributedWith<R, E, A>(
+  self: Stream<R, E, A>,
   n: number,
   maximumLag: number,
   decide: (_: A) => UIO<(_: number) => boolean>,
   __tsplusTrace?: string,
-) {
-  return <R, E>(self: Stream<R, E, A>): IO<R | Scope, never, Conc<Queue.Dequeue<Exit<Maybe<E>, A>>>> => {
-    return Future.make<never, (a: A) => UIO<(_: symbol) => boolean>>().flatMap((p) =>
-      self
-        .distributedWithDynamic(
-          maximumLag,
-          (a) => p.await.flatMap((f) => f(a)),
-          () => IO.unit,
-        )
-        .flatMap((next) =>
-          IO.sequenceIterable(
-            Conc.range(0, n).map((id) => next.map(([key, queue]) => [[key, id], queue] as const)),
-          ).flatMap((entries) => {
-            const [mappings, queues] = entries.foldRight(
-              [HashMap.empty<symbol, number>(), Conc.empty<Queue.Dequeue<Exit<Maybe<E>, A>>>()] as const,
-              ([mapping, queue], [mappings, queues]) => [mappings.set(mapping[0], mapping[1]), queues.append(queue)],
-            );
-            return p.succeed((a) => decide(a).map((f) => (key: symbol) => f(mappings.get(key).value!))).as(queues);
-          }),
-        ),
-    );
-  };
+): IO<R | Scope, never, Conc<Queue.Dequeue<Exit<Maybe<E>, A>>>> {
+  return Future.make<never, (a: A) => UIO<(_: symbol) => boolean>>().flatMap((p) =>
+    self
+      .distributedWithDynamic(
+        maximumLag,
+        (a) => p.await.flatMap((f) => f(a)),
+        () => IO.unit,
+      )
+      .flatMap((next) =>
+        IO.sequenceIterable(
+          Conc.range(0, n).map((id) => next.map(([key, queue]) => [[key, id], queue] as const)),
+        ).flatMap((entries) => {
+          const [mappings, queues] = entries.foldRight(
+            [HashMap.empty<symbol, number>(), Conc.empty<Queue.Dequeue<Exit<Maybe<E>, A>>>()] as const,
+            ([mapping, queue], [mappings, queues]) => [mappings.set(mapping[0], mapping[1]), queues.append(queue)],
+          );
+          return p.succeed((a) => decide(a).map((f) => (key: symbol) => f(mappings.get(key).value!))).as(queues);
+        }),
+      ),
+  );
 }
 
 /**
@@ -1025,89 +1057,88 @@ export function distributedWith<A>(
  * Downstream users can also shutdown queues manually. In this case the driver will
  * continue but no longer backpressure on them.
  *
- * @@ pipeable fncts.io.Stream distributedWithDynamic
+ * @@ fluent fncts.io.Stream distributedWithDynamic
  */
-export function distributedWithDynamic<E, A>(
+export function distributedWithDynamic<R, E, A>(
+  self: Stream<R, E, A>,
   maximumLag: number,
   decide: (a: A) => UIO<(_: symbol) => boolean>,
   done: (exit: Exit<Maybe<E>, never>) => UIO<any> = () => IO.unit,
   __tsplusTrace?: string,
-) {
-  return <R>(self: Stream<R, E, A>): IO<R | Scope, never, UIO<readonly [symbol, Queue.Dequeue<Exit<Maybe<E>, A>>]>> => {
-    const offer = (queuesRef: Ref<HashMap<symbol, Queue<Exit<Maybe<E>, A>>>>) => (a: A) =>
-      Do((Δ) => {
-        const shouldProcess = Δ(decide(a));
-        const queues        = Δ(queuesRef.get);
-        return Δ(
-          IO.foldLeft(queues, Conc.empty<symbol>(), (b, [id, queue]) => {
-            if (shouldProcess(id)) {
-              return queue.offer(Exit.succeed(a)).matchCauseIO(
-                (c) => (c.interrupted ? IO.succeedNow(b.append(id)) : IO.failCauseNow(c)),
-                () => IO.succeedNow(b),
-              );
-            } else {
-              return IO.succeedNow(b);
-            }
-          }).flatMap((ids) => (ids.isNonEmpty ? queuesRef.update((map) => map.removeMany(ids)) : IO.unit)),
-        );
-      });
-    return Do((Δ) => {
-      const queuesRef = Δ(
-        IO.acquireRelease(Ref.make<HashMap<symbol, Queue<Exit<Maybe<E>, A>>>>(HashMap.empty()), (ref) =>
-          ref.get.flatMap((qs) => IO.foreach(qs.values, (q) => q.shutdown)),
-        ),
-      );
-      const add = Δ(
-        Do((Δ) => {
-          const queuesLock = Δ(Semaphore(1));
-          const newQueue   = Δ(
-            Ref.make<UIO<readonly [symbol, Queue<Exit<Maybe<E>, A>>]>>(
-              Do((Δ) => {
-                const queue = Δ(Queue.makeBounded<Exit<Maybe<E>, A>>(maximumLag));
-                const id    = Δ(IO.succeed(Symbol()));
-                Δ(queuesRef.update((map) => map.set(id, queue)));
-                return tuple(id, queue);
-              }),
-            ),
-          );
-          const finalize = (endTake: Exit<Maybe<E>, never>): UIO<void> =>
-            queuesLock.withPermit(
-              newQueue
-                .set(
-                  Do((Δ) => {
-                    const queue = Δ(Queue.makeBounded<Exit<Maybe<E>, A>>(1));
-                    Δ(queue.offer(endTake));
-                    const id = Symbol();
-                    Δ(queuesRef.update((map) => map.set(id, queue)));
-                    return tuple(id, queue);
-                  }),
-                )
-                .flatMap(() =>
-                  Do((Δ) => {
-                    const queues = Δ(queuesRef.get.map((map) => map.values));
-                    Δ(
-                      IO.foreach(queues, (queue) =>
-                        queue
-                          .offer(endTake)
-                          .catchJustCause((c) => (c.interrupted ? Just(IO.unit) : Nothing<UIO<void>>())),
-                      ),
-                    );
-                    Δ(done(endTake));
-                  }),
-                ).asUnit,
+): IO<R | Scope, never, UIO<readonly [symbol, Queue.Dequeue<Exit<Maybe<E>, A>>]>> {
+  const offer = (queuesRef: Ref<HashMap<symbol, Queue<Exit<Maybe<E>, A>>>>) => (a: A) =>
+    Do((Δ) => {
+      const shouldProcess = Δ(decide(a));
+      const queues        = Δ(queuesRef.get);
+      return Δ(
+        IO.foldLeft(queues, Conc.empty<symbol>(), (b, [id, queue]) => {
+          if (shouldProcess(id)) {
+            return queue.offer(Exit.succeed(a)).matchCauseIO(
+              (c) => (c.interrupted ? IO.succeedNow(b.append(id)) : IO.failCauseNow(c)),
+              () => IO.succeedNow(b),
             );
-          Δ(
-            self.runForeachScoped(offer(queuesRef)).matchCauseIO(
-              (cause) => finalize(Exit.failCause(cause.map(Maybe.just))),
-              () => finalize(Exit.fail(Nothing())),
-            ).fork,
-          );
-          return queuesLock.withPermit(newQueue.get.flatten);
-        }),
+          } else {
+            return IO.succeedNow(b);
+          }
+        }).flatMap((ids) => (ids.isNonEmpty ? queuesRef.update((map) => map.removeMany(ids)) : IO.unit)),
       );
-      return add;
     });
-  };
+  return Do((Δ) => {
+    const queuesRef = Δ(
+      IO.acquireRelease(Ref.make<HashMap<symbol, Queue<Exit<Maybe<E>, A>>>>(HashMap.empty()), (ref) =>
+        ref.get.flatMap((qs) => IO.foreach(qs.values, (q) => q.shutdown)),
+      ),
+    );
+    const add = Δ(
+      Do((Δ) => {
+        const queuesLock = Δ(Semaphore(1));
+        const newQueue   = Δ(
+          Ref.make<UIO<readonly [symbol, Queue<Exit<Maybe<E>, A>>]>>(
+            Do((Δ) => {
+              const queue = Δ(Queue.makeBounded<Exit<Maybe<E>, A>>(maximumLag));
+              const id    = Δ(IO.succeed(Symbol()));
+              Δ(queuesRef.update((map) => map.set(id, queue)));
+              return tuple(id, queue);
+            }),
+          ),
+        );
+        const finalize = (endTake: Exit<Maybe<E>, never>): UIO<void> =>
+          queuesLock.withPermit(
+            newQueue
+              .set(
+                Do((Δ) => {
+                  const queue = Δ(Queue.makeBounded<Exit<Maybe<E>, A>>(1));
+                  Δ(queue.offer(endTake));
+                  const id = Symbol();
+                  Δ(queuesRef.update((map) => map.set(id, queue)));
+                  return tuple(id, queue);
+                }),
+              )
+              .flatMap(() =>
+                Do((Δ) => {
+                  const queues = Δ(queuesRef.get.map((map) => map.values));
+                  Δ(
+                    IO.foreach(queues, (queue) =>
+                      queue
+                        .offer(endTake)
+                        .catchJustCause((c) => (c.interrupted ? Just(IO.unit) : Nothing<UIO<void>>())),
+                    ),
+                  );
+                  Δ(done(endTake));
+                }),
+              ).asUnit,
+          );
+        Δ(
+          self.runForeachScoped(offer(queuesRef)).matchCauseIO(
+            (cause) => finalize(Exit.failCause(cause.map(Maybe.just))),
+            () => finalize(Exit.fail(Nothing())),
+          ).fork,
+        );
+        return queuesLock.withPermit(newQueue.get.flatten);
+      }),
+    );
+    return add;
+  });
 }
 
 /**
@@ -1123,12 +1154,10 @@ export function drain<R, E, A>(fa: Stream<R, E, A>, __tsplusTrace?: string): Str
 /**
  * Drops the specified number of elements from this stream.
  *
- * @@ pipeable fncts.io.Stream drop
+ * @@ fluent fncts.io.Stream drop
  */
-export function drop(n: number, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, A> => {
-    return new Stream(stream.channel.pipeTo(dropLoop(n)));
-  };
+export function drop<R, E, A>(stream: Stream<R, E, A>, n: number, __tsplusTrace?: string): Stream<R, E, A> {
+  return new Stream(stream.channel.pipeTo(dropLoop(n)));
 }
 
 function dropLoop<R, E, A>(r: number, __tsplusTrace?: string): Channel<R, E, Conc<A>, unknown, E, Conc<A>, unknown> {
@@ -1148,24 +1177,20 @@ function dropLoop<R, E, A>(r: number, __tsplusTrace?: string): Channel<R, E, Con
  * Drops all elements of the stream until the specified predicate evaluates
  * to `true`.
  *
- * @@ pipeable fncts.io.Stream dropUntil
+ * @@ fluent fncts.io.Stream dropUntil
  */
-export function dropUntil<A>(p: Predicate<A>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R, E, A> => {
-    return stream.dropWhile(p.invert).drop(1);
-  };
+export function dropUntil<R, E, A>(stream: Stream<R, E, A>, p: Predicate<A>, __tsplusTrace?: string): Stream<R, E, A> {
+  return stream.dropWhile(p.invert).drop(1);
 }
 
 /**
  * Drops all elements of the stream for as long as the specified predicate
  * evaluates to `true`.
  *
- * @@ pipeable fncts.io.Stream dropWhile
+ * @@ fluent fncts.io.Stream dropWhile
  */
-export function dropWhile<A>(p: Predicate<A>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R, E, A> => {
-    return stream.pipeThrough(Sink.dropWhile(p));
-  };
+export function dropWhile<R, E, A>(stream: Stream<R, E, A>, p: Predicate<A>, __tsplusTrace?: string): Stream<R, E, A> {
+  return stream.pipeThrough(Sink.dropWhile(p));
 }
 
 /**
@@ -1185,20 +1210,22 @@ export function either<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?: string)
  * Returns a stream made of the concatenation in strict order of all the streams
  * produced by passing each element of this stream to `f`
  *
- * @@ pipeable fncts.io.Stream flatMap
+ * @@ fluent fncts.io.Stream flatMap
  */
-export function flatMap<A, R1, E1, B>(f: (a: A) => Stream<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return new Stream(
-      stream.channel.concatMap((as) =>
-        as
-          .map((a) => f(a).channel)
-          .foldLeft(Channel.unit as Channel<R1, unknown, unknown, unknown, E1, Conc<B>, unknown>, (s, a) =>
-            s.flatMap(() => a),
-          ),
-      ),
-    );
-  };
+export function flatMap<R, E, A, R1, E1, B>(
+  stream: Stream<R, E, A>,
+  f: (a: A) => Stream<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, B> {
+  return new Stream(
+    stream.channel.concatMap((as) =>
+      as
+        .map((a) => f(a).channel)
+        .foldLeft(Channel.unit as Channel<R1, unknown, unknown, unknown, E1, Conc<B>, unknown>, (s, a) =>
+          s.flatMap(() => a),
+        ),
+    ),
+  );
 }
 
 /**
@@ -1206,12 +1233,14 @@ export function flatMap<A, R1, E1, B>(f: (a: A) => Stream<R1, E1, B>, __tsplusTr
  * but keeps only elements from this stream.
  * The `that` stream would be run multiple times, for every element in the `this` stream.
  *
- * @@ pipeable fncts.io.Stream zipLeft
+ * @@ fluent fncts.io.Stream zipLeft
  */
-export function zipLeft<R1, E1, A1>(that: Stream<R1, E1, A1>, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
-    return stream.crossWith(that, (a, _) => a);
-  };
+export function zipLeft<R, E, A, R1, E1, A1>(
+  stream: Stream<R, E, A>,
+  that: Stream<R1, E1, A1>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A> {
+  return stream.crossWith(that, (a, _) => a);
 }
 
 /**
@@ -1219,12 +1248,14 @@ export function zipLeft<R1, E1, A1>(that: Stream<R1, E1, A1>, __tsplusTrace?: st
  * but keeps only elements from the other stream.
  * The `that` stream would be run multiple times, for every element in the `this` stream.
  *
- * @@ pipeable fncts.io.Stream zipRight
+ * @@ fluent fncts.io.Stream zipRight
  */
-export function zipRight<R1, E1, A1>(that: Stream<R1, E1, A1>, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A1> => {
-    return stream.crossWith(that, (_, b) => b);
-  };
+export function zipRight<R, E, A, R1, E1, A1>(
+  stream: Stream<R, E, A>,
+  that: Stream<R1, E1, A1>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A1> {
+  return stream.crossWith(that, (_, b) => b);
 }
 
 /**
@@ -1243,12 +1274,14 @@ export type TerminationStrategy = "Left" | "Right" | "Both" | "Either";
  *
  * If the IO completes with a failure, the stream will emit that failure.
  *
- * @@ pipeable fncts.io.Stream endWhen
+ * @@ fluent fncts.io.Stream endWhen
  */
-export function endWhen<R1, E1>(io: IO<R1, E1, any>, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
-    return new Stream(Channel.unwrapScoped(io.forkScoped.map((fiber) => stream.channel.pipeTo(endWhenWriter(fiber)))));
-  };
+export function endWhen<R, E, A, R1, E1>(
+  stream: Stream<R, E, A>,
+  io: IO<R1, E1, any>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A> {
+  return new Stream(Channel.unwrapScoped(io.forkScoped.map((fiber) => stream.channel.pipeTo(endWhenWriter(fiber)))));
 }
 
 function endWhenWriter<E, A, E1>(
@@ -1271,12 +1304,14 @@ function endWhenWriter<E, A, E1>(
 }
 
 /**
- * @@ pipeable fncts.io.Stream ensuring
+ * @@ fluent fncts.io.Stream ensuring
  */
-export function ensuring<R1>(finalizer: IO<R1, never, any>, __tsplusTrace?: string) {
-  return <R, E, A>(self: Stream<R, E, A>): Stream<R | R1, E, A> => {
-    return new Stream(self.channel.ensuring(finalizer));
-  };
+export function ensuring<R, E, A, R1>(
+  self: Stream<R, E, A>,
+  finalizer: IO<R1, never, any>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E, A> {
+  return new Stream(self.channel.ensuring(finalizer));
 }
 
 /**
@@ -1363,23 +1398,23 @@ export function failNow<E>(error: E, __tsplusTrace?: string): Stream<never, E, n
   return new Stream(Channel.failNow(error));
 }
 /**
- * @@ pipeable fncts.io.Stream filter
+ * @@ fluent fncts.io.Stream filter
  */
-export function filter<A, B extends A>(refinement: Refinement<A, B>): <R, E>(fa: Stream<R, E, A>) => Stream<R, E, B>;
-export function filter<A>(predicate: Predicate<A>): <R, E>(fa: Stream<R, E, A>) => Stream<R, E, A>;
-export function filter<A>(predicate: Predicate<A>, __tsplusTrace?: string) {
-  return <R, E>(fa: Stream<R, E, A>): Stream<R, E, A> => {
-    return fa.mapChunks((chunk) => chunk.filter(predicate));
-  };
+export function filter<R, E, A, B extends A>(fa: Stream<R, E, A>, refinement: Refinement<A, B>): Stream<R, E, B>;
+export function filter<R, E, A>(fa: Stream<R, E, A>, predicate: Predicate<A>): Stream<R, E, A>;
+export function filter<R, E, A>(fa: Stream<R, E, A>, predicate: Predicate<A>, __tsplusTrace?: string): Stream<R, E, A> {
+  return fa.mapChunks((chunk) => chunk.filter(predicate));
 }
 
 /**
- * @@ pipeable fncts.io.Stream filterIO
+ * @@ fluent fncts.io.Stream filterIO
  */
-export function filterIO<A, R1, E1>(f: (a: A) => IO<R1, E1, boolean>, __tsplusTrace?: string) {
-  return <R, E>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
-    return new Stream(fa.channel.pipeTo(filterIOLoop(Iterable.empty<A>()[Symbol.iterator](), f)));
-  };
+export function filterIO<R, E, A, R1, E1>(
+  fa: Stream<R, E, A>,
+  f: (a: A) => IO<R1, E1, boolean>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A> {
+  return new Stream(fa.channel.pipeTo(filterIOLoop(Iterable.empty<A>()[Symbol.iterator](), f)));
 }
 
 function filterIOLoop<R, E, A, R1, E1>(
@@ -1406,23 +1441,25 @@ function filterIOLoop<R, E, A, R1, E1>(
 }
 
 /**
- * @@ pipeable fncts.io.Stream filterMap
+ * @@ fluent fncts.io.Stream filterMap
  */
-export function filterMap<A, B>(f: (a: A) => Maybe<B>, __tsplusTrace?: string) {
-  return <R, E>(fa: Stream<R, E, A>): Stream<R, E, B> => {
-    return fa.mapChunks((chunk) => chunk.filterMap(f));
-  };
+export function filterMap<R, E, A, B>(
+  fa: Stream<R, E, A>,
+  f: (a: A) => Maybe<B>,
+  __tsplusTrace?: string,
+): Stream<R, E, B> {
+  return fa.mapChunks((chunk) => chunk.filterMap(f));
 }
 
 /**
- * @@ pipeable fncts.io.Stream filterMapIO
+ * @@ fluent fncts.io.Stream filterMapIO
  */
-export function filterMapIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, Maybe<B>>, __tsplusTrace?: string) {
-  return <R, E>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return new Stream(
-      fa.channel.pipeTo(filterMapIOLoop<R, E, A, R1, E1, B>(Iterable.empty<A>()[Symbol.iterator](), f)),
-    );
-  };
+export function filterMapIO<R, E, A, R1, E1, B>(
+  fa: Stream<R, E, A>,
+  f: (a: A) => IO<R1, E1, Maybe<B>>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, B> {
+  return new Stream(fa.channel.pipeTo(filterMapIOLoop<R, E, A, R1, E1, B>(Iterable.empty<A>()[Symbol.iterator](), f)));
 }
 
 function filterMapIOLoop<R, E, A, R1, E1, B>(
@@ -1452,45 +1489,45 @@ function filterMapIOLoop<R, E, A, R1, E1, B>(
 /**
  * Finds the first element emitted by this stream that satisfies the provided predicate.
  *
- * @@ pipeable fncts.io.Stream find
+ * @@ fluent fncts.io.Stream find
  */
-export function find<A>(p: Predicate<A>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R, E, A> => {
-    const loop: Channel<R, E, Conc<A>, unknown, E, Conc<A>, unknown> = Channel.readWith(
-      (inp: Conc<A>) =>
-        inp.find(p).match(
-          () => loop,
-          (a) => Channel.writeNow(Conc.single(a)),
-        ),
-      Channel.failNow,
-      () => Channel.unit,
-    );
-    return new Stream(stream.channel.pipeTo(loop));
-  };
+export function find<R, E, A>(stream: Stream<R, E, A>, p: Predicate<A>, __tsplusTrace?: string): Stream<R, E, A> {
+  const loop: Channel<R, E, Conc<A>, unknown, E, Conc<A>, unknown> = Channel.readWith(
+    (inp: Conc<A>) =>
+      inp.find(p).match(
+        () => loop,
+        (a) => Channel.writeNow(Conc.single(a)),
+      ),
+    Channel.failNow,
+    () => Channel.unit,
+  );
+  return new Stream(stream.channel.pipeTo(loop));
 }
 
 /**
  * Finds the first element emitted by this stream that satisfies the provided effectful predicate.
  *
- * @@ pipeable fncts.io.Stream findIO
+ * @@ fluent fncts.io.Stream findIO
  */
-export function findIO<A, R1, E1>(f: (a: A) => IO<R1, E1, boolean>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
-    const loop: Channel<R | R1, E, Conc<A>, unknown, E | E1, Conc<A>, unknown> = Channel.readWith(
-      (inp: Conc<A>) =>
-        Channel.unwrap(
-          inp.findIO(f).map((maybeA) =>
-            maybeA.match(
-              () => loop,
-              (a) => Channel.writeNow(Conc.single(a)),
-            ),
+export function findIO<R, E, A, R1, E1>(
+  stream: Stream<R, E, A>,
+  f: (a: A) => IO<R1, E1, boolean>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A> {
+  const loop: Channel<R | R1, E, Conc<A>, unknown, E | E1, Conc<A>, unknown> = Channel.readWith(
+    (inp: Conc<A>) =>
+      Channel.unwrap(
+        inp.findIO(f).map((maybeA) =>
+          maybeA.match(
+            () => loop,
+            (a) => Channel.writeNow(Conc.single(a)),
           ),
         ),
-      Channel.failNow,
-      () => Channel.unit,
-    );
-    return new Stream(stream.channel.pipeTo(loop));
-  };
+      ),
+    Channel.failNow,
+    () => Channel.unit,
+  );
+  return new Stream(stream.channel.pipeTo(loop));
 }
 
 /**
@@ -1813,12 +1850,14 @@ export function haltNow(u: unknown, __tsplusTrace?: string): Stream<never, never
  *
  * If the IO completes with a failure, the stream will emit that failure.
  *
- * @@ pipeable fncts.io.Stream haltWhen
+ * @@ fluent fncts.io.Stream haltWhen
  */
-export function haltWhen<R1, E1>(io: IO<R1, E1, any>, __tsplusTrace?: string) {
-  return <R, E, A>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
-    return new Stream(Channel.unwrapScoped(io.forkScoped.map((fiber) => fa.channel.pipeTo(haltWhenWriter(fiber)))));
-  };
+export function haltWhen<R, E, A, R1, E1>(
+  fa: Stream<R, E, A>,
+  io: IO<R1, E1, any>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A> {
+  return new Stream(Channel.unwrapScoped(io.forkScoped.map((fiber) => fa.channel.pipeTo(haltWhenWriter(fiber)))));
 }
 
 /**
@@ -1826,12 +1865,14 @@ export function haltWhen<R1, E1>(io: IO<R1, E1, any>, __tsplusTrace?: string) {
  *
  * If the promise completes with a failure, the stream will emit that failure.
  *
- * @@ pipeable fncts.io.Stream haltWhen
+ * @@ fluent fncts.io.Stream haltWhen
  */
-export function haltWhenFuture<E1>(future: Future<E1, any>, __tsplusTrace?: string) {
-  return <R, E, A>(fa: Stream<R, E, A>): Stream<R, E | E1, A> => {
-    return new Stream(fa.channel.pipeTo(haltWhenFutureWriter(future)));
-  };
+export function haltWhenFuture<R, E, A, E1>(
+  fa: Stream<R, E, A>,
+  future: Future<E1, any>,
+  __tsplusTrace?: string,
+): Stream<R, E | E1, A> {
+  return new Stream(fa.channel.pipeTo(haltWhenFutureWriter(future)));
 }
 
 function haltWhenFutureWriter<R, E, A, E1>(
@@ -1873,12 +1914,14 @@ function haltWhenWriter<E, A, E1>(
 }
 
 /**
- * @@ pipeable fncts.io.Stream interleave
+ * @@ fluent fncts.io.Stream interleave
  */
-export function interleave<R1, E1, B>(sb: Stream<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E, A>(sa: Stream<R, E, A>): Stream<R | R1, E | E1, A | B> => {
-    return sa.interleaveWith(sb, Stream.fromChunk(Conc(true, false)).forever);
-  };
+export function interleave<R, E, A, R1, E1, B>(
+  sa: Stream<R, E, A>,
+  sb: Stream<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A | B> {
+  return sa.interleaveWith(sb, Stream.fromChunk(Conc(true, false)).forever);
 }
 
 /**
@@ -1889,53 +1932,52 @@ export function interleave<R1, E1, B>(sb: Stream<R1, E1, B>, __tsplusTrace?: str
  * `b`. If either this stream or the specified stream are exhausted further
  * requests for values from that stream will be ignored.
  *
- * @@ pipeable fncts.io.Stream interleaveWith
+ * @@ fluent fncts.io.Stream interleaveWith
  */
-export function interleaveWith<R1, E1, B, R2, E2>(
+export function interleaveWith<R, E, A, R1, E1, B, R2, E2>(
+  sa: Stream<R, E, A>,
   sb: Stream<R1, E1, B>,
   b: Stream<R2, E2, boolean>,
   __tsplusTrace?: string,
-) {
-  return <R, E, A>(sa: Stream<R, E, A>): Stream<R | R1 | R2, E | E1 | E2, A | B> => {
-    return new Stream(
-      Channel.unwrapScoped(
-        Do((Δ) => {
-          const left  = Δ(Handoff<Take<E, A>>());
-          const right = Δ(Handoff<Take<E1, B>>());
-          Δ(sa.channel.concatMap(Channel.writeChunk).pipeTo(interleaveWithProducer(left)).runScoped.fork);
-          Δ(sb.channel.concatMap(Channel.writeChunk).pipeTo(interleaveWithProducer(right)).runScoped.fork);
-          return tuple(left, right);
-        }).map(([left, right]) => {
-          const process = (
-            leftDone: boolean,
-            rightDone: boolean,
-          ): Channel<R | R1 | R2, E | E1 | E2, boolean, unknown, E | E1 | E2, Conc<A | B>, void> =>
-            Channel.readWithCause(
-              (b: boolean) => {
-                if (b && !leftDone) {
-                  return Channel.fromIO(left.take).flatMap((take) =>
-                    take.match(rightDone ? Channel.unit : process(true, rightDone), Channel.failCauseNow, (chunk) =>
-                      Channel.writeNow(chunk).zipRight(process(leftDone, rightDone)),
-                    ),
-                  );
-                }
-                if (!b && !rightDone) {
-                  return Channel.fromIO(right.take).flatMap((take) =>
-                    take.match(leftDone ? Channel.unit : process(leftDone, true), Channel.failCauseNow, (chunk) =>
-                      Channel.writeNow(chunk).zipRight(process(leftDone, rightDone)),
-                    ),
-                  );
-                }
-                return process(leftDone, rightDone);
-              },
-              Channel.failCauseNow,
-              () => Channel.unit,
-            );
-          return b.channel.concatMap(Channel.writeChunk).pipeTo(process(false, false));
-        }),
-      ),
-    );
-  };
+): Stream<R | R1 | R2, E | E1 | E2, A | B> {
+  return new Stream(
+    Channel.unwrapScoped(
+      Do((Δ) => {
+        const left  = Δ(Handoff<Take<E, A>>());
+        const right = Δ(Handoff<Take<E1, B>>());
+        Δ(sa.channel.concatMap(Channel.writeChunk).pipeTo(interleaveWithProducer(left)).runScoped.fork);
+        Δ(sb.channel.concatMap(Channel.writeChunk).pipeTo(interleaveWithProducer(right)).runScoped.fork);
+        return tuple(left, right);
+      }).map(([left, right]) => {
+        const process = (
+          leftDone: boolean,
+          rightDone: boolean,
+        ): Channel<R | R1 | R2, E | E1 | E2, boolean, unknown, E | E1 | E2, Conc<A | B>, void> =>
+          Channel.readWithCause(
+            (b: boolean) => {
+              if (b && !leftDone) {
+                return Channel.fromIO(left.take).flatMap((take) =>
+                  take.match(rightDone ? Channel.unit : process(true, rightDone), Channel.failCauseNow, (chunk) =>
+                    Channel.writeNow(chunk).zipRight(process(leftDone, rightDone)),
+                  ),
+                );
+              }
+              if (!b && !rightDone) {
+                return Channel.fromIO(right.take).flatMap((take) =>
+                  take.match(leftDone ? Channel.unit : process(leftDone, true), Channel.failCauseNow, (chunk) =>
+                    Channel.writeNow(chunk).zipRight(process(leftDone, rightDone)),
+                  ),
+                );
+              }
+              return process(leftDone, rightDone);
+            },
+            Channel.failCauseNow,
+            () => Channel.unit,
+          );
+        return b.channel.concatMap(Channel.writeChunk).pipeTo(process(false, false));
+      }),
+    ),
+  );
 }
 
 function interleaveWithProducer<E, A>(
@@ -1957,21 +1999,25 @@ function interleaveWithProducer<E, A>(
  * If the IO completes with a failure before the stream completes, the returned stream
  * will emit that failure.
  *
- * @@ pipeable fncts.io.Stream interruptWhen
+ * @@ fluent fncts.io.Stream interruptWhen
  */
-export function interruptWhen<R1, E1>(io: IO<R1, E1, any>, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
-    return new Stream(stream.channel.interruptWhen(io));
-  };
+export function interruptWhen<R, E, A, R1, E1>(
+  stream: Stream<R, E, A>,
+  io: IO<R1, E1, any>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A> {
+  return new Stream(stream.channel.interruptWhen(io));
 }
 
 /**
- * @@ pipeable fncts.io.Stream interruptWhen
+ * @@ fluent fncts.io.Stream interruptWhen
  */
-export function interruptWhenFuture<E1>(future: Future<E1, unknown>, __tsplusTrace?: string) {
-  return <R, E, A>(fa: Stream<R, E, A>): Stream<R, E | E1, A> => {
-    return new Stream(fa.channel.interruptWhen(future));
-  };
+export function interruptWhenFuture<R, E, A, E1>(
+  fa: Stream<R, E, A>,
+  future: Future<E1, unknown>,
+  __tsplusTrace?: string,
+): Stream<R, E | E1, A> {
+  return new Stream(fa.channel.interruptWhen(future));
 }
 
 /**
@@ -2013,23 +2059,24 @@ function intersperseWriter<R, E, A, A1>(
 /**
  * Transforms the elements of this stream using the supplied function.
  *
- * @@ pipeable fncts.io.Stream map
+ * @@ fluent fncts.io.Stream map
  */
-export function map<A, B>(f: (o: A) => B, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R, E, B> => {
-    return new Stream(stream.channel.mapOut((as) => as.map(f)));
-  };
+export function map<R, E, A, B>(stream: Stream<R, E, A>, f: (o: A) => B, __tsplusTrace?: string): Stream<R, E, B> {
+  return new Stream(stream.channel.mapOut((as) => as.map(f)));
 }
 
 /**
  * Statefully maps over the elements of this stream to produce new elements.
  *
- * @@ pipeable fncts.io.Stream mapAccum
+ * @@ fluent fncts.io.Stream mapAccum
  */
-export function mapAccum<A, S, B>(s: S, f: (s: S, a: A) => readonly [S, B], __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R, E, B> => {
-    return new Stream(stream.channel.pipeTo(mapAccumAccumulator(s, f)));
-  };
+export function mapAccum<R, E, A, S, B>(
+  stream: Stream<R, E, A>,
+  s: S,
+  f: (s: S, a: A) => readonly [S, B],
+  __tsplusTrace?: string,
+): Stream<R, E, B> {
+  return new Stream(stream.channel.pipeTo(mapAccumAccumulator(s, f)));
 }
 
 function mapAccumAccumulator<S, E = never, A = never, B = never>(
@@ -2051,16 +2098,15 @@ function mapAccumAccumulator<S, E = never, A = never, B = never>(
  * Statefully and effectfully maps over the elements of this stream to produce
  * new elements.
  *
- * @@ pipeable fncts.io.Stream mapAccumIO
+ * @@ fluent fncts.io.Stream mapAccumIO
  */
-export function mapAccumIO<A, R1, E1, S, B>(
+export function mapAccumIO<R, E, A, R1, E1, S, B>(
+  stream: Stream<R, E, A>,
   s: S,
   f: (s: S, a: A) => IO<R1, E1, readonly [B, S]>,
   __tsplusTrace?: string,
-) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return new Stream(stream.channel.pipeTo(mapAccumIOAccumulator(s, f)));
-  };
+): Stream<R | R1, E | E1, B> {
+  return new Stream(stream.channel.pipeTo(mapAccumIOAccumulator(s, f)));
 }
 
 function mapAccumIOAccumulator<R, E, A, R1, E1, S, B>(
@@ -2096,104 +2142,122 @@ function mapAccumIOAccumulator<R, E, A, R1, E1, S, B>(
 /**
  * Transforms the chunks emitted by this stream.
  *
- * @@ pipeable fncts.io.Stream mapChunks
+ * @@ fluent fncts.io.Stream mapChunks
  */
-export function mapChunks<A, A1>(f: (chunk: Conc<A>) => Conc<A1>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R, E, A1> => {
-    return new Stream(stream.channel.mapOut(f));
-  };
+export function mapChunks<R, E, A, A1>(
+  stream: Stream<R, E, A>,
+  f: (chunk: Conc<A>) => Conc<A1>,
+  __tsplusTrace?: string,
+): Stream<R, E, A1> {
+  return new Stream(stream.channel.mapOut(f));
 }
 
 /**
  * Effectfully transforms the chunks emitted by this stream.
  *
- * @@ pipeable fncts.io.Stream mapChunksIO
+ * @@ fluent fncts.io.Stream mapChunksIO
  */
-export function mapChunksIO<A, R1, E1, B>(f: (chunk: Conc<A>) => IO<R1, E1, Conc<B>>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return new Stream(stream.channel.mapOutIO(f));
-  };
+export function mapChunksIO<R, E, A, R1, E1, B>(
+  stream: Stream<R, E, A>,
+  f: (chunk: Conc<A>) => IO<R1, E1, Conc<B>>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, B> {
+  return new Stream(stream.channel.mapOutIO(f));
 }
 
 /**
  * Maps each element to an iterable, and flattens the iterables into the
  * output of this stream.
  *
- * @@ pipeable fncts.io.Stream mapConcat
+ * @@ fluent fncts.io.Stream mapConcat
  */
-export function mapConcat<A, B>(f: (a: A) => Iterable<B>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R, E, B> => {
-    return stream.mapConcatChunk((a) => Conc.from(f(a)));
-  };
+export function mapConcat<R, E, A, B>(
+  stream: Stream<R, E, A>,
+  f: (a: A) => Iterable<B>,
+  __tsplusTrace?: string,
+): Stream<R, E, B> {
+  return stream.mapConcatChunk((a) => Conc.from(f(a)));
 }
 
 /**
  * Maps each element to a chunk, and flattens the chunks into the output of
  * this stream.
  *
- * @@ pipeable fncts.io.Stream mapConcatChunk
+ * @@ fluent fncts.io.Stream mapConcatChunk
  */
-export function mapConcatChunk<A, B>(f: (a: A) => Conc<B>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R, E, B> => {
-    return stream.mapChunks((c) => c.flatMap(f));
-  };
+export function mapConcatChunk<R, E, A, B>(
+  stream: Stream<R, E, A>,
+  f: (a: A) => Conc<B>,
+  __tsplusTrace?: string,
+): Stream<R, E, B> {
+  return stream.mapChunks((c) => c.flatMap(f));
 }
 
 /**
  * Effectfully maps each element to a chunk, and flattens the chunks into
  * the output of this stream.
  *
- * @@ pipeable fncts.io.Stream mapConcatChunkIO
+ * @@ fluent fncts.io.Stream mapConcatChunkIO
  */
-export function mapConcatChunkIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, Conc<B>>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return stream.mapIO(f).mapConcatChunk(identity);
-  };
+export function mapConcatChunkIO<R, E, A, R1, E1, B>(
+  stream: Stream<R, E, A>,
+  f: (a: A) => IO<R1, E1, Conc<B>>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, B> {
+  return stream.mapIO(f).mapConcatChunk(identity);
 }
 
 /**
  * Effectfully maps each element to an iterable, and flattens the iterables into
  * the output of this stream.
  *
- * @@ pipeable fncts.io.Stream mapConcatIO
+ * @@ fluent fncts.io.Stream mapConcatIO
  */
-export function mapConcatIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, Iterable<B>>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return stream.mapIO((a) => f(a).map(Conc.from)).mapConcatChunk(identity);
-  };
+export function mapConcatIO<R, E, A, R1, E1, B>(
+  stream: Stream<R, E, A>,
+  f: (a: A) => IO<R1, E1, Iterable<B>>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, B> {
+  return stream.mapIO((a) => f(a).map(Conc.from)).mapConcatChunk(identity);
 }
 
 /**
  * Transforms the errors emitted by this stream using `f`.
  *
- * @@ pipeable fncts.io.Stream mapError
+ * @@ fluent fncts.io.Stream mapError
  */
-export function mapError<E, E1>(f: (e: E) => E1, __tsplusTrace?: string) {
-  return <R, A>(stream: Stream<R, E, A>): Stream<R, E1, A> => {
-    return new Stream(stream.channel.mapError(f));
-  };
+export function mapError<R, A, E, E1>(
+  stream: Stream<R, E, A>,
+  f: (e: E) => E1,
+  __tsplusTrace?: string,
+): Stream<R, E1, A> {
+  return new Stream(stream.channel.mapError(f));
 }
 
 /**
  * Transforms the full causes of failures emitted by this stream.
  *
- * @@ pipeable fncts.io.Stream mapErrorCause
+ * @@ fluent fncts.io.Stream mapErrorCause
  */
-export function mapErrorCause<E, E1>(f: (e: Cause<E>) => Cause<E1>, __tsplusTrace?: string) {
-  return <R, A>(fa: Stream<R, E, A>): Stream<R, E1, A> => {
-    return new Stream(fa.channel.mapErrorCause(f));
-  };
+export function mapErrorCause<R, A, E, E1>(
+  fa: Stream<R, E, A>,
+  f: (e: Cause<E>) => Cause<E1>,
+  __tsplusTrace?: string,
+): Stream<R, E1, A> {
+  return new Stream(fa.channel.mapErrorCause(f));
 }
 
 /**
  * Maps over elements of the stream with the specified effectful function.
  *
- * @@ pipeable fncts.io.Stream mapIO
+ * @@ fluent fncts.io.Stream mapIO
  */
-export function mapIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return new Stream(stream.channel.pipeTo(mapIOLoop(Iterable.empty<A>()[Symbol.iterator](), f)));
-  };
+export function mapIO<R, E, A, R1, E1, B>(
+  stream: Stream<R, E, A>,
+  f: (a: A) => IO<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, B> {
+  return new Stream(stream.channel.pipeTo(mapIOLoop(Iterable.empty<A>()[Symbol.iterator](), f)));
 }
 
 /**
@@ -2203,25 +2267,30 @@ export function mapIO<A, R1, E1, B>(f: (a: A) => IO<R1, E1, B>, __tsplusTrace?: 
  *
  * @note This combinator destroys the chunking structure. It's recommended to use chunkN afterwards.
  *
- * @@ pipeable fncts.io.Stream mapIOConcurrently
+ * @@ fluent fncts.io.Stream mapIOConcurrently
  */
-export function mapIOConcurrently<A, R1, E1, B>(n: number, f: (a: A) => IO<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return new Stream(stream.channel.concatMap(Channel.writeChunk).mapOutConcurrentIO(n, f).mapOut(Conc.single));
-  };
+export function mapIOConcurrently<R, E, A, R1, E1, B>(
+  stream: Stream<R, E, A>,
+  n: number,
+  f: (a: A) => IO<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, B> {
+  return new Stream(stream.channel.concatMap(Channel.writeChunk).mapOutConcurrentIO(n, f).mapOut(Conc.single));
 }
 
 /**
- * @@ pipeable fncts.io.Stream mapIOConcurrentlyUnordered
+ * @@ fluent fncts.io.Stream mapIOConcurrentlyUnordered
  */
-export function mapIOConcurrentlyUnordered<A, R1, E1, B>(n: number, f: (a: A) => IO<R1, E1, B>) {
-  return <R, E>(self: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return self.pipeThroughChannelOrFail(
-      Channel.id<never, Conc<A>, any>()
-        .concatMap((chunk) => Channel.writeChunk(chunk))
-        .mergeMap((inp) => Stream.fromIO(f(inp)).channel, n, 16),
-    );
-  };
+export function mapIOConcurrentlyUnordered<R, E, A, R1, E1, B>(
+  self: Stream<R, E, A>,
+  n: number,
+  f: (a: A) => IO<R1, E1, B>,
+): Stream<R | R1, E | E1, B> {
+  return self.pipeThroughChannelOrFail(
+    Channel.id<never, Conc<A>, any>()
+      .concatMap((chunk) => Channel.writeChunk(chunk))
+      .mergeMap((inp) => Stream.fromIO(f(inp)).channel, n, 16),
+  );
 }
 
 function mapIOLoop<R, E, A, R1, E1, B>(
@@ -2249,73 +2318,82 @@ function mapIOLoop<R, E, A, R1, E1, B>(
  * New produced stream will terminate when both specified stream terminate if
  * no termination strategy is specified.
  *
- * @@ pipeable fncts.io.Stream merge
+ * @@ fluent fncts.io.Stream merge
  */
-export function merge<R1, E1, B>(
+export function merge<R, E, A, R1, E1, B>(
+  self: Stream<R, E, A>,
   that: Stream<R1, E1, B>,
   strategy: TerminationStrategy = "Both",
   __tsplusTrace?: string,
-) {
-  return <R, E, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A | B> => {
-    return self.mergeWith(that, identity, identity, strategy);
-  };
+): Stream<R | R1, E | E1, A | B> {
+  return self.mergeWith(that, identity, identity, strategy);
 }
 
 /**
- * @@ pipeable fncts.io.Stream mergeEither
+ * @@ fluent fncts.io.Stream mergeEither
  */
-export function mergeEither<R1, E1, B>(fb: Stream<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E, A>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, Either<A, B>> => {
-    return fa.mergeWith(fb, Either.left, Either.right);
-  };
+export function mergeEither<R, E, A, R1, E1, B>(
+  fa: Stream<R, E, A>,
+  fb: Stream<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, Either<A, B>> {
+  return fa.mergeWith(fb, Either.left, Either.right);
 }
 
 /**
  * Merges this stream and the specified stream together. New produced stream
  * will terminate when either stream terminates.
  *
- * @@ pipeable fncts.io.Stream mergeHaltEither
+ * @@ fluent fncts.io.Stream mergeHaltEither
  */
-export function mergeHaltEither<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A | B> => {
-    return self.merge(that, "Either");
-  };
+export function mergeHaltEither<R, E, A, R1, E1, B>(
+  self: Stream<R, E, A>,
+  that: Stream<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A | B> {
+  return self.merge(that, "Either");
 }
 
 /**
  * Merges this stream and the specified stream together. New produced stream
  * will terminate when this stream terminates.
  *
- * @@ pipeable fncts.io.Stream mergeHaltLeft
+ * @@ fluent fncts.io.Stream mergeHaltLeft
  */
-export function mergeHaltLeft<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A | B> => {
-    return self.merge(that, "Left");
-  };
+export function mergeHaltLeft<R, E, A, R1, E1, B>(
+  self: Stream<R, E, A>,
+  that: Stream<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A | B> {
+  return self.merge(that, "Left");
 }
 
 /**
  * Merges this stream and the specified stream together. New produced stream
  * will terminate when the specified stream terminates.
  *
- * @@ pipeable fncts.io.Stream mergeHaltRight
+ * @@ fluent fncts.io.Stream mergeHaltRight
  */
-export function mergeHaltRight<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A | B> => {
-    return self.merge(that, "Right");
-  };
+export function mergeHaltRight<R, E, A, R1, E1, B>(
+  self: Stream<R, E, A>,
+  that: Stream<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A | B> {
+  return self.merge(that, "Right");
 }
 
 /**
  * Merges this stream and the specified stream together, discarding the values
  * from the right stream.
  *
- * @@ pipeable fncts.io.Stream mergeLeft
+ * @@ fluent fncts.io.Stream mergeLeft
  */
-export function mergeLeft<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
-    return self.merge(that.drain);
-  };
+export function mergeLeft<R, E, A, R1, E1, B>(
+  self: Stream<R, E, A>,
+  that: Stream<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A> {
+  return self.merge(that.drain);
 }
 
 /**
@@ -2324,17 +2402,16 @@ export function mergeLeft<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: st
  * concurrently. Up to `bufferSize` elements of the produced streams may be
  * buffered in memory by this operator.
  *
- * @@ pipeable fncts.io.Stream mergeMap
+ * @@ fluent fncts.io.Stream mergeMap
  */
-export function mergeMap<A, R1, E1, B>(
+export function mergeMap<R, E, A, R1, E1, B>(
+  ma: Stream<R, E, A>,
   f: (a: A) => Stream<R1, E1, B>,
   n: number,
   bufferSize = 16,
   __tsplusTrace?: string,
-) {
-  return <R, E>(ma: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return new Stream(ma.channel.concatMap(Channel.writeChunk).mergeMap((a) => f(a).channel, n, bufferSize));
-  };
+): Stream<R | R1, E | E1, B> {
+  return new Stream(ma.channel.concatMap(Channel.writeChunk).mergeMap((a) => f(a).channel, n, bufferSize));
 }
 
 /**
@@ -2342,52 +2419,52 @@ export function mergeMap<A, R1, E1, B>(
  * executing up to `n` invocations of `f` concurrently. The element order
  * is not enforced by this combinator, and elements may be reordered.
  *
- * @@ pipeable fncts.io.Stream mergeMapIO
+ * @@ fluent fncts.io.Stream mergeMapIO
  */
-export function mergeMapIO<A, R1, E1, B>(
+export function mergeMapIO<R, E, A, R1, E1, B>(
+  stream: Stream<R, E, A>,
   f: (a: A) => IO<R1, E1, B>,
   n: number,
   bufferSize = 16,
   __tsplusTrace?: string,
-) {
-  return <R, E>(stream: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return stream.mergeMap((a) => Stream.fromIO(f(a)), n, bufferSize);
-  };
+): Stream<R | R1, E | E1, B> {
+  return stream.mergeMap((a) => Stream.fromIO(f(a)), n, bufferSize);
 }
 
 /**
  * Merges this stream and the specified stream together, discarding the values
  * from the left stream.
  *
- * @@ pipeable fncts.io.Stream mergeRight
+ * @@ fluent fncts.io.Stream mergeRight
  */
-export function mergeRight<R1, E1, B>(that: Stream<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return self.drain.merge(that);
-  };
+export function mergeRight<R, E, A, R1, E1, B>(
+  self: Stream<R, E, A>,
+  that: Stream<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, B> {
+  return self.drain.merge(that);
 }
 
 /**
- * @@ pipeable fncts.io.Stream mergeWith
+ * @@ fluent fncts.io.Stream mergeWith
  */
-export function mergeWith<A, R1, E1, A1, B, C>(
+export function mergeWith<R, E, A, R1, E1, A1, B, C>(
+  sa: Stream<R, E, A>,
   sb: Stream<R1, E1, A1>,
   l: (a: A) => B,
   r: (b: A1) => C,
   strategy: TerminationStrategy = "Both",
   __tsplusTrace?: string,
-) {
-  return <R, E>(sa: Stream<R, E, A>): Stream<R | R1, E | E1, B | C> => {
-    return new Stream<R | R1, E | E1, B | C>(
-      sa
-        .map(l)
-        .channel.mergeWith(
-          sb.map(r).channel,
-          mergeWithHandler<R & R1, E | E1>(strategy === "Either" || strategy === "Left"),
-          mergeWithHandler<R & R1, E | E1>(strategy === "Either" || strategy === "Right"),
-        ),
-    );
-  };
+): Stream<R | R1, E | E1, B | C> {
+  return new Stream<R | R1, E | E1, B | C>(
+    sa
+      .map(l)
+      .channel.mergeWith(
+        sb.map(r).channel,
+        mergeWithHandler<R & R1, E | E1>(strategy === "Either" || strategy === "Left"),
+        mergeWithHandler<R & R1, E | E1>(strategy === "Either" || strategy === "Right"),
+      ),
+  );
 }
 
 function mergeWithHandler<R, E>(
@@ -2403,12 +2480,14 @@ function mergeWithHandler<R, E>(
  *
  * Note: Unlike `IO.onError`, there is no guarantee that the provided effect will not be interrupted.
  *
- * @@ pipeable fncts.io.Stream onError
+ * @@ fluent fncts.io.Stream onError
  */
-export function onError<E, R1>(cleanup: (e: Cause<E>) => IO<R1, never, any>, __tsplusTrace?: string) {
-  return <R, A>(stream: Stream<R, E, A>): Stream<R | R1, E, A> => {
-    return stream.catchAllCause((cause) => fromIO(cleanup(cause).zipRight(IO.failCauseNow(cause))));
-  };
+export function onError<R, A, E, R1>(
+  stream: Stream<R, E, A>,
+  cleanup: (e: Cause<E>) => IO<R1, never, any>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E, A> {
+  return stream.catchAllCause((cause) => fromIO(cleanup(cause).zipRight(IO.failCauseNow(cause))));
 }
 
 /**
@@ -2416,12 +2495,14 @@ export function onError<E, R1>(cleanup: (e: Cause<E>) => IO<R1, never, any>, __t
  *
  * See also Stream#catchAll
  *
- * @@ pipeable fncts.io.Stream orElse
+ * @@ fluent fncts.io.Stream orElse
  */
-export function orElse<R1, E1, A1>(that: Lazy<Stream<R1, E1, A1>>, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E1, A | A1> => {
-    return new Stream<R | R1, E1, A | A1>(stream.channel.orElse(that().channel));
-  };
+export function orElse<R, E, A, R1, E1, A1>(
+  stream: Stream<R, E, A>,
+  that: Lazy<Stream<R1, E1, A1>>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E1, A | A1> {
+  return new Stream<R | R1, E1, A | A1>(stream.channel.orElse(that().channel));
 }
 
 /**
@@ -2429,12 +2510,14 @@ export function orElse<R1, E1, A1>(that: Lazy<Stream<R1, E1, A1>>, __tsplusTrace
  *
  * See also ZStream#catchAll
  *
- * @@ pipeable fncts.io.Stream orElseEither
+ * @@ fluent fncts.io.Stream orElseEither
  */
-export function orElseEither<R1, E1, A1>(that: Lazy<Stream<R1, E1, A1>>, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R | R1, E1, Either<A, A1>> => {
-    return stream.map(Either.left).orElse(that().map(Either.right));
-  };
+export function orElseEither<R, E, A, R1, E1, A1>(
+  stream: Stream<R, E, A>,
+  that: Lazy<Stream<R1, E1, A1>>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E1, Either<A, A1>> {
+  return stream.map(Either.left).orElse(that().map(Either.right));
 }
 
 /**
@@ -2442,12 +2525,14 @@ export function orElseEither<R1, E1, A1>(that: Lazy<Stream<R1, E1, A1>>, __tsplu
  *
  * See also Stream#catchAll
  *
- * @@ pipeable fncts.io.Stream orElseFail
+ * @@ fluent fncts.io.Stream orElseFail
  */
-export function orElseFail<E1>(e: Lazy<E1>, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E1, A> => {
-    return stream.orElse(Stream.failNow(e()));
-  };
+export function orElseFail<R, E, A, E1>(
+  stream: Stream<R, E, A>,
+  e: Lazy<E1>,
+  __tsplusTrace?: string,
+): Stream<R, E1, A> {
+  return stream.orElse(Stream.failNow(e()));
 }
 
 /**
@@ -2471,61 +2556,72 @@ export function orElseOptional<R, E, A, R1, E1, A1>(
 /**
  * Succeeds with the specified value if this one fails with a typed error.
  *
- * @@ pipeable fncts.io.Stream orElseSucceed
+ * @@ fluent fncts.io.Stream orElseSucceed
  */
-export function orElseSucceed<A1>(a: Lazy<A1>, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R, never, A | A1> => {
-    return stream.orElse(Stream.succeedNow(a()));
-  };
+export function orElseSucceed<R, E, A, A1>(
+  stream: Stream<R, E, A>,
+  a: Lazy<A1>,
+  __tsplusTrace?: string,
+): Stream<R, never, A | A1> {
+  return stream.orElse(Stream.succeedNow(a()));
 }
 
 /**
- * @@ pipeable fncts.io.Stream pipeThrough
+ * @@ fluent fncts.io.Stream pipeThrough
  */
-export function pipeThrough<A, R1, E1, L, Z>(sa: Sink<R1, E1, A, L, Z>, __tsplusTrace?: string) {
-  return <R, E>(ma: Stream<R, E, A>): Stream<R | R1, E | E1, L> => {
-    return new Stream(ma.channel.pipeToOrFail(sa.channel));
-  };
+export function pipeThrough<R, E, A, R1, E1, L, Z>(
+  ma: Stream<R, E, A>,
+  sa: Sink<R1, E1, A, L, Z>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, L> {
+  return new Stream(ma.channel.pipeToOrFail(sa.channel));
 }
 
 /**
- * @@ pipeable fncts.io.Stream pipeThroughChannelOrFail
+ * @@ fluent fncts.io.Stream pipeThroughChannelOrFail
  */
-export function pipeThroughChannelOrFail<A, R1, E1, B>(channel: Channel<R1, never, Conc<A>, any, E1, Conc<B>, any>) {
-  return <R, E>(self: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return new Stream(self.channel >>> channel);
-  };
+export function pipeThroughChannelOrFail<R, E, A, R1, E1, B>(
+  self: Stream<R, E, A>,
+  channel: Channel<R1, never, Conc<A>, any, E1, Conc<B>, any>,
+): Stream<R | R1, E | E1, B> {
+  return new Stream(self.channel >>> channel);
 }
 
 /**
  * Provides the stream with its required environment, which eliminates
  * its dependency on `R`.
  *
- * @@ pipeable fncts.io.Stream provideEnvironment
+ * @@ fluent fncts.io.Stream provideEnvironment
  */
-export function provideEnvironment<R>(r: Environment<R>, __tsplusTrace?: string) {
-  return <E, A>(ra: Stream<R, E, A>): Stream<never, E, A> => {
-    return new Stream(ra.channel.provideEnvironment(r));
-  };
+export function provideEnvironment<E, A, R>(
+  ra: Stream<R, E, A>,
+  r: Environment<R>,
+  __tsplusTrace?: string,
+): Stream<never, E, A> {
+  return new Stream(ra.channel.provideEnvironment(r));
 }
 
 /**
- * @@ pipeable fncts.io.Stream provideLayer
+ * @@ fluent fncts.io.Stream provideLayer
  */
-export function provideLayer<RIn, ROut, E1>(layer: Layer<RIn, E1, ROut>, __tsplusTrace?: string) {
-  return <E, A>(self: Stream<ROut, E, A>): Stream<RIn, E | E1, A> => {
-    return new Stream(Channel.unwrapScoped(layer.build.map((r) => self.channel.provideEnvironment(r))));
-  };
+export function provideLayer<E, A, RIn, ROut, E1>(
+  self: Stream<ROut, E, A>,
+  layer: Layer<RIn, E1, ROut>,
+  __tsplusTrace?: string,
+): Stream<RIn, E | E1, A> {
+  return new Stream(Channel.unwrapScoped(layer.build.map((r) => self.channel.provideEnvironment(r))));
 }
 
 /**
- * @@ pipeable fncts.io.Stream provideSomeLayer
+ * @@ fluent fncts.io.Stream provideSomeLayer
  */
-export function provideSomeLayer<RIn, E1, ROut>(layer: Layer<RIn, E1, ROut>, __tsplusTrace?: string) {
-  return <R, E, A>(self: Stream<R, E, A>): Stream<RIn | Exclude<R, ROut>, E | E1, A> => {
-    // @ts-expect-error
-    return self.provideLayer(Layer.environment<RIn>().and(layer));
-  };
+export function provideSomeLayer<R, E, A, RIn, E1, ROut>(
+  self: Stream<R, E, A>,
+  layer: Layer<RIn, E1, ROut>,
+  __tsplusTrace?: string,
+): Stream<RIn | Exclude<R, ROut>, E | E1, A> {
+  // @ts-expect-error
+  return self.provideLayer(Layer.environment<RIn>().and(layer));
 }
 
 /**
@@ -2533,12 +2629,10 @@ export function provideSomeLayer<RIn, E1, ROut>(layer: Layer<RIn, E1, ROut>, __t
  * `n` elements each.
  * The last chunk might contain less than `n` elements
  *
- * @@ pipeable fncts.io.Stream rechunk
+ * @@ fluent fncts.io.Stream rechunk
  */
-export function rechunk(n: number, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, A> => {
-    return new Stream(stream.channel.pipeTo(rechunkProcess(new Rechunker(n), n)));
-  };
+export function rechunk<R, E, A>(stream: Stream<R, E, A>, n: number, __tsplusTrace?: string): Stream<R, E, A> {
+  return new Stream(stream.channel.pipeTo(rechunkProcess(new Rechunker(n), n)));
 }
 
 class Rechunker<A> {
@@ -2653,12 +2747,14 @@ export function repeatValue<A>(a: A, __tsplusTrace?: string): Stream<unknown, ne
 /**
  * Runs the sink on the stream to produce either the sink's result or an error.
  *
- * @@ pipeable fncts.io.Stream run
+ * @@ fluent fncts.io.Stream run
  */
-export function run<A, R2, E2, Z>(sink: Sink<R2, E2, A, unknown, Z>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): IO<R | R2, E | E2, Z> => {
-    return stream.channel.pipeToOrFail(sink.channel).runDrain;
-  };
+export function run<R, E, A, R2, E2, Z>(
+  stream: Stream<R, E, A>,
+  sink: Sink<R2, E2, A, unknown, Z>,
+  __tsplusTrace?: string,
+): IO<R | R2, E | E2, Z> {
+  return stream.channel.pipeToOrFail(sink.channel).runDrain;
 }
 
 /**
@@ -2680,158 +2776,170 @@ export function runDrain<R, E, A>(stream: Stream<R, E, A>, __tsplusTrace?: strin
 }
 
 /**
- * @@ pipeable fncts.io.Stream runForeachScoped
+ * @@ fluent fncts.io.Stream runForeachScoped
  */
-export function runForeachScoped<A, R2, E2>(f: (a: A) => IO<R2, E2, any>, __tsplusTrace?: string) {
-  return <R, E>(self: Stream<R, E, A>): IO<R | R2 | Scope, E | E2, void> => {
-    return self.runScoped(Sink.foreach(f));
-  };
+export function runForeachScoped<R, E, A, R2, E2>(
+  self: Stream<R, E, A>,
+  f: (a: A) => IO<R2, E2, any>,
+  __tsplusTrace?: string,
+): IO<R | R2 | Scope, E | E2, void> {
+  return self.runScoped(Sink.foreach(f));
 }
 
 /**
  * Like `into`, but provides the result as a `Managed` to allow for scope
  * composition.
  *
- * @@ pipeable fncts.io.Stream runIntoElementsScoped
+ * @@ fluent fncts.io.Stream runIntoElementsScoped
  */
-export function runIntoElementsScoped_<E, A, R1, E1>(
+export function runIntoElementsScoped_<R, E, A, R1, E1>(
+  stream: Stream<R, E, A>,
   queue: PQueue<R1, unknown, never, never, Exit<Maybe<E | E1>, A>, unknown>,
   __tsplusTrace?: string,
-) {
-  return <R>(stream: Stream<R, E, A>): IO<R | R1 | Scope, E | E1, void> => {
-    const writer: Channel<R | R1, E, Conc<A>, unknown, never, Exit<Maybe<E | E1>, A>, unknown> = Channel.readWith(
-      (inp: Conc<A>) =>
-        inp
-          .foldLeft(
-            Channel.unit as Channel<R1, unknown, unknown, unknown, never, Exit<Maybe<E | E1>, A>, unknown>,
-            (channel, a) => channel.zipRight(Channel.writeNow(Exit.succeed(a))),
-          )
-          .zipRight(writer),
-      (err) => Channel.writeNow(Exit.fail(Just(err))),
-      () => Channel.writeNow(Exit.fail(Nothing())),
-    );
-    return stream.channel.pipeTo(writer).mapOutIO((exit) => queue.offer(exit)).drain.runScoped.asUnit;
-  };
+): IO<R | R1 | Scope, E | E1, void> {
+  const writer: Channel<R | R1, E, Conc<A>, unknown, never, Exit<Maybe<E | E1>, A>, unknown> = Channel.readWith(
+    (inp: Conc<A>) =>
+      inp
+        .foldLeft(
+          Channel.unit as Channel<R1, unknown, unknown, unknown, never, Exit<Maybe<E | E1>, A>, unknown>,
+          (channel, a) => channel.zipRight(Channel.writeNow(Exit.succeed(a))),
+        )
+        .zipRight(writer),
+    (err) => Channel.writeNow(Exit.fail(Just(err))),
+    () => Channel.writeNow(Exit.fail(Nothing())),
+  );
+  return stream.channel.pipeTo(writer).mapOutIO((exit) => queue.offer(exit)).drain.runScoped.asUnit;
 }
 
 /**
  * Like `Stream#runIntoHub`, but provides the result as a `Managed` to allow for scope
  * composition.
  *
- * @@ pipeable fncts.io.Stream runIntoHubScoped
+ * @@ fluent fncts.io.Stream runIntoHubScoped
  */
-export function runIntoHubScoped<RA, RB, EA, EB, E1, A, B>(
+export function runIntoHubScoped<R, E extends E1, RA, RB, EA, EB, E1, A, B>(
+  stream: Stream<R, E, A>,
   hub: PHub<RA, RB, EA, EB, Take<E1, A>, B>,
   __tsplusTrace?: string,
-) {
-  return <R, E extends E1>(stream: Stream<R, E, A>): IO<R | RA | Scope, E | EA | E1, void> => {
-    return stream.runIntoQueueScoped(hub);
-  };
+): IO<R | RA | Scope, E | EA | E1, void> {
+  return stream.runIntoQueueScoped(hub);
 }
 
 /**
  * Like runIntoQueue, but provides the result as a scoped IO
  * to allow for scope composition.
  *
- * @@ pipeable fncts.io.Stream runIntoQueueElementsScoped
+ * @@ fluent fncts.io.Stream runIntoQueueElementsScoped
  */
-export function runIntoQueueElementsScoped<E, A>(queue: Lazy<Queue.Enqueue<Exit<Maybe<E>, A>>>) {
-  return <R>(self: Stream<R, E, A>): IO<R | Scope, never, void> => {
-    return IO.defer(() => {
-      const queue0 = queue();
-      const writer: Channel<R, E, Conc<A>, any, never, Exit<Maybe<E>, A>, any> = Channel.readWithCause(
-        (inp: Conc<A>) => Channel.fromIO(queue0.offerAll(inp.map((a) => Exit.succeed(a)))) > writer,
-        (cause) => Channel.fromIO(queue0.offer(Exit.failCause(cause.map((e) => Just(e))))),
-        () => Channel.fromIO(queue0.offer(Exit.fail(Nothing()))),
-      );
+export function runIntoQueueElementsScoped<R, E, A>(
+  self: Stream<R, E, A>,
+  queue: Lazy<Queue.Enqueue<Exit<Maybe<E>, A>>>,
+): IO<R | Scope, never, void> {
+  return IO.defer(() => {
+    const queue0 = queue();
+    const writer: Channel<R, E, Conc<A>, any, never, Exit<Maybe<E>, A>, any> = Channel.readWithCause(
+      (inp: Conc<A>) => Channel.fromIO(queue0.offerAll(inp.map((a) => Exit.succeed(a)))) > writer,
+      (cause) => Channel.fromIO(queue0.offer(Exit.failCause(cause.map((e) => Just(e))))),
+      () => Channel.fromIO(queue0.offer(Exit.fail(Nothing()))),
+    );
 
-      return (self.channel >>> writer).drain.runScoped.asUnit;
-    });
-  };
+    return (self.channel >>> writer).drain.runScoped.asUnit;
+  });
 }
 
 /**
  * Like `Stream#into`, but provides the result as a `Managed` to allow for scope
  * composition.
  *
- * @@ pipeable fncts.io.Stream runIntoQueueScoped
+ * @@ fluent fncts.io.Stream runIntoQueueScoped
  */
-export function runIntoQueueScoped<RA, RB, EA, EB, E1, A, B>(
+export function runIntoQueueScoped<R, E extends E1, RA, RB, EA, EB, E1, A, B>(
+  stream: Stream<R, E, A>,
   queue: PEnqueue<RA, RB, EA, EB, Take<E1, A>, B>,
   __tsplusTrace?: string,
-) {
-  return <R, E extends E1>(stream: Stream<R, E, A>): IO<R | RA | Scope, E | EA | E1, void> => {
-    const writer: Channel<R, E, Conc<A>, unknown, E, Take<E | E1, A>, any> = Channel.readWithCause(
-      (inp) => Channel.writeNow(Take.chunk(inp)).zipRight(writer),
-      (cause) => Channel.writeNow(Take.failCause(cause)),
-      (_) => Channel.writeNow(Take.end),
-    );
-    return stream.channel.pipeTo(writer).mapOutIO((take) => queue.offer(take)).drain.runScoped.asUnit;
-  };
+): IO<R | RA | Scope, E | EA | E1, void> {
+  const writer: Channel<R, E, Conc<A>, unknown, E, Take<E | E1, A>, any> = Channel.readWithCause(
+    (inp) => Channel.writeNow(Take.chunk(inp)).zipRight(writer),
+    (cause) => Channel.writeNow(Take.failCause(cause)),
+    (_) => Channel.writeNow(Take.end),
+  );
+  return stream.channel.pipeTo(writer).mapOutIO((take) => queue.offer(take)).drain.runScoped.asUnit;
 }
 
 /**
  * Runs the sink on the stream to produce either the sink's result or an error.
  *
- * @@ pipeable fncts.io.Stream runScoped
+ * @@ fluent fncts.io.Stream runScoped
  */
-export function runScoped<A, R2, E2, Z>(sink: Sink<R2, E2, A, unknown, Z>, __tsplusTrace?: string) {
-  return <R, E>(stream: Stream<R, E, A>): IO<R | R2 | Scope, E | E2, Z> => {
-    return stream.channel.pipeToOrFail(sink.channel).drain.runScoped;
-  };
+export function runScoped<R, E, A, R2, E2, Z>(
+  stream: Stream<R, E, A>,
+  sink: Sink<R2, E2, A, unknown, Z>,
+  __tsplusTrace?: string,
+): IO<R | R2 | Scope, E | E2, Z> {
+  return stream.channel.pipeToOrFail(sink.channel).drain.runScoped;
 }
 
 /**
  * Statefully maps over the elements of this stream to produce all intermediate results
  * of type `B` given an initial B.
  *
- * @@ pipeable fncts.io.Stream scan
+ * @@ fluent fncts.io.Stream scan
  */
-export function scan<A, B>(b: B, f: (b: B, a: A) => B, __tsplusTrace?: string) {
-  return <R, E>(sa: Stream<R, E, A>): Stream<R, E, B> => {
-    return sa.scanIO(b, (b, a) => IO.succeedNow(f(b, a)));
-  };
+export function scan<R, E, A, B>(
+  sa: Stream<R, E, A>,
+  b: B,
+  f: (b: B, a: A) => B,
+  __tsplusTrace?: string,
+): Stream<R, E, B> {
+  return sa.scanIO(b, (b, a) => IO.succeedNow(f(b, a)));
 }
 
 /**
  * Statefully and effectfully maps over the elements of this stream to produce all
  * intermediate results of type `B` given an initial B.
  *
- * @@ pipeable fncts.io.Stream scanIO
+ * @@ fluent fncts.io.Stream scanIO
  */
-export function scanIO<A, R1, E1, B>(b: B, f: (b: B, a: A) => IO<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E>(sa: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return Stream.succeedNow(b).concat(sa.mapAccumIO(b, (b, a) => f(b, a).map((b) => [b, b])));
-  };
+export function scanIO<R, E, A, R1, E1, B>(
+  sa: Stream<R, E, A>,
+  b: B,
+  f: (b: B, a: A) => IO<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, B> {
+  return Stream.succeedNow(b).concat(sa.mapAccumIO(b, (b, a) => f(b, a).map((b) => [b, b])));
 }
 
 /**
  * Statefully maps over the elements of this stream to produce all
  * intermediate results.
  *
- * @@ pipeable fncts.io.Stream scanReduce
+ * @@ fluent fncts.io.Stream scanReduce
  */
-export function scanReduce<A extends B, B>(f: (b: B, a: A) => B, __tsplusTrace?: string) {
-  return <R, E>(fa: Stream<R, E, A>): Stream<R, E, B> => {
-    return fa.scanReduceIO((b, a) => IO.succeedNow(f(b, a)));
-  };
+export function scanReduce<R, E, A extends B, B>(
+  fa: Stream<R, E, A>,
+  f: (b: B, a: A) => B,
+  __tsplusTrace?: string,
+): Stream<R, E, B> {
+  return fa.scanReduceIO((b, a) => IO.succeedNow(f(b, a)));
 }
 
 /**
  * Statefully and effectfully maps over the elements of this stream to produce
  * all intermediate results.
  *
- * @@ pipeable fncts.io.Stream scanReduceIO
+ * @@ fluent fncts.io.Stream scanReduceIO
  */
-export function scanReduceIO<A extends B, R1, E1, B>(f: (b: B, a: A) => IO<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, B> => {
-    return fa.mapAccumIO(Nothing<B>(), (s, a) =>
-      s.match(
-        () => IO.succeedNow([a, Just(a)]),
-        (b) => f(b, a).map((b) => [b, Just(b)]),
-      ),
-    );
-  };
+export function scanReduceIO<R, E, A extends B, R1, E1, B>(
+  fa: Stream<R, E, A>,
+  f: (b: B, a: A) => IO<R1, E1, B>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, B> {
+  return fa.mapAccumIO(Nothing<B>(), (s, a) =>
+    s.match(
+      () => IO.succeedNow([a, Just(a)]),
+      (b) => f(b, a).map((b) => [b, Just(b)]),
+    ),
+  );
 }
 
 /**
@@ -2846,94 +2954,99 @@ export function scoped<R, E, A>(stream: Lazy<IO<R, E, A>>, __tsplusTrace?: strin
 /**
  * Emits a sliding window of n elements.
  *
- * @@ pipeable fncts.io.Stream sliding
+ * @@ fluent fncts.io.Stream sliding
  */
-export function sliding(chunkSize: number, stepSize: number, __tsplusTrace?: string) {
-  return <R, E, A>(self: Stream<R, E, A>): Stream<R, E, Conc<A>> => {
-    return Stream.defer(() => {
-      function slidingChunk(chunk: Conc<A>, input: Conc<A>): [Conc<A>, Conc<Conc<A>>] {
-        const updatedChunk = chunk.concat(input);
-        const length       = updatedChunk.length;
-        if (length >= chunkSize) {
-          const array    = new Array<Conc<A>>((length - chunkSize) / stepSize + 1);
-          let arrayIndex = 0;
-          let chunkIndex = 0;
-          while (chunkIndex + chunkSize <= length) {
-            array[arrayIndex] = updatedChunk.slice(chunkIndex, chunkIndex + chunkSize);
-            arrayIndex       += 1;
-            chunkIndex       += stepSize;
-          }
-          return [updatedChunk.drop(chunkIndex), Conc.fromArray(array)];
-        } else {
-          return [updatedChunk, Conc.empty()];
+export function sliding<R, E, A>(
+  self: Stream<R, E, A>,
+  chunkSize: number,
+  stepSize: number,
+  __tsplusTrace?: string,
+): Stream<R, E, Conc<A>> {
+  return Stream.defer(() => {
+    function slidingChunk(chunk: Conc<A>, input: Conc<A>): [Conc<A>, Conc<Conc<A>>] {
+      const updatedChunk = chunk.concat(input);
+      const length       = updatedChunk.length;
+      if (length >= chunkSize) {
+        const array    = new Array<Conc<A>>((length - chunkSize) / stepSize + 1);
+        let arrayIndex = 0;
+        let chunkIndex = 0;
+        while (chunkIndex + chunkSize <= length) {
+          array[arrayIndex] = updatedChunk.slice(chunkIndex, chunkIndex + chunkSize);
+          arrayIndex       += 1;
+          chunkIndex       += stepSize;
         }
-      }
-      function sliding(chunk: Conc<A>, written: boolean): Channel<never, E, Conc<A>, any, E, Conc<Conc<A>>, any> {
-        return Channel.readWithCause(
-          (input) => {
-            const [updatedChunk, out] = slidingChunk(chunk, input);
-            if (out.isEmpty) {
-              return sliding(updatedChunk, written);
-            } else {
-              return Channel.writeNow(out) > sliding(updatedChunk, true);
-            }
-          },
-          (err) => {
-            const index = written && chunkSize > stepSize ? chunkSize - stepSize : 0;
-            if (index >= chunk.length) {
-              return Channel.failCauseNow(err);
-            } else {
-              return Channel.writeNow(Conc.single(chunk)) > Channel.failCauseNow(err);
-            }
-          },
-          (done) => {
-            const index = written && chunkSize > stepSize ? chunkSize - stepSize : 0;
-            if (index >= chunk.length) {
-              return Channel.succeedNow(done);
-            } else {
-              return Channel.writeNow(Conc.single(chunk)) > Channel.succeedNow(done);
-            }
-          },
-        );
-      }
-
-      return new Stream(self.channel >>> sliding(Conc.empty(), false));
-    });
-  };
-}
-
-/**
- * @@ pipeable fncts.io.Stream split
- */
-export function split<A>(predicate: Predicate<A>, __tsplusTrace?: string) {
-  return <R, E>(self: Stream<R, E, A>): Stream<R, E, Conc<A>> => {
-    function split(leftovers: Conc<A>, input: Conc<A>): Channel<R, E, Conc<A>, any, E, Conc<Conc<A>>, any> {
-      const [chunk, remaining] = leftovers.concat(input).splitWhere(predicate);
-      if (chunk.isEmpty || remaining.isEmpty) {
-        return loop(chunk.concat(remaining.drop(1)));
+        return [updatedChunk.drop(chunkIndex), Conc.fromArray(array)];
       } else {
-        return Channel.writeNow(Conc.single(chunk)) > split(Conc.empty(), remaining.drop(1));
+        return [updatedChunk, Conc.empty()];
       }
     }
-
-    function loop(leftovers: Conc<A>): Channel<R, E, Conc<A>, any, E, Conc<Conc<A>>, any> {
-      return Channel.readWith(
-        (input) => split(leftovers, input),
-        Channel.failNow,
-        (_) => {
-          if (leftovers.isEmpty) {
-            return Channel.unit;
-          } else if (leftovers.find(predicate).isNothing()) {
-            return Channel.writeNow(Conc.single(leftovers)) > Channel.unit;
+    function sliding(chunk: Conc<A>, written: boolean): Channel<never, E, Conc<A>, any, E, Conc<Conc<A>>, any> {
+      return Channel.readWithCause(
+        (input) => {
+          const [updatedChunk, out] = slidingChunk(chunk, input);
+          if (out.isEmpty) {
+            return sliding(updatedChunk, written);
           } else {
-            return split(Conc.empty(), leftovers) > Channel.unit;
+            return Channel.writeNow(out) > sliding(updatedChunk, true);
+          }
+        },
+        (err) => {
+          const index = written && chunkSize > stepSize ? chunkSize - stepSize : 0;
+          if (index >= chunk.length) {
+            return Channel.failCauseNow(err);
+          } else {
+            return Channel.writeNow(Conc.single(chunk)) > Channel.failCauseNow(err);
+          }
+        },
+        (done) => {
+          const index = written && chunkSize > stepSize ? chunkSize - stepSize : 0;
+          if (index >= chunk.length) {
+            return Channel.succeedNow(done);
+          } else {
+            return Channel.writeNow(Conc.single(chunk)) > Channel.succeedNow(done);
           }
         },
       );
     }
 
-    return new Stream(self.channel >>> loop(Conc.empty()));
-  };
+    return new Stream(self.channel >>> sliding(Conc.empty(), false));
+  });
+}
+
+/**
+ * @@ fluent fncts.io.Stream split
+ */
+export function split<R, E, A>(
+  self: Stream<R, E, A>,
+  predicate: Predicate<A>,
+  __tsplusTrace?: string,
+): Stream<R, E, Conc<A>> {
+  function split(leftovers: Conc<A>, input: Conc<A>): Channel<R, E, Conc<A>, any, E, Conc<Conc<A>>, any> {
+    const [chunk, remaining] = leftovers.concat(input).splitWhere(predicate);
+    if (chunk.isEmpty || remaining.isEmpty) {
+      return loop(chunk.concat(remaining.drop(1)));
+    } else {
+      return Channel.writeNow(Conc.single(chunk)) > split(Conc.empty(), remaining.drop(1));
+    }
+  }
+
+  function loop(leftovers: Conc<A>): Channel<R, E, Conc<A>, any, E, Conc<Conc<A>>, any> {
+    return Channel.readWith(
+      (input) => split(leftovers, input),
+      Channel.failNow,
+      (_) => {
+        if (leftovers.isEmpty) {
+          return Channel.unit;
+        } else if (leftovers.find(predicate).isNothing()) {
+          return Channel.writeNow(Conc.single(leftovers)) > Channel.unit;
+        } else {
+          return split(Conc.empty(), leftovers) > Channel.unit;
+        }
+      },
+    );
+  }
+
+  return new Stream(self.channel >>> loop(Conc.empty()));
 }
 
 /**
@@ -2957,18 +3070,16 @@ export function succeedNow<O>(o: O, __tsplusTrace?: string): Stream<never, never
 /**
  * Takes the specified number of elements from this stream.
  *
- * @@ pipeable fncts.io.Stream take
+ * @@ fluent fncts.io.Stream take
  */
-export function take(n: number, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): Stream<R, E, A> => {
-    if (n <= 0) {
-      return empty;
-    }
-    if (!Number.isInteger(n)) {
-      return halt(new IllegalArgumentError(`${n} should be an integer`, "Stream.take"));
-    }
-    return new Stream(stream.channel.pipeTo(takeLoop(n)));
-  };
+export function take<R, E, A>(stream: Stream<R, E, A>, n: number, __tsplusTrace?: string): Stream<R, E, A> {
+  if (n <= 0) {
+    return empty;
+  }
+  if (!Number.isInteger(n)) {
+    return halt(new IllegalArgumentError(`${n} should be an integer`, "Stream.take"));
+  }
+  return new Stream(stream.channel.pipeTo(takeLoop(n)));
 }
 
 function takeLoop<E, A>(n: number, __tsplusTrace?: string): Channel<never, E, Conc<A>, unknown, E, Conc<A>, unknown> {
@@ -2991,21 +3102,21 @@ function takeLoop<E, A>(n: number, __tsplusTrace?: string): Channel<never, E, Co
  * Takes all elements of the stream until the specified predicate evaluates
  * to `true`.
  *
- * @@ pipeable fncts.io.Stream takeUntil
+ * @@ fluent fncts.io.Stream takeUntil
  */
-export function takeUntil<A>(p: Predicate<A>, __tsplusTrace?: string) {
-  return <R, E>(fa: Stream<R, E, A>): Stream<R, E, A> => {
-    return new Stream(fa.channel.pipeTo(takeUntilLoop(p)));
-  };
+export function takeUntil<R, E, A>(fa: Stream<R, E, A>, p: Predicate<A>, __tsplusTrace?: string): Stream<R, E, A> {
+  return new Stream(fa.channel.pipeTo(takeUntilLoop(p)));
 }
 
 /**
- * @@ pipeable fncts.io.Stream takeUntilIO
+ * @@ fluent fncts.io.Stream takeUntilIO
  */
-export function takeUntilIO<A, R1, E1>(f: (a: A) => IO<R1, E1, boolean>, __tsplusTrace?: string) {
-  return <R, E>(ma: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
-    return new Stream(ma.channel.pipeTo(takeUntilIOLoop(Iterable.empty<A>()[Symbol.iterator](), f)));
-  };
+export function takeUntilIO<R, E, A, R1, E1>(
+  ma: Stream<R, E, A>,
+  f: (a: A) => IO<R1, E1, boolean>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A> {
+  return new Stream(ma.channel.pipeTo(takeUntilIOLoop(Iterable.empty<A>()[Symbol.iterator](), f)));
 }
 
 function takeUntilIOLoop<E, A, R1, E1>(
@@ -3051,76 +3162,83 @@ function takeUntilLoop<R, E, A>(
 }
 
 /**
- * @@ pipeable fncts.io.Stream tap
+ * @@ fluent fncts.io.Stream tap
  */
-export function tap<A, R1, E1>(f: (a: A) => IO<R1, E1, any>, __tsplusTrace?: string) {
-  return <R, E>(ma: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
-    return ma.mapIO((a) => f(a).as(a));
-  };
+export function tap<R, E, A, R1, E1>(
+  ma: Stream<R, E, A>,
+  f: (a: A) => IO<R1, E1, any>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A> {
+  return ma.mapIO((a) => f(a).as(a));
 }
 
 /**
  * Returns a stream that effectfully "peeks" at the failure and adds an effect
  * to consumption of every element of the stream
  *
- * @@ pipeable fncts.io.Stream tapBoth
+ * @@ fluent fncts.io.Stream tapBoth
  */
-export function tapBoth<E, A, R1, E1, R2, E2>(
+export function tapBoth<R, E, A, R1, E1, R2, E2>(
+  self: Stream<R, E, A>,
   f: (e: E) => IO<R1, E1, any>,
   g: (a: A) => IO<R2, E2, any>,
   __tsplusTrace?: string,
-) {
-  return <R>(self: Stream<R, E, A>): Stream<R | R1 | R2, E | E1 | E2, A> => {
-    return self.tapError(f).tap(g);
-  };
+): Stream<R | R1 | R2, E | E1 | E2, A> {
+  return self.tapError(f).tap(g);
 }
 
 /**
  * Returns a stream that effectfully "peeks" at the failure of the stream.
  *
- * @@ pipeable fncts.io.Stream tapError
+ * @@ fluent fncts.io.Stream tapError
  */
-export function tapError<E, R1, E1>(f: (e: E) => IO<R1, E1, any>, __tsplusTrace?: string) {
-  return <R, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
-    return self.catchAll((e) => Stream.fromIO(f(e)));
-  };
+export function tapError<R, A, E, R1, E1>(
+  self: Stream<R, E, A>,
+  f: (e: E) => IO<R1, E1, any>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A> {
+  return self.catchAll((e) => Stream.fromIO(f(e)));
 }
 
 /**
  * Returns a stream that effectfully "peeks" at the cause of failure of the
  * stream.
  *
- * @@ pipeable fncts.io.Stream tapErrorCause
+ * @@ fluent fncts.io.Stream tapErrorCause
  */
-export function tapErrorCause<E, R1, E1>(f: (cause: Cause<E>) => IO<R1, E1, any>, __tsplusTrace?: string) {
-  return <R, A>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
-    return self.catchAllCause((e) => Stream.fromIO(f(e) > IO.refailCause(e)));
-  };
+export function tapErrorCause<R, A, E, R1, E1>(
+  self: Stream<R, E, A>,
+  f: (cause: Cause<E>) => IO<R1, E1, any>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A> {
+  return self.catchAllCause((e) => Stream.fromIO(f(e) > IO.refailCause(e)));
 }
 
 /**
  * Sends all elements emitted by this stream to the specified sink in addition
  * to emitting them.
  *
- * @@ pipeable fncts.io.Stream tapSink
+ * @@ fluent fncts.io.Stream tapSink
  */
-export function tapSink<A, R1, E1>(sink: Sink<R1, E1, A, any, any>, __tsplusTrace?: string) {
-  return <R, E>(self: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
-    return Stream.fromIO(Queue.makeBounded<Take<E | E1, A>>(1).zip(Future.make<never, void>())).flatMap(
-      ([queue, future]) => {
-        const right = Stream.fromQueue(queue, 1).flattenTake;
-        const loop: Channel<R | R1, E, Conc<A>, any, E1, Conc<A>, any> = Channel.readWithCause(
-          (chunk: Conc<A>) => Channel.fromIO(queue.offer(Take.chunk(chunk))) > Channel.writeNow(chunk) > loop,
-          (cause: Cause<E>) => Channel.fromIO(queue.offer(Take.failCause(cause))),
-          () => Channel.fromIO(queue.offer(Take.end)),
-        );
-        return new Stream((self.channel >>> loop).ensuring(queue.offer(Take.end).forkDaemon > future.await)).merge(
-          Stream.execute(right.run(sink).ensuring(future.succeed(undefined))),
-          "Both",
-        );
-      },
-    );
-  };
+export function tapSink<R, E, A, R1, E1>(
+  self: Stream<R, E, A>,
+  sink: Sink<R1, E1, A, any, any>,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, A> {
+  return Stream.fromIO(Queue.makeBounded<Take<E | E1, A>>(1).zip(Future.make<never, void>())).flatMap(
+    ([queue, future]) => {
+      const right = Stream.fromQueue(queue, 1).flattenTake;
+      const loop: Channel<R | R1, E, Conc<A>, any, E1, Conc<A>, any> = Channel.readWithCause(
+        (chunk: Conc<A>) => Channel.fromIO(queue.offer(Take.chunk(chunk))) > Channel.writeNow(chunk) > loop,
+        (cause: Cause<E>) => Channel.fromIO(queue.offer(Take.failCause(cause))),
+        () => Channel.fromIO(queue.offer(Take.end)),
+      );
+      return new Stream((self.channel >>> loop).ensuring(queue.offer(Take.end).forkDaemon > future.await)).merge(
+        Stream.execute(right.run(sink).ensuring(future.succeed(undefined))),
+        "Both",
+      );
+    },
+  );
 }
 
 /**
@@ -3129,18 +3247,17 @@ export function tapSink<A, R1, E1>(sink: Sink<R1, E1, A, any, any>, __tsplusTrac
  * tokens up to a `units + burst` threshold. Chunks that do not meet the bandwidth constraints are dropped.
  * The weight of each chunk is determined by the `costFn` function.
  *
- * @@ pipeable fncts.io.Stream throttleEnforce
+ * @@ fluent fncts.io.Stream throttleEnforce
  */
-export function throttleEnforce<A>(
+export function throttleEnforce<R, E, A>(
+  sa: Stream<R, E, A>,
   costFn: (chunk: Conc<A>) => number,
   units: number,
   duration: number,
   burst = 0,
   __tsplusTrace?: string,
-) {
-  return <R, E>(sa: Stream<R, E, A>): Stream<R, E, A> => {
-    return sa.throttleEnforceIO((chunk) => IO.succeedNow(costFn(chunk)), units, duration, burst);
-  };
+): Stream<R, E, A> {
+  return sa.throttleEnforceIO((chunk) => IO.succeedNow(costFn(chunk)), units, duration, burst);
 }
 
 /**
@@ -3149,22 +3266,21 @@ export function throttleEnforce<A>(
  * tokens up to a `units + burst` threshold. Chunks that do not meet the bandwidth constraints are dropped.
  * The weight of each chunk is determined by the `costFn` effectful function.
  *
- * @@ pipeable fncts.io.Stream throttleEnforceIO
+ * @@ fluent fncts.io.Stream throttleEnforceIO
  */
-export function throttleEnforceIO<A, R1, E1>(
+export function throttleEnforceIO<R, E, A, R1, E1>(
+  sa: Stream<R, E, A>,
   costFn: (chunk: Conc<A>) => IO<R1, E1, number>,
   units: number,
   duration: number,
   burst = 0,
   __tsplusTrace?: string,
-) {
-  return <R, E>(sa: Stream<R, E, A>): Stream<R | R1, E | E1, A> => {
-    return new Stream(
-      Channel.fromIO(Clock.currentTime).flatMap((current) =>
-        sa.channel.pipeTo(throttleEnforceIOLoop(costFn, units, duration, burst, units, current)),
-      ),
-    );
-  };
+): Stream<R | R1, E | E1, A> {
+  return new Stream(
+    Channel.fromIO(Clock.currentTime).flatMap((current) =>
+      sa.channel.pipeTo(throttleEnforceIOLoop(costFn, units, duration, burst, units, current)),
+    ),
+  );
 }
 
 function throttleEnforceIOLoop<E, A, R1, E1>(
@@ -3203,16 +3319,18 @@ function throttleEnforceIOLoop<E, A, R1, E1>(
  * Converts the stream to a managed hub of chunks. After the managed hub is used,
  * the hub will never again produce values and should be discarded.
  *
- * @@ pipeable fncts.io.Stream toHub
+ * @@ fluent fncts.io.Stream toHub
  */
-export function toHub(capacity: number, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Hub<Take<E, A>>> => {
-    return Do((Δ) => {
-      const hub = Δ(IO.acquireRelease(Hub.makeBounded<Take<E, A>>(capacity), (_) => _.shutdown));
-      Δ(stream.runIntoHubScoped(hub).fork);
-      return hub;
-    });
-  };
+export function toHub<R, E, A>(
+  stream: Stream<R, E, A>,
+  capacity: number,
+  __tsplusTrace?: string,
+): IO<R | Scope, never, Hub<Take<E, A>>> {
+  return Do((Δ) => {
+    const hub = Δ(IO.acquireRelease(Hub.makeBounded<Take<E, A>>(capacity), (_) => _.shutdown));
+    Δ(stream.runIntoHubScoped(hub).fork);
+    return hub;
+  });
 }
 
 /**
@@ -3233,55 +3351,63 @@ export function toPull<R, E, A>(
  * Converts the stream to a managed queue of chunks. After the managed queue is used,
  * the queue will never again produce values and should be discarded.
  *
- * @@ pipeable fncts.io.Stream toQueue
+ * @@ fluent fncts.io.Stream toQueue
  */
-export function toQueue(capacity = 2, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Queue.Dequeue<Take<E, A>>> => {
-    return Do((Δ) => {
-      const queue = Δ(IO.acquireRelease(Queue.makeBounded<Take<E, A>>(capacity), (_) => _.shutdown));
-      Δ(stream.runIntoQueueScoped(queue).fork);
-      return queue;
-    });
-  };
+export function toQueue<R, E, A>(
+  stream: Stream<R, E, A>,
+  capacity = 2,
+  __tsplusTrace?: string,
+): IO<R | Scope, never, Queue.Dequeue<Take<E, A>>> {
+  return Do((Δ) => {
+    const queue = Δ(IO.acquireRelease(Queue.makeBounded<Take<E, A>>(capacity), (_) => _.shutdown));
+    Δ(stream.runIntoQueueScoped(queue).fork);
+    return queue;
+  });
 }
 
 /**
- * @@ pipeable fncts.io.Stream toQueueDropping
+ * @@ fluent fncts.io.Stream toQueueDropping
  */
-export function toQueueDropping(capacity = 2, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Queue.Dequeue<Take<E, A>>> => {
-    return Do((Δ) => {
-      const queue = Δ(IO.acquireRelease(Queue.makeDropping<Take<E, A>>(capacity), (_) => _.shutdown));
-      Δ(stream.runIntoQueueScoped(queue).fork);
-      return queue;
-    });
-  };
+export function toQueueDropping<R, E, A>(
+  stream: Stream<R, E, A>,
+  capacity = 2,
+  __tsplusTrace?: string,
+): IO<R | Scope, never, Queue.Dequeue<Take<E, A>>> {
+  return Do((Δ) => {
+    const queue = Δ(IO.acquireRelease(Queue.makeDropping<Take<E, A>>(capacity), (_) => _.shutdown));
+    Δ(stream.runIntoQueueScoped(queue).fork);
+    return queue;
+  });
 }
 
 /**
- * @@ pipeable fncts.io.Stream toQueueOfElements
+ * @@ fluent fncts.io.Stream toQueueOfElements
  */
-export function toQueueOfElements(capacity = 2, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Queue.Dequeue<Exit<Maybe<E>, A>>> => {
-    return Do((Δ) => {
-      const queue = Δ(IO.acquireRelease(Queue.makeBounded<Exit<Maybe<E>, A>>(capacity), (_) => _.shutdown));
-      Δ(stream.runIntoQueueElementsScoped(queue).forkScoped);
-      return queue;
-    });
-  };
+export function toQueueOfElements<R, E, A>(
+  stream: Stream<R, E, A>,
+  capacity = 2,
+  __tsplusTrace?: string,
+): IO<R | Scope, never, Queue.Dequeue<Exit<Maybe<E>, A>>> {
+  return Do((Δ) => {
+    const queue = Δ(IO.acquireRelease(Queue.makeBounded<Exit<Maybe<E>, A>>(capacity), (_) => _.shutdown));
+    Δ(stream.runIntoQueueElementsScoped(queue).forkScoped);
+    return queue;
+  });
 }
 
 /**
- * @@ pipeable fncts.io.Stream toQueueSliding
+ * @@ fluent fncts.io.Stream toQueueSliding
  */
-export function toQueueSliding(capacity = 2, __tsplusTrace?: string) {
-  return <R, E, A>(stream: Stream<R, E, A>): IO<R | Scope, never, Queue.Dequeue<Take<E, A>>> => {
-    return Do((Δ) => {
-      const queue = Δ(IO.acquireRelease(Queue.makeSliding<Take<E, A>>(capacity), (_) => _.shutdown));
-      Δ(stream.runIntoQueueScoped(queue).fork);
-      return queue;
-    });
-  };
+export function toQueueSliding<R, E, A>(
+  stream: Stream<R, E, A>,
+  capacity = 2,
+  __tsplusTrace?: string,
+): IO<R | Scope, never, Queue.Dequeue<Take<E, A>>> {
+  return Do((Δ) => {
+    const queue = Δ(IO.acquireRelease(Queue.makeSliding<Take<E, A>>(capacity), (_) => _.shutdown));
+    Δ(stream.runIntoQueueScoped(queue).fork);
+    return queue;
+  });
 }
 
 /**
@@ -3453,58 +3579,59 @@ export function zipWithIndex_<R, E, A>(
  * that emitted elements that are not the last value in chunks will never be
  * used for zipping.
  *
- * @@ pipeable fncts.io.Stream zipWithLatest
+ * @@ fluent fncts.io.Stream zipWithLatest
  */
-export function zipWithLatest<A, R1, E1, B, C>(fb: Stream<R1, E1, B>, f: (a: A, b: B) => C, __tsplusTrace?: string) {
-  return <R, E>(fa: Stream<R, E, A>): Stream<R | R1, E | E1, C> => {
-    function pullNonEmpty<R, E, A>(pull: IO<R, Maybe<E>, Conc<A>>, __tsplusTrace?: string): IO<R, Maybe<E>, Conc<A>> {
-      return pull.flatMap((chunk) => (chunk.isNonEmpty ? pullNonEmpty(pull) : IO.succeedNow(chunk)));
-    }
-    return Stream.fromPull(
-      Do((Δ) => {
-        const left  = Δ(fa.toPull.map(pullNonEmpty));
-        const right = Δ(fb.toPull.map(pullNonEmpty));
-        return Δ(
-          Stream.fromIOMaybe(
-            left.raceWith(
-              right,
-              (leftDone: Exit<Maybe<E | E1>, Conc<A>>, rightFiber) =>
-                IO.fromExitNow(leftDone).zipWith(rightFiber.join, (l, r) => tuple(l, r, true)),
-              (rightDone, leftFiber) => IO.fromExitNow(rightDone).zipWith(leftFiber.join, (r, l) => tuple(l, r, false)),
-            ),
-          ).flatMap(([l, r, leftFirst]) =>
-            Stream.fromIO(Ref.make(tuple(l.unsafeGet(l.length - 1), r.unsafeGet(r.length - 1)))).flatMap((latest) =>
-              Stream.fromChunk(
-                leftFirst
-                  ? r.map((b) => f(l.unsafeGet(l.length - 1), b))
-                  : l.map((a) => f(a, r.unsafeGet(r.length - 1))),
-              ).concat(
-                Stream.repeatIOMaybe(left)
-                  .mergeEither(Stream.repeatIOMaybe(right))
-                  .mapIO((ab) =>
-                    ab.match(
-                      (leftChunk) =>
-                        latest.modify(([_, rightLatest]) =>
-                          tuple(
-                            leftChunk.map((a) => f(a, rightLatest)),
-                            tuple(leftChunk.unsafeGet(leftChunk.length - 1), rightLatest),
-                          ),
+export function zipWithLatest<R, E, A, R1, E1, B, C>(
+  fa: Stream<R, E, A>,
+  fb: Stream<R1, E1, B>,
+  f: (a: A, b: B) => C,
+  __tsplusTrace?: string,
+): Stream<R | R1, E | E1, C> {
+  function pullNonEmpty<R, E, A>(pull: IO<R, Maybe<E>, Conc<A>>, __tsplusTrace?: string): IO<R, Maybe<E>, Conc<A>> {
+    return pull.flatMap((chunk) => (chunk.isNonEmpty ? pullNonEmpty(pull) : IO.succeedNow(chunk)));
+  }
+  return Stream.fromPull(
+    Do((Δ) => {
+      const left  = Δ(fa.toPull.map(pullNonEmpty));
+      const right = Δ(fb.toPull.map(pullNonEmpty));
+      return Δ(
+        Stream.fromIOMaybe(
+          left.raceWith(
+            right,
+            (leftDone: Exit<Maybe<E | E1>, Conc<A>>, rightFiber) =>
+              IO.fromExitNow(leftDone).zipWith(rightFiber.join, (l, r) => tuple(l, r, true)),
+            (rightDone, leftFiber) => IO.fromExitNow(rightDone).zipWith(leftFiber.join, (r, l) => tuple(l, r, false)),
+          ),
+        ).flatMap(([l, r, leftFirst]) =>
+          Stream.fromIO(Ref.make(tuple(l.unsafeGet(l.length - 1), r.unsafeGet(r.length - 1)))).flatMap((latest) =>
+            Stream.fromChunk(
+              leftFirst ? r.map((b) => f(l.unsafeGet(l.length - 1), b)) : l.map((a) => f(a, r.unsafeGet(r.length - 1))),
+            ).concat(
+              Stream.repeatIOMaybe(left)
+                .mergeEither(Stream.repeatIOMaybe(right))
+                .mapIO((ab) =>
+                  ab.match(
+                    (leftChunk) =>
+                      latest.modify(([_, rightLatest]) =>
+                        tuple(
+                          leftChunk.map((a) => f(a, rightLatest)),
+                          tuple(leftChunk.unsafeGet(leftChunk.length - 1), rightLatest),
                         ),
-                      (rightChunk) =>
-                        latest.modify(([leftLatest, _]) =>
-                          tuple(
-                            rightChunk.map((b) => f(leftLatest, b)),
-                            tuple(leftLatest, rightChunk.unsafeGet(rightChunk.length - 1)),
-                          ),
+                      ),
+                    (rightChunk) =>
+                      latest.modify(([leftLatest, _]) =>
+                        tuple(
+                          rightChunk.map((b) => f(leftLatest, b)),
+                          tuple(leftLatest, rightChunk.unsafeGet(rightChunk.length - 1)),
                         ),
-                    ),
-                  )
-                  .flatMap(Stream.fromChunkNow),
-              ),
+                      ),
+                  ),
+                )
+                .flatMap(Stream.fromChunkNow),
             ),
-          ).toPull,
-        );
-      }),
-    );
-  };
+          ),
+        ).toPull,
+      );
+    }),
+  );
 }

@@ -31,52 +31,57 @@ export function environmentWithIO<R0, R, E, A>(f: (environment: Environment<R0>)
 }
 
 /**
- * @@ pipeable fncts.query.Query contramapEnvironment
+ * @@ fluent fncts.query.Query contramapEnvironment
  */
-export function contramapEnvironment<R0, R>(
+export function contramapEnvironment<E, A, R0, R>(
+  self: Query<R, E, A>,
   f: Described<(_: Environment<R0>) => Environment<R>>,
   __tsplusTrace?: string,
-) {
-  return <E, A>(self: Query<R, E, A>): Query<R0, E, A> => {
-    return new Query(self.step.map((result) => result.contramapEnvironment(f)).contramapEnvironment((r) => f.value(r)));
-  };
+): Query<R0, E, A> {
+  return new Query(self.step.map((result) => result.contramapEnvironment(f)).contramapEnvironment((r) => f.value(r)));
 }
 
 /**
- * @@ pipeable fncts.query.Query provideEnvironment
+ * @@ fluent fncts.query.Query provideEnvironment
  */
-export function provideEnvironment<R>(environment: Described<Environment<R>>, __tsplusTrace?: string) {
-  return <E, A>(self: Query<R, E, A>): Query<never, E, A> => {
-    return self.contramapEnvironment(new Described(() => environment.value, `() => ${environment.description}`));
-  };
+export function provideEnvironment<E, A, R>(
+  self: Query<R, E, A>,
+  environment: Described<Environment<R>>,
+  __tsplusTrace?: string,
+): Query<never, E, A> {
+  return self.contramapEnvironment(new Described(() => environment.value, `() => ${environment.description}`));
 }
 
 /**
- * @@ pipeable fncts.query.Query provideSomeEnvironment
+ * @@ fluent fncts.query.Query provideSomeEnvironment
  */
-export function provideSomeEnvironment<R0>(environment: Described<Environment<R0>>, __tsplusTrace?: string) {
-  return <R, E, A>(self: Query<R, E, A>): Query<Exclude<R, R0>, E, A> => {
-    return self.contramapEnvironment(
-      new Described((r) => r.union(environment.value), "Environment<R> => Environment<R | R0>"),
-    );
-  };
+export function provideSomeEnvironment<R, E, A, R0>(
+  self: Query<R, E, A>,
+  environment: Described<Environment<R0>>,
+  __tsplusTrace?: string,
+): Query<Exclude<R, R0>, E, A> {
+  return self.contramapEnvironment(
+    new Described((r) => r.union(environment.value), "Environment<R> => Environment<R | R0>"),
+  );
 }
 
 /**
- * @@ pipeable fncts.query.Query provideLayer
+ * @@ fluent fncts.query.Query provideLayer
  */
-export function provideLayer<RIn, E1, ROut>(layer: Lazy<Described<Layer<RIn, E1, ROut>>>, __tsplusTrace?: string) {
-  return <R, E, A>(self: Query<R, E, A>): Query<RIn | Exclude<R, ROut>, E | E1, A> => {
-    return new Query(
-      IO.scoped(() => {
-        const layer0 = layer();
-        return layer0.value.build.result.flatMap((exit) =>
-          exit.match(
-            (cause) => IO.succeedNow(Result.fail(cause)),
-            (r) => self.provideSomeEnvironment(new Described(r, layer0.description)).step,
-          ),
-        );
-      }) as IO<RIn | Exclude<R, ROut>, never, Result<Exclude<R, ROut>, E | E1, A>>,
-    );
-  };
+export function provideLayer<R, E, A, RIn, E1, ROut>(
+  self: Query<R, E, A>,
+  layer: Lazy<Described<Layer<RIn, E1, ROut>>>,
+  __tsplusTrace?: string,
+): Query<RIn | Exclude<R, ROut>, E | E1, A> {
+  return new Query(
+    IO.scoped(() => {
+      const layer0 = layer();
+      return layer0.value.build.result.flatMap((exit) =>
+        exit.match(
+          (cause) => IO.succeedNow(Result.fail(cause)),
+          (r) => self.provideSomeEnvironment(new Described(r, layer0.description)).step,
+        ),
+      );
+    }) as IO<RIn | Exclude<R, ROut>, never, Result<Exclude<R, ROut>, E | E1, A>>,
+  );
 }

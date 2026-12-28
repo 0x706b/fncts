@@ -66,19 +66,17 @@ export function makeIsFatal(predicate: Predicate<unknown>): IsFatal {
 
 /**
  * @@ static fncts.io.IsFatalOps both
- * @@ pipeable fncts.io.IsFatal both
- * @@ pipeable-operator fncts.io.IsFatal |
+ * @@ fluent fncts.io.IsFatal both
+ * @@ operator fncts.io.IsFatal |
  */
-export function both(right: IsFatal) {
-  return (left: IsFatal): IsFatal => {
-    concrete(left);
-    concrete(right);
-    if (left._tag === IsFatalTag.Empty) {
-      return right;
-    }
-    if (right._tag === IsFatalTag.Empty) {
-      return left;
-    }
-    return new Both(left, right);
-  };
+export function both(left: IsFatal, right: IsFatal): IsFatal {
+  concrete(left);
+  concrete(right);
+  if (left._tag === IsFatalTag.Empty) {
+    return right;
+  }
+  if (right._tag === IsFatalTag.Empty) {
+    return left;
+  }
+  return new Both(left, right);
 }

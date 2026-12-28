@@ -1,10 +1,12 @@
 /**
- * @@ pipeable fncts.Conc dropWhileIO
+ * @@ fluent fncts.Conc dropWhileIO
  */
-export function dropWhileIO<A, R, E>(p: (a: A) => IO<R, E, boolean>, __tsplusTrace?: string) {
-  return (self: Conc<A>): IO<R, E, Conc<A>> => {
-    return IO.defer(dropWhileIOLoop(self, self[Symbol.iterator](), p, 0));
-  };
+export function dropWhileIO<A, R, E>(
+  self: Conc<A>,
+  p: (a: A) => IO<R, E, boolean>,
+  __tsplusTrace?: string,
+): IO<R, E, Conc<A>> {
+  return IO.defer(dropWhileIOLoop(self, self[Symbol.iterator](), p, 0));
 }
 
 function dropWhileIOLoop<A, R, E>(

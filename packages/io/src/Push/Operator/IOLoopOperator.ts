@@ -48,235 +48,238 @@ export function FilterMapLoopIOOperator<const B, A, R, E, C>(
 }
 
 /**
- * @@ pipeable fncts.io.Push.IOLoopOperator match
+ * @@ fluent fncts.io.Push.IOLoopOperator match
  */
-export function match<B, A, R, E, C, D, F>(matchers: {
-  LoopIO: (op: LoopIOOperator<B, A, R, E, C>) => D;
-  FilterMapLoopIO: (op: FilterMapLoopIOOperator<B, A, R, E, C>) => F;
-}) {
-  return (self: IOLoopOperator<B, A, R, E, C>): D | F => {
-    switch (self._tag) {
-      case IOLoopOperatorTag.LoopIO:
-        return matchers.LoopIO(self);
-      case IOLoopOperatorTag.FilterMapLoopIO:
-        return matchers.FilterMapLoopIO(self);
-    }
-  };
+export function match<B, A, R, E, C, D, F>(
+  self: IOLoopOperator<B, A, R, E, C>,
+  matchers: {
+    LoopIO: (op: LoopIOOperator<B, A, R, E, C>) => D;
+    FilterMapLoopIO: (op: FilterMapLoopIOOperator<B, A, R, E, C>) => F;
+  },
+): D | F {
+  switch (self._tag) {
+    case IOLoopOperatorTag.LoopIO:
+      return matchers.LoopIO(self);
+    case IOLoopOperatorTag.FilterMapLoopIO:
+      return matchers.FilterMapLoopIO(self);
+  }
 }
 
 /**
- * @@ pipeable fncts.io.Push.IOLoopOperator fuse
+ * @@ fluent fncts.io.Push.IOLoopOperator fuse
  */
-export function fuse<C, D, F, R2, E2>(that: IOLoopOperator<D, C, R2, E2, F>) {
-  return <A, B, R1, E1>(
-    self: IOLoopOperator<A, B, R1, E1, C>,
-  ): IOLoopOperator<readonly [A, D], B, R1 | R2, E1 | E2, F> =>
-    self.match({
-      LoopIO: (op1) =>
-        that.match({
-          LoopIO: (op2) =>
-            LoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
-              op1.f(a, b).flatMap(([c, a1]) => op2.f(d, c).map(([f, d1]) => [f, [a1, d1]])),
-            ),
-          FilterMapLoopIO: (op2) =>
-            FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
-              op1.f(a, b).flatMap(([c, a1]) => op2.f(d, c).map(([f, d1]) => [f, [a1, d1]])),
-            ),
-        }),
-      FilterMapLoopIO: (op1) =>
-        that.match({
-          LoopIO: (op2) =>
-            FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
-              op1.f(a, b).flatMap(([c, a1]) =>
-                c.match(
-                  () => [Nothing(), [a1, d]] as const,
-                  (c) => op2.f(d, c).map(([f, d1]) => [Just(f), [a1, d1]]),
-                ),
-              ),
-            ),
-          FilterMapLoopIO: (op2) =>
-            FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
-              op1.f(a, b).flatMap(([c, a1]) =>
-                c.match(
-                  () => [Nothing(), [a1, d]] as const,
-                  (c) => op2.f(d, c).map(([f, d1]) => [f, [a1, d1]]),
-                ),
-              ),
-            ),
-        }),
-    });
-}
-
-/**
- * @@ pipeable fncts.io.Push.IOLoopOperator after
- */
-export function fuseSyncLoopOperatorBefore<A, B, C>(that: SyncLoopOperator<A, B, C>) {
-  return <D, R, E, F>(self: IOLoopOperator<D, C, R, E, F>): IOLoopOperator<readonly [A, D], B, R, E, F> =>
-    that.match({
-      Loop: (op1) =>
-        self.match({
-          LoopIO: (op2) =>
-            LoopIOOperator([op1.seed, op2.seed], ([a, d], b) => {
-              const [c, a1] = op1.f(a, b);
-              return op2.f(d, c).map(([f, d1]) => [f, [a1, d1]]);
-            }),
-          FilterMapLoopIO: (op2) =>
-            FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) => {
-              const [c, a1] = op1.f(a, b);
-              return op2.f(d, c).map(([f, d1]) => [f, [a1, d1]]);
-            }),
-        }),
-      FilterMapLoop: (op1) =>
-        self.match({
-          LoopIO: (op2) =>
-            FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) => {
-              const [c, a1] = op1.f(a, b);
-              return c.match(
-                () => IO.succeedNow([Nothing(), [a1, d]]),
+export function fuse<A, B, R1, E1, C, D, F, R2, E2>(
+  self: IOLoopOperator<A, B, R1, E1, C>,
+  that: IOLoopOperator<D, C, R2, E2, F>,
+): IOLoopOperator<readonly [A, D], B, R1 | R2, E1 | E2, F> {
+  return self.match({
+    LoopIO: (op1) =>
+      that.match({
+        LoopIO: (op2) =>
+          LoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
+            op1.f(a, b).flatMap(([c, a1]) => op2.f(d, c).map(([f, d1]) => [f, [a1, d1]])),
+          ),
+        FilterMapLoopIO: (op2) =>
+          FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
+            op1.f(a, b).flatMap(([c, a1]) => op2.f(d, c).map(([f, d1]) => [f, [a1, d1]])),
+          ),
+      }),
+    FilterMapLoopIO: (op1) =>
+      that.match({
+        LoopIO: (op2) =>
+          FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
+            op1.f(a, b).flatMap(([c, a1]) =>
+              c.match(
+                () => [Nothing(), [a1, d]] as const,
                 (c) => op2.f(d, c).map(([f, d1]) => [Just(f), [a1, d1]]),
-              );
-            }),
-          FilterMapLoopIO: (op2) =>
-            FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) => {
-              const [c, a1] = op1.f(a, b);
-              return c.match(
-                () => IO.succeedNow([Nothing(), [a1, d]]),
+              ),
+            ),
+          ),
+        FilterMapLoopIO: (op2) =>
+          FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
+            op1.f(a, b).flatMap(([c, a1]) =>
+              c.match(
+                () => [Nothing(), [a1, d]] as const,
                 (c) => op2.f(d, c).map(([f, d1]) => [f, [a1, d1]]),
-              );
-            }),
-        }),
-    });
+              ),
+            ),
+          ),
+      }),
+  });
 }
 
 /**
- * @@ pipeable fncts.io.Push.IOLoopOperator before
+ * @@ fluent fncts.io.Push.IOLoopOperator after
  */
-export function fuseSyncLoopOperatorAfter<D, C, F>(that: SyncLoopOperator<D, C, F>) {
-  return <A, B, R, E>(self: IOLoopOperator<A, B, R, E, C>): IOLoopOperator<readonly [A, D], B, R, E, F> =>
-    self.match({
-      LoopIO: (op1) =>
-        that.match({
-          Loop: (op2) =>
-            LoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
-              op1.f(a, b).map(([c, a1]) => {
-                const [f, d1] = op2.f(d, c);
-                return [f, [a1, d1]];
-              }),
-            ),
-          FilterMapLoop: (op2) =>
-            FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
-              op1.f(a, b).map(([c, a1]) => {
-                const [f, d1] = op2.f(d, c);
-                return [f, [a1, d1]];
-              }),
-            ),
-        }),
-      FilterMapLoopIO: (op1) =>
-        that.match({
-          Loop: (op2) =>
-            FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
-              op1.f(a, b).map(([c, a1]) =>
-                c.match(
-                  () => [Nothing(), [a1, d]],
-                  (c) => {
-                    const [f, d1] = op2.f(d, c);
-                    return [Just(f), [a1, d1]];
-                  },
-                ),
-              ),
-            ),
-          FilterMapLoop: (op2) =>
-            FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
-              op1.f(a, b).map(([c, a1]) =>
-                c.match(
-                  () => [Nothing(), [a1, d]],
-                  (c) => {
-                    const [f, d1] = op2.f(d, c);
-                    return [f, [a1, d1]];
-                  },
-                ),
-              ),
-            ),
-        }),
-    });
+export function fuseSyncLoopOperatorBefore<D, R, E, F, A, B, C>(
+  self: IOLoopOperator<D, C, R, E, F>,
+  that: SyncLoopOperator<A, B, C>,
+): IOLoopOperator<readonly [A, D], B, R, E, F> {
+  return that.match({
+    Loop: (op1) =>
+      self.match({
+        LoopIO: (op2) =>
+          LoopIOOperator([op1.seed, op2.seed], ([a, d], b) => {
+            const [c, a1] = op1.f(a, b);
+            return op2.f(d, c).map(([f, d1]) => [f, [a1, d1]]);
+          }),
+        FilterMapLoopIO: (op2) =>
+          FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) => {
+            const [c, a1] = op1.f(a, b);
+            return op2.f(d, c).map(([f, d1]) => [f, [a1, d1]]);
+          }),
+      }),
+    FilterMapLoop: (op1) =>
+      self.match({
+        LoopIO: (op2) =>
+          FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) => {
+            const [c, a1] = op1.f(a, b);
+            return c.match(
+              () => IO.succeedNow([Nothing(), [a1, d]]),
+              (c) => op2.f(d, c).map(([f, d1]) => [Just(f), [a1, d1]]),
+            );
+          }),
+        FilterMapLoopIO: (op2) =>
+          FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) => {
+            const [c, a1] = op1.f(a, b);
+            return c.match(
+              () => IO.succeedNow([Nothing(), [a1, d]]),
+              (c) => op2.f(d, c).map(([f, d1]) => [f, [a1, d1]]),
+            );
+          }),
+      }),
+  });
 }
 
 /**
- * @@ pipeable fncts.io.Push.IOLoopOperator after
+ * @@ fluent fncts.io.Push.IOLoopOperator before
  */
-export function fuseSyncOperatorBefore(that: SyncOperator) {
-  return (self: IOLoopOperator): IOLoopOperator =>
-    that.match({
-      Map: (op) =>
-        self.match({
-          LoopIO: (op2) => LoopIOOperator(op2.seed, (acc, a) => op2.f(acc, op.f(a))),
-          FilterMapLoopIO: (op2) => FilterMapLoopIOOperator(op2.seed, (acc, a) => op2.f(acc, op.f(a))),
-        }),
-      Filter: (op) =>
-        self.match({
-          LoopIO: (op2) =>
-            LoopIOOperator(op2.seed, (acc, a) => {
-              if (op.f(a)) {
-                return op2.f(acc, a);
-              } else {
-                return IO.succeedNow([Nothing(), acc]);
-              }
+export function fuseSyncLoopOperatorAfter<A, B, R, E, D, C, F>(
+  self: IOLoopOperator<A, B, R, E, C>,
+  that: SyncLoopOperator<D, C, F>,
+): IOLoopOperator<readonly [A, D], B, R, E, F> {
+  return self.match({
+    LoopIO: (op1) =>
+      that.match({
+        Loop: (op2) =>
+          LoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
+            op1.f(a, b).map(([c, a1]) => {
+              const [f, d1] = op2.f(d, c);
+              return [f, [a1, d1]];
             }),
-          FilterMapLoopIO: (op2) =>
-            FilterMapLoopIOOperator(op2.seed, (acc, a) => {
-              if (op.f(a)) {
-                return op2.f(acc, a);
-              } else {
-                return IO.succeedNow([Nothing(), acc]);
-              }
+          ),
+        FilterMapLoop: (op2) =>
+          FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
+            op1.f(a, b).map(([c, a1]) => {
+              const [f, d1] = op2.f(d, c);
+              return [f, [a1, d1]];
             }),
-        }),
-      FilterMap: (op) =>
-        self.match({
-          LoopIO: (op2) =>
-            LoopIOOperator(op2.seed, (acc, a) =>
-              op.f(a).match(
-                () => IO.succeedNow([Nothing(), acc] as const),
-                (b) => self.f(acc, b),
+          ),
+      }),
+    FilterMapLoopIO: (op1) =>
+      that.match({
+        Loop: (op2) =>
+          FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
+            op1.f(a, b).map(([c, a1]) =>
+              c.match(
+                () => [Nothing(), [a1, d]],
+                (c) => {
+                  const [f, d1] = op2.f(d, c);
+                  return [Just(f), [a1, d1]];
+                },
               ),
             ),
-          FilterMapLoopIO: (op2) =>
-            FilterMapLoopIOOperator(op2.seed, (acc, a) =>
-              op.f(a).match(
-                () => IO.succeedNow([Nothing(), acc] as const),
-                (b) => self.f(acc, b),
+          ),
+        FilterMapLoop: (op2) =>
+          FilterMapLoopIOOperator([op1.seed, op2.seed], ([a, d], b) =>
+            op1.f(a, b).map(([c, a1]) =>
+              c.match(
+                () => [Nothing(), [a1, d]],
+                (c) => {
+                  const [f, d1] = op2.f(d, c);
+                  return [f, [a1, d1]];
+                },
               ),
             ),
-        }),
-    });
+          ),
+      }),
+  });
 }
 
 /**
- * @@ pipeable fncts.io.Push.IOLoopOperator before
+ * @@ fluent fncts.io.Push.IOLoopOperator after
  */
-export function fuseSyncOperatorAfter(that: SyncOperator) {
-  return (self: IOLoopOperator): IOLoopOperator =>
-    self.match({
-      LoopIO: (op1) =>
-        that.match({
-          Map: (op) => LoopIOOperator(op1.seed, (acc, a) => op1.f(acc, a).map(([b, c]) => [op.f(b), c] as const)),
-          Filter: (op) =>
-            FilterMapLoopIOOperator(op1.seed, (acc, a) =>
-              op1.f(acc, a).map(([b, c]) => [Maybe.fromPredicate(b, op.f), c] as const),
+export function fuseSyncOperatorBefore(self: IOLoopOperator, that: SyncOperator): IOLoopOperator {
+  return that.match({
+    Map: (op) =>
+      self.match({
+        LoopIO: (op2) => LoopIOOperator(op2.seed, (acc, a) => op2.f(acc, op.f(a))),
+        FilterMapLoopIO: (op2) => FilterMapLoopIOOperator(op2.seed, (acc, a) => op2.f(acc, op.f(a))),
+      }),
+    Filter: (op) =>
+      self.match({
+        LoopIO: (op2) =>
+          LoopIOOperator(op2.seed, (acc, a) => {
+            if (op.f(a)) {
+              return op2.f(acc, a);
+            } else {
+              return IO.succeedNow([Nothing(), acc]);
+            }
+          }),
+        FilterMapLoopIO: (op2) =>
+          FilterMapLoopIOOperator(op2.seed, (acc, a) => {
+            if (op.f(a)) {
+              return op2.f(acc, a);
+            } else {
+              return IO.succeedNow([Nothing(), acc]);
+            }
+          }),
+      }),
+    FilterMap: (op) =>
+      self.match({
+        LoopIO: (op2) =>
+          LoopIOOperator(op2.seed, (acc, a) =>
+            op.f(a).match(
+              () => IO.succeedNow([Nothing(), acc] as const),
+              (b) => self.f(acc, b),
             ),
-          FilterMap: (op) =>
-            FilterMapLoopIOOperator(op1.seed, (acc, a) => op1.f(acc, a).map(([b, c]) => [op.f(b), c] as const)),
-        }),
-      FilterMapLoopIO: (op1) =>
-        that.match({
-          Map: (op) =>
-            FilterMapLoopIOOperator(op1.seed, (acc, a) => op1.f(acc, a).map(([b, c]) => [b.map(op.f), c] as const)),
-          Filter: (op) =>
-            FilterMapLoopIOOperator(op1.seed, (acc, a) => op1.f(acc, a).map(([b, c]) => [b.filter(op.f), c] as const)),
-          FilterMap: (op) =>
-            FilterMapLoopIOOperator(op1.seed, (acc, a) => op1.f(acc, a).map(([b, c]) => [b.flatMap(op.f), c] as const)),
-        }),
-    });
+          ),
+        FilterMapLoopIO: (op2) =>
+          FilterMapLoopIOOperator(op2.seed, (acc, a) =>
+            op.f(a).match(
+              () => IO.succeedNow([Nothing(), acc] as const),
+              (b) => self.f(acc, b),
+            ),
+          ),
+      }),
+  });
+}
+
+/**
+ * @@ fluent fncts.io.Push.IOLoopOperator before
+ */
+export function fuseSyncOperatorAfter(self: IOLoopOperator, that: SyncOperator): IOLoopOperator {
+  return self.match({
+    LoopIO: (op1) =>
+      that.match({
+        Map: (op) => LoopIOOperator(op1.seed, (acc, a) => op1.f(acc, a).map(([b, c]) => [op.f(b), c] as const)),
+        Filter: (op) =>
+          FilterMapLoopIOOperator(op1.seed, (acc, a) =>
+            op1.f(acc, a).map(([b, c]) => [Maybe.fromPredicate(b, op.f), c] as const),
+          ),
+        FilterMap: (op) =>
+          FilterMapLoopIOOperator(op1.seed, (acc, a) => op1.f(acc, a).map(([b, c]) => [op.f(b), c] as const)),
+      }),
+    FilterMapLoopIO: (op1) =>
+      that.match({
+        Map: (op) =>
+          FilterMapLoopIOOperator(op1.seed, (acc, a) => op1.f(acc, a).map(([b, c]) => [b.map(op.f), c] as const)),
+        Filter: (op) =>
+          FilterMapLoopIOOperator(op1.seed, (acc, a) => op1.f(acc, a).map(([b, c]) => [b.filter(op.f), c] as const)),
+        FilterMap: (op) =>
+          FilterMapLoopIOOperator(op1.seed, (acc, a) => op1.f(acc, a).map(([b, c]) => [b.flatMap(op.f), c] as const)),
+      }),
+  });
 }
 
 export function fuseIOOperatorBefore(that: IOOperator) {

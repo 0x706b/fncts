@@ -1,10 +1,12 @@
 /**
- * @@ pipeable fncts.query.Query orHaltWith
+ * @@ fluent fncts.query.Query orHaltWith
  */
-export function orHaltWith<E>(f: (e: E) => unknown, __tsplusTrace?: string) {
-  return <R, A>(self: Query<R, E, A>): Query<R, never, A> => {
-    return self.matchQuery((e) => Query.haltNow(f(e)), Query.succeedNow);
-  };
+export function orHaltWith<R, A, E>(
+  self: Query<R, E, A>,
+  f: (e: E) => unknown,
+  __tsplusTrace?: string,
+): Query<R, never, A> {
+  return self.matchQuery((e) => Query.haltNow(f(e)), Query.succeedNow);
 }
 
 /**

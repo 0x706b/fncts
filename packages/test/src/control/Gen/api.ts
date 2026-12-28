@@ -153,24 +153,20 @@ export function array<R, A>(self: Gen<R, A>): Gen<R | Sized, ReadonlyArray<A>> {
 }
 
 /**
- * @@ pipeable fncts.test.Gen arrayWith
+ * @@ fluent fncts.test.Gen arrayWith
  */
-export function arrayWith(constraints: LengthConstraints = {}) {
-  return <R, A>(g: Gen<R, A>): Gen<R | Sized, ReadonlyArray<A>> => {
-    const minLength = constraints.minLength || 0;
-    return constraints.maxLength
-      ? Gen.intWith({ min: minLength, max: constraints.maxLength }).flatMap((n) => g.arrayN(n))
-      : Gen.small((n) => g.arrayN(n), minLength);
-  };
+export function arrayWith<R, A>(g: Gen<R, A>, constraints: LengthConstraints = {}): Gen<R | Sized, ReadonlyArray<A>> {
+  const minLength = constraints.minLength || 0;
+  return constraints.maxLength
+    ? Gen.intWith({ min: minLength, max: constraints.maxLength }).flatMap((n) => g.arrayN(n))
+    : Gen.small((n) => g.arrayN(n), minLength);
 }
 
 /**
- * @@ pipeable fncts.test.Gen arrayN
+ * @@ fluent fncts.test.Gen arrayN
  */
-export function arrayN(n: number) {
-  return <R, A>(self: Gen<R, A>): Gen<R, ReadonlyArray<A>> => {
-    return self.concN(n).map((conc) => conc.toArray);
-  };
+export function arrayN<R, A>(self: Gen<R, A>, n: number): Gen<R, ReadonlyArray<A>> {
+  return self.concN(n).map((conc) => conc.toArray);
 }
 
 /**
@@ -257,15 +253,13 @@ export function char(constraints: Required<NumberConstraints>): Gen<never, strin
 export const char16: Gen<never, string> = _char(0x0000, 0xffff, indexToPrintableIndex);
 
 /**
- * @@ pipeable fncts.test.Gen conc
+ * @@ fluent fncts.test.Gen conc
  */
-export function concWith(constraints: LengthConstraints = {}) {
-  return <R, A>(self: Gen<R, A>): Gen<R | Sized, Conc<A>> => {
-    const minLength = constraints.minLength ?? 0;
-    return constraints.maxLength
-      ? Gen.intWith({ min: minLength, max: constraints.maxLength }).flatMap((n) => self.concN(n))
-      : Gen.small((n) => self.concN(n), minLength);
-  };
+export function concWith<R, A>(self: Gen<R, A>, constraints: LengthConstraints = {}): Gen<R | Sized, Conc<A>> {
+  const minLength = constraints.minLength ?? 0;
+  return constraints.maxLength
+    ? Gen.intWith({ min: minLength, max: constraints.maxLength }).flatMap((n) => self.concN(n))
+    : Gen.small((n) => self.concN(n), minLength);
 }
 
 /**
@@ -277,14 +271,12 @@ export function conc<R, A>(self: Gen<R, A>): Gen<R | Sized, Conc<A>> {
 }
 
 /**
- * @@ pipeable fncts.test.Gen concN
+ * @@ fluent fncts.test.Gen concN
  */
-export function concN(n: number) {
-  return <R, A>(g: Gen<R, A>): Gen<R, Conc<A>> => {
-    return Conc.replicate(n, g).foldLeft(Gen.constant(Conc.empty()) as Gen<R, Conc<A>>, (gen, a) =>
-      gen.zipWith(a, (as, a) => as.append(a)),
-    );
-  };
+export function concN<R, A>(g: Gen<R, A>, n: number): Gen<R, Conc<A>> {
+  return Conc.replicate(n, g).foldLeft(Gen.constant(Conc.empty()) as Gen<R, Conc<A>>, (gen, a) =>
+    gen.zipWith(a, (as, a) => as.append(a)),
+  );
 }
 
 /**
@@ -348,38 +340,32 @@ export const empty: Gen<never, never> = new Gen(Stream.empty);
 export const exponential: Gen<never, number> = Gen.uniform.map((n) => -Math.log(1 - n));
 
 /**
- * @@ pipeable fncts.test.Gen filter
+ * @@ fluent fncts.test.Gen filter
  */
-export function filter<A, B extends A>(p: Refinement<A, B>): <R>(fa: Gen<R, A>) => Gen<R, B>;
-export function filter<A>(p: Predicate<A>): <R>(fa: Gen<R, A>) => Gen<R, A>;
-export function filter<A>(p: Predicate<A>) {
-  return <R>(fa: Gen<R, A>): Gen<R, A> => {
-    return fa.flatMap((a) => (p(a) ? Gen.constant(a) : Gen.empty));
-  };
+export function filter<R, A, B extends A>(fa: Gen<R, A>, p: Refinement<A, B>): Gen<R, B>;
+export function filter<R, A>(fa: Gen<R, A>, p: Predicate<A>): Gen<R, A>;
+export function filter<R, A>(fa: Gen<R, A>, p: Predicate<A>): Gen<R, A> {
+  return fa.flatMap((a) => (p(a) ? Gen.constant(a) : Gen.empty));
 }
 
 /**
- * @@ pipeable fncts.test.Gen filterNot
+ * @@ fluent fncts.test.Gen filterNot
  */
-export function filterNot<A>(p: Predicate<A>) {
-  return <R>(fa: Gen<R, A>): Gen<R, A> => {
-    return fa.filter((a) => !p(a));
-  };
+export function filterNot<R, A>(fa: Gen<R, A>, p: Predicate<A>): Gen<R, A> {
+  return fa.filter((a) => !p(a));
 }
 
 /**
- * @@ pipeable fncts.test.Gen flatMap
+ * @@ fluent fncts.test.Gen flatMap
  */
-export function flatMap<A, R1, B>(f: (a: A) => Gen<R1, B>) {
-  return <R>(ma: Gen<R, A>): Gen<R | R1, B> => {
-    return new Gen(
-      Sample.flatMapStream(ma.sample, (sample) => {
-        const values  = f(sample.value).sample;
-        const shrinks = new Gen(sample.shrink).flatMap((a) => f(a)).sample;
-        return values.map((maybeSample) => maybeSample.map((sample) => sample.flatMap((b) => new Sample(b, shrinks))));
-      }),
-    );
-  };
+export function flatMap<R, A, R1, B>(ma: Gen<R, A>, f: (a: A) => Gen<R1, B>): Gen<R | R1, B> {
+  return new Gen(
+    Sample.flatMapStream(ma.sample, (sample) => {
+      const values  = f(sample.value).sample;
+      const shrinks = new Gen(sample.shrink).flatMap((a) => f(a)).sample;
+      return values.map((maybeSample) => maybeSample.map((sample) => sample.flatMap((b) => new Sample(b, shrinks))));
+    }),
+  );
 }
 
 /**
@@ -487,28 +473,24 @@ export function intWith(constraints: NumberConstraints = {}): Gen<never, number>
 }
 
 /**
- * @@ pipeable fncts.test.Gen map
+ * @@ fluent fncts.test.Gen map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return <R>(self: Gen<R, A>): Gen<R, B> => {
-    return new Gen(self.sample.map((maybeSample) => maybeSample.map((sample) => sample.map(f))));
-  };
+export function map<R, A, B>(self: Gen<R, A>, f: (a: A) => B): Gen<R, B> {
+  return new Gen(self.sample.map((maybeSample) => maybeSample.map((sample) => sample.map(f))));
 }
 
 /**
- * @@ pipeable fncts.test.Gen mapIO
+ * @@ fluent fncts.test.Gen mapIO
  */
-export function mapIO<A, R1, B>(f: (a: A) => IO<R1, never, B>) {
-  return <R>(self: Gen<R, A>): Gen<R | R1, B> => {
-    return new Gen(
-      self.sample.mapIO((maybeSample) =>
-        maybeSample.match(
-          () => IO.succeedNow(Nothing()),
-          (sample) => sample.foreach(f).map(Maybe.just),
-        ),
+export function mapIO<R, A, R1, B>(self: Gen<R, A>, f: (a: A) => IO<R1, never, B>): Gen<R | R1, B> {
+  return new Gen(
+    self.sample.mapIO((maybeSample) =>
+      maybeSample.match(
+        () => IO.succeedNow(Nothing()),
+        (sample) => sample.foreach(f).map(Maybe.just),
       ),
-    );
-  };
+    ),
+  );
 }
 
 /**
@@ -579,16 +561,14 @@ export function partial<P extends Record<string, Gen<any, any>>>(
 export const printableChar: Gen<never, string> = Gen.char({ min: 0x20, max: 0x7e });
 
 /**
- * @@ pipeable fncts.test.Gen reshrink
+ * @@ fluent fncts.test.Gen reshrink
  */
-export function reshrink<A, R1, B>(f: (a: A) => Sample<R1, B>) {
-  return <R>(gen: Gen<R, A>): Gen<R | R1, B> => {
-    return new Gen(
-      (gen.sample as Stream<R | R1, never, Maybe<Sample<R, A>>>).map((maybeSample) =>
-        maybeSample.map((sample) => f(sample.value)),
-      ),
-    );
-  };
+export function reshrink<R, A, R1, B>(gen: Gen<R, A>, f: (a: A) => Sample<R1, B>): Gen<R | R1, B> {
+  return new Gen(
+    (gen.sample as Stream<R | R1, never, Maybe<Sample<R, A>>>).map((maybeSample) =>
+      maybeSample.map((sample) => f(sample.value)),
+    ),
+  );
 }
 
 /**
@@ -616,24 +596,20 @@ export function string16(constraints: LengthConstraints = {}): Gen<Sized, string
 }
 
 /**
- * @@ pipeable fncts.test.Gen string
+ * @@ fluent fncts.test.Gen string
  */
-export function string(constraints: LengthConstraints = {}) {
-  return <R>(char: Gen<R, string>): Gen<R | Sized, string> => {
-    const min = constraints.minLength || 0;
-    return constraints.maxLength
-      ? Gen.bounded(min, constraints.maxLength, (n) => char.stringN(n))
-      : Gen.small((n) => char.stringN(n), min);
-  };
+export function string<R>(char: Gen<R, string>, constraints: LengthConstraints = {}): Gen<R | Sized, string> {
+  const min = constraints.minLength || 0;
+  return constraints.maxLength
+    ? Gen.bounded(min, constraints.maxLength, (n) => char.stringN(n))
+    : Gen.small((n) => char.stringN(n), min);
 }
 
 /**
- * @@ pipeable fncts.test.Gen stringN
+ * @@ fluent fncts.test.Gen stringN
  */
-export function stringN(n: number) {
-  return <R>(char: Gen<R, string>): Gen<R, string> => {
-    return char.arrayN(n).map((arr) => arr.join(""));
-  };
+export function stringN<R>(char: Gen<R, string>, n: number): Gen<R, string> {
+  return char.arrayN(n).map((arr) => arr.join(""));
 }
 
 /**
@@ -681,36 +657,36 @@ export function unicodeString(constraints: LengthConstraints = {}): Gen<Sized, s
 }
 
 /**
- * @@ pipeable fncts.test.Gen uniqueArray
+ * @@ fluent fncts.test.Gen uniqueArray
  */
-export function uniqueArray<A>(constraints: LengthConstraints & EqConstraint<A> = {}) {
-  return <R>(gen: Gen<R, A>): Gen<Sized | R, ReadonlyArray<A>> => {
-    return gen.uniqueConc(constraints).map((conc) => conc.toArray);
-  };
+export function uniqueArray<R, A>(
+  gen: Gen<R, A>,
+  constraints: LengthConstraints & EqConstraint<A> = {},
+): Gen<Sized | R, ReadonlyArray<A>> {
+  return gen.uniqueConc(constraints).map((conc) => conc.toArray);
 }
 
 /**
- * @@ pipeable fncts.test.Gen uniqueConc
+ * @@ fluent fncts.test.Gen uniqueConc
  */
-export function uniqueConc<A>(constraints: LengthConstraints & EqConstraint<A> = {}) {
-  return <R>(self: Gen<R, A>): Gen<Sized | R, Conc<A>> => {
-    const minLength = constraints.minLength ?? 0;
-    const eq        = constraints.eq ?? Eq({ equals: (x, y) => Equatable.strictEquals(x, y) });
-    return constraints.maxLength
-      ? Gen.bounded(minLength, constraints.maxLength, (n) => self.uniqueConcN(n, eq))
-      : Gen.small((n) => self.uniqueConcN(n, eq), minLength);
-  };
+export function uniqueConc<R, A>(
+  self: Gen<R, A>,
+  constraints: LengthConstraints & EqConstraint<A> = {},
+): Gen<Sized | R, Conc<A>> {
+  const minLength = constraints.minLength ?? 0;
+  const eq        = constraints.eq ?? Eq({ equals: (x, y) => Equatable.strictEquals(x, y) });
+  return constraints.maxLength
+    ? Gen.bounded(minLength, constraints.maxLength, (n) => self.uniqueConcN(n, eq))
+    : Gen.small((n) => self.uniqueConcN(n, eq), minLength);
 }
 
 /**
- * @@ pipeable fncts.test.Gen uniqueConcN
+ * @@ fluent fncts.test.Gen uniqueConcN
  */
-export function uniqueConcN<A>(n: number, /** @@ auto */ E: Eq<A>) {
-  return <R>(self: Gen<R, A>): Gen<R, Conc<A>> => {
-    return Conc.replicate(n, self).foldLeft(Gen.constant(Conc.empty()) as Gen<R, Conc<A>>, (gen, a) =>
-      gen.zipWith(a, (as, a) => (as.elem(a, E) ? as : as.append(a))),
-    );
-  };
+export function uniqueConcN<R, A>(self: Gen<R, A>, n: number, /** @@ auto */ E: Eq<A>): Gen<R, Conc<A>> {
+  return Conc.replicate(n, self).foldLeft(Gen.constant(Conc.empty()) as Gen<R, Conc<A>>, (gen, a) =>
+    gen.zipWith(a, (as, a) => (as.elem(a, E) ? as : as.append(a))),
+  );
 }
 
 /**
@@ -740,21 +716,17 @@ export function weighted<R, A>(...gens: ReadonlyArray<readonly [Gen<R, A>, numbe
 }
 
 /**
- * @@ pipeable fncts.test.Gen zipWith
+ * @@ fluent fncts.test.Gen zipWith
  */
-export function zipWith<A, R1, B, C>(that: Gen<R1, B>, f: (a: A, b: B) => C) {
-  return <R>(self: Gen<R, A>): Gen<R | R1, C> => {
-    return self.flatMap((a) => that.map((b) => f(a, b)));
-  };
+export function zipWith<R, A, R1, B, C>(self: Gen<R, A>, that: Gen<R1, B>, f: (a: A, b: B) => C): Gen<R | R1, C> {
+  return self.flatMap((a) => that.map((b) => f(a, b)));
 }
 
 /**
- * @@ pipeable fncts.test.Gen zip
+ * @@ fluent fncts.test.Gen zip
  */
-export function zip<R1, B>(that: Gen<R1, B>) {
-  return <R, A>(self: Gen<R, A>): Gen<R | R1, readonly [A, B]> => {
-    return self.zipWith(that, Function.tuple);
-  };
+export function zip<R, A, R1, B>(self: Gen<R, A>, that: Gen<R1, B>): Gen<R | R1, readonly [A, B]> {
+  return self.zipWith(that, Function.tuple);
 }
 
 /**

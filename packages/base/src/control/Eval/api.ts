@@ -4,33 +4,27 @@ import { EvalPrimitive, EvalTag } from "@fncts/base/control/Eval/definition";
 import { identity } from "@fncts/base/data/function";
 
 /**
- * @@ pipeable fncts.control.Eval ap
+ * @@ fluent fncts.control.Eval ap
  */
-export function ap<A>(fa: Eval<A>) {
-  return <B>(self: Eval<(a: A) => B>): Eval<B> => {
-    return self.zipWith(fa, (f, a) => f(a));
-  };
+export function ap<B, A>(self: Eval<(a: A) => B>, fa: Eval<A>): Eval<B> {
+  return self.zipWith(fa, (f, a) => f(a));
 }
 
 /**
- * @@ pipeable fncts.control.Eval and
+ * @@ fluent fncts.control.Eval and
  */
-export function and(that: Eval<boolean>) {
-  return (self: Eval<boolean>): Eval<boolean> => {
-    return self.zipWith(that, (b0, b1) => b0 && b1);
-  };
+export function and(self: Eval<boolean>, that: Eval<boolean>): Eval<boolean> {
+  return self.zipWith(that, (b0, b1) => b0 && b1);
 }
 
 /**
- * @@ pipeable fncts.control.Eval flatMap
+ * @@ fluent fncts.control.Eval flatMap
  */
-export function flatMap<A, B>(f: (a: A) => Eval<B>) {
-  return (self: Eval<A>): Eval<B> => {
-    const primitive = new EvalPrimitive(EvalTag.FlatMap) as any;
-    primitive.i0    = self;
-    primitive.i1    = f;
-    return primitive;
-  };
+export function flatMap<A, B>(self: Eval<A>, f: (a: A) => Eval<B>): Eval<B> {
+  const primitive = new EvalPrimitive(EvalTag.FlatMap) as any;
+  primitive.i0    = self;
+  primitive.i1    = f;
+  return primitive;
 }
 
 /**
@@ -78,30 +72,24 @@ export function flatten<A>(self: Eval<Eval<A>>): Eval<A> {
 }
 
 /**
- * @@ pipeable fncts.control.Eval map
+ * @@ fluent fncts.control.Eval map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return (self: Eval<A>): Eval<B> => {
-    return self.flatMap((a) => Eval.now(f(a)));
-  };
+export function map<A, B>(self: Eval<A>, f: (a: A) => B): Eval<B> {
+  return self.flatMap((a) => Eval.now(f(a)));
 }
 
 /**
- * @@ pipeable fncts.control.Eval zipWith
+ * @@ fluent fncts.control.Eval zipWith
  */
-export function zipWith<A, B, C>(fb: Eval<B>, f: (a: A, b: B) => C) {
-  return (self: Eval<A>): Eval<C> => {
-    return self.flatMap((a) => fb.map((b) => f(a, b)));
-  };
+export function zipWith<A, B, C>(self: Eval<A>, fb: Eval<B>, f: (a: A, b: B) => C): Eval<C> {
+  return self.flatMap((a) => fb.map((b) => f(a, b)));
 }
 
 /**
- * @@ pipeable fncts.control.Eval zip
+ * @@ fluent fncts.control.Eval zip
  */
-export function zip<B>(fb: Eval<B>) {
-  return <A>(self: Eval<A>): Eval<Zipped.Make<A, B>> => {
-    return self.zipWith(fb, (a, b) => Zipped(a, b));
-  };
+export function zip<A, B>(self: Eval<A>, fb: Eval<B>): Eval<Zipped.Make<A, B>> {
+  return self.zipWith(fb, (a, b) => Zipped(a, b));
 }
 
 export function foreachWithIndex<A, B>(as: Iterable<A>, f: (index: number, a: A) => Eval<B>): Eval<ReadonlyArray<B>> {

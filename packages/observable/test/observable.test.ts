@@ -1,3 +1,4 @@
+import { asyncScheduler } from "@fncts/observable/AsyncScheduler";
 import { Observable } from "@fncts/observable/Observable";
 import { suite, test } from "@fncts/test/vitest";
 import { expect, vi } from "vitest";
@@ -89,6 +90,22 @@ suite("Observable", () => {
         [2, 2],
         [2, 1],
       ]);
+    });
+  });
+
+  suite("scheduled", () => {
+    test("curried static accepts a non-Observable ObservableInput", async () => {
+      const received: Array<number> = [];
+
+      await new Promise<void>((resolve, reject) => {
+        Observable.scheduled(asyncScheduler)([1, 2]).subscribe({
+          next: (value) => received.push(value),
+          error: reject,
+          complete: resolve,
+        });
+      });
+
+      expect(received).toEqual([1, 2]);
     });
   });
 });

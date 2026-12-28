@@ -1,19 +1,15 @@
 /**
- * @@ pipeable fncts.Identity ap
+ * @@ fluent fncts.Identity ap
  */
-export function ap<A>(fa: Identity<A>) {
-  return <B>(fab: Identity<(a: A) => B>): Identity<B> => {
-    return Identity.get(Identity.reverseGet(fab)(Identity.reverseGet(fa)));
-  };
+export function ap<B, A>(fab: Identity<(a: A) => B>, fa: Identity<A>): Identity<B> {
+  return Identity.get(Identity.reverseGet(fab)(Identity.reverseGet(fa)));
 }
 
 /**
- * @@ pipeable fncts.Identity map
+ * @@ fluent fncts.Identity map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return (fa: Identity<A>): Identity<B> => {
-    return Identity.get(f(Identity.reverseGet(fa)));
-  };
+export function map<A, B>(fa: Identity<A>, f: (a: A) => B): Identity<B> {
+  return Identity.get(f(Identity.reverseGet(fa)));
 }
 
 /**
@@ -25,21 +21,17 @@ export function pure<A>(a: A): Identity<A> {
 }
 
 /**
- * @@ pipeable fncts.Identity zipWith
+ * @@ fluent fncts.Identity zipWith
  */
-export function zipWith<A, B, C>(fb: Identity<B>, f: (a: A, b: B) => C) {
-  return (fa: Identity<A>): Identity<C> => {
-    return Identity.get(f(Identity.reverseGet(fa), Identity.reverseGet(fb)));
-  };
+export function zipWith<A, B, C>(fa: Identity<A>, fb: Identity<B>, f: (a: A, b: B) => C): Identity<C> {
+  return Identity.get(f(Identity.reverseGet(fa), Identity.reverseGet(fb)));
 }
 
 /**
- * @@ pipeable fncts.Identity zip
+ * @@ fluent fncts.Identity zip
  */
-export function zip<B>(fb: Identity<B>) {
-  return <A>(fa: Identity<A>): Identity<Zipped.Make<A, B>> => {
-    return fa.zipWith(fb, (a, b) => Zipped(a, b));
-  };
+export function zip<A, B>(fa: Identity<A>, fb: Identity<B>): Identity<Zipped.Make<A, B>> {
+  return fa.zipWith(fb, (a, b) => Zipped(a, b));
 }
 
 /**

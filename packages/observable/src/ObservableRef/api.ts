@@ -14,46 +14,40 @@ export function make<A>(initial: A): ObservableRef<A, A> {
 }
 
 /**
- * @@ pipeable fncts.observable.ObservableRef update
+ * @@ fluent fncts.observable.ObservableRef update
  */
-export function update<A>(f: (a: A) => A) {
-  return (self: ObservableRef<A, A>): UIO<void> => self.modify((a) => [undefined, f(a)]);
+export function update<A>(self: ObservableRef<A, A>, f: (a: A) => A): UIO<void> {
+  return self.modify((a) => [undefined, f(a)]);
 }
 
 /**
- * @@ pipeable fncts.observable.ObservableRef getAndUpdate
+ * @@ fluent fncts.observable.ObservableRef getAndUpdate
  */
-export function getAndUpdate<A>(f: (a: A) => A) {
-  return (self: ObservableRef<A, A>): UIO<A> => {
-    return self.modify((a) => {
-      const value = f(a);
-      return [a, value];
-    });
-  };
+export function getAndUpdate<A>(self: ObservableRef<A, A>, f: (a: A) => A): UIO<A> {
+  return self.modify((a) => {
+    const value = f(a);
+    return [a, value];
+  });
 }
 
 /**
- * @@ pipeable fncts.observable.ObservableRef updateAndGet
+ * @@ fluent fncts.observable.ObservableRef updateAndGet
  */
-export function updateAndGet<A>(f: (a: A) => A) {
-  return (self: ObservableRef<A, A>): UIO<A> => {
-    return self.modify((a) => {
-      const value = f(a);
-      return [value, value];
-    });
-  };
+export function updateAndGet<A>(self: ObservableRef<A, A>, f: (a: A) => A): UIO<A> {
+  return self.modify((a) => {
+    const value = f(a);
+    return [value, value];
+  });
 }
 
 /**
- * @@ pipeable fncts.observable.ObservableRef modify
+ * @@ fluent fncts.observable.ObservableRef modify
  */
-export function modify<A, B>(f: (a: A) => readonly [B, A]) {
-  return (self: ObservableRef<A, A>): UIO<B> => {
-    return self.get.flatMap((value) => {
-      const [b, a] = f(value);
-      return self.set(a) > IO.succeedNow(b);
-    });
-  };
+export function modify<A, B>(self: ObservableRef<A, A>, f: (a: A) => readonly [B, A]): UIO<B> {
+  return self.get.flatMap((value) => {
+    const [b, a] = f(value);
+    return self.set(a) > IO.succeedNow(b);
+  });
 }
 
 class Map<A, B, C> extends ObservableRef<A, C> {
@@ -94,12 +88,10 @@ class Map<A, B, C> extends ObservableRef<A, C> {
 }
 
 /**
- * @@ pipeable fncts.observable.ObservableRef map
+ * @@ fluent fncts.observable.ObservableRef map
  */
-export function map<A, B, C>(f: (a: B) => C) {
-  return (self: ObservableRef<A, B>): ObservableRef<A, C> => {
-    return new Map(self, f);
-  };
+export function map<A, B, C>(self: ObservableRef<A, B>, f: (a: B) => C): ObservableRef<A, C> {
+  return new Map(self, f);
 }
 
 class ContramapIn<A, B, C> extends ObservableRef<C, B> {
@@ -140,12 +132,10 @@ class ContramapIn<A, B, C> extends ObservableRef<C, B> {
 }
 
 /**
- * @@ pipeable fncts.observable.ObservableRef contramapIn
+ * @@ fluent fncts.observable.ObservableRef contramapIn
  */
-export function contramapIn<A, B, C>(f: (inp: C) => A) {
-  return (self: ObservableRef<A, B>): ObservableRef<C, B> => {
-    return new ContramapIn(self, f);
-  };
+export function contramapIn<A, B, C>(self: ObservableRef<A, B>, f: (inp: C) => A): ObservableRef<C, B> {
+  return new ContramapIn(self, f);
 }
 
 class Focus<A, B> extends ObservableRef<B, B> {
@@ -186,12 +176,10 @@ class Focus<A, B> extends ObservableRef<B, B> {
 }
 
 /**
- * @@ pipeable fncts.observable.ObservableRef focus
+ * @@ fluent fncts.observable.ObservableRef focus
  */
-export function focus<A, B>(lens: Lens<A, B>) {
-  return (self: ObservableRef<A, A>): ObservableRef<B, B> => {
-    return new Focus(self, lens);
-  };
+export function focus<A, B>(self: ObservableRef<A, A>, lens: Lens<A, B>): ObservableRef<B, B> {
+  return new Focus(self, lens);
 }
 
 export class ZipWith<A, B, C> implements ObservableRef.Readable<C> {
@@ -225,10 +213,12 @@ export class ZipWith<A, B, C> implements ObservableRef.Readable<C> {
 }
 
 /**
- * @@ pipeable fncts.observable.ObservableRef.Readable zipWith
+ * @@ fluent fncts.observable.ObservableRef.Readable zipWith
  */
-export function zipWith<A, B, C>(that: ObservableRef.Readable<B>, f: (a: A, b: B) => C) {
-  return (self: ObservableRef.Readable<A>): ObservableRef.Readable<C> => {
-    return new ZipWith(self, that, f);
-  };
+export function zipWith<A, B, C>(
+  self: ObservableRef.Readable<A>,
+  that: ObservableRef.Readable<B>,
+  f: (a: A, b: B) => C,
+): ObservableRef.Readable<C> {
+  return new ZipWith(self, that, f);
 }

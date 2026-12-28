@@ -10,67 +10,274 @@ const _Initial: DatumEither<never, never> = Datum.initial();
 
 const _Pending: DatumEither<never, never> = Datum.pending();
 
-/**
- * @@ pipeable fncts.DatumEither bimap
- */
-export const bimap: <E, A, E1, B>(f: (e: E) => E1, g: (a: A) => B) => (self: DatumEither<E, A>) => DatumEither<E1, B> =
-  EitherT.bimap(Datum.Functor);
+const _bimap   = EitherT.bimap(Datum.Functor);
+const _flatMap = EitherT.flatMap(Datum.Monad);
+const _map     = EitherT.map(Datum.Functor);
+const _mapLeft = EitherT.mapLeft(Datum.Functor);
+const _orElse  = EitherT.orElse(Datum.Monad);
+const _zipWith = EitherT.zipWith(Datum.Apply);
 
 /**
- * @@ pipeable fncts.DatumEither exists
+ * @@ fluent fncts.DatumEither bimap
  */
-export function exists<A, B extends A>(p: Refinement<A, B>): <E>(self: DatumEither<E, A>) => self is DatumEither<E, B>;
-export function exists<A>(p: Predicate<A>): <E>(self: DatumEither<E, A>) => boolean;
-export function exists<A>(p: Predicate<A>) {
-  return <E>(self: DatumEither<E, A>): boolean => {
-    return self.match3(
-      () => false,
-      () => false,
-      p,
-    );
-  };
+export function bimap<E, A, E1, B>(self: DatumEither<E, A>, f: (e: E) => E1, g: (a: A) => B): DatumEither<E1, B> {
+  return _bimap(f, g)(self);
 }
 
 /**
- * @@ pipeable fncts.DatumEither filter
+ * @@ fluent fncts.DatumEither exists
  */
-export function filter<A, B extends A>(p: Refinement<A, B>): <E>(self: DatumEither<E, A>) => DatumEither<E, B>;
-export function filter<A>(p: Predicate<A>): <E>(self: DatumEither<E, A>) => DatumEither<E, A>;
-export function filter<A>(p: Predicate<A>) {
-  return <E>(self: DatumEither<E, A>): DatumEither<E, A> => {
-    return self.matchAll({
-      Initial: () => self,
-      Pending: () => self,
-      RefreshLeft: () => self,
-      RefreshRight: (a) => (p(a) ? self : DatumEither.initial()),
-      RepleteLeft: () => self,
-      RepleteRight: (a) => (p(a) ? self : DatumEither.initial()),
-    });
-  };
+export function exists<E, A, B extends A>(self: DatumEither<E, A>, p: Refinement<A, B>): self is DatumEither<E, B>;
+export function exists<E, A>(self: DatumEither<E, A>, p: Predicate<A>): boolean;
+export function exists<E, A>(self: DatumEither<E, A>, p: Predicate<A>): boolean {
+  return self.match3(
+    () => false,
+    () => false,
+    p,
+  );
 }
 
 /**
- * @@ pipeable fncts.DatumEither filterMap
+ * @@ fluent fncts.DatumEither filter
  */
-export function filterMap<A, B>(f: (a: A) => Maybe<B>) {
-  return <E>(self: DatumEither<E, A>): DatumEither<E, B> => {
-    return self.matchAll({
-      Initial: () => self.unsafeCoerce(),
-      Pending: () => self.unsafeCoerce(),
-      RefreshLeft: () => self.unsafeCoerce(),
-      RefreshRight: (a) =>
-        f(a).match(
-          () => DatumEither.initial(),
-          (b) => DatumEither.refreshRight(b),
-        ),
-      RepleteLeft: () => self.unsafeCoerce(),
-      RepleteRight: (a) =>
-        f(a).match(
-          () => DatumEither.initial(),
-          (b) => DatumEither.repleteRight(b),
-        ),
-    });
-  };
+export function filter<E, A, B extends A>(self: DatumEither<E, A>, p: Refinement<A, B>): DatumEither<E, B>;
+export function filter<E, A>(self: DatumEither<E, A>, p: Predicate<A>): DatumEither<E, A>;
+export function filter<E, A>(self: DatumEither<E, A>, p: Predicate<A>): DatumEither<E, A> {
+  return self.matchAll({
+    Initial: () => self,
+    Pending: () => self,
+    RefreshLeft: () => self,
+    RefreshRight: (a) => (p(a) ? self : DatumEither.initial()),
+    RepleteLeft: () => self,
+    RepleteRight: (a) => (p(a) ? self : DatumEither.initial()),
+  });
+}
+
+/**
+ * @@ fluent fncts.DatumEither filterMap
+ */
+export function filterMap<E, A, B>(self: DatumEither<E, A>, f: (a: A) => Maybe<B>): DatumEither<E, B> {
+  return self.matchAll({
+    Initial: () => self.unsafeCoerce(),
+    Pending: () => self.unsafeCoerce(),
+    RefreshLeft: () => self.unsafeCoerce(),
+    RefreshRight: (a) =>
+      f(a).match(
+        () => DatumEither.initial(),
+        (b) => DatumEither.refreshRight(b),
+      ),
+    RepleteLeft: () => self.unsafeCoerce(),
+    RepleteRight: (a) =>
+      f(a).match(
+        () => DatumEither.initial(),
+        (b) => DatumEither.repleteRight(b),
+      ),
+  });
+}
+
+/**
+ * @@ fluent fncts.DatumEither flatMap
+ */
+export function flatMap<E, A, E1, B>(self: DatumEither<E, A>, f: (a: A) => DatumEither<E1, B>): DatumEither<E | E1, B> {
+  return _flatMap(f)(self);
+}
+
+/**
+ * @@ fluent fncts.DatumEither foldLeft
+ */
+export function foldLeft<E, A, B>(self: DatumEither<E, A>, b: B, f: (b: B, a: A) => B): B {
+  return self.match3(
+    () => b,
+    () => b,
+    (a) => f(b, a),
+  );
+}
+/**
+ * @@ fluent fncts.DatumEither foldMap
+ */
+export function foldMap<E, A, M>(self: DatumEither<E, A>, f: (a: A) => M, /** @@ auto */ M: P.Monoid<M>): M {
+  return self.match3(
+    () => M.nat,
+    () => M.nat,
+    f,
+  );
+}
+/**
+ * @@ fluent fncts.DatumEither foldRight
+ */
+export function foldRight<E, A, B>(self: DatumEither<E, A>, b: B, f: (a: A, b: B) => B): B {
+  return self.match3(
+    () => b,
+    () => b,
+    (a) => f(a, b),
+  );
+}
+
+/**
+ * @@ fluent fncts.DatumEither getOrElse
+ */
+export function getOrElse<A, E, B, C>(self: DatumEither<E, A>, onEmpty: () => B, onLeft: (e: E) => C): A | B | C {
+  return self.match3(onEmpty, onLeft, Function.identity);
+}
+
+/**
+ * @@ static fncts.DatumEitherOps initial
+ */
+export function initial<E = never, A = never>(): DatumEither<E, A> {
+  return _Initial;
+}
+
+/**
+ * @@ fluent fncts.DatumEither map
+ */
+export function map<E, A, B>(self: DatumEither<E, A>, f: (a: A) => B): DatumEither<E, B> {
+  return _map(f)(self);
+}
+
+/**
+ * @@ fluent fncts.DatumEither mapLeft
+ */
+export function mapLeft<E, A, E1>(self: DatumEither<E, A>, f: (e: E) => E1): DatumEither<E1, A> {
+  return _mapLeft(f)(self);
+}
+
+/**
+ * @@ fluent fncts.DatumEither match
+ */
+export function match<E, A, B, C, D, F>(
+  self: DatumEither<E, A>,
+  onInitial: () => B,
+  onPending: () => C,
+  onLeft: (e: E, isLoading: boolean) => D,
+  onRight: (a: A, isLoading: boolean) => F,
+): B | C | D | F {
+  return self.matchAll({
+    Initial: onInitial,
+    Pending: onPending,
+    RefreshLeft: (e) => onLeft(e, true),
+    RefreshRight: (a) => onRight(a, true),
+    RepleteLeft: (e) => onLeft(e, false),
+    RepleteRight: (a) => onRight(a, false),
+  });
+}
+
+/**
+ * @@ fluent fncts.DatumEither match3
+ */
+export function match3<E, A, B, C, D>(
+  self: DatumEither<E, A>,
+  onEmpty: (loading: boolean) => B,
+  onLeft: (e: E, loading: boolean) => C,
+  onRight: (a: A, loading: boolean) => D,
+): B | C | D {
+  return self.matchAll({
+    Initial: () => onEmpty(false),
+    Pending: () => onEmpty(true),
+    RefreshLeft: (e) => onLeft(e, true),
+    RefreshRight: (a) => onRight(a, true),
+    RepleteLeft: (e) => onLeft(e, false),
+    RepleteRight: (a) => onRight(a, false),
+  });
+}
+
+/**
+ * @@ fluent fncts.DatumEither matchAll
+ */
+export function matchAll<E, A, B, C, D, F, G, H>(
+  self: DatumEither<E, A>,
+  cases: {
+    Initial: () => B;
+    Pending: () => C;
+    RefreshLeft: (e: E) => D;
+    RefreshRight: (a: A) => F;
+    RepleteLeft: (e: E) => G;
+    RepleteRight: (a: A) => H;
+  },
+): B | C | D | F | G | H {
+  switch (self._tag) {
+    case DatumTag.Initial:
+      return cases.Initial();
+    case DatumTag.Pending:
+      return cases.Pending();
+    case DatumTag.Refresh:
+      Either.concrete(self.value);
+      switch (self.value._tag) {
+        case EitherTag.Left:
+          return cases.RefreshLeft(self.value.left);
+        case EitherTag.Right:
+          return cases.RefreshRight(self.value.right);
+      }
+    case DatumTag.Replete:
+      Either.concrete(self.value);
+      switch (self.value._tag) {
+        case EitherTag.Left:
+          return cases.RepleteLeft(self.value.left);
+        case EitherTag.Right:
+          return cases.RepleteRight(self.value.right);
+      }
+  }
+}
+
+/**
+ * @@ fluent fncts.DatumEither matchEither
+ */
+export function matchEither<E, A, B, C, D, F>(
+  self: DatumEither<E, A>,
+  cases: {
+    Initial: () => B;
+    Pending: () => C;
+    Refresh: (value: Either<E, A>) => D;
+    Replete: (value: Either<E, A>) => F;
+  },
+): B | C | D | F {
+  return _.match(self, cases);
+}
+
+/**
+ * @@ fluent fncts.DatumEither orElse
+ */
+export function orElse<E, A, E1, B>(
+  self: DatumEither<E, A>,
+  that: Lazy<DatumEither<E1, B>>,
+): DatumEither<E | E1, A | B> {
+  return _orElse(that)(self);
+}
+
+/**
+ * @@ fluent fncts.DatumEither partition
+ */
+export function partition<E, A, B extends A>(
+  self: DatumEither<E, A>,
+  p: Refinement<A, B>,
+): [DatumEither<E, A>, DatumEither<E, B>];
+export function partition<E, A>(self: DatumEither<E, A>, p: Predicate<A>): [DatumEither<E, A>, DatumEither<E, A>];
+export function partition<E, A>(self: DatumEither<E, A>, p: Predicate<A>): [DatumEither<E, A>, DatumEither<E, A>] {
+  return [self.filter(p.invert), self.filter(p)];
+}
+
+/**
+ * @@ fluent fncts.DatumEither partitionMap
+ */
+export function partitionMap<E, A, B, C>(
+  self: DatumEither<E, A>,
+  f: (a: A) => Either<B, C>,
+): [DatumEither<E, B>, DatumEither<E, C>] {
+  return self.matchAll({
+    Initial: () => [self.unsafeCoerce(), self.unsafeCoerce()],
+    Pending: () => [self.unsafeCoerce(), self.unsafeCoerce()],
+    RefreshLeft: () => [self.unsafeCoerce(), self.unsafeCoerce()],
+    RefreshRight: (a) =>
+      f(a).match(
+        (b) => [DatumEither.refreshRight(b), DatumEither.initial()],
+        (c) => [DatumEither.initial(), DatumEither.refreshRight(c)],
+      ),
+    RepleteLeft: () => [self.unsafeCoerce(), self.unsafeCoerce()],
+    RepleteRight: (a) =>
+      f(a).match(
+        (b) => [DatumEither.repleteRight(b), DatumEither.initial()],
+        (c) => [DatumEither.initial(), DatumEither.repleteRight(c)],
+      ),
+  });
 }
 
 /**
@@ -104,214 +311,6 @@ export function repleteLeft<E, A = never>(e: E): DatumEither<E, A> {
  */
 export function repleteRight<E = never, A = never>(a: A): DatumEither<E, A> {
   return Datum.replete(Either.right(a));
-}
-
-/**
- * @@ pipeable fncts.DatumEither flatMap
- */
-export const flatMap: <A, E1, B>(
-  f: (a: A) => DatumEither<E1, B>,
-) => <E>(self: DatumEither<E, A>) => DatumEither<E | E1, B> = EitherT.flatMap(Datum.Monad);
-
-/**
- * @@ pipeable fncts.DatumEither foldLeft
- */
-export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
-  return <E>(self: DatumEither<E, A>): B => {
-    return self.match3(
-      () => b,
-      () => b,
-      (a) => f(b, a),
-    );
-  };
-}
-
-/**
- * @@ pipeable fncts.DatumEither foldMap
- */
-export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: P.Monoid<M>) {
-  return <E>(self: DatumEither<E, A>): M => {
-    return self.match3(
-      () => M.nat,
-      () => M.nat,
-      f,
-    );
-  };
-}
-
-/**
- * @@ pipeable fncts.DatumEither foldRight
- */
-export function foldRight<A, B>(b: B, f: (a: A, b: B) => B) {
-  return <E>(self: DatumEither<E, A>): B => {
-    return self.match3(
-      () => b,
-      () => b,
-      (a) => f(a, b),
-    );
-  };
-}
-
-/**
- * @@ pipeable fncts.DatumEither getOrElse
- */
-export function getOrElse<E, B, C>(onEmpty: () => B, onLeft: (e: E) => C) {
-  return <A>(self: DatumEither<E, A>): A | B | C => {
-    return self.match3(onEmpty, onLeft, Function.identity);
-  };
-}
-
-/**
- * @@ static fncts.DatumEitherOps initial
- */
-export function initial<E = never, A = never>(): DatumEither<E, A> {
-  return _Initial;
-}
-
-/**
- * @@ pipeable fncts.DatumEither map
- */
-export const map: <E, A, B>(f: (a: A) => B) => (self: DatumEither<E, A>) => DatumEither<E, B> = EitherT.map(
-  Datum.Functor,
-);
-
-/**
- * @@ pipeable fncts.DatumEither mapLeft
- */
-export const mapLeft: <E, E1>(f: (e: E) => E1) => <A>(self: DatumEither<E, A>) => DatumEither<E1, A> = EitherT.mapLeft(
-  Datum.Functor,
-);
-
-/**
- * @@ pipeable fncts.DatumEither match
- */
-export function match<E, A, B, C, D, F>(
-  onInitial: () => B,
-  onPending: () => C,
-  onLeft: (e: E, isLoading: boolean) => D,
-  onRight: (a: A, isLoading: boolean) => F,
-) {
-  return (self: DatumEither<E, A>): B | C | D | F => {
-    return self.matchAll({
-      Initial: onInitial,
-      Pending: onPending,
-      RefreshLeft: (e) => onLeft(e, true),
-      RefreshRight: (a) => onRight(a, true),
-      RepleteLeft: (e) => onLeft(e, false),
-      RepleteRight: (a) => onRight(a, false),
-    });
-  };
-}
-
-/**
- * @@ pipeable fncts.DatumEither match3
- */
-export function match3<E, A, B, C, D>(
-  onEmpty: (loading: boolean) => B,
-  onLeft: (e: E, loading: boolean) => C,
-  onRight: (a: A, loading: boolean) => D,
-) {
-  return (self: DatumEither<E, A>): B | C | D => {
-    return self.matchAll({
-      Initial: () => onEmpty(false),
-      Pending: () => onEmpty(true),
-      RefreshLeft: (e) => onLeft(e, true),
-      RefreshRight: (a) => onRight(a, true),
-      RepleteLeft: (e) => onLeft(e, false),
-      RepleteRight: (a) => onRight(a, false),
-    });
-  };
-}
-
-/**
- * @@ pipeable fncts.DatumEither matchAll
- */
-export function matchAll<E, A, B, C, D, F, G, H>(cases: {
-  Initial: () => B;
-  Pending: () => C;
-  RefreshLeft: (e: E) => D;
-  RefreshRight: (a: A) => F;
-  RepleteLeft: (e: E) => G;
-  RepleteRight: (a: A) => H;
-}) {
-  return (self: DatumEither<E, A>): B | C | D | F | G | H => {
-    switch (self._tag) {
-      case DatumTag.Initial:
-        return cases.Initial();
-      case DatumTag.Pending:
-        return cases.Pending();
-      case DatumTag.Refresh:
-        Either.concrete(self.value);
-        switch (self.value._tag) {
-          case EitherTag.Left:
-            return cases.RefreshLeft(self.value.left);
-          case EitherTag.Right:
-            return cases.RefreshRight(self.value.right);
-        }
-      case DatumTag.Replete:
-        Either.concrete(self.value);
-        switch (self.value._tag) {
-          case EitherTag.Left:
-            return cases.RepleteLeft(self.value.left);
-          case EitherTag.Right:
-            return cases.RepleteRight(self.value.right);
-        }
-    }
-  };
-}
-
-/**
- * @@ pipeable fncts.DatumEither matchEither
- */
-export const matchEither: <E, A, B, C, D, F>(cases: {
-  Initial: () => B;
-  Pending: () => C;
-  Refresh: (value: Either<E, A>) => D;
-  Replete: (value: Either<E, A>) => F;
-}) => (self: DatumEither<E, A>) => B | C | D | F = _.match;
-
-/**
- * @@ pipeable fncts.DatumEither orElse
- */
-export const orElse: <E1, B>(
-  that: Lazy<DatumEither<E1, B>>,
-) => <E, A>(self: DatumEither<E, A>) => DatumEither<E | E1, A | B> = EitherT.orElse(Datum.Monad);
-
-/**
- * @@ pipeable fncts.DatumEither partition
- */
-export function partition<A, B extends A>(
-  p: Refinement<A, B>,
-): <E>(self: DatumEither<E, A>) => [DatumEither<E, A>, DatumEither<E, B>];
-export function partition<A>(p: Predicate<A>): <E>(self: DatumEither<E, A>) => [DatumEither<E, A>, DatumEither<E, A>];
-export function partition<A>(p: Predicate<A>) {
-  return <E>(self: DatumEither<E, A>): [DatumEither<E, A>, DatumEither<E, A>] => {
-    return [self.filter(p.invert), self.filter(p)];
-  };
-}
-
-/**
- * @@ pipeable fncts.DatumEither partitionMap
- */
-export function partitionMap<A, B, C>(f: (a: A) => Either<B, C>) {
-  return <E>(self: DatumEither<E, A>): [DatumEither<E, B>, DatumEither<E, C>] => {
-    return self.matchAll({
-      Initial: () => [self.unsafeCoerce(), self.unsafeCoerce()],
-      Pending: () => [self.unsafeCoerce(), self.unsafeCoerce()],
-      RefreshLeft: () => [self.unsafeCoerce(), self.unsafeCoerce()],
-      RefreshRight: (a) =>
-        f(a).match(
-          (b) => [DatumEither.refreshRight(b), DatumEither.initial()],
-          (c) => [DatumEither.initial(), DatumEither.refreshRight(c)],
-        ),
-      RepleteLeft: () => [self.unsafeCoerce(), self.unsafeCoerce()],
-      RepleteRight: (a) =>
-        f(a).match(
-          (b) => [DatumEither.repleteRight(b), DatumEither.initial()],
-          (c) => [DatumEither.initial(), DatumEither.repleteRight(c)],
-        ),
-    });
-  };
 }
 /**
  * @@ getter fncts.DatumEither toPending
@@ -347,18 +346,22 @@ export const traverse = <E, G extends Kind<Out<_>>, A, B>(
 ): G<DatumEither<E, B>> => self.traverse(f, G);
 
 /**
- * @@ pipeable fncts.DatumEither zipWith
+ * @@ fluent fncts.DatumEither zip
  */
-export const zipWith: <A, E1, B, C>(
+export function zip<E, A, E1, B>(
+  self: DatumEither<E, A>,
   that: DatumEither<E1, B>,
-  f: (a: A, b: B) => C,
-) => <E>(self: DatumEither<E, A>) => DatumEither<E | E1, C> = EitherT.zipWith(Datum.Apply);
+): DatumEither<E | E1, Zipped.Make<A, B>> {
+  return self.zipWith(that, (a, b) => Zipped(a, b));
+}
 
 /**
- * @@ pipeable fncts.DatumEither zip
+ * @@ fluent fncts.DatumEither zipWith
  */
-export function zip<E1, B>(that: DatumEither<E1, B>) {
-  return <E, A>(self: DatumEither<E, A>): DatumEither<E | E1, Zipped.Make<A, B>> => {
-    return self.zipWith(that, (a, b) => Zipped(a, b));
-  };
+export function zipWith<E, A, E1, B, C>(
+  self: DatumEither<E, A>,
+  that: DatumEither<E1, B>,
+  f: (a: A, b: B) => C,
+): DatumEither<E | E1, C> {
+  return _zipWith(that, f)(self);
 }

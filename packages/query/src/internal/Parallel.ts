@@ -23,22 +23,20 @@ export class Parallel<R> {
 }
 
 /**
- * @@ pipeable fncts.query.Parallel concat
+ * @@ fluent fncts.query.Parallel concat
  */
-export function concat<R1>(that: Parallel<R1>) {
-  return <R>(self: Parallel<R>): Parallel<R | R1> => {
-    return new Parallel(
-      that.map.foldLeftWithIndex(self.map, (k, map, v) =>
-        map.set(
-          k,
-          map.get(k).match(
-            () => v,
-            (requests) => requests.concat(v),
-          ),
+export function concat<R, R1>(self: Parallel<R>, that: Parallel<R1>): Parallel<R | R1> {
+  return new Parallel(
+    that.map.foldLeftWithIndex(self.map, (k, map, v) =>
+      map.set(
+        k,
+        map.get(k).match(
+          () => v,
+          (requests) => requests.concat(v),
         ),
       ),
-    );
-  };
+    ),
+  );
 }
 
 /**

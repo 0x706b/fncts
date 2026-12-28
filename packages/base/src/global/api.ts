@@ -1,18 +1,23 @@
 /**
- * @@ pipeable global if
+ * @@ fluent global if
  */
 export function matchPredicate<A, B extends A, C, D>(
+  self: A,
   predicate: Refinement<A, B>,
   onFalse: (a: A) => C,
   onTrue: (a: B) => D,
-): (self: A) => C | D;
+): C | D;
 export function matchPredicate<A, B, C>(
+  self: A,
   predicate: Predicate<A>,
   onFalse: (a: A) => B,
   onTrue: (a: A) => C,
-): (self: A) => B | C;
-export function matchPredicate<A, B, C>(predicate: Predicate<A>, onFalse: (a: A) => B, onTrue: (a: A) => C) {
-  return (self: A): B | C => {
-    return predicate(self) ? onTrue(self) : onFalse(self);
-  };
+): B | C;
+export function matchPredicate<A, B, C>(
+  self: A,
+  predicate: Predicate<A>,
+  onFalse: (a: A) => B,
+  onTrue: (a: A) => C,
+): B | C {
+  return predicate(self) ? onTrue(self) : onFalse(self);
 }

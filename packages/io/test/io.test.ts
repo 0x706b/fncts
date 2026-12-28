@@ -1,5 +1,6 @@
 import { Nothing } from "@fncts/base/data/Maybe";
 import { isFailure, isSuccess } from "@fncts/io/IO/api";
+import { IOAspects } from "@fncts/io/IO/definition";
 import { deepEqualTo, every, halts } from "@fncts/test/control/Assertion";
 import { TestClock } from "@fncts/test/control/TestClock";
 import { test } from "@fncts/test/vitest";
@@ -4125,6 +4126,26 @@ suite("IO", () => {
       for (let i = 0; i < 10000; i++) effect = effect.flatMap((n) => IO.attempt(n + 1));
       return effect.result.assertIO(fails(strictEqualTo("error")));
     });
+  });
+
+  suite("IOAspects", () => {
+    test.io(
+      "provideSomeService works as a curried aspect",
+      (() => {
+        const tag    = Tag<number>();
+        const aspect = IOAspects.provideSomeService(42, tag);
+        return aspect(IO.service(tag)).assertIO(strictEqualTo(42));
+      })(),
+    );
+
+    test.io(
+      "provideSomeLayer works as a curried aspect",
+      (() => {
+        const tag    = Tag<number>();
+        const aspect = IOAspects.provideSomeLayer(Layer.succeed(42, tag));
+        return aspect(IO.service(tag)).assertIO(strictEqualTo(42));
+      })(),
+    );
   });
 });
 

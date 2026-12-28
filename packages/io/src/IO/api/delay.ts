@@ -1,8 +1,6 @@
 /**
- * @@ pipeable fncts.io.IO delay
+ * @@ fluent fncts.io.IO delay
  */
-export function delay(duration: Lazy<Duration>) {
-  return <R, E, A>(self: IO<R, E, A>): IO<R, E, A> => {
-    return IO.sleep(duration) > self;
-  };
+export function delay<R, E, A>(self: IO<R, E, A>, duration: Lazy<Duration>): IO<R, E, A> {
+  return IO.sleep(duration) > self;
 }

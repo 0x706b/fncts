@@ -107,12 +107,10 @@ export abstract class BlockedRequestsFolder<R, Z> {
 }
 
 /**
- * @@ pipeable fncts.query.BlockedRequests fold
+ * @@ fluent fncts.query.BlockedRequests fold
  */
-export function fold<R, Z>(folder: BlockedRequestsFolder<R, Z>) {
-  return (self: BlockedRequests<R>): Z => {
-    return foldLoop(folder, Cons(self), List.empty()).unsafeHead;
-  };
+export function fold<R, Z>(self: BlockedRequests<R>, folder: BlockedRequestsFolder<R, Z>): Z {
+  return foldLoop(folder, Cons(self), List.empty()).unsafeHead;
 }
 
 const enum BlockedRequestsCase {
@@ -192,12 +190,10 @@ export class MapDataSources<R> extends BlockedRequestsFolder<R, BlockedRequests<
 }
 
 /**
- * @@ pipeable fncts.query.BlockedRequests mapDataSources
+ * @@ fluent fncts.query.BlockedRequests mapDataSources
  */
-export function mapDataSources<R1>(f: DataSourceAspect<R1>) {
-  return <R>(self: BlockedRequests<R>): BlockedRequests<R | R1> => {
-    return self.fold(new MapDataSources<R | R1>(f));
-  };
+export function mapDataSources<R, R1>(self: BlockedRequests<R>, f: DataSourceAspect<R1>): BlockedRequests<R | R1> {
+  return self.fold(new MapDataSources<R | R1>(f));
 }
 
 export class ContramapEnvironment<R0, R> extends BlockedRequestsFolder<R, BlockedRequests<R0>> {
@@ -217,15 +213,14 @@ export class ContramapEnvironment<R0, R> extends BlockedRequestsFolder<R, Blocke
 }
 
 /**
- * @@ pipeable fncts.query.BlockedRequests contramapEnvironment
+ * @@ fluent fncts.query.BlockedRequests contramapEnvironment
  */
 export function contramapEnvironment<R0, R>(
+  self: BlockedRequests<R>,
   f: Described<(_: Environment<R0>) => Environment<R>>,
   __tsplusTrace?: string,
-) {
-  return (self: BlockedRequests<R>): BlockedRequests<R0> => {
-    return self.fold(new ContramapEnvironment(f));
-  };
+): BlockedRequests<R0> {
+  return self.fold(new ContramapEnvironment(f));
 }
 
 /**

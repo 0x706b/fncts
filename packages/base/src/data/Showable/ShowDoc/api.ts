@@ -32,30 +32,31 @@ export function dim(self: ShowDoc): ShowDoc {
 /**
  * Pattern-matches on a `ShowDoc` node by its `_tag`.
  *
- * @@ pipeable fncts.ShowDoc match
+ * @@ fluent fncts.ShowDoc match
  */
-export function match<A, B, C, D, E, F>(cases: {
-  Text: (doc: Text) => A;
-  Styled: (doc: Styled) => B;
-  Concat: (doc: Concat) => C;
-  Lines: (doc: Lines) => D;
-  Block: (doc: Block) => E;
-  Indent: (doc: Indent) => F;
-}) {
-  return (self: ShowDoc): A | B | C | D | E | F => {
-    switch (self._tag) {
-      case ShowDocTag.Text:
-        return cases.Text(self);
-      case ShowDocTag.Styled:
-        return cases.Styled(self);
-      case ShowDocTag.Concat:
-        return cases.Concat(self);
-      case ShowDocTag.Lines:
-        return cases.Lines(self);
-      case ShowDocTag.Block:
-        return cases.Block(self);
-      case ShowDocTag.Indent:
-        return cases.Indent(self);
-    }
-  };
+export function match<A, B, C, D, E, F>(
+  self: ShowDoc,
+  cases: {
+    Text: (doc: Text) => A;
+    Styled: (doc: Styled) => B;
+    Concat: (doc: Concat) => C;
+    Lines: (doc: Lines) => D;
+    Block: (doc: Block) => E;
+    Indent: (doc: Indent) => F;
+  },
+): A | B | C | D | E | F {
+  switch (self._tag) {
+    case ShowDocTag.Text:
+      return cases.Text(self);
+    case ShowDocTag.Styled:
+      return cases.Styled(self);
+    case ShowDocTag.Concat:
+      return cases.Concat(self);
+    case ShowDocTag.Lines:
+      return cases.Lines(self);
+    case ShowDocTag.Block:
+      return cases.Block(self);
+    case ShowDocTag.Indent:
+      return cases.Indent(self);
+  }
 }

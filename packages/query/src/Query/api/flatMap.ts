@@ -1,18 +1,20 @@
 /**
- * @@ pipeable fncts.query.Query flatMap
+ * @@ fluent fncts.query.Query flatMap
  */
-export function flatMap<A, R1, E1, B>(f: (a: A) => Query<R1, E1, B>, __tsplusTrace?: string) {
-  return <R, E>(self: Query<R, E, A>): Query<R | R1, E | E1, B> => {
-    return new Query(
-      self.step.flatMap((result) =>
-        result.matchType({
-          Blocked: (br, c) => IO.succeedNow(Result.blocked(br, c.mapQuery(f))),
-          Done: (a) => f(a).step,
-          Fail: (e) => IO.succeedNow(Result.fail(e)),
-        }),
-      ),
-    );
-  };
+export function flatMap<R, E, A, R1, E1, B>(
+  self: Query<R, E, A>,
+  f: (a: A) => Query<R1, E1, B>,
+  __tsplusTrace?: string,
+): Query<R | R1, E | E1, B> {
+  return new Query(
+    self.step.flatMap((result) =>
+      result.matchType({
+        Blocked: (br, c) => IO.succeedNow(Result.blocked(br, c.mapQuery(f))),
+        Done: (a) => f(a).step,
+        Fail: (e) => IO.succeedNow(Result.fail(e)),
+      }),
+    ),
+  );
 }
 
 /**

@@ -26,12 +26,15 @@ export function done<E, A>(self: Take<E, A>): FIO<Maybe<E>, Conc<A>> {
  * Folds over the failure cause, success value and end-of-stream marker to
  * yield a value.
  *
- * @@ pipeable fncts.io.Stream.Take match
+ * @@ fluent fncts.io.Stream.Take match
  */
-export function match<E, A, Z>(end: Z, error: (cause: Cause<E>) => Z, value: (chunk: Conc<A>) => Z) {
-  return (self: Take<E, A>): Z => {
-    return self.exit.match((cause) => cause.flipCauseMaybe.match(() => end, error), value);
-  };
+export function match<E, A, Z>(
+  self: Take<E, A>,
+  end: Z,
+  error: (cause: Cause<E>) => Z,
+  value: (chunk: Conc<A>) => Z,
+): Z {
+  return self.exit.match((cause) => cause.flipCauseMaybe.match(() => end, error), value);
 }
 
 /**
@@ -40,16 +43,15 @@ export function match<E, A, Z>(end: Z, error: (cause: Cause<E>) => Z, value: (ch
  * Folds over the failure cause, success value and end-of-stream marker to
  * yield an effect.
  *
- * @@ pipeable fncts.io.Stream.Take matchIO
+ * @@ fluent fncts.io.Stream.Take matchIO
  */
 export function matchIO<R, R1, R2, E, E1, E2, E3, A, Z>(
+  self: Take<E, A>,
   end: IO<R, E1, Z>,
   error: (cause: Cause<E>) => IO<R1, E2, Z>,
   value: (chunk: Conc<A>) => IO<R2, E3, Z>,
-) {
-  return (self: Take<E, A>): IO<R | R1 | R2, E1 | E2 | E3, Z> => {
-    return self.exit.match((cause) => cause.flipCauseMaybe.match(() => end, error), value);
-  };
+): IO<R | R1 | R2, E1 | E2 | E3, Z> {
+  return self.exit.match((cause) => cause.flipCauseMaybe.match(() => end, error), value);
 }
 
 /**
@@ -91,23 +93,19 @@ export function isSuccess<E, A>(self: Take<E, A>): boolean {
 /**
  * Transforms `Take<E, A>` to `Take<E, B>` by applying function `f`.
  *
- * @@ pipeable fncts.io.Stream.Take map
+ * @@ fluent fncts.io.Stream.Take map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return <E>(self: Take<E, A>): Take<E, B> => {
-    return new Take(self.exit.map((chunk) => chunk.map(f)));
-  };
+export function map<E, A, B>(self: Take<E, A>, f: (a: A) => B): Take<E, B> {
+  return new Take(self.exit.map((chunk) => chunk.map(f)));
 }
 
 /**
  * Returns an effect that effectfully "peeks" at the success of this take.
  *
- * @@ pipeable fncts.io.Stream.Take tap
+ * @@ fluent fncts.io.Stream.Take tap
  */
-export function tap<R, E1, A>(f: (chunk: Conc<A>) => IO<R, E1, any>) {
-  return <E>(self: Take<E, A>): IO<R, E1, void> => {
-    return self.exit.foreachIO(f);
-  };
+export function tap<E, R, E1, A>(self: Take<E, A>, f: (chunk: Conc<A>) => IO<R, E1, any>): IO<R, E1, void> {
+  return self.exit.foreachIO(f);
 }
 
 /**

@@ -1,11 +1,13 @@
 /**
- * @@ pipeable fncts.query.Query match
+ * @@ fluent fncts.query.Query match
  */
-export function match<E, A, B, C>(failure: (e: E) => B, success: (a: A) => C) {
-  return <R>(self: Query<R, E, A>): Query<R, never, B | C> => {
-    return self.matchQuery(
-      (e) => Query.succeedNow(failure(e)),
-      (a) => Query.succeedNow(success(a)),
-    );
-  };
+export function match<R, E, A, B, C>(
+  self: Query<R, E, A>,
+  failure: (e: E) => B,
+  success: (a: A) => C,
+): Query<R, never, B | C> {
+  return self.matchQuery(
+    (e) => Query.succeedNow(failure(e)),
+    (a) => Query.succeedNow(success(a)),
+  );
 }

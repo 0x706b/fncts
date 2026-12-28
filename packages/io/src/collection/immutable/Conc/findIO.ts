@@ -22,19 +22,21 @@ function findIOLoop<R, E, A>(
 }
 
 /**
- * @@ pipeable fncts.Conc findIO
+ * @@ fluent fncts.Conc findIO
  */
-export function findIO<R, E, A>(f: (a: A) => IO<R, E, boolean>, __tsplusTrace?: string) {
-  return (as: Conc<A>): IO<R, E, Maybe<A>> => {
-    concrete(as);
-    const iterator = as.arrayIterator();
-    let result;
-    if (!(result = iterator.next()).done) {
-      const array  = result.value;
-      const length = array.length;
-      return findIOLoop(iterator, f, array, 0, length);
-    } else {
-      return IO.succeedNow(Nothing());
-    }
-  };
+export function findIO<R, E, A>(
+  as: Conc<A>,
+  f: (a: A) => IO<R, E, boolean>,
+  __tsplusTrace?: string,
+): IO<R, E, Maybe<A>> {
+  concrete(as);
+  const iterator = as.arrayIterator();
+  let result;
+  if (!(result = iterator.next()).done) {
+    const array  = result.value;
+    const length = array.length;
+    return findIOLoop(iterator, f, array, 0, length);
+  } else {
+    return IO.succeedNow(Nothing());
+  }
 }

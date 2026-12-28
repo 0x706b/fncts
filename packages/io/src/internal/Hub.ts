@@ -750,10 +750,8 @@ export function unsafePollAll<A>(subscription: SubscriptionInternal<A>): Conc<A>
 /**
  * Unsafely polls the specified number of values from a subscription.
  *
- * @@ pipeable fncts.internal.Hub.Subscription unsafePollN
+ * @@ fluent fncts.internal.Hub.Subscription unsafePollN
  */
-export function unsafePollN(max: number) {
-  return <A>(subscription: SubscriptionInternal<A>): Conc<A> => {
-    return subscription.pollUpTo(max);
-  };
+export function unsafePollN<A>(subscription: SubscriptionInternal<A>, max: number): Conc<A> {
+  return subscription.pollUpTo(max);
 }

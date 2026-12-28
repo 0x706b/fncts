@@ -21,22 +21,20 @@ export class Sequential<R> {
 }
 
 /**
- * @@ pipeable fncts.query.Sequential concat
+ * @@ fluent fncts.query.Sequential concat
  */
-export function concat<R1>(that: Sequential<R1>) {
-  return <R>(self: Sequential<R>): Sequential<R | R1> => {
-    return new Sequential(
-      that.map.foldLeftWithIndex(self.map, (k, map, v) =>
-        map.set(
-          k,
-          map.get(k).match(
-            () => v,
-            (requests) => requests.concat(v),
-          ),
+export function concat<R, R1>(self: Sequential<R>, that: Sequential<R1>): Sequential<R | R1> {
+  return new Sequential(
+    that.map.foldLeftWithIndex(self.map, (k, map, v) =>
+      map.set(
+        k,
+        map.get(k).match(
+          () => v,
+          (requests) => requests.concat(v),
         ),
       ),
-    );
-  };
+    ),
+  );
 }
 
 /**

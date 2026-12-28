@@ -3,23 +3,25 @@ import type { FreeBooleanAlgebraIO } from "./definition.js";
 import { FreeBooleanAlgebra } from "../../data/FreeBooleanAlgebra.js";
 
 /**
- * @@ pipeable fncts.test.FreeBooleanAlgebraIO and
- * @@ pipeable-operator fncts.test.FreeBooleanAlgebraIO &&
+ * @@ fluent fncts.test.FreeBooleanAlgebraIO and
+ * @@ operator fncts.test.FreeBooleanAlgebraIO &&
  */
-export function and<R1, E1, A1>(that: FreeBooleanAlgebraIO<R1, E1, A1>) {
-  return <R, E, A extends A1>(self: FreeBooleanAlgebraIO<R, E, A>): FreeBooleanAlgebraIO<R | R1, E | E1, A | A1> => {
-    return self.zipWith(that, (a, b) => a && b);
-  };
+export function and<R, E, A extends A1, R1, E1, A1>(
+  self: FreeBooleanAlgebraIO<R, E, A>,
+  that: FreeBooleanAlgebraIO<R1, E1, A1>,
+): FreeBooleanAlgebraIO<R | R1, E | E1, A | A1> {
+  return self.zipWith(that, (a, b) => a && b);
 }
 
 /**
- * @@ pipeable fncts.test.FreeBooleanAlgebraIO or
- * @@ pipeable-operator fncts.test.FreeBooleanAlgebraIO ||
+ * @@ fluent fncts.test.FreeBooleanAlgebraIO or
+ * @@ operator fncts.test.FreeBooleanAlgebraIO ||
  */
-export function or<R1, E1, A1>(that: FreeBooleanAlgebraIO<R1, E1, A1>) {
-  return <R, E, A extends A1>(self: FreeBooleanAlgebraIO<R, E, A>): FreeBooleanAlgebraIO<R | R1, E | E1, A | A1> => {
-    return self.zipWith(that, (a, b) => a || b);
-  };
+export function or<R, E, A extends A1, R1, E1, A1>(
+  self: FreeBooleanAlgebraIO<R, E, A>,
+  that: FreeBooleanAlgebraIO<R1, E1, A1>,
+): FreeBooleanAlgebraIO<R | R1, E | E1, A | A1> {
+  return self.zipWith(that, (a, b) => a || b);
 }
 
 /**

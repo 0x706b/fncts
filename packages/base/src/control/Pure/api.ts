@@ -12,65 +12,72 @@ export function absolve<W, S1, S2, R, E, E1, A>(
 }
 
 /**
- * @@ pipeable fncts.control.Pure ap
+ * @@ fluent fncts.control.Pure ap
  */
-export function ap<W, S, A, R1, E1>(fb: Pure<W, S, S, R1, E1, A>) {
-  return <R, E, B>(self: Pure<W, S, S, R, E, (a: A) => B>): Pure<W, S, S, R & R1, E | E1, B> => {
-    return self.crossWith(fb, (f, a) => f(a));
-  };
+export function ap<R, E, B, W, S, A, R1, E1>(
+  self: Pure<W, S, S, R, E, (a: A) => B>,
+  fb: Pure<W, S, S, R1, E1, A>,
+): Pure<W, S, S, R & R1, E | E1, B> {
+  return self.crossWith(fb, (f, a) => f(a));
 }
 
 /**
- * @@ pipeable fncts.control.Pure bimap
+ * @@ fluent fncts.control.Pure bimap
  */
-export function bimap<E, A, G, B>(f: (e: E) => G, g: (a: A) => B) {
-  return <W, S1, S2, R>(pab: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, G, B> => {
-    return pab.matchPure(
-      (e) => Pure.failNow(f(e)),
-      (a) => Pure.succeedNow(g(a)),
-    );
-  };
+export function bimap<W, S1, S2, R, E, A, G, B>(
+  pab: Pure<W, S1, S2, R, E, A>,
+  f: (e: E) => G,
+  g: (a: A) => B,
+): Pure<W, S1, S2, R, G, B> {
+  return pab.matchPure(
+    (e) => Pure.failNow(f(e)),
+    (a) => Pure.succeedNow(g(a)),
+  );
 }
 
 /**
  * Recovers from all errors.
  *
- * @@ pipeable fncts.control.Pure catchAll
+ * @@ fluent fncts.control.Pure catchAll
  */
-export function catchAll<W, S1, E, S3, R1, E1, B>(onFailure: (e: E) => Pure<W, S1, S3, R1, E1, B>) {
-  return <S2, R, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S3, R | R1, E1, A | B> => {
-    return fa.matchPure(onFailure, Pure.succeedNow);
-  };
+export function catchAll<S2, R, A, W, S1, E, S3, R1, E1, B>(
+  fa: Pure<W, S1, S2, R, E, A>,
+  onFailure: (e: E) => Pure<W, S1, S3, R1, E1, B>,
+): Pure<W, S1, S3, R | R1, E1, A | B> {
+  return fa.matchPure(onFailure, Pure.succeedNow);
 }
 
 /**
- * @@ pipeable fncts.control.Pure catchJust
+ * @@ fluent fncts.control.Pure catchJust
  */
-export function catchJust<W, S1, E, S3, R1, E1, B>(f: (e: E) => Maybe<Pure<W, S1, S3, R1, E1, B>>) {
-  return <S2, R, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2 | S3, R | R1, E | E1, A | B> => {
-    return fa.catchAll((e) => f(e).getOrElse(fa));
-  };
+export function catchJust<S2, R, A, W, S1, E, S3, R1, E1, B>(
+  fa: Pure<W, S1, S2, R, E, A>,
+  f: (e: E) => Maybe<Pure<W, S1, S3, R1, E1, B>>,
+): Pure<W, S1, S2 | S3, R | R1, E | E1, A | B> {
+  return fa.catchAll((e) => f(e).getOrElse(fa));
 }
 
 /**
- * @@ pipeable fncts.control.Pure contramapEnvironment
+ * @@ fluent fncts.control.Pure contramapEnvironment
  */
-export function contramapEnvironment<R0, R>(f: (r0: Environment<R0>) => Environment<R>) {
-  return <W, S1, S2, E, A>(ma: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R0, E, A> => {
-    return Pure.environmentWithPure((r) => ma.provideEnvironment(f(r)));
-  };
+export function contramapEnvironment<W, S1, S2, E, A, R0, R>(
+  ma: Pure<W, S1, S2, R, E, A>,
+  f: (r0: Environment<R0>) => Environment<R>,
+): Pure<W, S1, S2, R0, E, A> {
+  return Pure.environmentWithPure((r) => ma.provideEnvironment(f(r)));
 }
 
 /**
  * Transforms the initial state of this computation` with the specified
  * function.
  *
- * @@ pipeable fncts.control.Pure contramapState
+ * @@ fluent fncts.control.Pure contramapState
  */
-export function contramapState<S0, S1>(f: (s: S0) => S1) {
-  return <W, S2, R, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S0, S2, R, E, A> => {
-    return Pure.update(f).flatMap(() => fa);
-  };
+export function contramapState<W, S2, R, E, A, S0, S1>(
+  fa: Pure<W, S1, S2, R, E, A>,
+  f: (s: S0) => S1,
+): Pure<W, S0, S2, R, E, A> {
+  return Pure.update(f).flatMap(() => fa);
 }
 
 /**
@@ -160,46 +167,50 @@ export function listen<W, S1, S2, R, E, A>(wa: Pure<W, S1, S2, R, E, A>): Pure<W
 }
 
 /**
- * @@ pipeable fncts.control.Pure listens
+ * @@ fluent fncts.control.Pure listens
  */
-export function listens<W, B>(f: (log: Conc<W>) => B) {
-  return <S1, S2, R, E, A>(wa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, E, readonly [A, B]> => {
-    return wa.listen.map(([a, ws]) => [a, f(ws)]);
-  };
+export function listens<S1, S2, R, E, A, W, B>(
+  wa: Pure<W, S1, S2, R, E, A>,
+  f: (log: Conc<W>) => B,
+): Pure<W, S1, S2, R, E, readonly [A, B]> {
+  return wa.listen.map(([a, ws]) => [a, f(ws)]);
 }
 
 /**
- * @@ pipeable fncts.control.Pure mapError
+ * @@ fluent fncts.control.Pure mapError
  */
-export function mapError<E, G>(f: (e: E) => G) {
-  return <W, S1, S2, R, A>(pab: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, G, A> => {
-    return pab.matchPure((e) => Pure.failNow(f(e)), Pure.succeedNow);
-  };
+export function mapError<W, S1, S2, R, A, E, G>(
+  pab: Pure<W, S1, S2, R, E, A>,
+  f: (e: E) => G,
+): Pure<W, S1, S2, R, G, A> {
+  return pab.matchPure((e) => Pure.failNow(f(e)), Pure.succeedNow);
 }
 
 /**
  * Modifies the current log with the specified function
  *
- * @@ pipeable fncts.control.Pure mapLog
+ * @@ fluent fncts.control.Pure mapLog
  */
-export function mapLog<W, W1>(f: (ws: Conc<W>) => Conc<W1>) {
-  return <S1, S2, R, E, A>(wa: Pure<W, S1, S2, R, E, A>): Pure<W1, S1, S2, R, E, A> => {
-    const z = new PurePrimitive(PureTag.MapLog) as any;
-    z.i0    = wa;
-    z.i1    = f;
-    return z;
-  };
+export function mapLog<S1, S2, R, E, A, W, W1>(
+  wa: Pure<W, S1, S2, R, E, A>,
+  f: (ws: Conc<W>) => Conc<W1>,
+): Pure<W1, S1, S2, R, E, A> {
+  const z = new PurePrimitive(PureTag.MapLog) as any;
+  z.i0    = wa;
+  z.i1    = f;
+  return z;
 }
 
 /**
  * Modifies the current state with the specified function
  *
- * @@ pipeable fncts.control.Pure mapState
+ * @@ fluent fncts.control.Pure mapState
  */
-export function mapState<S2, S3>(f: (s: S2) => S3) {
-  return <W, S1, R, E, A>(ma: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S3, R, E, A> => {
-    return ma.transform((s, a) => [a, f(s)]);
-  };
+export function mapState<W, S1, R, E, A, S2, S3>(
+  ma: Pure<W, S1, S2, R, E, A>,
+  f: (s: S2) => S3,
+): Pure<W, S1, S3, R, E, A> {
+  return ma.transform((s, a) => [a, f(s)]);
 }
 
 /**
@@ -207,60 +218,59 @@ export function mapState<S2, S3>(f: (s: S2) => S3) {
  * a computation that does not fail, but succeeds with the value of the left
  * or right function passed to `match`.
  *
- * @@ pipeable fncts.control.Pure match
+ * @@ fluent fncts.control.Pure match
  */
-export function match<E, A, B, C>(onFailure: (e: E) => B, onSuccess: (a: A) => C) {
-  return <W, S1, S2, R>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, never, B | C> => {
-    return fa.matchPure(
-      (e) => Pure.succeedNow(onFailure(e)),
-      (a) => Pure.succeedNow(onSuccess(a)),
-    );
-  };
+export function match<W, S1, S2, R, E, A, B, C>(
+  fa: Pure<W, S1, S2, R, E, A>,
+  onFailure: (e: E) => B,
+  onSuccess: (a: A) => C,
+): Pure<W, S1, S2, R, never, B | C> {
+  return fa.matchPure(
+    (e) => Pure.succeedNow(onFailure(e)),
+    (a) => Pure.succeedNow(onSuccess(a)),
+  );
 }
 
 /**
  * Recovers from errors by accepting one computation to execute for the case
  * of an error, and one computation to execute for the case of success.
  *
- * @@ pipeable fncts.control.Pure matchPure
+ * @@ fluent fncts.control.Pure matchPure
  */
-export function matchPure<S5, S2, E, A, W1, S3, R1, E1, B, W2, S4, R2, E2, C>(
+export function matchPure<W, S1, R, S5, S2, E, A, W1, S3, R1, E1, B, W2, S4, R2, E2, C>(
+  fa: Pure<W, S1, S2, R, E, A>,
   onFailure: (e: E) => Pure<W1, S5, S3, R1, E1, B>,
   onSuccess: (a: A) => Pure<W2, S2, S4, R2, E2, C>,
-) {
-  return <W, S1, R>(fa: Pure<W, S1, S2, R, E, A>): Pure<W | W1 | W2, S1 & S5, S3 | S4, R | R1 | R2, E1 | E2, B | C> => {
-    return fa.matchCausePure((cause) => cause.failureOrCause.match(onFailure, Pure.failCauseNow), onSuccess);
-  };
+): Pure<W | W1 | W2, S1 & S5, S3 | S4, R | R1 | R2, E1 | E2, B | C> {
+  return fa.matchCausePure((cause) => cause.failureOrCause.match(onFailure, Pure.failCauseNow), onSuccess);
 }
 
 /**
- * @@ pipeable fncts.control.Pure matchCausePure
+ * @@ fluent fncts.control.Pure matchCausePure
  */
-export function matchCausePure<S2, E, A, W1, S0, S3, R1, E1, B, W2, S4, R2, E2, C>(
+export function matchCausePure<W, S1, R, S2, E, A, W1, S0, S3, R1, E1, B, W2, S4, R2, E2, C>(
+  fa: Pure<W, S1, S2, R, E, A>,
   onFailure: (e: Cause<E>) => Pure<W1, S0, S3, R1, E1, B>,
   onSuccess: (a: A) => Pure<W2, S2, S4, R2, E2, C>,
-) {
-  return <W, S1, R>(fa: Pure<W, S1, S2, R, E, A>): Pure<W | W1 | W2, S0 & S1, S3 | S4, R | R1 | R2, E1 | E2, B | C> => {
-    return fa.matchLogCausePure(
-      (ws, e) => onFailure(e).mapLog((w1s) => ws.concat(w1s)),
-      (ws, a) => onSuccess(a).mapLog((w2s) => ws.concat(w2s)),
-    );
-  };
+): Pure<W | W1 | W2, S0 & S1, S3 | S4, R | R1 | R2, E1 | E2, B | C> {
+  return fa.matchLogCausePure(
+    (ws, e) => onFailure(e).mapLog((w1s) => ws.concat(w1s)),
+    (ws, a) => onSuccess(a).mapLog((w2s) => ws.concat(w2s)),
+  );
 }
 
 /**
- * @@ pipeable fncts.control.Pure matchLogPure
+ * @@ fluent fncts.control.Pure matchLogPure
  */
-export function matchLogPure<W, S5, S2, E, A, W1, S3, R1, E1, B, W2, S4, R2, E2, C>(
+export function matchLogPure<S1, R, W, S5, S2, E, A, W1, S3, R1, E1, B, W2, S4, R2, E2, C>(
+  fa: Pure<W, S1, S2, R, E, A>,
   onFailure: (ws: Conc<W>, e: E) => Pure<W1, S5, S3, R1, E1, B>,
   onSuccess: (ws: Conc<W>, a: A) => Pure<W2, S2, S4, R2, E2, C>,
-) {
-  return <S1, R>(fa: Pure<W, S1, S2, R, E, A>): Pure<W | W1 | W2, S1 & S5, S3 | S4, R | R1 | R2, E1 | E2, B | C> => {
-    return fa.matchLogCausePure(
-      (ws, cause) => cause.failureOrCause.match((e) => onFailure(ws, e), Pure.failCauseNow),
-      onSuccess,
-    );
-  };
+): Pure<W | W1 | W2, S1 & S5, S3 | S4, R | R1 | R2, E1 | E2, B | C> {
+  return fa.matchLogCausePure(
+    (ws, cause) => cause.failureOrCause.match((e) => onFailure(ws, e), Pure.failCauseNow),
+    onSuccess,
+  );
 }
 
 /**
@@ -271,19 +281,18 @@ export function matchLogPure<W, S5, S2, E, A, W1, S3, R1, E1, B, W2, S4, R2, E2,
  *
  * @note the log is cleared after being provided
  *
- * @@ pipeable fncts.control.Pure matchLogCausePure
+ * @@ fluent fncts.control.Pure matchLogCausePure
  */
-export function matchLogCausePure<W, S2, E, A, W1, S0, S3, R1, E1, B, W2, S4, R2, E2, C>(
+export function matchLogCausePure<S1, R, W, S2, E, A, W1, S0, S3, R1, E1, B, W2, S4, R2, E2, C>(
+  fa: Pure<W, S1, S2, R, E, A>,
   onFailure: (ws: Conc<W>, e: Cause<E>) => Pure<W1, S0, S3, R1, E1, B>,
   onSuccess: (ws: Conc<W>, a: A) => Pure<W2, S2, S4, R2, E2, C>,
-) {
-  return <S1, R>(fa: Pure<W, S1, S2, R, E, A>): Pure<W1 | W2, S0 & S1, S3 | S4, R & R1 & R2, E1 | E2, B | C> => {
-    const z = new PurePrimitive(PureTag.Match) as any;
-    z.i0    = fa;
-    z.i1    = onFailure;
-    z.i2    = onSuccess;
-    return z;
-  };
+): Pure<W1 | W2, S0 & S1, S3 | S4, R & R1 & R2, E1 | E2, B | C> {
+  const z = new PurePrimitive(PureTag.Match) as any;
+  z.i0    = fa;
+  z.i1    = onFailure;
+  z.i2    = onSuccess;
+  return z;
 }
 
 /**
@@ -300,60 +309,65 @@ export function modifyEither<S1, S2, E, A>(
 }
 
 /**
- * @@ pipeable fncts.control.Pure orElse
+ * @@ fluent fncts.control.Pure orElse
  */
-export function orElse<S1, W1, S3, R1, E1, A1>(fb: Lazy<Pure<W1, S1, S3, R1, E1, A1>>) {
-  return <W, S2, R, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S2 | S3, R | R1, E | E1, A | A1> => {
-    return fa.matchPure(() => fb(), Pure.succeedNow);
-  };
+export function orElse<W, S2, R, E, A, S1, W1, S3, R1, E1, A1>(
+  fa: Pure<W, S1, S2, R, E, A>,
+  fb: Lazy<Pure<W1, S1, S3, R1, E1, A1>>,
+): Pure<W | W1, S1, S2 | S3, R | R1, E | E1, A | A1> {
+  return fa.matchPure(() => fb(), Pure.succeedNow);
 }
 
 /**
  * Executes this computation and returns its value, if it succeeds, but
  * otherwise executes the specified computation.
  *
- * @@ pipeable fncts.control.Pure orElseEither
+ * @@ fluent fncts.control.Pure orElseEither
  */
-export function orElseEither<W, S3, S4, R1, E1, A1>(that: Lazy<Pure<W, S3, S4, R1, E1, A1>>) {
-  return <S1, S2, R, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W, S1 & S3, S2 | S4, R | R1, E1, Either<A, A1>> => {
-    return fa.matchPure(
-      () => that().map(Either.right),
-      (a) => Pure.succeedNow(Either.left(a)),
-    );
-  };
+export function orElseEither<S1, S2, R, E, A, W, S3, S4, R1, E1, A1>(
+  fa: Pure<W, S1, S2, R, E, A>,
+  that: Lazy<Pure<W, S3, S4, R1, E1, A1>>,
+): Pure<W, S1 & S3, S2 | S4, R | R1, E1, Either<A, A1>> {
+  return fa.matchPure(
+    () => that().map(Either.right),
+    (a) => Pure.succeedNow(Either.left(a)),
+  );
 }
 
 /**
  * Repeats this computation the specified number of times (or until the first failure)
  * passing the updated state to each successive repetition.
  *
- * @@ pipeable fncts.control.Pure repeatN
+ * @@ fluent fncts.control.Pure repeatN
  */
-export function repeatN(n: number) {
-  return <W, S1, S2 extends S1, R, E, A>(ma: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, E, A> => {
-    return ma.flatMap((a) => (n <= 0 ? Pure.succeedNow(a) : ma.repeatN(n - 1)));
-  };
+export function repeatN<W, S1, S2 extends S1, R, E, A>(
+  ma: Pure<W, S1, S2, R, E, A>,
+  n: number,
+): Pure<W, S1, S2, R, E, A> {
+  return ma.flatMap((a) => (n <= 0 ? Pure.succeedNow(a) : ma.repeatN(n - 1)));
 }
 
 /**
  * Repeats this computation until its value satisfies the specified predicate
  * (or until the first failure) passing the updated state to each successive repetition.
  *
- * @@ pipeable fncts.control.Pure repeatUntil
+ * @@ fluent fncts.control.Pure repeatUntil
  */
-export function repeatUntil<A>(p: Predicate<A>) {
-  return <W, S1, S2 extends S1, R, E>(ma: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S2, R, E, A> => {
-    return ma.flatMap((a) => (p(a) ? Pure.succeedNow(a) : ma.repeatUntil(p)));
-  };
+export function repeatUntil<W, S1, S2 extends S1, R, E, A>(
+  ma: Pure<W, S1, S2, R, E, A>,
+  p: Predicate<A>,
+): Pure<W, S1, S2, R, E, A> {
+  return ma.flatMap((a) => (p(a) ? Pure.succeedNow(a) : ma.repeatUntil(p)));
 }
 
 /**
- * @@ pipeable fncts.control.Pure tap
+ * @@ fluent fncts.control.Pure tap
  */
-export function tap<S2, A, W1, S3, R1, E1, B>(f: (a: A) => Pure<W1, S2, S3, R1, E1, B>) {
-  return <W, S1, R, E>(ma: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S3, R1 & R, E1 | E, A> => {
-    return ma.flatMap((a) => f(a).map(() => a));
-  };
+export function tap<W, S1, R, E, S2, A, W1, S3, R1, E1, B>(
+  ma: Pure<W, S1, S2, R, E, A>,
+  f: (a: A) => Pure<W1, S2, S3, R1, E1, B>,
+): Pure<W | W1, S1, S3, R1 & R, E1 | E, A> {
+  return ma.flatMap((a) => f(a).map(() => a));
 }
 
 /**
@@ -375,64 +389,69 @@ export function tellAll<W>(ws: Conc<W>): Pure<W, unknown, never, never, never, v
 /**
  * Like `map`, but also allows the state to be modified.
  *
- * @@ pipeable fncts.control.Pure transform
+ * @@ fluent fncts.control.Pure transform
  */
-export function transform<S2, A, S3, B>(f: (s: S2, a: A) => readonly [B, S3]) {
-  return <W, S1, R, E>(ma: Pure<W, S1, S2, R, E, A>): Pure<W, S1, S3, R, E, B> => {
-    return ma.flatMap((a) => Pure.modify((s) => f(s, a)));
-  };
+export function transform<W, S1, R, E, S2, A, S3, B>(
+  ma: Pure<W, S1, S2, R, E, A>,
+  f: (s: S2, a: A) => readonly [B, S3],
+): Pure<W, S1, S3, R, E, B> {
+  return ma.flatMap((a) => Pure.modify((s) => f(s, a)));
 }
 
 /**
- * @@ pipeable fncts.control.Pure write
+ * @@ fluent fncts.control.Pure write
  */
-export function write<W1>(w: W1) {
-  return <W, S1, S2, R, E, A>(ma: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S2, R, E, A> => {
-    return ma.writeAll(Conc.single(w));
-  };
+export function write<W, S1, S2, R, E, A, W1>(ma: Pure<W, S1, S2, R, E, A>, w: W1): Pure<W | W1, S1, S2, R, E, A> {
+  return ma.writeAll(Conc.single(w));
 }
 
 /**
- * @@ pipeable fncts.control.Pure writeAll
+ * @@ fluent fncts.control.Pure writeAll
  */
-export function writeAll<W1>(log: Conc<W1>) {
-  return <W, S1, S2, R, E, A>(ma: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S2, R, E, A> => {
-    return ma.mapLog((ws) => ws.concat(log));
-  };
+export function writeAll<W, S1, S2, R, E, A, W1>(
+  ma: Pure<W, S1, S2, R, E, A>,
+  log: Conc<W1>,
+): Pure<W | W1, S1, S2, R, E, A> {
+  return ma.mapLog((ws) => ws.concat(log));
 }
 
 /**
- * @@ pipeable fncts.control.Pure zip
+ * @@ fluent fncts.control.Pure zip
  */
-export function zip<S2, W1, S3, Q, D, B>(fb: Pure<W1, S2, S3, Q, D, B>) {
-  return <W, S1, R, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S3, Q & R, D | E, Zipped.Make<A, B>> => {
-    return fa.zipWith(fb, (a, b) => Zipped(a, b));
-  };
+export function zip<W, S1, R, E, A, S2, W1, S3, Q, D, B>(
+  fa: Pure<W, S1, S2, R, E, A>,
+  fb: Pure<W1, S2, S3, Q, D, B>,
+): Pure<W | W1, S1, S3, Q & R, D | E, Zipped.Make<A, B>> {
+  return fa.zipWith(fb, (a, b) => Zipped(a, b));
 }
 
 /**
- * @@ pipeable fncts.control.Pure zipFirst
+ * @@ fluent fncts.control.Pure zipFirst
  */
-export function zipFirst<S2, W1, S3, Q, D, B>(fb: Pure<W1, S2, S3, Q, D, B>) {
-  return <W, S1, R, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S3, Q & R, D | E, A> => {
-    return fa.zipWith(fb, (a, _) => a);
-  };
+export function zipFirst<W, S1, R, E, A, S2, W1, S3, Q, D, B>(
+  fa: Pure<W, S1, S2, R, E, A>,
+  fb: Pure<W1, S2, S3, Q, D, B>,
+): Pure<W | W1, S1, S3, Q & R, D | E, A> {
+  return fa.zipWith(fb, (a, _) => a);
 }
 
 /**
- * @@ pipeable fncts.control.Pure zipSecond
+ * @@ fluent fncts.control.Pure zipSecond
  */
-export function zipSecond<S2, W1, S3, Q, D, B>(fb: Pure<W1, S2, S3, Q, D, B>) {
-  return <W, S1, R, E, A>(fa: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S3, Q & R, D | E, B> => {
-    return fa.zipWith(fb, (_, b) => b);
-  };
+export function zipSecond<W, S1, R, E, A, S2, W1, S3, Q, D, B>(
+  fa: Pure<W, S1, S2, R, E, A>,
+  fb: Pure<W1, S2, S3, Q, D, B>,
+): Pure<W | W1, S1, S3, Q & R, D | E, B> {
+  return fa.zipWith(fb, (_, b) => b);
 }
 
 /**
- * @@ pipeable fncts.control.Pure zipWith
+ * @@ fluent fncts.control.Pure zipWith
  */
-export function zipWith<S2, A, W1, S3, R1, E1, B, C>(fb: Pure<W1, S2, S3, R1, E1, B>, f: (a: A, b: B) => C) {
-  return <W, S1, R, E>(fa: Pure<W, S1, S2, R, E, A>): Pure<W | W1, S1, S3, R1 & R, E1 | E, C> => {
-    return fa.flatMap((a) => fb.map((b) => f(a, b)));
-  };
+export function zipWith<W, S1, R, E, S2, A, W1, S3, R1, E1, B, C>(
+  fa: Pure<W, S1, S2, R, E, A>,
+  fb: Pure<W1, S2, S3, R1, E1, B>,
+  f: (a: A, b: B) => C,
+): Pure<W | W1, S1, S3, R1 & R, E1 | E, C> {
+  return fa.flatMap((a) => fb.map((b) => f(a, b)));
 }

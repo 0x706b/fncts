@@ -775,52 +775,50 @@ export function isConc(u: unknown): u is Conc<unknown> {
 }
 
 /**
- * @@ pipeable fncts.Conc corresponds
+ * @@ fluent fncts.Conc corresponds
  */
-export function corresponds<A, B>(bs: Conc<B>, f: (a: A, b: B) => boolean) {
-  return (self: Conc<A>): boolean => {
-    if (self.length !== bs.length) {
-      return false;
-    }
-    concrete(self);
-    concrete(bs);
-    const leftIterator                  = self.arrayIterator();
-    const rightIterator                 = bs.arrayIterator();
-    let left: ArrayLike<A> | undefined  = undefined;
-    let right: ArrayLike<B> | undefined = undefined;
-    let leftLength  = 0;
-    let rightLength = 0;
-    let i           = 0;
-    let j           = 0;
-    let equal       = true;
-    let done        = false;
-    let leftNext;
-    let rightNext;
-    while (equal && !done) {
-      if (i < leftLength && j < rightLength) {
-        const a = left![i]!;
-        const b = right![j]!;
-        if (!f(a, b)) {
-          equal = false;
-        }
-        i++;
-        j++;
-      } else if (i === leftLength && !(leftNext = leftIterator.next()).done) {
-        left       = leftNext.value;
-        leftLength = left.length;
-        i          = 0;
-      } else if (j === rightLength && !(rightNext = rightIterator.next()).done) {
-        right       = rightNext.value;
-        rightLength = right.length;
-        j           = 0;
-      } else if (i === leftLength && j === rightLength) {
-        done = true;
-      } else {
+export function corresponds<A, B>(self: Conc<A>, bs: Conc<B>, f: (a: A, b: B) => boolean): boolean {
+  if (self.length !== bs.length) {
+    return false;
+  }
+  concrete(self);
+  concrete(bs);
+  const leftIterator                  = self.arrayIterator();
+  const rightIterator                 = bs.arrayIterator();
+  let left: ArrayLike<A> | undefined  = undefined;
+  let right: ArrayLike<B> | undefined = undefined;
+  let leftLength  = 0;
+  let rightLength = 0;
+  let i           = 0;
+  let j           = 0;
+  let equal       = true;
+  let done        = false;
+  let leftNext;
+  let rightNext;
+  while (equal && !done) {
+    if (i < leftLength && j < rightLength) {
+      const a = left![i]!;
+      const b = right![j]!;
+      if (!f(a, b)) {
         equal = false;
       }
+      i++;
+      j++;
+    } else if (i === leftLength && !(leftNext = leftIterator.next()).done) {
+      left       = leftNext.value;
+      leftLength = left.length;
+      i          = 0;
+    } else if (j === rightLength && !(rightNext = rightIterator.next()).done) {
+      right       = rightNext.value;
+      rightLength = right.length;
+      j           = 0;
+    } else if (i === leftLength && j === rightLength) {
+      done = true;
+    } else {
+      equal = false;
     }
-    return equal;
-  };
+  }
+  return equal;
 }
 
 /**

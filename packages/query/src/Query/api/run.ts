@@ -1,26 +1,24 @@
 import { Cache } from "@fncts/query/Cache";
 
 /**
- * @@ pipeable fncts.query.Query runCache
+ * @@ fluent fncts.query.Query runCache
  */
-export function runCache(cache: Cache, __tsplusTrace?: string) {
-  return <R, E, A>(self: Query<R, E, A>): IO<R, E, A> => {
-    return IO.defer(
-      Query.currentCache.locally(cache)(
-        self.step.flatMap((result) =>
-          result.matchType({
-            Blocked: (br, c) =>
-              c.matchType({
-                Effect: (c) => br.run > c.run,
-                Get: (io) => br.run > io,
-              }),
-            Done: (a) => IO.succeedNow(a),
-            Fail: (cause) => IO.failCauseNow(cause),
-          }),
-        ),
+export function runCache<R, E, A>(self: Query<R, E, A>, cache: Cache, __tsplusTrace?: string): IO<R, E, A> {
+  return IO.defer(
+    Query.currentCache.locally(cache)(
+      self.step.flatMap((result) =>
+        result.matchType({
+          Blocked: (br, c) =>
+            c.matchType({
+              Effect: (c) => br.run > c.run,
+              Get: (io) => br.run > io,
+            }),
+          Done: (a) => IO.succeedNow(a),
+          Fail: (cause) => IO.failCauseNow(cause),
+        }),
       ),
-    );
-  };
+    ),
+  );
 }
 
 /**

@@ -79,92 +79,95 @@ export function fail<E>(cause: Cause<E>): Result<never, E, never> {
 }
 
 /**
- * @@ pipeable fncts.query.Result matchType
+ * @@ fluent fncts.query.Result matchType
  */
-export function matchType<R, E, A, B, C, D>(cases: {
-  Blocked: (blockedRequests: BlockedRequests<R>, cont: Continue<R, E, A>) => B;
-  Done: (value: A) => C;
-  Fail: (cause: Cause<E>) => D;
-}) {
-  return (self: Result<R, E, A>): B | C | D => {
-    concrete(self);
-    switch (self._tag) {
-      case ResultTag.Blocked: {
-        return cases.Blocked(self.blockedRequests, self.cont);
-      }
-      case ResultTag.Done: {
-        return cases.Done(self.value);
-      }
-      case ResultTag.Fail: {
-        return cases.Fail(self.cause);
-      }
+export function matchType<R, E, A, B, C, D>(
+  self: Result<R, E, A>,
+  cases: {
+    Blocked: (blockedRequests: BlockedRequests<R>, cont: Continue<R, E, A>) => B;
+    Done: (value: A) => C;
+    Fail: (cause: Cause<E>) => D;
+  },
+): B | C | D {
+  concrete(self);
+  switch (self._tag) {
+    case ResultTag.Blocked: {
+      return cases.Blocked(self.blockedRequests, self.cont);
     }
-  };
+    case ResultTag.Done: {
+      return cases.Done(self.value);
+    }
+    case ResultTag.Fail: {
+      return cases.Fail(self.cause);
+    }
+  }
 }
 
 /**
- * @@ pipeable fncts.query.Result match
+ * @@ fluent fncts.query.Result match
  */
-export function match<E, A, B, C>(failure: (e: E) => B, success: (a: A) => C) {
-  return <R>(self: Result<R, E, A>): Result<R, never, B | C> => {
-    return self.matchType({
-      Blocked: (br, c) => Result.blocked(br, c.match(failure, success)),
-      Done: (a) => Result.done(success(a)),
-      Fail: (e) => e.failureOrCause.match((e) => Result.done(failure(e)), Result.fail),
-    });
-  };
+export function match<R, E, A, B, C>(
+  self: Result<R, E, A>,
+  failure: (e: E) => B,
+  success: (a: A) => C,
+): Result<R, never, B | C> {
+  return self.matchType({
+    Blocked: (br, c) => Result.blocked(br, c.match(failure, success)),
+    Done: (a) => Result.done(success(a)),
+    Fail: (e) => e.failureOrCause.match((e) => Result.done(failure(e)), Result.fail),
+  });
 }
 
 /**
- * @@ pipeable fncts.query.Result map
+ * @@ fluent fncts.query.Result map
  */
-export function map<A, B>(f: (a: A) => B, __tsplusTrace?: string) {
-  return <R, E>(self: Result<R, E, A>): Result<R, E, B> => {
-    return self.matchType({
-      Blocked: (br, c) => Result.blocked(br, c.map(f)),
-      Done: (a) => Result.done(f(a)),
-      Fail: (cause) => Result.fail(cause),
-    });
-  };
+export function map<R, E, A, B>(self: Result<R, E, A>, f: (a: A) => B, __tsplusTrace?: string): Result<R, E, B> {
+  return self.matchType({
+    Blocked: (br, c) => Result.blocked(br, c.map(f)),
+    Done: (a) => Result.done(f(a)),
+    Fail: (cause) => Result.fail(cause),
+  });
 }
 
 /**
- * @@ pipeable fncts.query.Result mapDataSources
+ * @@ fluent fncts.query.Result mapDataSources
  */
-export function mapDataSources<R1>(f: DataSourceAspect<R1>) {
-  return <R, E, A>(self: Result<R, E, A>): Result<R | R1, E, A> => {
-    return self.matchType({
-      Blocked: (br, c) => Result.blocked(br.mapDataSources(f), c.mapDataSources(f)),
-      Done: (a) => Result.done(a),
-      Fail: (cause) => Result.fail(cause),
-    });
-  };
+export function mapDataSources<R, E, A, R1>(self: Result<R, E, A>, f: DataSourceAspect<R1>): Result<R | R1, E, A> {
+  return self.matchType({
+    Blocked: (br, c) => Result.blocked(br.mapDataSources(f), c.mapDataSources(f)),
+    Done: (a) => Result.done(a),
+    Fail: (cause) => Result.fail(cause),
+  });
 }
 
 /**
- * @@ pipeable fncts.query.Result mapError
+ * @@ fluent fncts.query.Result mapError
  */
-export function mapError<E, E1>(f: (e: E) => E1, __tsplusTrace?: string) {
-  return <R, A>(self: Result<R, E, A>): Result<R, E1, A> => {
-    return self.matchType({
-      Blocked: (br, c) => Result.blocked(br, c.mapError(f)),
-      Done: Result.done,
-      Fail: (cause) => Result.fail(cause.map(f)),
-    });
-  };
+export function mapError<R, A, E, E1>(
+  self: Result<R, E, A>,
+  f: (e: E) => E1,
+  __tsplusTrace?: string,
+): Result<R, E1, A> {
+  return self.matchType({
+    Blocked: (br, c) => Result.blocked(br, c.mapError(f)),
+    Done: Result.done,
+    Fail: (cause) => Result.fail(cause.map(f)),
+  });
 }
 
 /**
- * @@ pipeable fncts.query.Result mapErrorCause
+ * @@ fluent fncts.query.Result mapErrorCause
  */
-export function mapErrorCause<E, E1>(f: (cause: Cause<E>) => Cause<E1>, __tsplusTrace?: string) {
-  return <R, A>(self: Result<R, E, A>): Result<R, E1, A> => {
-    return self.matchType({
-      Blocked: (br, c) => Result.blocked(br, c.mapErrorCause(f)),
-      Done: Result.done,
-      Fail: (cause) => Result.fail(f(cause)),
-    });
-  };
+export function mapErrorCause<R, A, E, E1>(
+  self: Result<R, E, A>,
+  f: (cause: Cause<E>) => Cause<E1>,
+  __tsplusTrace?: string,
+): Result<R, E1, A> {
+  return self.matchType({
+    Blocked: (br, c) => Result.blocked(br, c.mapErrorCause(f)),
+    Done: Result.done,
+    Fail: (cause) => Result.fail(f(cause)),
+  });
 }
 
 /**
@@ -212,19 +215,18 @@ export function collectAllConcurrent<R, E, A>(
 }
 
 /**
- * @@ pipeable fncts.query.Result contramapEnvironment
+ * @@ fluent fncts.query.Result contramapEnvironment
  */
-export function contramapEnvironment<R0, R>(
+export function contramapEnvironment<E, A, R0, R>(
+  self: Result<R, E, A>,
   f: Described<(_: Environment<R0>) => Environment<R>>,
   __tsplusTrace?: string,
-) {
-  return <E, A>(self: Result<R, E, A>): Result<R0, E, A> => {
-    return self.matchType({
-      Blocked: (br, cont) => Result.blocked(br.contramapEnvironment(f), cont.contramapEnvironment(f)),
-      Done: (a) => Result.done(a),
-      Fail: (e) => Result.fail(e),
-    });
-  };
+): Result<R0, E, A> {
+  return self.matchType({
+    Blocked: (br, cont) => Result.blocked(br.contramapEnvironment(f), cont.contramapEnvironment(f)),
+    Done: (a) => Result.done(a),
+    Fail: (e) => Result.fail(e),
+  });
 }
 
 /**

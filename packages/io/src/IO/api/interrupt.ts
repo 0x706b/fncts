@@ -85,21 +85,23 @@ export function uninterruptibleMask<R, E, A>(
 }
 
 /**
- * @@ pipeable fncts.io.IO ensuring
+ * @@ fluent fncts.io.IO ensuring
  */
-export function ensuring<R1>(finalizer: IO<R1, never, any>, __tsplusTrace?: string) {
-  return <R, E, A>(self: IO<R, E, A>): IO<R | R1, E, A> => {
-    return IO.uninterruptibleMask((restore) =>
-      restore(self).matchCauseIO(
-        (cause1) =>
-          finalizer.matchCauseIO(
-            (cause2) => IO.failCauseNow(Cause.sequential(cause1, cause2)),
-            () => IO.failCauseNow(cause1),
-          ),
-        (a) => finalizer.map(() => a),
-      ),
-    );
-  };
+export function ensuring<R, E, A, R1>(
+  self: IO<R, E, A>,
+  finalizer: IO<R1, never, any>,
+  __tsplusTrace?: string,
+): IO<R | R1, E, A> {
+  return IO.uninterruptibleMask((restore) =>
+    restore(self).matchCauseIO(
+      (cause1) =>
+        finalizer.matchCauseIO(
+          (cause2) => IO.failCauseNow(Cause.sequential(cause1, cause2)),
+          () => IO.failCauseNow(cause1),
+        ),
+      (a) => finalizer.map(() => a),
+    ),
+  );
 }
 
 /**
@@ -122,58 +124,61 @@ export function interruptibleMask<R, E, A>(
  * Calls the specified function, and runs the effect it returns, if this
  * effect is interrupted.
  *
- * @@ pipeable fncts.io.IO onInterrupt
+ * @@ fluent fncts.io.IO onInterrupt
  */
-export function onInterrupt<R1, E1>(cleanup: Lazy<IO<R1, E1, any>>, __tsplusTrace?: string) {
-  return <R, E, A>(ma: IO<R, E, A>): IO<R | R1, E | E1, A> => {
-    return ma.onExit((exit) =>
-      exit.match(
-        (cause) => (cause.isInterruptedOnly ? cleanup() : IO.unit),
-        () => IO.unit,
-      ),
-    );
-  };
+export function onInterrupt<R, E, A, R1, E1>(
+  ma: IO<R, E, A>,
+  cleanup: Lazy<IO<R1, E1, any>>,
+  __tsplusTrace?: string,
+): IO<R | R1, E | E1, A> {
+  return ma.onExit((exit) =>
+    exit.match(
+      (cause) => (cause.isInterruptedOnly ? cleanup() : IO.unit),
+      () => IO.unit,
+    ),
+  );
 }
 
 /**
  * Calls the specified function, and runs the effect it returns, if this
  * effect is interrupted.
  *
- * @@ pipeable fncts.io.IO onInterrupt
+ * @@ fluent fncts.io.IO onInterrupt
  */
-export function onInterruptWith<R1, E1>(
+export function onInterruptWith<R, E, A, R1, E1>(
+  ma: IO<R, E, A>,
   cleanup: (interruptors: HashSet<FiberId>) => IO<R1, E1, any>,
   __tsplusTrace?: string,
-) {
-  return <R, E, A>(ma: IO<R, E, A>): IO<R | R1, E | E1, A> => {
-    return ma.onExit((exit) =>
-      exit.match(
-        (cause) => (cause.isInterruptedOnly ? cleanup(cause.interruptors) : IO.unit),
-        () => IO.unit,
-      ),
-    );
-  };
+): IO<R | R1, E | E1, A> {
+  return ma.onExit((exit) =>
+    exit.match(
+      (cause) => (cause.isInterruptedOnly ? cleanup(cause.interruptors) : IO.unit),
+      () => IO.unit,
+    ),
+  );
 }
 
 /**
- * @@ pipeable fncts.io.IO onExit
+ * @@ fluent fncts.io.IO onExit
  */
-export function onExit<E, A, R1, E1>(cleanup: (exit: Exit<E, A>) => IO<R1, E1, any>, __tsplusTrace?: string) {
-  return <R>(self: IO<R, E, A>): IO<R | R1, E | E1, A> => {
-    return IO.uninterruptibleMask((restore) =>
-      restore(self).matchCauseIO(
-        (failure1) => {
-          const result = Exit.failCause(failure1);
-          return cleanup(result).matchCauseIO(
-            (failure2) => IO.failCauseNow(Cause.sequential(failure1, failure2)),
-            () => IO.fromExitNow(result),
-          );
-        },
-        (success) => {
-          const result = Exit.succeed(success);
-          return cleanup(result) > IO.fromExitNow(result);
-        },
-      ),
-    );
-  };
+export function onExit<R, E, A, R1, E1>(
+  self: IO<R, E, A>,
+  cleanup: (exit: Exit<E, A>) => IO<R1, E1, any>,
+  __tsplusTrace?: string,
+): IO<R | R1, E | E1, A> {
+  return IO.uninterruptibleMask((restore) =>
+    restore(self).matchCauseIO(
+      (failure1) => {
+        const result = Exit.failCause(failure1);
+        return cleanup(result).matchCauseIO(
+          (failure2) => IO.failCauseNow(Cause.sequential(failure1, failure2)),
+          () => IO.fromExitNow(result),
+        );
+      },
+      (success) => {
+        const result = Exit.succeed(success);
+        return cleanup(result) > IO.fromExitNow(result);
+      },
+    ),
+  );
 }

@@ -65,25 +65,25 @@ export function traverseResult<A>(
 }
 
 /**
- * @@ pipeable global assert
+ * @@ fluent global assert
  */
-export function assert<A>(assertion: Assertion<A>, __tsplusTrace?: string) {
-  return (value: A): TestResult => {
-    return traverseResult(value, assertion.run(value), assertion, TraceElement.parse(__tsplusTrace));
-  };
+export function assert<A>(value: A, assertion: Assertion<A>, __tsplusTrace?: string): TestResult {
+  return traverseResult(value, assertion.run(value), assertion, TraceElement.parse(__tsplusTrace));
 }
 
 /**
- * @@ pipeable fncts.io.IO assertIO
+ * @@ fluent fncts.io.IO assertIO
  */
-export function assertIO<A>(assertion: AssertionIO<A>, __tsplusTrace?: string) {
-  return <R, E>(io: IO<R, E, A>): IO<R, E, TestResult> => {
-    return Do((_) => {
-      const value        = _(io);
-      const assertResult = _(assertion.runIO(value));
-      return traverseResult(value, assertResult, assertion, TraceElement.parse(__tsplusTrace));
-    });
-  };
+export function assertIO<R, E, A>(
+  io: IO<R, E, A>,
+  assertion: AssertionIO<A>,
+  __tsplusTrace?: string,
+): IO<R, E, TestResult> {
+  return Do((_) => {
+    const value        = _(io);
+    const assertResult = _(assertion.runIO(value));
+    return traverseResult(value, assertResult, assertion, TraceElement.parse(__tsplusTrace));
+  });
 }
 
 export function suite<Specs extends ReadonlyArray<Spec<any, any>>>(
@@ -102,41 +102,44 @@ export function test(label: string, assertion: Lazy<TestResult>): Spec<never, ne
 }
 
 /**
- * @@ pipeable fncts.test.Gen check
+ * @@ fluent fncts.test.Gen check
  */
-export function check<A>(test: (a: A) => TestResult) {
-  return <R>(rv: Gen<R, A>): IO<R | TestConfig, never, TestResult> => {
-    return TestConfig.samples.flatMap((n) =>
-      checkStream(rv.sample.forever.filterMap(identity).take(n), (a) => IO.succeed(test(a))),
-    );
-  };
+export function check<R, A>(rv: Gen<R, A>, test: (a: A) => TestResult): IO<R | TestConfig, never, TestResult> {
+  return TestConfig.samples.flatMap((n) =>
+    checkStream(rv.sample.forever.filterMap(identity).take(n), (a) => IO.succeed(test(a))),
+  );
 }
 
 /**
- * @@ pipeable fncts.test.Gen check
+ * @@ fluent fncts.test.Gen check
  */
-export function checkIO<A, R1, E>(test: (a: A) => IO<R1, E, TestResult>) {
-  return <R>(rv: Gen<R, A>): IO<R | R1 | TestConfig, E, TestResult> => {
-    return TestConfig.samples.flatMap((n) => checkStream(rv.sample.forever.filterMap(identity).take(n), test));
-  };
+export function checkIO<R, A, R1, E>(
+  rv: Gen<R, A>,
+  test: (a: A) => IO<R1, E, TestResult>,
+): IO<R | R1 | TestConfig, E, TestResult> {
+  return TestConfig.samples.flatMap((n) => checkStream(rv.sample.forever.filterMap(identity).take(n), test));
 }
 
 /**
- * @@ pipeable fncts.test.Gen checkAllConcurrently
+ * @@ fluent fncts.test.Gen checkAllConcurrently
  */
-export function checkAllConcurrently<A>(concurrency: number, test: (a: A) => TestResult) {
-  return <R>(rv: Gen<R, A>): IO<R | TestConfig, never, TestResult> => {
-    return checkStreamC(rv.sample.forever.filterMap(identity), concurrency, (a) => IO.succeed(test(a)));
-  };
+export function checkAllConcurrently<R, A>(
+  rv: Gen<R, A>,
+  concurrency: number,
+  test: (a: A) => TestResult,
+): IO<R | TestConfig, never, TestResult> {
+  return checkStreamC(rv.sample.forever.filterMap(identity), concurrency, (a) => IO.succeed(test(a)));
 }
 
 /**
- * @@ pipeable fncts.test.Gen checkAllConcurrently
+ * @@ fluent fncts.test.Gen checkAllConcurrently
  */
-export function checkAllIOConcurrently<A, R1, E>(concurrency: number, test: (a: A) => IO<R1, E, TestResult>) {
-  return <R>(rv: Gen<R, A>): IO<R | R1 | TestConfig, E, TestResult> => {
-    return checkStreamC(rv.sample.forever.filterMap(identity), concurrency, test);
-  };
+export function checkAllIOConcurrently<R, A, R1, E>(
+  rv: Gen<R, A>,
+  concurrency: number,
+  test: (a: A) => IO<R1, E, TestResult>,
+): IO<R | R1 | TestConfig, E, TestResult> {
+  return checkStreamC(rv.sample.forever.filterMap(identity), concurrency, test);
 }
 
 function checkStreamC<R, E, A, R1>(

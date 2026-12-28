@@ -28,12 +28,10 @@ export function from<A>(items: Iterable<A>): HashSet<A> {
 }
 
 /**
- * @@ pipeable fncts.HashSet add
+ * @@ fluent fncts.HashSet add
  */
-export function add<A>(value: A) {
-  return (self: HashSet<A>): HashSet<A> => {
-    return modifyHash(self, value, self.config.hash(value), false);
-  };
+export function add<A>(self: HashSet<A>, value: A): HashSet<A> {
+  return modifyHash(self, value, self.config.hash(value), false);
 }
 
 /**
@@ -58,21 +56,17 @@ export function endMutation<K>(self: HashSet<K>): HashSet<K> {
 /**
  * Appy f to each element
  *
- * @@ pipeable fncts.HashSet forEach
+ * @@ fluent fncts.HashSet forEach
  */
-export function forEach<V>(f: (v: V, m: HashSet<V>) => void) {
-  return (self: HashSet<V>): void => {
-    self.foldLeft(undefined as void, (_, value) => f(value, self));
-  };
+export function forEach<V>(self: HashSet<V>, f: (v: V, m: HashSet<V>) => void): void {
+  self.foldLeft(undefined as void, (_, value) => f(value, self));
 }
 
 /**
- * @@ pipeable fncts.HashSet has
+ * @@ fluent fncts.HashSet has
  */
-export function has<A>(value: A) {
-  return (self: HashSet<A>): boolean => {
-    return hasHash(self, value, self.config.hash(value));
-  };
+export function has<A>(self: HashSet<A>, value: A): boolean {
+  return hasHash(self, value, self.config.hash(value));
 }
 
 /**
@@ -103,36 +97,30 @@ export function make<A>(...values: ReadonlyArray<A>): HashSet<A> {
 /**
  * Mutate `set` within the context of `f`.
  *
- * @@ pipeable fncts.HashSet mutate
+ * @@ fluent fncts.HashSet mutate
  */
-export function mutate<A>(transient: (set: HashSet<A>) => void) {
-  return (self: HashSet<A>): HashSet<A> => {
-    const s = beginMutation(self);
-    transient(s);
-    return endMutation(s);
-  };
+export function mutate<A>(self: HashSet<A>, transient: (set: HashSet<A>) => void): HashSet<A> {
+  const s = beginMutation(self);
+  transient(s);
+  return endMutation(s);
 }
 
 /**
- * @@ pipeable fncts.HashSet remove
+ * @@ fluent fncts.HashSet remove
  */
-export function remove<A>(value: A) {
-  return (self: HashSet<A>): HashSet<A> => {
-    return modifyHash(self, value, self.config.hash(value), true);
-  };
+export function remove<A>(self: HashSet<A>, value: A): HashSet<A> {
+  return modifyHash(self, value, self.config.hash(value), true);
 }
 
 /**
- * @@ pipeable fncts.HashSet removeMany
+ * @@ fluent fncts.HashSet removeMany
  */
-export function removeMany<A>(values: Iterable<A>) {
-  return (self: HashSet<A>): HashSet<A> => {
-    const out = self.beginMutation;
-    for (const v of values) {
-      out.remove(v);
-    }
-    return out.endMutation;
-  };
+export function removeMany<A>(self: HashSet<A>, values: Iterable<A>): HashSet<A> {
+  const out = self.beginMutation;
+  for (const v of values) {
+    out.remove(v);
+  }
+  return out.endMutation;
 }
 
 /**
@@ -147,12 +135,10 @@ export function size<A>(self: HashSet<A>): number {
 /**
  * If element is present remove it, if not add it
  *
- * @@ pipeable fncts.HashSet toggle
+ * @@ fluent fncts.HashSet toggle
  */
-export function toggle<A>(a: A) {
-  return (self: HashSet<A>): HashSet<A> => {
-    return self.has(a) ? self.remove(a) : self.add(a);
-  };
+export function toggle<A>(self: HashSet<A>, a: A): HashSet<A> {
+  return self.has(a) ? self.remove(a) : self.add(a);
 }
 
 /**
@@ -177,12 +163,10 @@ export function mapWith<B>(B: P.HashEq<B>): <A>(f: (a: A) => B) => (self: HashSe
 /**
  * Projects a Set through a function
  *
- * @@ pipeable fncts.HashSet map
+ * @@ fluent fncts.HashSet map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return (self: HashSet<A>): HashSet<B> => {
-    return mapWith<B>(HashEq.StructuralStrict)(f)(self);
-  };
+export function map<A, B>(self: HashSet<A>, f: (a: A) => B): HashSet<B> {
+  return mapWith<B>(HashEq.StructuralStrict)(f)(self);
 }
 
 /**
@@ -206,12 +190,10 @@ export function flatMapWith<B>(C: P.HashEq<B>): <A>(f: (x: A) => Iterable<B>) =>
 }
 
 /**
- * @@ pipeable fncts.HashSet flatMap
+ * @@ fluent fncts.HashSet flatMap
  */
-export function flatMap<A, B>(f: (a: A) => Iterable<B>) {
-  return (self: HashSet<A>): HashSet<B> => {
-    return flatMapWith<B>(HashEq.StructuralStrict)(f)(self);
-  };
+export function flatMap<A, B>(self: HashSet<A>, f: (a: A) => Iterable<B>): HashSet<B> {
+  return flatMapWith<B>(HashEq.StructuralStrict)(f)(self);
 }
 
 /**
@@ -243,21 +225,19 @@ export function getEq<A>(): P.Eq<HashSet<A>> {
 /**
  * Filter set values using predicate
  *
- * @@ pipeable fncts.HashSet filter
+ * @@ fluent fncts.HashSet filter
  */
-export function filter<A, B extends A>(refinement: Refinement<A, B>): (set: HashSet<A>) => HashSet<B>;
-export function filter<A>(predicate: Predicate<A>): (set: HashSet<A>) => HashSet<A>;
-export function filter<A>(predicate: Predicate<A>) {
-  return (set: HashSet<A>): HashSet<A> => {
-    const r = emptyWith(set.config);
-    return r.mutate((r) => {
-      set.forEach((v) => {
-        if (predicate(v)) {
-          r.add(v);
-        }
-      });
+export function filter<A, B extends A>(set: HashSet<A>, refinement: Refinement<A, B>): HashSet<B>;
+export function filter<A>(set: HashSet<A>, predicate: Predicate<A>): HashSet<A>;
+export function filter<A>(set: HashSet<A>, predicate: Predicate<A>): HashSet<A> {
+  const r = emptyWith(set.config);
+  return r.mutate((r) => {
+    set.forEach((v) => {
+      if (predicate(v)) {
+        r.add(v);
+      }
     });
-  };
+  });
 }
 
 /**
@@ -277,32 +257,30 @@ export function filterMapWith<B>(B: P.HashEq<B>): <A>(f: (a: A) => Maybe<B>) => 
 }
 
 /**
- * @@ pipeable fncts.HashSet filterMap
+ * @@ fluent fncts.HashSet filterMap
  */
-export function filterMap<A, B>(f: (a: A) => Maybe<B>): (self: HashSet<A>) => HashSet<B> {
-  return filterMapWith<B>(HashEq.StructuralStrict)(f);
+export function filterMap<A, B>(self: HashSet<A>, f: (a: A) => Maybe<B>): HashSet<B> {
+  return filterMapWith<B>(HashEq.StructuralStrict)(f)(self);
 }
 
 /**
  * Partition set values using predicate
  *
- * @@ pipeable fncts.HashSet partition
+ * @@ fluent fncts.HashSet partition
  */
-export function partition<A, B extends A>(p: Refinement<A, B>): (self: HashSet<A>) => readonly [HashSet<A>, HashSet<B>];
-export function partition<A>(p: Predicate<A>): (self: HashSet<A>) => readonly [HashSet<A>, HashSet<A>];
-export function partition<A>(p: Predicate<A>) {
-  return (self: HashSet<A>): readonly [HashSet<A>, HashSet<A>] => {
-    const right = beginMutation(emptyWith(self.config));
-    const left  = beginMutation(emptyWith(self.config));
-    self.forEach((v) => {
-      if (p(v)) {
-        right.add(v);
-      } else {
-        left.add(v);
-      }
-    });
-    return tuple(endMutation(left), endMutation(right));
-  };
+export function partition<A, B extends A>(self: HashSet<A>, p: Refinement<A, B>): readonly [HashSet<A>, HashSet<B>];
+export function partition<A>(self: HashSet<A>, p: Predicate<A>): readonly [HashSet<A>, HashSet<A>];
+export function partition<A>(self: HashSet<A>, p: Predicate<A>): readonly [HashSet<A>, HashSet<A>] {
+  const right = beginMutation(emptyWith(self.config));
+  const left  = beginMutation(emptyWith(self.config));
+  self.forEach((v) => {
+    if (p(v)) {
+      right.add(v);
+    } else {
+      left.add(v);
+    }
+  });
+  return tuple(endMutation(left), endMutation(right));
 }
 
 /**
@@ -332,97 +310,87 @@ export function partitionMapWith<B, C>(
 }
 
 /**
- * @@ pipeable fncts.HashSet partitionMap
+ * @@ fluent fncts.HashSet partitionMap
  */
-export function partitionMap<A, B, C>(
-  f: (a: A) => Either<B, C>,
-): (self: HashSet<A>) => readonly [HashSet<B>, HashSet<C>] {
-  return partitionMapWith<B, C>(HashEq.StructuralStrict, HashEq.StructuralStrict)(f);
+export function partitionMap<A, B, C>(self: HashSet<A>, f: (a: A) => Either<B, C>): readonly [HashSet<B>, HashSet<C>] {
+  return partitionMapWith<B, C>(HashEq.StructuralStrict, HashEq.StructuralStrict)(f)(self);
 }
 
 /**
  * Reduce a state over the set elements
  *
- * @@ pipeable fncts.HashSet foldLeft
+ * @@ fluent fncts.HashSet foldLeft
  */
-export function foldLeft<A, B>(b: B, f: (b: B, v: A) => B) {
-  return (self: HashSet<A>): B => {
-    const root = self._root;
-    if (root._tag === "LeafNode") return f(b, root.value);
-    if (root._tag === "EmptyNode") return b;
-    const toVisit: Stack<Array<Node<A>>> = Stack();
-    toVisit.push(root.children);
-    while (toVisit.hasNext) {
-      const children = toVisit.pop()!;
-      for (let i = 0, len = children.length; i < len;) {
-        const child = children[i++];
-        if (child && !isEmptyNode(child)) {
-          if (child._tag === "LeafNode") {
-            b = f(b, child.value);
-          } else {
-            toVisit.push(child.children);
-          }
+export function foldLeft<A, B>(self: HashSet<A>, b: B, f: (b: B, v: A) => B): B {
+  const root = self._root;
+  if (root._tag === "LeafNode") return f(b, root.value);
+  if (root._tag === "EmptyNode") return b;
+  const toVisit: Stack<Array<Node<A>>> = Stack();
+  toVisit.push(root.children);
+  while (toVisit.hasNext) {
+    const children = toVisit.pop()!;
+    for (let i = 0, len = children.length; i < len;) {
+      const child = children[i++];
+      if (child && !isEmptyNode(child)) {
+        if (child._tag === "LeafNode") {
+          b = f(b, child.value);
+        } else {
+          toVisit.push(child.children);
         }
       }
     }
-    return b;
-  };
+  }
+  return b;
 }
 
 /**
- * @@ pipeable fncts.HashSet join
+ * @@ fluent fncts.HashSet join
  */
-export function join(separator: string) {
-  return (self: HashSet<string>): string => {
-    if (self.size === 0) {
-      return "";
+export function join(self: HashSet<string>, separator: string): string {
+  if (self.size === 0) {
+    return "";
+  }
+  const iterator = self[Symbol.iterator]();
+  let first      = true;
+  let s          = "";
+  let result: IteratorResult<string>;
+  while (!(result = iterator.next()).done) {
+    if (first) {
+      first = false;
+      s    += result.value;
+    } else {
+      s += separator;
+      s += result.value;
     }
-    const iterator = self[Symbol.iterator]();
-    let first      = true;
-    let s          = "";
-    let result: IteratorResult<string>;
-    while (!(result = iterator.next()).done) {
-      if (first) {
-        first = false;
-        s    += result.value;
-      } else {
-        s += separator;
-        s += result.value;
-      }
-    }
-    return s;
-  };
+  }
+  return s;
 }
 
 /**
  * Form the set difference
  *
- * @@ pipeable fncts.HashSet difference
+ * @@ fluent fncts.HashSet difference
  */
-export function difference<A>(that: Iterable<A>) {
-  return (self: HashSet<A>): HashSet<A> => {
-    return self.mutate((s) => {
-      for (const k of that) {
-        s.remove(k);
-      }
-    });
-  };
+export function difference<A>(self: HashSet<A>, that: Iterable<A>): HashSet<A> {
+  return self.mutate((s) => {
+    for (const k of that) {
+      s.remove(k);
+    }
+  });
 }
 
 /**
  * true if all elements match predicate
  *
- * @@ pipeable fncts.HashSet every
+ * @@ fluent fncts.HashSet every
  */
-export function every<A>(predicate: Predicate<A>) {
-  return (self: HashSet<A>): boolean => {
-    for (const e of self) {
-      if (!predicate(e)) {
-        return false;
-      }
+export function every<A>(self: HashSet<A>, predicate: Predicate<A>): boolean {
+  for (const e of self) {
+    if (!predicate(e)) {
+      return false;
     }
-    return true;
-  };
+  }
+  return true;
 }
 
 /**
@@ -430,19 +398,17 @@ export function every<A>(predicate: Predicate<A>) {
  *
  * the hash and equal of the 2 sets has to be the same
  *
- * @@ pipeable fncts.HashSet intersection
+ * @@ fluent fncts.HashSet intersection
  */
-export function intersection<A>(that: Iterable<A>) {
-  return (self: HashSet<A>): HashSet<A> => {
-    const out = emptyWith<A>(self.config);
-    return out.mutate((y) => {
-      for (const k of that) {
-        if (self.has(k)) {
-          y.add(k);
-        }
+export function intersection<A>(self: HashSet<A>, that: Iterable<A>): HashSet<A> {
+  const out = emptyWith<A>(self.config);
+  return out.mutate((y) => {
+    for (const k of that) {
+      if (self.has(k)) {
+        y.add(k);
       }
-    });
-  };
+    }
+  });
 }
 
 /**
@@ -450,28 +416,26 @@ export function intersection<A>(that: Iterable<A>) {
  *
  * the hash and equal of the 2 sets has to be the same
  *
- * @@ pipeable fncts.HashSet isSubset
+ * @@ fluent fncts.HashSet isSubset
  */
-export function isSubset<A>(that: HashSet<A>) {
-  return (self: HashSet<A>): boolean => self.every((a) => that.has(a));
+export function isSubset<A>(self: HashSet<A>, that: HashSet<A>): boolean {
+  return self.every((a) => that.has(a));
 }
 
 /**
  * true if one or more elements match predicate
  *
- * @@ pipeable fncts.HashSet some
+ * @@ fluent fncts.HashSet some
  */
-export function some<A>(predicate: Predicate<A>) {
-  return (self: HashSet<A>): boolean => {
-    let found = false;
-    for (const e of self) {
-      found = predicate(e);
-      if (found) {
-        break;
-      }
+export function some<A>(self: HashSet<A>, predicate: Predicate<A>): boolean {
+  let found = false;
+  for (const e of self) {
+    found = predicate(e);
+    if (found) {
+      break;
     }
-    return found;
-  };
+  }
+  return found;
 }
 
 /**
@@ -479,27 +443,23 @@ export function some<A>(predicate: Predicate<A>) {
  *
  * the hash and equal of the 2 sets has to be the same
  *
- * @@ pipeable fncts.HashSet union
+ * @@ fluent fncts.HashSet union
  */
-export function union<A>(that: Iterable<A>) {
-  return (self: HashSet<A>): HashSet<A> => {
-    return self.mutate((x) => {
-      for (const a of that) {
-        x.add(a);
-      }
-    });
-  };
+export function union<A>(self: HashSet<A>, that: Iterable<A>): HashSet<A> {
+  return self.mutate((x) => {
+    for (const a of that) {
+      x.add(a);
+    }
+  });
 }
 
 /**
- * @@ pipeable fncts.HashSet toArray
+ * @@ fluent fncts.HashSet toArray
  */
-export function toArray<A>(O: P.Ord<A>) {
-  return (self: HashSet<A>): Array<A> => {
-    const r: Array<A> = [];
-    self.forEach((a) => r.push(a));
-    return r.sort((a, b) => O.compare(a, b));
-  };
+export function toArray<A>(self: HashSet<A>, O: P.Ord<A>): Array<A> {
+  const r: Array<A> = [];
+  self.forEach((a) => r.push(a));
+  return r.sort((a, b) => O.compare(a, b));
 }
 
 function setTree<A>(set: HashSet<A>, newRoot: Node<A>, newSize: number) {

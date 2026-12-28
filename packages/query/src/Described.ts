@@ -15,10 +15,8 @@ export class Described<A> {
 }
 
 /**
- * @@ pipeable global described
+ * @@ fluent global described
  */
-export function described(description: string) {
-  return <A>(value: A): Described<A> => {
-    return new Described(value, description);
-  };
+export function described<A>(value: A, description: string): Described<A> {
+  return new Described(value, description);
 }

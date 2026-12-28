@@ -9,17 +9,16 @@ import { concrete } from "../definition.js";
  * combinators implemented in terms of `match` will be more ergonomic but this
  * method is extremely useful for implementing new combinators.
  *
- * @@ pipeable fncts.io.Ref match
- * @@ pipeable fncts.io.Ref.Synchronized match
+ * @@ fluent fncts.io.Ref match
+ * @@ fluent fncts.io.Ref.Synchronized match
  */
-export function match<EA, EB, A, B, EC, ED, C, D>(
+export function match<RA, RB, EA, EB, A, B, EC, ED, C, D>(
+  ref: PRef<RA, RB, EA, EB, A, B>,
   ea: (_: EA) => EC,
   eb: (_: EB) => ED,
   ca: (_: C) => Either<EC, A>,
   bd: (_: B) => Either<ED, D>,
-) {
-  return <RA, RB>(ref: PRef<RA, RB, EA, EB, A, B>): PRef<RA, RB, EC, ED, C, D> => {
-    concrete(ref);
-    return ref.match(ea, eb, ca, bd as any);
-  };
+): PRef<RA, RB, EC, ED, C, D> {
+  concrete(ref);
+  return ref.match(ea, eb, ca, bd as any);
 }

@@ -48,21 +48,17 @@ export function tail<A>(self: Queue<A>): Maybe<Queue<A>> {
 }
 
 /**
- * @@ pipeable fncts.ImmutableQueue prepend
+ * @@ fluent fncts.ImmutableQueue prepend
  */
-export function prepend<B>(elem: B) {
-  return <A>(self: Queue<A>): Queue<A | B> => {
-    return new Queue(self._in, self._out.prepend(elem));
-  };
+export function prepend<A, B>(self: Queue<A>, elem: B): Queue<A | B> {
+  return new Queue(self._in, self._out.prepend(elem));
 }
 
 /**
- * @@ pipeable fncts.ImmutableQueue enqueue
+ * @@ fluent fncts.ImmutableQueue enqueue
  */
-export function enqueue<B>(elem: B) {
-  return <A>(self: Queue<A>): Queue<A | B> => {
-    return new Queue(self._in.prepend(elem), self._out);
-  };
+export function enqueue<A, B>(self: Queue<A>, elem: B): Queue<A | B> {
+  return new Queue(self._in.prepend(elem), self._out);
 }
 
 /**
@@ -90,69 +86,57 @@ export function dequeue<A>(self: Queue<A>): Maybe<readonly [A, Queue<A>]> {
 }
 
 /**
- * @@ pipeable fncts.ImmutableQueue map
+ * @@ fluent fncts.ImmutableQueue map
  */
-export function map<A, B>(f: (a: A) => B) {
-  return (self: Queue<A>): Queue<B> => {
-    return new Queue(self._in.map(f), self._out.map(f));
-  };
+export function map<A, B>(self: Queue<A>, f: (a: A) => B): Queue<B> {
+  return new Queue(self._in.map(f), self._out.map(f));
 }
 
 /**
- * @@ pipeable fncts.ImmutableQueue foldLeft
+ * @@ fluent fncts.ImmutableQueue foldLeft
  */
-export function foldLeft<A, B>(b: B, f: (b: B, a: A) => B) {
-  return (self: Queue<A>): B => {
-    let acc   = b;
-    let these = self;
-    while (!these.isEmpty) {
-      acc   = f(acc, these.unsafeHead);
-      these = these.unsafeTail;
+export function foldLeft<A, B>(self: Queue<A>, b: B, f: (b: B, a: A) => B): B {
+  let acc   = b;
+  let these = self;
+  while (!these.isEmpty) {
+    acc   = f(acc, these.unsafeHead);
+    these = these.unsafeTail;
+  }
+  return acc;
+}
+
+/**
+ * @@ fluent fncts.ImmutableQueue some
+ */
+export function some<A>(self: Queue<A>, p: Predicate<A>): boolean {
+  return self._in.some(p) || self._out.some(p);
+}
+
+/**
+ * @@ fluent fncts.ImmutableQueue find
+ */
+export function find<A>(self: Queue<A>, p: Predicate<A>): Maybe<A> {
+  let these = self;
+  while (!these.isEmpty) {
+    const head = these.unsafeHead;
+    if (p(head)) {
+      return Just(head);
     }
-    return acc;
-  };
+    these = these.unsafeTail;
+  }
+  return Nothing();
 }
 
 /**
- * @@ pipeable fncts.ImmutableQueue some
+ * @@ fluent fncts.ImmutableQueue filter
  */
-export function some<A>(p: Predicate<A>) {
-  return (self: Queue<A>): boolean => {
-    return self._in.some(p) || self._out.some(p);
-  };
+export function filter<A>(self: Queue<A>, p: Predicate<A>): Queue<A> {
+  return new Queue(self._in.filter(p), self._out.filter(p));
 }
 
 /**
- * @@ pipeable fncts.ImmutableQueue find
+ * @@ fluent fncts.ImmutableQueue count
  */
-export function find<A>(p: Predicate<A>) {
-  return (self: Queue<A>): Maybe<A> => {
-    let these = self;
-    while (!these.isEmpty) {
-      const head = these.unsafeHead;
-      if (p(head)) {
-        return Just(head);
-      }
-      these = these.unsafeTail;
-    }
-    return Nothing();
-  };
-}
-
-/**
- * @@ pipeable fncts.ImmutableQueue filter
- */
-export function filter<A>(p: Predicate<A>) {
-  return (self: Queue<A>): Queue<A> => {
-    return new Queue(self._in.filter(p), self._out.filter(p));
-  };
-}
-
-/**
- * @@ pipeable fncts.ImmutableQueue count
- */
-export function count<A>(p: Predicate<A>) {
-  return (self: Queue<A>): number => {
-    return self.foldLeft(0, (b, a) => (p(a) ? b + 1 : b));
-  };
+export function count<A>(self: Queue<A>, p: Predicate<A>): number {
+  return self.foldLeft(0, (b, a) => (p(a) ? b + 1 : b));
 }

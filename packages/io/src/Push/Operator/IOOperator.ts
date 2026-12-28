@@ -127,12 +127,10 @@ const IOOperatorFusionMap: IOOperatorFusionMap = {
 };
 
 /**
- * @@ pipeable fncts.io.Push.IOOperator fuse
+ * @@ fluent fncts.io.Push.IOOperator fuse
  */
-export function fuse(that: IOOperator) {
-  return (self: IOOperator): IOOperator => {
-    return IOOperatorFusionMap[self._tag][that._tag](self as any, that as any);
-  };
+export function fuse(self: IOOperator, that: IOOperator): IOOperator {
+  return IOOperatorFusionMap[self._tag][that._tag](self as any, that as any);
 }
 
 /**
@@ -147,24 +145,25 @@ export function fromSyncOperator(op: SyncOperator): IOOperator {
 }
 
 /**
- * @@ pipeable fncts.io.Push.IOOperator match
+ * @@ fluent fncts.io.Push.IOOperator match
  */
-export function match<A, B, C, D>(cases: {
-  readonly MapIO: (f: MapIO<any, any, any, any>) => A;
-  readonly TapIO: (f: TapIO<any, any, any, any>) => B;
-  readonly FilterIO: (f: FilterIO<any, any, any>) => C;
-  readonly FilterMapIO: (f: FilterMapIO<any, any, any, any>) => D;
-}) {
-  return (self: IOOperator): A | B | C | D => {
-    switch (self._tag) {
-      case IOOperatorTag.MapIO:
-        return cases.MapIO(self);
-      case IOOperatorTag.TapIO:
-        return cases.TapIO(self);
-      case IOOperatorTag.FilterIO:
-        return cases.FilterIO(self);
-      case IOOperatorTag.FilterMapIO:
-        return cases.FilterMapIO(self);
-    }
-  };
+export function match<A, B, C, D>(
+  self: IOOperator,
+  cases: {
+    readonly MapIO: (f: MapIO<any, any, any, any>) => A;
+    readonly TapIO: (f: TapIO<any, any, any, any>) => B;
+    readonly FilterIO: (f: FilterIO<any, any, any>) => C;
+    readonly FilterMapIO: (f: FilterMapIO<any, any, any, any>) => D;
+  },
+): A | B | C | D {
+  switch (self._tag) {
+    case IOOperatorTag.MapIO:
+      return cases.MapIO(self);
+    case IOOperatorTag.TapIO:
+      return cases.TapIO(self);
+    case IOOperatorTag.FilterIO:
+      return cases.FilterIO(self);
+    case IOOperatorTag.FilterMapIO:
+      return cases.FilterMapIO(self);
+  }
 }
