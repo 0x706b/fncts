@@ -52,7 +52,6 @@
     "@fncts/codegen": "workspace:*",
     "@fncts/config": "workspace:*",
     "@fncts/eslint-config": "workspace:*",
-    "@fncts/express": "workspace:*",
     "@fncts/http": "workspace:*",
     "@fncts/io": "workspace:*",
     "@fncts/node": "workspace:*",
