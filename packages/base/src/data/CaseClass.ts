@@ -55,7 +55,7 @@ export const CaseClass: CaseConstructor = class<T extends Record<PropertyKey, an
     if (this === that) {
       return true;
     }
-    if (that instanceof this.constructor) {
+    if (that instanceof Object.getPrototypeOf(this).constructor) {
       const thatKeys: readonly string[] = (that as T)[CaseClassTypeId];
       const len = thatKeys.length;
       if (len !== this[keysSymbol].length) {

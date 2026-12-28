@@ -1,8 +1,7 @@
-import type { HashEq } from "@fncts/base/typeclass";
-
 import * as HashMapMod from "@fncts/base/collection/immutable/HashMap";
 import { fromFoldable as hashMapFromFoldable, HashMap } from "@fncts/base/collection/immutable/HashMap";
 import * as ReadonlyArray from "@fncts/base/collection/immutable/ReadonlyArray";
+import { HashEq } from "@fncts/base/data/HashEq";
 import { isJust, isNothing } from "@fncts/test/control/Assertion";
 
 class Key implements Equatable, Hashable {
@@ -41,6 +40,53 @@ suite("HashMap", () => {
   function numberEntries<A>(map: HashMap<number, A>): Array<[number, A]> {
     return Array.from(map, ([k, v]) => [k, v] as [number, A]).sort(([a], [b]) => a - b);
   }
+
+  suite("structural deep keys", () => {
+    const pairs: readonly (readonly [unknown, unknown])[] = [
+      [
+        { a: 1, b: [2, { x: 3, y: 4 }] },
+        { b: [2, { y: 4, x: 3 }], a: 1 },
+      ],
+      [
+        new Map<unknown, unknown>([
+          [{ a: 1, b: 2 }, [3]],
+          [4, { x: 5, y: 6 }],
+        ]),
+        new Map<unknown, unknown>([
+          [4, { y: 6, x: 5 }],
+          [{ b: 2, a: 1 }, [3]],
+        ]),
+      ],
+      [new Set<unknown>([{ a: 1, b: 2 }, [3]]), new Set<unknown>([[3], { b: 2, a: 1 }])],
+      [{ a: 1 }, Object.assign(Object.create(null), { a: 1 })],
+    ];
+
+    test("retrieves, replaces, and removes reordered equivalent keys in either direction", () =>
+      pairs
+        .every(([left, right]) =>
+          [false, true].every((reverse) => {
+            const original    = reverse ? right : left;
+            const equivalent  = reverse ? left : right;
+            const map         = HashMap.makeWith<unknown, string>(HashEq.StructuralDeep).set(original, "first");
+            const replacement = map.set(equivalent, "second");
+            return (
+              Equatable.deepEquals(original, equivalent) &&
+              Hashable.unknown(original) === Hashable.unknown(equivalent) &&
+              map.get(equivalent).match(
+                () => false,
+                (value) => value === "first",
+              ) &&
+              replacement.size === 1 &&
+              replacement.get(original).match(
+                () => false,
+                (value) => value === "second",
+              ) &&
+              replacement.remove(equivalent).isEmpty
+            );
+          }),
+        )
+        .assert(isTrue));
+  });
 
   test("isEmpty", () => {
     return HashMap.empty<number, string>().isEmpty.assert(isTrue) && HashMap([0, "a"]).isEmpty.assert(isFalse);

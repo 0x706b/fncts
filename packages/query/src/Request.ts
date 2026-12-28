@@ -34,7 +34,11 @@ export abstract class SimpleRequest<X extends Record<PropertyKey, any>, E, A> ex
   }
 
   [Symbol.equals](that: unknown): boolean {
-    return Hashable.unknown(this) === Hashable.unknown(that);
+    return (
+      that instanceof SimpleRequest &&
+      Object.getPrototypeOf(this) === Object.getPrototypeOf(that) &&
+      super[Symbol.equals](that)
+    );
   }
 
   [Symbol.showable](): ShowComputation {
