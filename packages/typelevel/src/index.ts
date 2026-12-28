@@ -1,11 +1,3 @@
-export * as Any from "./Any.js";
-export * as Boolean from "./Boolean.js";
 export { Check } from "./Check.js";
-export * as Function from "./Function.js";
-export * as Intersection from "./Intersection.js";
-export * as Iteration from "./Iteration.js";
-export * as List from "./List.js";
-export * as Number from "./Number.js";
 export * as Object from "./Object.js";
-export * as String from "./String.js";
 export * as Union from "./Union.js";
