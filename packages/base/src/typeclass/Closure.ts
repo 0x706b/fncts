@@ -2,7 +2,7 @@
  * @@ type fncts.Closure
  */
 export interface Closure<A> {
-  readonly combine: (y: A) => (x: A) => A;
+  readonly combine: (x: A, y: A) => A;
 }
 
 /**

@@ -9,11 +9,11 @@ import { Eq } from "@fncts/base/data/Eq";
 export function deriveLazy<A>(fn: (_: Eq<A>) => Eq<A>): Eq<A> {
   let cached: Eq<A> | undefined;
   const eq: Eq<A> = Eq({
-    equals: (y) => (x) => {
+    equals: (x, y) => {
       if (!cached) {
         cached = fn(eq);
       }
-      return cached.equals(y)(x);
+      return cached.equals(x, y);
     },
   });
   return eq;

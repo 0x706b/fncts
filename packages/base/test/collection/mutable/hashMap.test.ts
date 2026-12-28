@@ -257,7 +257,7 @@ suite("MutableHashMap", () => {
     test("stores multiple keys with same hash", () => {
       const config = HashEq({
         hash: () => 0,
-        equals: (y: string) => (x: string) => x === y,
+        equals: (x: string, y: string) => x === y,
       });
       const map = HashMap.empty<string, number>(config);
       map.set("a", 1);
@@ -274,7 +274,7 @@ suite("MutableHashMap", () => {
     test("updates correct key in collision chain", () => {
       const config = HashEq({
         hash: () => 0,
-        equals: (y: string) => (x: string) => x === y,
+        equals: (x: string, y: string) => x === y,
       });
       const map = HashMap.empty<string, number>(config);
       map.set("a", 1);
@@ -286,7 +286,7 @@ suite("MutableHashMap", () => {
     test("deletes correct key from collision chain", () => {
       const config = HashEq({
         hash: () => 0,
-        equals: (y: string) => (x: string) => x === y,
+        equals: (x: string, y: string) => x === y,
       });
       const map = HashMap.empty<string, number>(config);
       map.set("a", 1);
@@ -304,7 +304,7 @@ suite("MutableHashMap", () => {
     test("collision chain survives table growth", () => {
       const config = HashEq({
         hash: () => 0,
-        equals: (y: string) => (x: string) => x === y,
+        equals: (x: string, y: string) => x === y,
       });
       const map = HashMap.empty<string, number>(config);
       for (let i = 0; i < 32; i++) {
@@ -359,7 +359,7 @@ suite("MutableHashMap", () => {
     test("custom equality determines key match", () => {
       const config = HashEq({
         hash: (s: string) => s.length,
-        equals: (y: string) => (x: string) => x.toLowerCase() === y.toLowerCase(),
+        equals: (x: string, y: string) => x.toLowerCase() === y.toLowerCase(),
       });
       const map = HashMap.empty<string, number>(config);
       map.set("Hello", 1);
@@ -369,7 +369,7 @@ suite("MutableHashMap", () => {
     test("custom hash affects bucketing", () => {
       const config = HashEq({
         hash: (s: string) => s.charCodeAt(0),
-        equals: (y: string) => (x: string) => x === y,
+        equals: (x: string, y: string) => x === y,
       });
       const map = HashMap.empty<string, number>(config);
       map.set("a", 1);

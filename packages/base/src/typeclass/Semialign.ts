@@ -53,7 +53,7 @@ export function alignCombine<F extends Kind<Out<_>>, A>(
   /** @@ auto */ F: Semialign<F>,
   /** @@ auto */ S: Semigroup<A>,
 ): F<A> {
-  return self.alignWith(that, (th) => th.match(identity, identity, (a, b) => S.combine(b)(a)));
+  return self.alignWith(that, (th) => th.match(identity, identity, (a, b) => S.combine(a, b)));
 }
 
 /**

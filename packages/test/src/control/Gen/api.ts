@@ -63,10 +63,7 @@ export function anything<C extends ObjectConstraints>(
     return Gen.tuple(key, value)
       .uniqueConc({
         eq: Eq({
-          equals:
-            ([k1]) =>
-            ([k]) =>
-              Equatable.strictEquals(k, k1),
+          equals: ([k], [k1]) => Equatable.strictEquals(k, k1),
         }),
         maxLength: maxKeys,
       })
@@ -75,7 +72,7 @@ export function anything<C extends ObjectConstraints>(
 
   function setOf<R, V>(value: Gen<R, V>) {
     return value
-      .uniqueConc({ eq: Eq({ equals: (v1) => (v) => Equatable.strictEquals(v, v1) }), maxLength: maxKeys })
+      .uniqueConc({ eq: Eq({ equals: (v, v1) => Equatable.strictEquals(v, v1) }), maxLength: maxKeys })
       .map((values) => new Set(values));
   }
 
@@ -698,7 +695,7 @@ export function uniqueArray<A>(constraints: LengthConstraints & EqConstraint<A> 
 export function uniqueConc<A>(constraints: LengthConstraints & EqConstraint<A> = {}) {
   return <R>(self: Gen<R, A>): Gen<Sized | R, Conc<A>> => {
     const minLength = constraints.minLength ?? 0;
-    const eq        = constraints.eq ?? Eq({ equals: (y) => (x) => Equatable.strictEquals(x, y) });
+    const eq        = constraints.eq ?? Eq({ equals: (x, y) => Equatable.strictEquals(x, y) });
     return constraints.maxLength
       ? Gen.bounded(minLength, constraints.maxLength, (n) => self.uniqueConcN(n, eq))
       : Gen.small((n) => self.uniqueConcN(n, eq), minLength);

@@ -88,7 +88,7 @@ export class HashMap<K, V> implements Iterable<readonly [K, V]> {
       let prev: Node<K, V> | undefined = undefined;
       let nd: Node<K, V> | undefined   = n;
       while (nd) {
-        if (hash === nd.hash && this.config.equals(nd.key)(key)) {
+        if (hash === nd.hash && this.config.equals(key, nd.key)) {
           previousNode = prev;
           foundNode    = nd;
           break;
@@ -166,7 +166,7 @@ export class HashMap<K, V> implements Iterable<readonly [K, V]> {
       const old = n;
       let prev: Node<K, V> | undefined = undefined;
       while (n !== undefined && n.hash <= hash) {
-        if (n.hash === hash && this.config.equals(n.key)(key)) {
+        if (n.hash === hash && this.config.equals(key, n.key)) {
           const old = n.value;
           n.value   = value;
           if (getOld) return Just(old);
@@ -194,7 +194,7 @@ export class HashMap<K, V> implements Iterable<readonly [K, V]> {
     const nd  = this.table[idx];
     if (nd === undefined) {
       return undefined;
-    } else if (nd.hash === hash && this.config.equals(key)(nd.key)) {
+    } else if (nd.hash === hash && this.config.equals(nd.key, key)) {
       this.table[idx]   = nd.next;
       this.contentSize -= 1;
       return nd;
@@ -202,7 +202,7 @@ export class HashMap<K, V> implements Iterable<readonly [K, V]> {
       let prev = nd;
       let next = nd.next;
       while (next && next.hash <= hash) {
-        if (next.hash === hash && this.config.equals(key)(next.key)) {
+        if (next.hash === hash && this.config.equals(next.key, key)) {
           prev.next         = next.next;
           this.contentSize -= 1;
           return next;
@@ -288,10 +288,10 @@ class Node<K, V> {
     public next: Node<K, V> | undefined,
   ) {}
 
-  findNode(k: K, h: number, equals: (y: K) => (x: K) => boolean): Node<K, V> | undefined {
+  findNode(k: K, h: number, equals: (x: K, y: K) => boolean): Node<K, V> | undefined {
     let n: Node<K, V> | undefined = this;
     while (n) {
-      if (h === n.hash && equals(n.key)(k)) {
+      if (h === n.hash && equals(k, n.key)) {
         return n;
       } else {
         n = n.next;

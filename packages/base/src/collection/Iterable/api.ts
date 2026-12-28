@@ -379,7 +379,7 @@ export function foldMapWithIndex<A, M>(f: (i: number, a: A) => M, /** @@ auto */
     let n   = -1;
     for (const value of self) {
       n  += 1;
-      res = M.combine(f(n, value))(res);
+      res = M.combine(res, f(n, value));
     }
     return res;
   };

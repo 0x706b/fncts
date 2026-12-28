@@ -375,35 +375,35 @@ suite("HashSet", () => {
     test("same instance is equal", () => {
       const set = HashSet.make(1, 2, 3);
       const eq  = HashSet.getEq<number>();
-      return eq.equals(set)(set).assert(isTrue);
+      return eq.equals(set, set).assert(isTrue);
     });
 
     test("equal sets with same elements", () => {
       const set1 = HashSet.make(1, 2, 3);
       const set2 = HashSet.make(3, 2, 1);
       const eq   = HashSet.getEq<number>();
-      return eq.equals(set2)(set1).assert(isTrue);
+      return eq.equals(set1, set2).assert(isTrue);
     });
 
     test("different sizes are not equal", () => {
       const set1 = HashSet.make(1, 2);
       const set2 = HashSet.make(1, 2, 3);
       const eq   = HashSet.getEq<number>();
-      return eq.equals(set2)(set1).assert(isFalse);
+      return eq.equals(set1, set2).assert(isFalse);
     });
 
     test("different elements are not equal", () => {
       const set1 = HashSet.make(1, 2, 3);
       const set2 = HashSet.make(1, 2, 4);
       const eq   = HashSet.getEq<number>();
-      return eq.equals(set2)(set1).assert(isFalse);
+      return eq.equals(set1, set2).assert(isFalse);
     });
 
     test("empty sets are equal", () => {
       const set1 = HashSet.empty<number>();
       const set2 = HashSet.empty<number>();
       const eq   = HashSet.getEq<number>();
-      return eq.equals(set2)(set1).assert(isTrue);
+      return eq.equals(set1, set2).assert(isTrue);
     });
   });
 
@@ -760,7 +760,7 @@ suite("HashSet", () => {
     function customHashEq(hashFn: (x: TaggedItem) => number): HashEq<TaggedItem> {
       return {
         hash: hashFn,
-        equals: (y) => (x) => x.id === y.id,
+        equals: (x, y) => x.id === y.id,
       };
     }
 
@@ -1089,7 +1089,7 @@ suite("HashSet", () => {
       test("stores and removes undefined elements distinctly from empty", () => {
         const cfg: HashEq<string | undefined> = {
           hash: () => 0,
-          equals: (y) => (x) => x === y,
+          equals: (x, y) => x === y,
         };
         const single = HashSet.emptyWith<string | undefined>(cfg).add(undefined);
         const coll   = single.add("x");

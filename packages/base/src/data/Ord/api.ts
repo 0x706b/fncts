@@ -4,7 +4,7 @@
 export function all<A>(collection: Iterable<Ord<A>>): Ord<ReadonlyArray<A>> {
   return Ord<ReadonlyArray<A>>({
     ...Eq.all(collection),
-    compare: (y) => (x) => {
+    compare: (x, y) => {
       const len            = Math.min(x.length, y.length);
       let collectionLength = 0;
       for (const O of collection) {
@@ -12,7 +12,7 @@ export function all<A>(collection: Iterable<Ord<A>>): Ord<ReadonlyArray<A>> {
           break;
         }
 
-        const o = O.compare(y[collectionLength]!)(x[collectionLength]!);
+        const o = O.compare(x[collectionLength]!, y[collectionLength]!);
 
         if (o !== Ordering.EQ) {
           return o;

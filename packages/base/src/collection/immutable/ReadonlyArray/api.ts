@@ -327,7 +327,7 @@ export function dropWhile<A>(p: Predicate<A>) {
  */
 export function elem<A>(a: A, /** @@ auto */ E: P.Eq<A>) {
   return (as: ReadonlyArray<A>): boolean => {
-    const predicate = (element: A) => E.equals(a)(element);
+    const predicate = (element: A) => E.equals(element, a);
     const len       = as.length;
     for (let i = 0; i < len; i++) {
       if (predicate(as[i]!)) {
@@ -618,7 +618,7 @@ export function flatten<A>(self: ReadonlyArray<ReadonlyArray<A>>): ReadonlyArray
  */
 export function fold<M>(/** @@ auto */ M: Monoid<M>) {
   return (self: ReadonlyArray<M>): M => {
-    return self.foldLeft(M.nat, (b, a) => M.combine(a)(b));
+    return self.foldLeft(M.nat, (b, a) => M.combine(b, a));
   };
 }
 
@@ -687,7 +687,7 @@ export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: Monoid<M>) {
  */
 export function foldMapWithIndex<A, M>(f: (i: number, a: A) => M, /** @@ auto */ M: Monoid<M>) {
   return (self: ReadonlyArray<A>): M => {
-    return self.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(f(i, a))(b));
+    return self.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(b, f(i, a)));
   };
 }
 
@@ -784,7 +784,7 @@ export function group<A>(E: P.Eq<A>): (self: ReadonlyArray<A>) => ReadonlyArray<
     let i     = 1;
     for (; i < self.length; i++) {
       const a = self[i]!;
-      if (E.equals(h)(a)) {
+      if (E.equals(a, h)) {
         out.push(a);
       } else {
         break;
@@ -1214,7 +1214,7 @@ export function some<A>(p: Predicate<A>) {
  */
 export function sort<A>(/** @@ auto */ O: P.Ord<A>) {
   return (self: ReadonlyArray<A>): ReadonlyArray<A> => {
-    return self.isEmpty() || self.length === 1 ? self : self.slice().sort((a, b) => O.compare(b)(a));
+    return self.isEmpty() || self.length === 1 ? self : self.slice().sort((a, b) => O.compare(a, b));
   };
 }
 

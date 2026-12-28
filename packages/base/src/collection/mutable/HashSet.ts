@@ -80,7 +80,7 @@ export class HashSet<A> implements Iterable<A> {
       const old                     = n;
       let prev: Node<A> | undefined = undefined;
       while (n !== undefined && n.hash <= hash) {
-        if (n.hash === hash && this.config.equals(n.key)(elem)) {
+        if (n.hash === hash && this.config.equals(elem, n.key)) {
           return false;
         }
         prev = n;
@@ -101,7 +101,7 @@ export class HashSet<A> implements Iterable<A> {
     const n   = this.table[idx];
     if (n === undefined) {
       return false;
-    } else if (n.hash === hash && this.config.equals(elem)(n.key)) {
+    } else if (n.hash === hash && this.config.equals(n.key, elem)) {
       this.table[idx]   = n.next;
       this.contentSize -= 1;
       return true;
@@ -109,7 +109,7 @@ export class HashSet<A> implements Iterable<A> {
       let prev = n;
       let next = n.next;
       while (next && next.hash <= hash) {
-        if (next.hash === hash && this.config.equals(elem)(next.key)) {
+        if (next.hash === hash && this.config.equals(next.key, elem)) {
           prev.next         = next.next;
           this.contentSize -= 1;
           return true;
@@ -194,10 +194,10 @@ class Node<K> {
     public next: Node<K> | undefined,
   ) {}
 
-  findNode(k: K, h: number, equals: (y: K) => (x: K) => boolean): Node<K> | undefined {
+  findNode(k: K, h: number, equals: (x: K, y: K) => boolean): Node<K> | undefined {
     let n: Node<K> | undefined = this;
     while (n) {
-      if (h === n.hash && equals(n.key)(k)) {
+      if (h === n.hash && equals(k, n.key)) {
         return n;
       } else {
         n = n.next;

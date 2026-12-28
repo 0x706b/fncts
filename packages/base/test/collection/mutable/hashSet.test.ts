@@ -123,7 +123,7 @@ suite("MutableHashSet", () => {
     test("removing head of collision chain", () => {
       const config = HashEq({
         hash: () => 0,
-        equals: (y: string) => (x: string) => x === y,
+        equals: (x: string, y: string) => x === y,
       });
       const set = HashSet.empty<string>(config);
       set.add("a");
@@ -135,7 +135,7 @@ suite("MutableHashSet", () => {
     test("removing middle of collision chain", () => {
       const config = HashEq({
         hash: () => 0,
-        equals: (y: string) => (x: string) => x === y,
+        equals: (x: string, y: string) => x === y,
       });
       const set = HashSet.empty<string>(config);
       set.add("a");
@@ -153,7 +153,7 @@ suite("MutableHashSet", () => {
     test("removing tail of collision chain", () => {
       const config = HashEq({
         hash: () => 0,
-        equals: (y: string) => (x: string) => x === y,
+        equals: (x: string, y: string) => x === y,
       });
       const set = HashSet.empty<string>(config);
       set.add("a");
@@ -205,7 +205,7 @@ suite("MutableHashSet", () => {
     test("stores multiple elements with same hash", () => {
       const config = HashEq({
         hash: () => 0,
-        equals: (y: string) => (x: string) => x === y,
+        equals: (x: string, y: string) => x === y,
       });
       const set = HashSet.empty<string>(config);
       set.add("a");
@@ -222,7 +222,7 @@ suite("MutableHashSet", () => {
     test("does not add duplicate in collision chain", () => {
       const config = HashEq({
         hash: () => 0,
-        equals: (y: string) => (x: string) => x === y,
+        equals: (x: string, y: string) => x === y,
       });
       const set = HashSet.empty<string>(config);
       set.add("a");
@@ -233,7 +233,7 @@ suite("MutableHashSet", () => {
     test("collision chain survives table growth", () => {
       const config = HashEq({
         hash: () => 0,
-        equals: (y: string) => (x: string) => x === y,
+        equals: (x: string, y: string) => x === y,
       });
       const set = HashSet.empty<string>(config);
       for (let i = 0; i < 32; i++) {
@@ -250,7 +250,7 @@ suite("MutableHashSet", () => {
     test("removal from collision chain after growth", () => {
       const config = HashEq({
         hash: () => 0,
-        equals: (y: string) => (x: string) => x === y,
+        equals: (x: string, y: string) => x === y,
       });
       const set = HashSet.empty<string>(config);
       for (let i = 0; i < 32; i++) {
@@ -325,7 +325,7 @@ suite("MutableHashSet", () => {
     test("custom equality determines element match", () => {
       const config = HashEq({
         hash: (s: string) => s.length,
-        equals: (y: string) => (x: string) => x.toLowerCase() === y.toLowerCase(),
+        equals: (x: string, y: string) => x.toLowerCase() === y.toLowerCase(),
       });
       const set = HashSet.empty<string>(config);
       set.add("Hello");
@@ -335,7 +335,7 @@ suite("MutableHashSet", () => {
     test("custom hash affects bucketing", () => {
       const config = HashEq({
         hash: (s: string) => s.charCodeAt(0),
-        equals: (y: string) => (x: string) => x === y,
+        equals: (x: string, y: string) => x === y,
       });
       const set = HashSet.empty<string>(config);
       set.add("a");

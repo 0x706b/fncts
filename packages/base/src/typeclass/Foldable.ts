@@ -49,8 +49,10 @@ export function foldRight<F extends Kind<Out<_>>, A, B>(
 export function foldMap<F extends Kind<Out<_>>, A, M>(
   fa: F<A>,
   f: (a: A) => M,
-  /** @@ auto */ F: Foldable<F>,
-  /** @@ auto */ M: Monoid<M>,
+  /** @@ auto */ _: {
+    F: Foldable<F>;
+    M: Monoid<M>;
+  },
 ): M {
-  return fa.foldLeft(M.nat, (b, a) => M.combine(f(a))(b));
+  return fa.foldLeft(_.M.nat, (b, a) => _.M.combine(b, f(a)));
 }

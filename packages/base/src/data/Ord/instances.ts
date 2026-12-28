@@ -6,13 +6,13 @@ import { Semigroup } from "@fncts/base/typeclass/Semigroup";
  */
 export function getSemigroup<A = never>(): Semigroup<Ord<A>> {
   return Semigroup({
-    combine: (y) => (x) =>
+    combine: (x, y) =>
       Ord({
-        compare: (a2) => (a1) => {
-          const ox = x.compare(a2)(a1);
-          return ox !== 0 ? ox : y.compare(a2)(a1);
+        compare: (a1, a2) => {
+          const ox = x.compare(a1, a2);
+          return ox !== 0 ? ox : y.compare(a1, a2);
         },
-        equals: (a2) => (a1) => x.equals(a2)(a1) && y.equals(a2)(a1),
+        equals: (a1, a2) => x.equals(a1, a2) && y.equals(a1, a2),
       }),
   });
 }
@@ -23,6 +23,6 @@ export function getSemigroup<A = never>(): Semigroup<Ord<A>> {
 export function getMonoid<A = never>(): Monoid<Ord<A>> {
   return Monoid({
     ...Ord.getSemigroup<A>(),
-    nat: Ord({ compare: () => () => Ordering.EQ, equals: () => () => true }),
+    nat: Ord({ compare: () => Ordering.EQ, equals: () => true }),
   });
 }

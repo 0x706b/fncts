@@ -24,8 +24,8 @@ export function elem<A>(a: A, /** @@ auto */ E: Eq<A>) {
     return self.match({
       Initial: () => false,
       Pending: () => false,
-      Refresh: (value) => E.equals(value)(a),
-      Replete: (value) => E.equals(value)(a),
+      Refresh: (value) => E.equals(a, value),
+      Replete: (value) => E.equals(a, value),
     });
   };
 }

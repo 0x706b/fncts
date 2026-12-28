@@ -2621,7 +2621,7 @@ export function uniqueUntilKeyChanged<A, K extends keyof A>(
 ) {
   if ("equals" in equals) {
     return <R, E>(fa: Observable<R, E, A>): Observable<R, E, A> =>
-      fa.uniqueUntilChanged((x, y) => equals.equals(y[key])(x[key]));
+      fa.uniqueUntilChanged((x, y) => equals.equals(x[key], y[key]));
   } else {
     return <R, E>(fa: Observable<R, E, A>): Observable<R, E, A> =>
       fa.uniqueUntilChanged((x, y) => equals(x[key], y[key]));

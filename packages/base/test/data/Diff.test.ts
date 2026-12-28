@@ -17,7 +17,7 @@ import { show, showableSymbol } from "@fncts/base/data/Showable";
 const insensitive            = Diff.make<string>((a, b) => Diff.unknown.diff(a.toLowerCase(), b.toLowerCase()));
 const config: HashEq<string> = {
   hash: () => 0,
-  equals: (b) => (a) => a.toLowerCase() === b.toLowerCase(),
+  equals: (a, b) => a.toLowerCase() === b.toLowerCase(),
 };
 
 function display(result: DiffResult, options: Partial<ShowOptions> = {}, contextLines?: number) {

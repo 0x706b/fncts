@@ -2,7 +2,7 @@
  * @@ type fncts.Ord
  */
 export interface Ord<A> extends Eq<A> {
-  readonly compare: (y: A) => (x: A) => Ordering;
+  readonly compare: (x: A, y: A) => Ordering;
 }
 
 /**

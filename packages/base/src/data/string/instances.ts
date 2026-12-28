@@ -6,19 +6,19 @@ import * as P from "../../typeclass.js";
  * @@ static fncts.StringOps Eq
  * @@ implicit
  */
-export const Eq: P.Eq<string> = P.Eq({ equals: (y) => (x) => x === y });
+export const Eq: P.Eq<string> = P.Eq({ equals: (x, y) => x === y });
 
 /**
  * @@ static fncts.StringOps Semigroup
  * @@ implicit
  */
-export const Semigroup: P.Semigroup<string> = P.Semigroup({ combine: (y) => (x) => x + y });
+export const Semigroup: P.Semigroup<string> = P.Semigroup({ combine: (x, y) => x + y });
 
 /**
  * @@ static fncts.StringOps Monoid
  * @@ implicit
  */
-export const Monoid: P.Monoid<string> = P.Monoid({ combine: (y) => (x) => x + y, nat: "" });
+export const Monoid: P.Monoid<string> = P.Monoid({ combine: (x, y) => x + y, nat: "" });
 
 /**
  * @@ static fncts.StringOps Ord
@@ -26,7 +26,7 @@ export const Monoid: P.Monoid<string> = P.Monoid({ combine: (y) => (x) => x + y,
  */
 export const Ord: P.Ord<string> = P.Ord({
   ...Eq,
-  compare: (y) => (x) => (x < y ? -1 : x > y ? 1 : 0),
+  compare: (x, y) => (x < y ? -1 : x > y ? 1 : 0),
 });
 
 /**

@@ -551,7 +551,7 @@ V.describe("test assertion renderer", () => {
       const expected = value(1);
       const actual   = value(2);
       const explicit = Diff.make<typeof expected>(() => marker("explicit"));
-      const eq       = Eq<typeof expected>({ equals: (a) => (b) => a.id === b.id });
+      const eq       = Eq<typeof expected>({ equals: (b, a) => a.id === b.id });
       V.expect(await render(actual.assert(deepEqualTo(expected)))).toContain("+ protocol");
       for (const assertion of [deepEqualTo(expected, explicit), equals(expected, eq, explicit)]) {
         const output = await render(actual.assert(assertion));

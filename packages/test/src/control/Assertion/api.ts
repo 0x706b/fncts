@@ -242,7 +242,7 @@ export function deepNotEqualTo(expected: unknown): Assertion<unknown> {
 }
 
 export function equals<A>(expected: A, E: Eq<A>, diff?: Diff<A>): Assertion<A> {
-  return Assertion.equality("equals", expected, E.equals(expected), diff);
+  return Assertion.equality("equals", expected, (actual) => E.equals(actual, expected), diff);
 }
 
 export const isFalse: Assertion<boolean> = Assertion.make("isFalse", [], (b) => !b);

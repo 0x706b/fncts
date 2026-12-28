@@ -29,7 +29,7 @@ export function makeHashEq<A>(F: HashEq<A>): HashEq<A> {
  */
 export const StructuralStrict = HashEq({
   hash: Hashable.unknown,
-  equals: (y) => (x) => Equatable.strictEquals(x, y),
+  equals: (x, y) => Equatable.strictEquals(x, y),
 });
 
 /**
@@ -37,5 +37,5 @@ export const StructuralStrict = HashEq({
  */
 export const StructuralDeep = HashEq({
   hash: Hashable.unknown,
-  equals: (y) => (x) => Equatable.deepEquals(x, y),
+  equals: (x, y) => Equatable.deepEquals(x, y),
 });

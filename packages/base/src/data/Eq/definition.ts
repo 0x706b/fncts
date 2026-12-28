@@ -2,7 +2,7 @@
  * @@ type fncts.Eq
  */
 export interface Eq<A> {
-  readonly equals: (y: A) => (x: A) => boolean;
+  readonly equals: (x: A, y: A) => boolean;
 }
 
 /**

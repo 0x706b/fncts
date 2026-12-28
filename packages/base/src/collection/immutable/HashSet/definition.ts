@@ -66,7 +66,7 @@ export class HashSet<in out A> implements Iterable<A>, P.Hashable, P.Equatable {
     return diffSetEntries(this, actual as HashSet<A>, {
       label: "HashSet",
       hash: this.config.hash,
-      equals: (a, b) => this.config.equals(b)(a),
+      equals: (a, b) => this.config.equals(a, b),
     });
   }
 

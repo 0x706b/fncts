@@ -9,11 +9,11 @@ import { Semigroup } from "@fncts/base/typeclass/Semigroup/definition";
 export function deriveLazy<A>(fn: (_: Semigroup<A>) => Semigroup<A>): Semigroup<A> {
   let cached: Semigroup<A> | undefined;
   const eq: Semigroup<A> = Semigroup({
-    combine: (y) => (x) => {
+    combine: (x, y) => {
       if (!cached) {
         cached = fn(eq);
       }
-      return cached.combine(y)(x);
+      return cached.combine(x, y);
     },
   });
   return eq;
@@ -42,11 +42,11 @@ export function deriveStruct<A extends Record<string, any>>(
     : never
 ): Semigroup<A> {
   return Semigroup({
-    combine: (y) => (x) => {
+    combine: (x, y) => {
       const out: Record<string, unknown> = {};
       for (const field in requiredFields) {
         // @ts-expect-error
-        out[field] = (requiredFields[field]! as Semigroup<any>).combine(y[field])(x[field]);
+        out[field] = (requiredFields[field]! as Semigroup<any>).combine(x[field], y[field]);
       }
       for (const field in optionalFields) {
         const xf = x[field];
@@ -56,7 +56,7 @@ export function deriveStruct<A extends Record<string, any>>(
         } else if (!(field in y)) {
           out[field] = xf;
         } else {
-          out[field] = optionalFields[field].combine(yf)(xf);
+          out[field] = optionalFields[field].combine(xf, yf);
         }
       }
       return out as A;

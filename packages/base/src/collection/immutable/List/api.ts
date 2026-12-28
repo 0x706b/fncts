@@ -272,7 +272,7 @@ export function reverse<A>(self: List<A>): List<A> {
  */
 export function sort<A>(/** @@ auto */ O: P.Ord<A>) {
   return (self: List<A>): List<A> => {
-    return self.sortWith((x, y) => O.compare(y)(x));
+    return self.sortWith((x, y) => O.compare(x, y));
   };
 }
 

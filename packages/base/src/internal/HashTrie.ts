@@ -99,7 +99,7 @@ export interface SizeRef {
   value: number;
 }
 
-export type KeyEq<K> = (y: K) => (x: K) => boolean;
+export type KeyEq<K> = (x: K, y: K) => boolean;
 
 export interface TrieLeaf {
   readonly _tag: "LeafNode";
@@ -184,7 +184,7 @@ export function modifyNode<K, L extends TrieLeaf, U>(
       return next;
     }
     case "LeafNode": {
-      if (keyEq(key)(ops.getKey(node))) {
+      if (keyEq(ops.getKey(node), key)) {
         const next = ops.updateLeaf(edit, hash, key, update, node);
         if (isEmptyNode(next)) {
           --size.value;
@@ -302,7 +302,7 @@ function updateCollisionList<K, L extends TrieLeaf, U>(
   const len = list.length;
   for (let i = 0; i < len; ++i) {
     const child = list[i]!;
-    if (keyEq(key)(ops.getKey(child))) {
+    if (keyEq(ops.getKey(child), key)) {
       const next = ops.updateLeaf(edit, hash, key, update, child);
       if (next === child) return list;
       if (isEmptyNode(next)) {

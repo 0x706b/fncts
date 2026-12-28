@@ -36,12 +36,12 @@ export function mkMonoid<A>(F: MonoidMin<A>): Monoid<A> {
  */
 export function deriveLazy<A>(fn: (_: Monoid<A>) => Monoid<A>): Monoid<A> {
   let cached: Monoid<A> | undefined;
-  const M: Monoid<A> = Monoid({
-    combine: (y) => (x) => {
+  const M: Monoid<A> = {
+    combine: (x, y) => {
       if (!cached) {
         cached = fn(M);
       }
-      return cached.combine(y)(x);
+      return cached.combine(x, y);
     },
     get nat() {
       if (!cached) {
@@ -49,7 +49,7 @@ export function deriveLazy<A>(fn: (_: Monoid<A>) => Monoid<A>): Monoid<A> {
       }
       return cached.nat;
     },
-  });
+  };
   return M;
 }
 

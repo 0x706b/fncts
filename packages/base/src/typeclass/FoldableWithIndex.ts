@@ -18,13 +18,27 @@ export interface FoldableWithIndexOps {}
 export const FoldableWithIndex: FoldableWithIndexOps = {};
 
 /**
+ * @@ fluent global foldLeftWithIndex
+ */
+export function foldLeftWithindex<F extends Kind<Out<_>>, K, A, B>(
+  self: F<A>,
+  b: B,
+  f: (k: K, b: B, a: A) => B,
+  /** @@ auto */ F: FoldableWithIndex<F, K>,
+): B {
+  return F.foldLeftWithIndex(self, b, f);
+}
+
+/**
  * @@ static fncts.FoldableWithIndexOps foldMapWithIndex
  */
 export function foldMapWithIndex<F extends Kind<Out<_>>, K, A, M>(
   fa: F<A>,
   f: (k: K, a: A) => M,
-  /** @@ auto */ F: FoldableWithIndex<F, K>,
-  /** @@ auto */ M: Monoid<M>,
+  /** @@ auto */ _: {
+    F: FoldableWithIndex<F, K>;
+    M: Monoid<M>;
+  },
 ): M {
-  return F.foldLeftWithIndex(fa, M.nat, (i, b, a) => M.combine(f(i, a))(b));
+  return fa.foldLeftWithIndex(_.M.nat, (i: K, b, a) => _.M.combine(b, f(i, a)));
 }

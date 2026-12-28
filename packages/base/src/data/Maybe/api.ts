@@ -21,7 +21,7 @@ export function ap<A>(fa: Maybe<A>) {
 export function elem<A>(elem: A, /** @@ auto */ E: Eq<A>) {
   return (self: Maybe<A>): boolean => {
     self.concrete();
-    return self._tag === MaybeTag.Just ? E.equals(elem)(self.value) : false;
+    return self._tag === MaybeTag.Just ? E.equals(self.value, elem) : false;
   };
 }
 

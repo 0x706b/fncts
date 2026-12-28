@@ -56,7 +56,7 @@ export class HashMap<in out K, in out V> implements Iterable<readonly [K, V]>, H
       label: "HashMap",
       keyKind: "value",
       hash: this.config.hash,
-      keyEquals: (ek, ak) => this.config.equals(ak)(ek),
+      keyEquals: (ek, ak) => this.config.equals(ek, ak),
     });
   }
 

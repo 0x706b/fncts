@@ -8,7 +8,7 @@ import { getKeysForIndexSignature, memoize } from "./utils.js";
  */
 export function equals<A>(self: Schema<A>): (a: A, b: A) => boolean {
   const eq = self.eq;
-  return (a, b) => eq.equals(b)(a);
+  return (a, b) => eq.equals(a, b);
 }
 
 /**
@@ -61,7 +61,7 @@ function go(ast: AST): Eq<any> {
       });
       const rest = ast.rest.map((rest) => rest.map((ast) => goMemo(ast)));
       return Eq<Array<any>>({
-        equals: (y) => (x) => {
+        equals: (x, y) => {
           if (x.length !== y.length) {
             return false;
           }
@@ -72,7 +72,7 @@ function go(ast: AST): Eq<any> {
             const eq = elements[i]!;
             const xi = x[i];
             const yi = y[i];
-            if (!eq.equals(yi)(xi)) {
+            if (!eq.equals(xi, yi)) {
               return false;
             }
           }
@@ -81,7 +81,7 @@ function go(ast: AST): Eq<any> {
             const head = rest.value.unsafeHead!;
             const tail = rest.value.tail;
             for (; i < x.length - tail.length; i++) {
-              if (!head.equals(y[i])(x[i])) {
+              if (!head.equals(x[i], y[i])) {
                 return false;
               }
             }
@@ -90,7 +90,7 @@ function go(ast: AST): Eq<any> {
               const eq  = tail[j]!;
               const xi  = x[idx];
               const yi  = y[idx];
-              if (!eq.equals(yi)(xi)) {
+              if (!eq.equals(xi, yi)) {
                 return false;
               }
             }
@@ -121,7 +121,7 @@ function go(ast: AST): Eq<any> {
 
         output = output.intersection(
           Eq<Record<PropertyKey, any>>({
-            equals: (y) => (x) => {
+            equals: (x, y) => {
               for (const key of getKeysForIndexSignature(x, ast.indexSignatures[i]!.parameter)) {
                 if (
                   Object.prototype.hasOwnProperty.call(requiredEqs, key) ||
@@ -129,7 +129,7 @@ function go(ast: AST): Eq<any> {
                 ) {
                   continue;
                 }
-                if (!Object.prototype.hasOwnProperty.call(y, key) || !type.equals(y[key])(x[key])) {
+                if (!Object.prototype.hasOwnProperty.call(y, key) || !type.equals(x[key], y[key])) {
                   return false;
                 }
               }
@@ -158,7 +158,7 @@ function go(ast: AST): Eq<any> {
       const f   = () => goMemo(ast.getAST());
       const get = memoize<typeof f, Eq<any>>(f);
       return Eq({
-        equals: (y) => (x) => get(f).equals(y)(x),
+        equals: (x, y) => get(f).equals(x, y),
       });
     }
     case ASTTag.Enum:

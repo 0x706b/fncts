@@ -76,11 +76,11 @@ export function flatMap<E, A, B>(f: (a: A) => These<E, B>, /** @@ auto */ S: P.S
     const that = f(self.right);
     switch (that._tag) {
       case TheseTag.Left:
-        return These.left(S.combine(that.left)(self.left));
+        return These.left(S.combine(self.left, that.left));
       case TheseTag.Right:
         return These.both(self.left, that.right);
       case TheseTag.Both:
-        return These.both(S.combine(that.left)(self.left), that.right);
+        return These.both(S.combine(self.left, that.left), that.right);
     }
   };
 }
@@ -156,11 +156,11 @@ export function zipWith<E, A, B, C>(that: These<E, B>, f: (a: A, b: B) => C, /**
       case TheseTag.Left:
         switch (that._tag) {
           case TheseTag.Left:
-            return These.left(S.combine(that.left)(self.left));
+            return These.left(S.combine(self.left, that.left));
           case TheseTag.Right:
             return self;
           case TheseTag.Both:
-            return These.left(S.combine(that.left)(self.left));
+            return These.left(S.combine(self.left, that.left));
         }
       case TheseTag.Right:
         switch (that._tag) {
@@ -174,11 +174,11 @@ export function zipWith<E, A, B, C>(that: These<E, B>, f: (a: A, b: B) => C, /**
       case TheseTag.Both:
         switch (that._tag) {
           case TheseTag.Left:
-            return These.left(S.combine(that.left)(self.left));
+            return These.left(S.combine(self.left, that.left));
           case TheseTag.Right:
             return These.both(self.left, f(self.right, that.right));
           case TheseTag.Both:
-            return These.both(S.combine(that.left)(self.left), f(self.right, that.right));
+            return These.both(S.combine(self.left, that.left), f(self.right, that.right));
         }
     }
   };

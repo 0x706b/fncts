@@ -26,7 +26,7 @@ export function getApplicative<E>(M: P.Monoid<E>): P.Applicative<Const<E, _>> {
 export function getApply<E>(S: P.Semigroup<E>): P.Apply<Const<E, _>> {
   return {
     map: (fa, f) => fa.map(f),
-    zip: (self, that) => Const(S.combine(that.getConst)(self.getConst)),
-    zipWith: (self, that, _f) => Const(S.combine(that.getConst)(self.getConst)),
+    zip: (self, that) => Const(S.combine(self.getConst, that.getConst)),
+    zipWith: (self, that, _f) => Const(S.combine(self.getConst, that.getConst)),
   };
 }

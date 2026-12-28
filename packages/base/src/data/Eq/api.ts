@@ -6,13 +6,13 @@ import { deriveStruct } from "./derivations.js";
  * @@ static fncts.EqOps never
  * @@ implicit
  */
-export const never: Eq<never> = Eq({ equals: () => () => false });
+export const never: Eq<never> = Eq({ equals: () => false });
 
 /**
  * @@ static fncts.EqOps strict
  * @@ implicit
  */
-export const strict: Eq<any> = Eq({ equals: (y) => (x) => x === y });
+export const strict: Eq<any> = Eq({ equals: (x, y) => x === y });
 
 /**
  * @@ static fncts.EqOps string
@@ -43,7 +43,7 @@ export const symbol: Eq<symbol> = Eq.strict;
  */
 export function nullable<A>(self: Eq<A>): Eq<A | null> {
   return Eq({
-    equals: (y) => (x) => {
+    equals: (x, y) => {
       if (x === y) {
         return true;
       }
@@ -53,7 +53,7 @@ export function nullable<A>(self: Eq<A>): Eq<A | null> {
       if (y === null) {
         return false;
       }
-      return self.equals(y)(x);
+      return self.equals(x, y);
     },
   });
 }
@@ -63,7 +63,7 @@ export function nullable<A>(self: Eq<A>): Eq<A | null> {
  */
 export function undefinable<A>(self: Eq<A>): Eq<A | undefined> {
   return Eq({
-    equals: (y) => (x) => {
+    equals: (x, y) => {
       if (x === y) {
         return true;
       }
@@ -73,7 +73,7 @@ export function undefinable<A>(self: Eq<A>): Eq<A | undefined> {
       if (y === undefined) {
         return false;
       }
-      return self.equals(y)(x);
+      return self.equals(x, y);
     },
   });
 }
@@ -83,9 +83,9 @@ export function undefinable<A>(self: Eq<A>): Eq<A | undefined> {
  */
 export function union<A extends ReadonlyArray<any>>(eqs: { [K in keyof A]: Eq<A[K]> }): Eq<A[number]> {
   return Eq({
-    equals: (y) => (x) => {
+    equals: (x, y) => {
       for (const eq of eqs) {
-        if (eq.equals(y)(x)) {
+        if (eq.equals(x, y)) {
           return true;
         }
       }
@@ -99,12 +99,12 @@ export function union<A extends ReadonlyArray<any>>(eqs: { [K in keyof A]: Eq<A[
  */
 export function tuple<A extends ReadonlyArray<any>>(eqs: { [K in keyof A]: Eq<A[K]> }): Eq<A> {
   return Eq({
-    equals: (y) => (x) => {
+    equals: (x, y) => {
       for (let i = 0; i < eqs.length; i++) {
         const eq = eqs[i];
         const xi = x[i];
         const yi = y[i];
-        if (!eq.equals(yi)(xi)) {
+        if (!eq.equals(xi, yi)) {
           return false;
         }
       }
@@ -118,14 +118,14 @@ export function tuple<A extends ReadonlyArray<any>>(eqs: { [K in keyof A]: Eq<A[
  */
 export function record<K extends PropertyKey, V>(_key: Eq<K>, value: Eq<V>): Eq<Record<K, V>> {
   return Eq({
-    equals: (y) => (x) => {
+    equals: (x, y) => {
       for (const k in x) {
         if (!(k in y)) {
           return false;
         }
         const xk = x[k];
         const yk = y[k];
-        if (!value.equals(yk)(xk)) {
+        if (!value.equals(xk, yk)) {
           return false;
         }
       }
@@ -145,7 +145,7 @@ export function record<K extends PropertyKey, V>(_key: Eq<K>, value: Eq<V>): Eq<
 export function intersection<B>(that: Eq<B>) {
   return <A>(self: Eq<A>): Eq<A & B> => {
     return Eq({
-      equals: (y) => (x) => self.equals(y)(x) && that.equals(y)(x),
+      equals: (x, y) => self.equals(x, y) && that.equals(x, y),
     });
   };
 }
@@ -165,9 +165,9 @@ export function struct<Required extends Record<PropertyKey, any>, Optional exten
   optionalFields?: { [K in keyof Optional]: Eq<Optional[K]> },
 ): Eq<Required & { [K in keyof Optional]?: Optional[K] }> {
   return Eq({
-    equals: (y) => (x) => {
+    equals: (x, y) => {
       for (const field in requiredFields) {
-        if (!(requiredFields[field] as Eq<any>).equals(y[field])(x[field])) {
+        if (!(requiredFields[field] as Eq<any>).equals(x[field], y[field])) {
           return false;
         }
       }
@@ -177,7 +177,7 @@ export function struct<Required extends Record<PropertyKey, any>, Optional exten
           if ((x[field] == null && y[field] != null) || (x[field] != null && y[field] == null)) {
             return false;
           }
-          if (!(optionalFields[field] as Eq<any>).equals(y[field])(x[field])) {
+          if (!(optionalFields[field] as Eq<any>).equals(x[field], y[field])) {
             return false;
           }
         }
@@ -192,7 +192,7 @@ export function struct<Required extends Record<PropertyKey, any>, Optional exten
  */
 export function all<A>(collection: Iterable<Eq<A>>): Eq<ReadonlyArray<A>> {
   return Eq({
-    equals: (y) => (x) => {
+    equals: (x, y) => {
       const len = Math.min(x.length, y.length);
 
       let collectionLength = 0;
@@ -200,7 +200,7 @@ export function all<A>(collection: Iterable<Eq<A>>): Eq<ReadonlyArray<A>> {
         if (collectionLength >= len) {
           break;
         }
-        if (!eq.equals(y[collectionLength]!)(x[collectionLength]!)) {
+        if (!eq.equals(x[collectionLength]!, y[collectionLength]!)) {
           return false;
         }
         collectionLength++;
@@ -215,6 +215,6 @@ export function all<A>(collection: Iterable<Eq<A>>): Eq<ReadonlyArray<A>> {
  */
 export function contramap<A, B>(f: (b: B) => A) {
   return (self: Eq<A>): Eq<B> => {
-    return Eq({ equals: (b2) => (b1) => self.equals(f(b2))(f(b1)) });
+    return Eq({ equals: (b1, b2) => self.equals(f(b1), f(b2)) });
   };
 }

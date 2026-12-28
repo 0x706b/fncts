@@ -224,7 +224,7 @@ type ContainsState = {
 
 type ElemState = {
   element: any;
-  equals: (y: any) => (x: any) => boolean;
+  equals: (x: any, y: any) => boolean;
   result: boolean;
 };
 
@@ -351,7 +351,7 @@ export function elem<A>(a: A, /** @@ auto */ E: Eq<A>) {
 }
 
 function elemCb(value: any, state: ElemState): boolean {
-  return !(state.result = state.equals(state.element)(value));
+  return !(state.result = state.equals(value, state.element));
 }
 
 /**
@@ -562,7 +562,7 @@ export function foldMap<A, M>(f: (a: A) => M, /** @@ auto */ M: Monoid<M>) {
  */
 export function foldMapWithIndex<A, M>(f: (i: number, a: A) => M, /** @@ auto */ M: Monoid<M>) {
   return (self: Vector<A>): M => {
-    return self.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(f(i, a))(b));
+    return self.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(b, f(i, a)));
   };
 }
 
@@ -1183,7 +1183,7 @@ function someCb<A>(value: A, state: PredState): boolean {
  */
 export function sort<A>(/** @@ auto */ O: Ord<A>) {
   return (self: Vector<A>): Vector<A> => {
-    return self.sortWith((a, b) => O.compare(b)(a));
+    return self.sortWith((a, b) => O.compare(a, b));
   };
 }
 
@@ -1403,7 +1403,7 @@ export function unfold<A, B>(b: B, f: (b: B) => Maybe<readonly [A, B]>): Vector<
  * @@ pipeable fncts.Vector uniq
  */
 export function uniq<A>(/** @@ auto */ E: Eq<A>) {
-  return (self: Vector<A>) => self.dropRepeatsWith((a, b) => E.equals(b)(a));
+  return (self: Vector<A>) => self.dropRepeatsWith((a, b) => E.equals(a, b));
 }
 
 /**

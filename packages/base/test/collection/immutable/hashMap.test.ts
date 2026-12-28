@@ -49,7 +49,7 @@ suite("HashMap", () => {
   test("makeWith", () => {
     const map = HashMap.makeWith<string, number>({
       hash: () => 0,
-      equals: (y) => (x) => x.toLowerCase() === y.toLowerCase(),
+      equals: (x, y) => x.toLowerCase() === y.toLowerCase(),
     }).set("A", 1);
     return map.get("a").assert(isJust(strictEqualTo(1)));
   });
@@ -86,7 +86,7 @@ suite("HashMap", () => {
   test("fromFoldable", () => {
     const map = hashMapFromFoldable(
       HashMap.empty<number, string>().config,
-      { combine: (y: string) => (x: string) => x + y },
+      { combine: (x: string, y: string) => x + y },
       ReadonlyArray.Foldable,
     )([
       [0, "a"],
@@ -717,8 +717,8 @@ suite("HashMap", () => {
       });
     });
 
-    const constantHash = HashMap.makeWith<string, number>({ hash: () => 0, equals: (y) => (x) => x === y });
-    const byId         = HashMap.makeWith<{ id: number }, number>({ hash: () => 0, equals: (y) => (x) => x.id === y.id });
+    const constantHash = HashMap.makeWith<string, number>({ hash: () => 0, equals: (x, y) => x === y });
+    const byId         = HashMap.makeWith<{ id: number }, number>({ hash: () => 0, equals: (x, y) => x.id === y.id });
 
     suite("set", () => {
       test("adding and overwriting a middle entry preserve earlier maps", () => {
@@ -1066,7 +1066,7 @@ suite("HashMap", () => {
     function customHashEq(hashFn: (k: TaggedKey) => number): HashEq<TaggedKey> {
       return {
         hash: hashFn,
-        equals: (y) => (x) => x.id === y.id,
+        equals: (x, y) => x.id === y.id,
       };
     }
 

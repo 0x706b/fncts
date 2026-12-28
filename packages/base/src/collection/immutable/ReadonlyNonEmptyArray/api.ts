@@ -174,7 +174,7 @@ export function cross<B>(fb: ReadonlyNonEmptyArray<B>) {
  */
 export function elem<A>(a: A, /** @@ auto */ E: P.Eq<A>) {
   return (self: ReadonlyNonEmptyArray<A>): boolean => {
-    const p   = (element: A) => E.equals(element)(a);
+    const p   = (element: A) => E.equals(a, element);
     const len = self.length;
     for (let i = 0; i < len; i++) {
       if (p(self[i]!)) {
@@ -197,7 +197,7 @@ export function flatten<A>(self: ReadonlyNonEmptyArray<ReadonlyNonEmptyArray<A>>
  */
 export function fold<A>(/** @@ auto */ S: P.Semigroup<A>) {
   return (self: ReadonlyNonEmptyArray<A>): A => {
-    return self.slice(1).foldLeft(self[0], (b, a) => S.combine(a)(b));
+    return self.slice(1).foldLeft(self[0], (b, a) => S.combine(b, a));
   };
 }
 
@@ -229,7 +229,7 @@ export function foldLeftWithIndex<A, B>(b: B, f: (i: number, b: B, a: A) => B) {
  */
 export function foldMapWithIndex<A, M>(f: (i: number, a: A) => M, /** @@ auto */ M: P.Monoid<M>) {
   return (self: ReadonlyNonEmptyArray<A>): M => {
-    return self.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(f(i, a))(b));
+    return self.foldLeftWithIndex(M.nat, (i, b, a) => M.combine(b, f(i, a)));
   };
 }
 
@@ -275,7 +275,7 @@ export function group<A>(/** @@ auto */ E: P.Eq<A>) {
       let i     = 1;
       for (; i < as.length; i++) {
         const a = as[i]!;
-        if (E.equals(h)(a)) {
+        if (E.equals(a, h)) {
           out.push(a);
         } else {
           break;
@@ -334,7 +334,7 @@ export function max<A>(/** @@ auto */ O: P.Ord<A>) {
   return (self: ReadonlyNonEmptyArray<A>): A => {
     const S            = P.Semigroup.max(O);
     const [head, tail] = self.unprepend;
-    return tail.isNonEmpty() ? tail.foldLeft(head, (b, a) => S.combine(a)(b)) : head;
+    return tail.isNonEmpty() ? tail.foldLeft(head, (b, a) => S.combine(b, a)) : head;
   };
 }
 
@@ -345,7 +345,7 @@ export function min<A>(/** @@ auto */ O: P.Ord<A>) {
   return (self: ReadonlyNonEmptyArray<A>): A => {
     const S            = P.Semigroup.min(O);
     const [head, tail] = self.unprepend;
-    return tail.isNonEmpty() ? tail.foldLeft(head, (b, a) => S.combine(a)(b)) : head;
+    return tail.isNonEmpty() ? tail.foldLeft(head, (b, a) => S.combine(b, a)) : head;
   };
 }
 
@@ -402,7 +402,7 @@ export function sort<A>(/** @@ auto */ O: P.Ord<A>) {
   return (self: ReadonlyNonEmptyArray<A>): ReadonlyNonEmptyArray<A> => {
     return self.length === 1
       ? self
-      : self.slice().sort((first, second) => O.compare(second)(first)).unsafeAsNonEmptyArray;
+      : self.slice().sort((first, second) => O.compare(first, second)).unsafeAsNonEmptyArray;
   };
 }
 

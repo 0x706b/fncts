@@ -637,7 +637,7 @@ export function foldMap<R, E, A, M>(
   f: (a: A) => M,
   /** @@ auto */ M: P.Monoid<M>,
 ): IO<R, E, M> {
-  return IO.foldLeft(ios, M.nat, (m, a) => a.map((a) => M.combine(f(a))(m)));
+  return IO.foldLeft(ios, M.nat, (m, a) => a.map((a) => M.combine(m, f(a))));
 }
 
 /**

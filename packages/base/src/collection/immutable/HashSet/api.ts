@@ -221,7 +221,7 @@ export function flatMap<A, B>(f: (a: A) => Iterable<B>) {
  */
 export function getEq<A>(): P.Eq<HashSet<A>> {
   return P.Eq({
-    equals: (y) => (x) => {
+    equals: (x, y) => {
       if (y === x) {
         return true;
       }
@@ -498,7 +498,7 @@ export function toArray<A>(O: P.Ord<A>) {
   return (self: HashSet<A>): Array<A> => {
     const r: Array<A> = [];
     self.forEach((a) => r.push(a));
-    return r.sort((a, b) => O.compare(b)(a));
+    return r.sort((a, b) => O.compare(a, b));
   };
 }
 
@@ -535,14 +535,14 @@ function tryGetHash<A>(set: HashSet<A>, value: A, hash: number): Maybe<A> {
   while (true) {
     switch (node._tag) {
       case "LeafNode": {
-        return eq(value)(node.value) ? Just(node.value) : Nothing();
+        return eq(node.value, value) ? Just(node.value) : Nothing();
       }
       case "CollisionNode": {
         if (hash === node.hash) {
           const children = node.children;
           for (let i = 0, len = children.length; i < len; ++i) {
             const child = children[i]!;
-            if ("value" in child && eq(value)(child.value)) return Just(child.value);
+            if ("value" in child && eq(child.value, value)) return Just(child.value);
           }
         }
         return Nothing();

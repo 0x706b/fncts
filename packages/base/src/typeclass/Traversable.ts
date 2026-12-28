@@ -30,10 +30,12 @@ export const Traversable: TraversableOps = {};
 export function traverse<F extends Kind<Out<_>>, G extends Kind<Out<_>>, A, B>(
   self: F<A>,
   f: (a: A) => G<B>,
-  /** @@ auto */ F: Traversable<F>,
-  /** @@ auto */ G: Applicative<G>,
+  /** @@ auto */ _: {
+    F: Traversable<F>;
+    G: Applicative<G>;
+  },
 ): G<F<B>> {
-  return F.traverse(self, f);
+  return _.F.traverse(self, f);
 }
 
 /**
@@ -42,8 +44,10 @@ export function traverse<F extends Kind<Out<_>>, G extends Kind<Out<_>>, A, B>(
  */
 export function sequence<F extends Kind<Out<_>>, G extends Kind<Out<_>>, A>(
   ta: F<G<A>>,
-  /** @@ auto */ F: Traversable<F>,
-  /** @@ auto */ G: Applicative<G>,
+  /** @@ auto */ _: {
+    F: Traversable<F>;
+    G: Applicative<G>;
+  },
 ): G<F<A>> {
   return ta.traverse(identity);
 }
