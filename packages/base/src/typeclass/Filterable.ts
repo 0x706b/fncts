@@ -2,6 +2,7 @@ import type { Functor } from "@fncts/base/typeclass/Functor";
 
 /**
  * @@ type fncts.Filterable
+ * @@ companion fncts.FilterableOps
  * @@ derive nominal
  */
 export interface Filterable<F extends Kind<Out<_>>> extends Functor<F> {
@@ -16,13 +17,6 @@ export interface Filterable<F extends Kind<Out<_>>> extends Functor<F> {
   };
   readonly partitionMap: <A, B, B1>(fa: F<A>, f: (a: A) => Either<B, B1>) => readonly [F<B>, F<B1>];
 }
-
-/**
- * @@ type fncts.FilterableOps
- */
-export interface FilterableOps {}
-
-export const Filterable: FilterableOps = {};
 
 /**
  * @@ static fncts.FilterableOps filter

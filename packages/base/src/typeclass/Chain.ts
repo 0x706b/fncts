@@ -4,18 +4,12 @@ import { identity } from "@fncts/base/data/function";
 
 /**
  * @@ type fncts.FlatMap
+ * @@ companion fncts.FlatMapOps
  * @@ derive nominal
  */
 export interface FlatMap<F extends Kind<Out<_>>> extends Functor<F> {
   readonly flatMap: <A, B>(fa: F<A>, f: (a: A) => F<B>) => F<B>;
 }
-
-/**
- * @@ type fncts.FlatMapOps
- */
-export interface FlatMapOps {}
-
-export const FlatMap: FlatMapOps = {};
 
 /**
  * @@ static fncts.FlatMapOps flatMap

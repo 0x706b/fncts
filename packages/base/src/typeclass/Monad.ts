@@ -3,13 +3,7 @@ import type { FlatMap } from "@fncts/base/typeclass/Chain";
 
 /**
  * @@ type fncts.Monad
+ * @@ companion fncts.MonadOps
  * @@ derive nominal
  */
 export interface Monad<F extends Kind<Out<_>>> extends Applicative<F>, FlatMap<F> {}
-
-/**
- * @@ type fncts.MonadOps
- */
-export interface MonadOps {}
-
-export const Monad: MonadOps = {};

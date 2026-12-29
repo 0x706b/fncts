@@ -1209,7 +1209,7 @@ const OrdWeight = Ord.tuple(Number.Ord, Number.Ord, Number.Ord);
 const maxWeight = Ord.max(OrdWeight);
 
 function maxWeightAll(weights: Iterable<Weight>): Weight {
-  return weights.foldLeft(emptyWeight, (b, a) => maxWeight(b)(a));
+  return weights.foldLeft(emptyWeight, (b, a) => maxWeight(a, b));
 }
 
 const emptyWeight: Weight = [0, 0, 0];

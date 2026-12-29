@@ -3,7 +3,7 @@ import type { UnsafeSink } from "@fncts/io/Push/Sink";
 
 import { IO, IOTag } from "@fncts/io/IO";
 import { Push, PushPrimitive, PushTag } from "@fncts/io/Push/definition";
-import { FlattenStrategy, UnboundedStrategy } from "@fncts/io/Push/FlattenStrategy";
+import { FlattenStrategy } from "@fncts/io/Push/FlattenStrategy";
 import { SyncProducer } from "@fncts/io/Push/Producer/SyncProducer";
 import { Sink } from "@fncts/io/Push/Sink";
 import { Scope } from "@fncts/io/Scope";
@@ -54,7 +54,7 @@ class CombineLatest<R, E, A> extends Push<R | Scope, E, ReadonlyArray<A>> {
   }
 
   run<R1>(sink: UnsafeSink<R1, E, readonly A[]>): IO<Scope | R | R1, never, void> {
-    return UnboundedStrategy.withFork((fork) =>
+    return FlattenStrategy.Unbounded.withFork((fork) =>
       Do((Δ) => {
         const size          = this.streams.size;
         const latch         = Δ(CountdownLatch(size));

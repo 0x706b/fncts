@@ -60,7 +60,7 @@ export interface QueueOps {}
 export const Queue: QueueOps = {};
 
 /**
- * @optimize remove
+ * @@ macro remove
  */
 export function concrete<RA, RB, EA, EB, A, B>(
   _: PQueue<RA, RB, EA, EB, A, B>,

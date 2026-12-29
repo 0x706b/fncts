@@ -39,15 +39,9 @@ export class Both<E, A> {
 
 /**
  * @@ type fncts.These
+ * @@ companion fncts.TheseOps
  */
 export type These<E, A> = Left<E> | Right<A> | Both<E, A>;
-
-/**
- * @@ type fncts.TheseOps
- */
-export interface TheseOps {}
-
-export const These: TheseOps = {};
 
 /**
  * @@ static fncts.TheseOps isThese

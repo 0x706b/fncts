@@ -6,6 +6,7 @@ import { identity } from "@fncts/base/data/function";
 
 /**
  * @@ type fncts.Traversable
+ * @@ companion fncts.TraversableOps
  * @@ derive nominal
  */
 export interface Traversable<F extends Kind<Out<_>>> extends Functor<F>, Foldable<F> {
@@ -15,13 +16,6 @@ export interface Traversable<F extends Kind<Out<_>>> extends Functor<F>, Foldabl
     /** @@ auto */ G: Applicative<G>,
   ) => G<F<B>>;
 }
-
-/**
- * @@ type fncts.TraversableOps
- */
-export interface TraversableOps {}
-
-export const Traversable: TraversableOps = {};
 
 /**
  * @@ static fncts.TraversableOps traverse

@@ -8,8 +8,8 @@ type Fork = <R>(io: IO<R, never, void>) => IO<R | Scope, never, void>;
  * @@ type fncts.io.Push.FlattenStrategy
  * @@ companion fncts.io.Push.FlattenStrategyOps
  */
-export abstract class FlattenStrategy {
-  abstract withFork<R>(
+export interface FlattenStrategy {
+  withFork<R>(
     f: (fork: Fork, scope: Scope) => IO<R, never, void>,
     executionStrategy: ExecutionStrategy,
   ): IO<R | Scope, never, void>;
@@ -25,7 +25,7 @@ function withScopedFork<R, E, A>(
 /**
  * @@ static fncts.io.Push.FlattenStrategyOps Switch
  */
-export const SwitchStrategy = new (class SwitchStrategy extends FlattenStrategy {
+export const SwitchStrategy: FlattenStrategy = {
   withFork<R>(
     f: (fork: Fork, scope: Scope) => IO<R, never, void>,
     executionStrategy: ExecutionStrategy,
@@ -39,13 +39,13 @@ export const SwitchStrategy = new (class SwitchStrategy extends FlattenStrategy 
         ),
       executionStrategy,
     );
-  }
-})();
+  },
+};
 
 /**
  * @@ static fncts.io.Push.FlattenStrategyOps Exhaust
  */
-export const ExhaustStrategy = new (class ExhaustStrategy extends FlattenStrategy {
+export const ExhaustStratey: FlattenStrategy = {
   withFork<R>(
     f: (fork: Fork, scope: Scope) => IO<R, never, void>,
     executionStrategy: ExecutionStrategy,
@@ -75,31 +75,29 @@ export const ExhaustStrategy = new (class ExhaustStrategy extends FlattenStrateg
         ),
       executionStrategy,
     );
-  }
-})();
+  },
+};
 
 /**
  * @@ static fncts.io.Push.FlattenStrategyOps Unbounded
  */
-export const UnboundedStrategy = new (class UnboundedStrategy extends FlattenStrategy {
+export const UnboundedStrategy = {
   withFork<R>(f: (fork: Fork, scope: Scope) => IO<R, never, void>): IO<R | Scope, never, void> {
     return IO.scopeWith((scope) =>
       FiberSet.make<never, void>().flatMap((fiberSet) => f((io) => fiberSet.run(io), scope) > Fiber.joinAll(fiberSet)),
     );
-  }
-})();
+  },
+} satisfies FlattenStrategy;
 
 /**
  * @@ static fncts.io.Push.FlattenStrategyOps Bounded
  */
-export function makeBounded(capacity: number): BoundedStrategy {
+export function makeBounded(capacity: number): FlattenStrategy {
   return new BoundedStrategy(capacity);
 }
 
-class BoundedStrategy extends FlattenStrategy {
-  constructor(readonly capacity: number) {
-    super();
-  }
+class BoundedStrategy implements FlattenStrategy {
+  constructor(readonly capacity: number) {}
 
   withFork<R>(
     f: (fork: Fork, scope: Scope) => IO<R, never, void>,

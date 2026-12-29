@@ -92,6 +92,9 @@ export function zip<A, B>(self: Eval<A>, fb: Eval<B>): Eval<Zipped.Make<A, B>> {
   return self.zipWith(fb, (a, b) => Zipped(a, b));
 }
 
+/**
+ * @@ static fncts.control.EvalOps foreachWithIndex
+ */
 export function foreachWithIndex<A, B>(as: Iterable<A>, f: (index: number, a: A) => Eval<B>): Eval<ReadonlyArray<B>> {
   return Eval.defer(() => {
     const it = as[Symbol.iterator]();

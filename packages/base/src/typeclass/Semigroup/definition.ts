@@ -4,15 +4,9 @@ import { makeClosure } from "@fncts/base/typeclass/Closure";
 
 /**
  * @@ type fncts.Semigroup
+ * @@ companion fncts.SemigroupOps
  */
 export interface Semigroup<A> extends Closure<A> {}
-
-/**
- * @@ type fncts.SemigroupOps
- */
-export interface SemigroupOps {}
-
-export const Semigroup: SemigroupOps = {};
 
 /**
  * @@ static fncts.SemigroupOps __call

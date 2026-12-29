@@ -6,18 +6,12 @@ import { tuple } from "@fncts/base/data/function";
 
 /**
  * @@ type fncts.Apply
+ * @@ companion fncts.ApplyOps
  * @@ derive nominal
  */
 export interface Apply<F extends Kind<Out<_>>> extends Semimonoidal<F>, Functor<F> {
   readonly zipWith: <A, B, C>(fa: F<A>, fb: F<B>, f: (a: A, b: B) => C) => F<C>;
 }
-
-/**
- * @@ type fncts.ApplyOps
- */
-export interface ApplyOps {}
-
-export const Apply: ApplyOps = {};
 
 /**
  * @@ static fncts.ApplyOps zipWith

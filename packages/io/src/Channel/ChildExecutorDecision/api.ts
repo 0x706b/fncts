@@ -4,17 +4,17 @@ import type { ChildExecutorDecision } from "@fncts/io/Channel/ChildExecutorDecis
  * @@ fluent fncts.io.Channel.ChildExecutorDecision match
  */
 export function match<A, B, C>(
-  d: ChildExecutorDecision,
+  self: ChildExecutorDecision,
   onContinue: () => A,
   onClose: (value: any) => B,
   onYield: () => C,
 ): A | B | C {
-  switch (d._tag) {
+  switch (self._tag) {
     case "Continue": {
       return onContinue();
     }
     case "Close": {
-      return onClose(d.value);
+      return onClose(self.value);
     }
     case "Yield": {
       return onYield();

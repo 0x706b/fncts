@@ -1,7 +1,5 @@
 import type { Union } from "@fncts/typelevel";
 
-import { Eq } from "@fncts/base/typeclass";
-
 import { Struct } from "./definition.js";
 
 export type EnsureLiteral<N> = string extends N ? never : [N] extends [Union.IntersectionOf<N>] ? N : never;

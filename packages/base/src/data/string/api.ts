@@ -85,7 +85,7 @@ export function surroundStatic(x: string): (s: string) => string {
  * @@ fluent fncts.String take
  */
 export function take(s: string, n: number): string {
-  return s.slice(0, Ord.max(Number.Ord)(n)(0));
+  return s.slice(0, Ord.max(Number.Ord)(0, n));
 }
 
 /**
@@ -101,7 +101,7 @@ export function take(s: string, n: number): string {
  * @@ fluent fncts.String takeLast
  */
 export function takeLast(s: string, n: number): string {
-  return s.slice(Ord.max(Number.Ord)(s.length - Math.floor(n))(0), Infinity);
+  return s.slice(Ord.max(Number.Ord)(0, s.length - Math.floor(n)), Infinity);
 }
 
 /**

@@ -5,7 +5,7 @@ import { Semigroup } from "@fncts/base/typeclass/Semigroup/definition";
  */
 export function min<A>(O: Ord<A>): Semigroup<A> {
   return Semigroup({
-    combine: (x, y) => O.min(y)(x),
+    combine: (x, y) => O.min(x, y),
   });
 }
 
@@ -14,6 +14,6 @@ export function min<A>(O: Ord<A>): Semigroup<A> {
  */
 export function max<A>(O: Ord<A>): Semigroup<A> {
   return Semigroup({
-    combine: (x, y) => O.max(y)(x),
+    combine: (x, y) => O.max(x, y),
   });
 }

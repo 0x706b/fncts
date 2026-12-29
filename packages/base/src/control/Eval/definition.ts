@@ -21,6 +21,7 @@ export type EvalOp<Tag extends number, Body = {}> = EvalPrimitive &
 
 /**
  * @@ type fncts.control.Eval
+ * @@ companion fncts.control.EvalOps
  */
 export interface Eval<A> {
   readonly [EvalTypeId]: EvalTypeId;
@@ -28,13 +29,6 @@ export interface Eval<A> {
     readonly _A: (_: never) => A;
   };
 }
-
-/**
- * @@ type fncts.control.EvalOps
- */
-export interface EvalOps {}
-
-export const Eval: EvalOps = {};
 
 export const enum EvalTag {
   Value,

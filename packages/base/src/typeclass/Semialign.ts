@@ -5,18 +5,12 @@ import { identity, tuple } from "@fncts/base/data/function";
 
 /**
  * @@ type fncts.Semialign
+ * @@ companion fncts.SemialignOps
  * @@ derive nominal
  */
 export interface Semialign<F extends Kind<Out<_>>> extends Functor<F> {
   readonly alignWith: <A, B, C>(fa: F<A>, fb: F<B>, f: (th: These<A, B>) => C) => F<C>;
 }
-
-/**
- * @@ type fncts.SemialignOps
- */
-export interface SemialignOps {}
-
-export const Semialign: SemialignOps = {};
 
 /**
  * @@ static fncts.SemialignOps align

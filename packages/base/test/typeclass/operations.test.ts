@@ -88,8 +88,8 @@ suite("Non-pipeable typeclass operations", () => {
         Semigroup.min(Number.Ord).combine(2, 1).assert(strictEqualTo(1)) &&
         Semigroup.max(Number.Ord).combine(1, 2).assert(strictEqualTo(2)) &&
         Semigroup.max(Number.Ord).combine(2, 1).assert(strictEqualTo(2)) &&
-        Number.Ord.min(2)(1).assert(strictEqualTo(1)) &&
-        Number.Ord.max(2)(1).assert(strictEqualTo(2)) &&
+        Number.Ord.min(1, 2).assert(strictEqualTo(1)) &&
+        Number.Ord.max(1, 2).assert(strictEqualTo(2)) &&
         Semigroup.min(O).combine(left, right).assert(strictEqualTo(left)) &&
         Semigroup.max(O).combine(left, right).assert(strictEqualTo(left))
       );

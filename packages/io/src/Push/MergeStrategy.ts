@@ -3,17 +3,15 @@ import type { Push } from "./definition.js";
 import { withBuffers } from "./IndexedBuffer.js";
 import { Sink } from "./Sink.js";
 
-export abstract class MergeStrategy {
-  abstract runMerge<Ps extends ReadonlyArray<Push<any, any, any>>, R>(
+export interface MergeStrategy {
+  runMerge<Ps extends ReadonlyArray<Push<any, any, any>>, R>(
     ps: Ps,
     sink: Push.UnsafeSink<R, any, any>,
   ): IO<R | Push.EnvironmentOf<Ps[number]>, never, void>;
 }
 
-export class Unordered extends MergeStrategy {
-  constructor(readonly executionStrategy: ExecutionStrategy) {
-    super();
-  }
+export class Unordered implements MergeStrategy {
+  constructor(readonly executionStrategy: ExecutionStrategy) {}
 
   runMerge<Ps extends ReadonlyArray<Push<any, any, any>>, R>(
     ps: Ps,
@@ -23,10 +21,8 @@ export class Unordered extends MergeStrategy {
   }
 }
 
-export class Ordered extends MergeStrategy {
-  constructor(readonly executionStrategy: ExecutionStrategy) {
-    super();
-  }
+export class Ordered implements MergeStrategy {
+  constructor(readonly executionStrategy: ExecutionStrategy) {}
 
   runMerge<Ps extends ReadonlyArray<Push<any, any, any>>, R>(
     ps: Ps,
@@ -49,7 +45,7 @@ export class Ordered extends MergeStrategy {
   }
 }
 
-export class Switch extends MergeStrategy {
+export class Switch implements MergeStrategy {
   runMerge<Ps extends ReadonlyArray<Push<any, any, any>>, R>(
     ps: Ps,
     sink: Push.UnsafeSink<R, any, any>,

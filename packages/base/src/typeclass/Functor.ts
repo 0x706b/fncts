@@ -1,17 +1,11 @@
 /**
  * @@ type fncts.Functor
+ * @@ companion fncts.FunctorOps
  * @@ derive nominal
  */
 export interface Functor<F extends Kind<Out<_>>> {
   readonly map: <A, B>(fa: F<A>, f: (a: A) => B) => F<B>;
 }
-
-/**
- * @@ type fncts.FunctorOps
- */
-export interface FunctorOps {}
-
-export const Functor: FunctorOps = {};
 
 /**
  * @@ static fncts.FunctorOps map

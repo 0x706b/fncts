@@ -3,6 +3,7 @@ import type { FunctorWithIndex } from "@fncts/base/typeclass/FunctorWithIndex";
 
 /**
  * @@ type fncts.FilterableWithIndex
+ * @@ companion fncts.FilterableWithIndexOps
  * @@ derive nominal
  */
 export interface FilterableWithIndex<F extends Kind<Out<_>>, K> extends FunctorWithIndex<F, K>, Filterable<F> {
@@ -17,10 +18,3 @@ export interface FilterableWithIndex<F extends Kind<Out<_>>, K> extends FunctorW
   };
   readonly partitionMapWithIndex: <A, B, B1>(fa: F<A>, f: (i: K, a: A) => Either<B, B1>) => readonly [F<B>, F<B1>];
 }
-
-/**
- * @@ type fncts.FilterableWithIndexOps
- */
-export interface FilterableWithIndexOps {}
-
-export const FilterableWithIndex: FilterableWithIndexOps = {};

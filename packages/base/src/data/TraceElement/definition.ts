@@ -11,15 +11,9 @@ export interface SourceLocation {
 
 /**
  * @@ type fncts.TraceElement
+ * @@ companion fncts.TraceElementOps
  */
 export type TraceElement = NoLocation | SourceLocation;
-
-/**
- * @@ type fncts.TraceElementOps
- */
-export interface TraceElementOps {}
-
-export const TraceElement: TraceElementOps = {};
 
 /**
  * @@ static fncts.TraceElementOps NoLocation

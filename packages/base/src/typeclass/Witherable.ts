@@ -4,6 +4,7 @@ import type { Traversable } from "@fncts/base/typeclass/Traversable";
 
 /**
  * @@ type fncts.Witherable
+ * @@ companion fncts.WitherableOps
  * @@ derive nominal
  */
 export interface Witherable<F extends Kind<Out<_>>> extends Filterable<F>, Traversable<F> {
@@ -18,13 +19,6 @@ export interface Witherable<F extends Kind<Out<_>>> extends Filterable<F>, Trave
     /** @@ auto */ G: Applicative<G>,
   ) => G<readonly [F<B>, F<B1>]>;
 }
-
-/**
- * @@ type fncts.WitherableOps
- */
-export interface WitherableOps {}
-
-export const Witherable: WitherableOps = {};
 
 /**
  * @@ static fncts.WitherableOps wither

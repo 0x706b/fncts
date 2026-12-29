@@ -21,10 +21,9 @@ export function invert<A>(self: Predicate<A>): Predicate<A> {
 }
 
 /**
+ * @@ fluent fncts.Predicate or
  * @@ operator fncts.Predicate ||
  */
-export function or<A extends B, B>(that: Predicate<B>) {
-  return (self: Predicate<A>): Predicate<A> =>
-    (a) =>
-      self(a) || that(a);
+export function or<A extends B, B>(self: Predicate<A>, that: Predicate<B>): Predicate<A> {
+  return (a) => self(a) || that(a);
 }

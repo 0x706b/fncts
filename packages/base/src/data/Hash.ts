@@ -1,17 +1,14 @@
+/**
+ * @@ type fncts.Hash
+ * @@ companion fncts.HashOps
+ */
 export interface Hash<A> {
   readonly hash: (a: A) => number;
 }
 
 /**
- * @@ type fncts.Hash
+ * @@ static fncts.HashOps __call
  */
-export interface HashOps {}
-
-export const Hash: HashOps = {};
-
-/**
- * @@ static fncts.Hash __call
- */
-export function mkHash<A>(F: Hash<A>): Hash<A> {
+export function makeHash<A>(F: Hash<A>): Hash<A> {
   return F;
 }

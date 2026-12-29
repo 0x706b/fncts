@@ -1,16 +1,10 @@
 /**
  * @@ type fncts.Ord
+ * @@ companion fncts.OrdOps
  */
 export interface Ord<A> extends Eq<A> {
   readonly compare: (x: A, y: A) => Ordering;
 }
-
-/**
- * @@ type fncts.OrdOps
- */
-export interface OrdOps {}
-
-export const Ord: OrdOps = {};
 
 /**
  * @@ static fncts.OrdOps __call

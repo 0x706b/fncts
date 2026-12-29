@@ -18,9 +18,9 @@ export const Sink: SinkOps = Newtype.iso4<Sink>();
  * @@ type fncts.io.Push.Sink
  * @@ companion fncts.io.Push.SinkOps
  */
-export abstract class UnsafeSink<R, in E, in A> {
-  abstract onSuccess(value: A): IO<R, never, void>;
-  abstract onFailure(cause: Cause<E>): IO<R, never, void>;
+export interface UnsafeSink<R, in E, in A> {
+  onSuccess(value: A): IO<R, never, void>;
+  onFailure(cause: Cause<E>): IO<R, never, void>;
 }
 
 /**
@@ -30,10 +30,10 @@ export function unsafeMakeSink<R, E, A>(
   onSuccess: (value: A) => IO<R, never, unknown>,
   onFailure: (cause: Cause<E>) => IO<R, never, unknown>,
 ): UnsafeSink<R, E, A> {
-  return new (class extends UnsafeSink<R, E, A> {
-    onSuccess = onSuccess;
-    onFailure = onFailure;
-  })();
+  return {
+    onSuccess,
+    onFailure,
+  };
 }
 
 /**
@@ -46,14 +46,12 @@ export function makeSink<R, E, A>(
   return Sink.get(IO(Sink.unsafeMake(onSuccess, onFailure)));
 }
 
-export class WithEarlyExit<R, E, A> extends UnsafeSink<R, E, A> {
+export class WithEarlyExit<R, E, A> implements UnsafeSink<R, E, A> {
   constructor(
     readonly onSuccess: (value: A) => IO<R, never, void>,
     readonly onFailure: (cause: Cause<E>) => IO<R, never, void>,
     readonly earlyExit: UIO<void>,
-  ) {
-    super();
-  }
+  ) {}
 }
 
 /**
@@ -77,12 +75,11 @@ export function withEarlyExit<R, E, A, R1, B>(
   });
 }
 
-class ProvideSomeEnvironmentSink<R, E, A, R1> extends UnsafeSink<Exclude<R, R1>, E, A> {
+class ProvideSomeEnvironmentSink<R, E, A, R1> implements UnsafeSink<Exclude<R, R1>, E, A> {
   constructor(
     readonly sink: UnsafeSink<R, E, A>,
     readonly environment: Environment<R1>,
   ) {
-    super();
     this.onFailure = this.onFailure.bind(this);
     this.onSuccess = this.onSuccess.bind(this);
   }
@@ -106,12 +103,11 @@ export function provideSomeEnvironment<Env, R, E, A, R1>(
   return Sink.get(Sink.reverseGet(self).map((sink) => new ProvideSomeEnvironmentSink(sink, environment)));
 }
 
-class MapSink<R, E, A, B> extends UnsafeSink<R, E, A> {
+class MapSink<R, E, A, B> implements UnsafeSink<R, E, A> {
   constructor(
     readonly sink: UnsafeSink<R, E, B>,
     readonly f: (a: A) => B,
   ) {
-    super();
     this.onFailure = this.onFailure.bind(this);
     this.onSuccess = this.onSuccess.bind(this);
   }
@@ -125,12 +121,11 @@ class MapSink<R, E, A, B> extends UnsafeSink<R, E, A> {
   }
 }
 
-class FilterSink<R, E, A> extends UnsafeSink<R, E, A> {
+class FilterSink<R, E, A> implements UnsafeSink<R, E, A> {
   constructor(
     readonly sink: UnsafeSink<R, E, A>,
     readonly predicate: Predicate<A>,
   ) {
-    super();
     this.onFailure = this.onFailure.bind(this);
     this.onSuccess = this.onSuccess.bind(this);
   }
@@ -148,12 +143,11 @@ class FilterSink<R, E, A> extends UnsafeSink<R, E, A> {
   }
 }
 
-class FilterMapSink<R, E, A, B> extends UnsafeSink<R, E, A> {
+class FilterMapSink<R, E, A, B> implements UnsafeSink<R, E, A> {
   constructor(
     readonly sink: UnsafeSink<R, E, B>,
     readonly f: (a: A) => Maybe<B>,
   ) {
-    super();
     this.onFailure = this.onFailure.bind(this);
     this.onSuccess = this.onSuccess.bind(this);
   }
@@ -170,12 +164,11 @@ class FilterMapSink<R, E, A, B> extends UnsafeSink<R, E, A> {
   }
 }
 
-class MapIOSink<R, E, A, R1, E1, B> extends UnsafeSink<R | R1, E1, B> {
+class MapIOSink<R, E, A, R1, E1, B> implements UnsafeSink<R | R1, E1, B> {
   constructor(
     readonly sink: UnsafeSink<R, E | E1, A>,
     readonly f: (b: B) => IO<R1, E1, A>,
   ) {
-    super();
     this.onFailure = this.onFailure.bind(this);
     this.onSuccess = this.onSuccess.bind(this);
   }
@@ -192,12 +185,11 @@ class MapIOSink<R, E, A, R1, E1, B> extends UnsafeSink<R | R1, E1, B> {
   }
 }
 
-class FilterMapIOSink<R, E, A, R1, E1, B> extends UnsafeSink<R | R1, E1, B> {
+class FilterMapIOSink<R, E, A, R1, E1, B> implements UnsafeSink<R | R1, E1, B> {
   constructor(
     readonly sink: UnsafeSink<R, E | E1, A>,
     readonly f: (b: B) => IO<R1, E1, Maybe<A>>,
   ) {
-    super();
     this.onFailure = this.onFailure.bind(this);
     this.onSuccess = this.onSuccess.bind(this);
   }
@@ -218,12 +210,11 @@ class FilterMapIOSink<R, E, A, R1, E1, B> extends UnsafeSink<R | R1, E1, B> {
   }
 }
 
-class FilterIOSink<R, E, A> extends UnsafeSink<R, E, A> {
+class FilterIOSink<R, E, A> implements UnsafeSink<R, E, A> {
   constructor(
     readonly sink: UnsafeSink<R, E, A>,
     readonly f: (a: A) => IO<R, E, boolean>,
   ) {
-    super();
     this.onFailure = this.onFailure.bind(this);
     this.onSuccess = this.onSuccess.bind(this);
   }
@@ -246,12 +237,11 @@ class FilterIOSink<R, E, A> extends UnsafeSink<R, E, A> {
   }
 }
 
-class TapIOSink<R, E, A, R1, E1> extends UnsafeSink<R | R1, E, A> {
+class TapIOSink<R, E, A, R1, E1> implements UnsafeSink<R | R1, E, A> {
   constructor(
     readonly sink: UnsafeSink<R, E | E1, A>,
     readonly f: (a: A) => IO<R1, E1, unknown>,
   ) {
-    super();
     this.onFailure = this.onFailure.bind(this);
     this.onSuccess = this.onSuccess.bind(this);
   }
@@ -268,13 +258,12 @@ class TapIOSink<R, E, A, R1, E1> extends UnsafeSink<R | R1, E, A> {
   }
 }
 
-class LoopSink<R, E, A, B, C> extends UnsafeSink<R, E, A> {
+class LoopSink<R, E, A, B, C> implements UnsafeSink<R, E, A> {
   constructor(
     readonly sink: UnsafeSink<R, E, C>,
     private seed: B,
     readonly f: (acc: B, a: A) => readonly [C, B],
   ) {
-    super();
     this.onFailure = this.onFailure.bind(this);
     this.onSuccess = this.onSuccess.bind(this);
   }

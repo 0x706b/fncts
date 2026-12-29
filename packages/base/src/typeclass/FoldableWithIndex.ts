@@ -3,19 +3,13 @@ import type { Monoid } from "@fncts/base/typeclass/Monoid";
 
 /**
  * @@ type fncts.FoldableWithIndex
+ * @@ companion fncts.FoldableWithIndexOps
  * @@ derive nominal
  */
 export interface FoldableWithIndex<F extends Kind<Out<_>>, K> extends Foldable<F> {
   readonly foldLeftWithIndex: <A, B>(fa: F<A>, b: B, f: (i: K, b: B, a: A) => B) => B;
   readonly foldRightWithIndex: <A, B>(fa: F<A>, b: Eval<B>, f: (i: K, a: A, b: Eval<B>) => Eval<B>) => Eval<B>;
 }
-
-/**
- * @@ type fncts.FoldableWithIndexOps
- */
-export interface FoldableWithIndexOps {}
-
-export const FoldableWithIndex: FoldableWithIndexOps = {};
 
 /**
  * @@ fluent global foldLeftWithIndex

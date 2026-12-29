@@ -2,18 +2,12 @@ import type { Functor } from "@fncts/base/typeclass/Functor";
 
 /**
  * @@ type fncts.Alt
+ * @@ companion fncts.AltOps
  * @@ derive nominal
  */
 export interface Alt<F extends Kind<Out<_>>> extends Functor<F> {
   readonly alt: <A>(fa: F<A>, that: Lazy<F<A>>) => F<A>;
 }
-
-/**
- * @@ type fncts.AltOps
- */
-export interface AltOps {}
-
-export const Alt: AltOps = {};
 
 /**
  * @@ static fncts.AltOps alt

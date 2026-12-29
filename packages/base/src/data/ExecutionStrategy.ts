@@ -37,15 +37,9 @@ export function concurrentBounded(fiberBound: number): ConcurrentBounded {
 
 /**
  * @@ type fncts.ExecutionStrategy
+ * @@ companion fncts.ExecutionStrategyOps
  */
 export type ExecutionStrategy = Sequential | Concurrent | ConcurrentBounded;
-
-/**
- * @@ type fncts.ExecutionStrategyOps
- */
-export interface ExecutionStrategyOps {}
-
-export const ExecutionStrategy: ExecutionStrategyOps = {};
 
 /**
  * @@ fluent fncts.ExecutionStrategy match

@@ -3,16 +3,10 @@ import type { Monad } from "@fncts/base/typeclass/Monad";
 
 /**
  * @@ type fncts.MonadExcept
+ * @@ companion fncts.MonadExceptOps
  * @@ derive nominal
  */
 export interface MonadExcept<F extends Kind<Out<_>, Out<_>>> extends Monad<F<Forall, _>>, ApplicativeExcept<F> {}
-
-/**
- * @@ type fncts.MonadExceptOps
- */
-export interface MonadExceptOps {}
-
-export const MonadExcept: MonadExceptOps = {};
 
 /**
  * @@ static fncts.MonadExceptOps absolve

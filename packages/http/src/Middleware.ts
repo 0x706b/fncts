@@ -2,17 +2,11 @@ import type { HttpApp } from "@fncts/http/HttpApp";
 
 /**
  * @@ type fncts.http.Middleware
+ * @@ companion fncts.http.MiddlewareOps
  */
 export interface Middleware {
   <R, E>(self: HttpApp.Default<R, E>): HttpApp.Default<any, any>;
 }
-
-/**
- * @@ type fncts.http.MiddlewareOps
- */
-export interface MiddlewareOps {}
-
-export const Middleware: MiddlewareOps = {};
 
 export declare namespace Middleware {
   export interface Applied<R, E, A extends HttpApp.Default<any, any>> {

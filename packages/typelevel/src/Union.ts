@@ -11,4 +11,3 @@ export type ListOf<U> = _ListOf<U> extends infer X ? Cast<X, List> : never;
 
 type _ListOf<U, LN extends List = [], LastU = Last<U>> =
   Extends<[U], [never]> extends False ? _ListOf<Exclude<U, LastU>, Prepend<LN, LastU>> : LN;
-

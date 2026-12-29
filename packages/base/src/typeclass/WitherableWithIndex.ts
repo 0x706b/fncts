@@ -5,6 +5,7 @@ import type { Witherable } from "@fncts/base/typeclass/Witherable";
 
 /**
  * @@ type fncts.WitherableWithIndex
+ * @@ companion fncts.WitherableWithIndexOps
  * @@ derive nominal
  */
 export interface WitherableWithIndex<F extends Kind<Out<_>>, K>
@@ -20,13 +21,6 @@ export interface WitherableWithIndex<F extends Kind<Out<_>>, K>
     /** @@ auto */ G: Applicative<G>,
   ) => G<readonly [F<B>, F<B2>]>;
 }
-
-/**
- * @@ type fncts.WitherableWithIndexOps
- */
-export interface WitherableWithIndexOps {}
-
-export const WitherableWithIndex: WitherableWithIndexOps = {};
 
 export function filterWithIndexA<F extends Kind<Out<_>>, G extends Kind<Out<_>>, K, A>(
   fa: F<A>,

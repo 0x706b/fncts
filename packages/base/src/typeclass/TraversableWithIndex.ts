@@ -5,6 +5,7 @@ import type { Traversable } from "@fncts/base/typeclass/Traversable";
 
 /**
  * @@ type fncts.TraversableWithIndex
+ * @@ companion fncts.TraversableWithIndexOps
  * @@ derive nominal
  */
 export interface TraversableWithIndex<F extends Kind<Out<_>>, K>
@@ -15,10 +16,3 @@ export interface TraversableWithIndex<F extends Kind<Out<_>>, K>
     /** @@ auto */ G: Applicative<G>,
   ) => G<F<B>>;
 }
-
-/**
- * @@ type fncts.TraversableWithIndexOps
- */
-export interface TraversableWithIndexOps {}
-
-export const TraversableWithIndex: TraversableWithIndexOps = {};

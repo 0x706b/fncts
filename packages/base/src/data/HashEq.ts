@@ -4,15 +4,9 @@ import { Eq } from "@fncts/base/data/Eq";
 
 /**
  * @@ type fncts.HashEq
+ * @@ companion fncts.HashEqOps
  */
 export interface HashEq<A> extends Hash<A>, Eq<A> {}
-
-/**
- * @@ type fncts.HashEqOps
- */
-export interface HashEqOps {}
-
-export const HashEq: HashEqOps = {};
 
 /**
  * @@ static fncts.HashEqOps __call
