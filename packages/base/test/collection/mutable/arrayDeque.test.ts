@@ -1,7 +1,7 @@
 import type {} from "@fncts/base/global";
 import type {} from "@fncts/io/global";
 
-import { ArrayDeque } from "@fncts/base/collection/mutable/ArrayDeque";
+import { alloc, ArrayDeque } from "@fncts/base/collection/mutable/ArrayDeque";
 import { isJust, isNothing } from "@fncts/test/control/Assertion";
 
 function fromArray<A>(as: A[]): ArrayDeque<A> {
@@ -23,6 +23,47 @@ suite("ArrayDeque", () => {
       const deque = ArrayDeque.empty<number>(32);
       return deque.isEmpty.assert(isTrue) && deque.length.assert(strictEqualTo(0));
     });
+  });
+
+  suite("alloc", () => {
+    test("throws on negative length", () => {
+      let caught: unknown;
+      try {
+        alloc(-1);
+      } catch (err) {
+        caught = err;
+      }
+      return (
+        (caught instanceof Error).assert(isTrue) &&
+        ((caught as Error).message === "Non-negative array size required").assert(isTrue)
+      );
+    });
+
+    test("returns power of two at least 16 and greater than len", () => {
+      return (
+        alloc(0).assert(strictEqualTo(16)) &&
+        alloc(1).assert(strictEqualTo(16)) &&
+        alloc(16).assert(strictEqualTo(32)) &&
+        alloc((1 << 30) - 1).assert(strictEqualTo(1 << 30))
+      );
+    });
+
+    for (const len of [1 << 30, 2 ** 31, 2 ** 32, Infinity]) {
+      test(`throws on length ${len}`, () => {
+        let caught: unknown;
+        try {
+          alloc(len);
+        } catch (err) {
+          caught = err;
+        }
+        return (
+          (caught instanceof Error).assert(isTrue) &&
+          ((caught as Error).message === `ArrayDeque too big - cannot allocate ArrayDeque of length ${len}`).assert(
+            isTrue,
+          )
+        );
+      });
+    }
   });
 
   suite("addOne", () => {

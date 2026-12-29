@@ -12,7 +12,7 @@
  * for more information regarding copyright ownership
  */
 
-import { copyOfArray, improveHash, tableSizeFor } from "@fncts/base/collection/mutable/internal";
+import { copyOfArray, improveHash, TableIterator, tableSizeFor } from "@fncts/base/collection/mutable/internal";
 import { HashEq } from "@fncts/base/data/HashEq";
 import { assert } from "@fncts/base/util/assert";
 
@@ -34,7 +34,7 @@ export class HashSet<A> implements Iterable<A> {
   }
 
   [Symbol.iterator](): Iterator<A> {
-    return new HashSetIterator(this.table, (nd) => nd.key);
+    return new TableIterator(this.table, (nd) => nd.key);
   }
 
   private table: Array<Node<A> | undefined>;
@@ -212,47 +212,5 @@ class Node<K> {
       f(n.key);
       n = n.next;
     }
-  }
-}
-
-export class HashSetIterator<V, A> implements Iterator<A> {
-  private node: Node<V> | undefined;
-  private len: number;
-  private i    = 0;
-  private done = false;
-  constructor(
-    private table: Array<Node<V> | undefined>,
-    private extract: (nd: Node<V>) => A,
-  ) {
-    this.len = table.length;
-  }
-
-  next(): IteratorResult<A> {
-    if (this.done) {
-      return this.return();
-    }
-    if (this.node === undefined) {
-      while (this.i < this.len) {
-        const n = this.table[this.i];
-        this.i += 1;
-        if (n != null) {
-          this.node = n;
-          break;
-        }
-      }
-      if (this.node === undefined) {
-        return this.return();
-      }
-    }
-    const value = this.extract(this.node);
-    this.node   = this.node.next;
-    return { done: false, value };
-  }
-
-  return(value?: unknown): IteratorReturnResult<unknown> {
-    if (!this.done) {
-      this.done = true;
-    }
-    return { done: true, value };
   }
 }

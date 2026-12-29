@@ -12,7 +12,7 @@
  * for more information regarding copyright ownership
  */
 
-import { copyOfArray, improveHash, tableSizeFor } from "@fncts/base/collection/mutable/internal";
+import { copyOfArray, improveHash, TableIterator, tableSizeFor } from "@fncts/base/collection/mutable/internal";
 import { HashEq } from "@fncts/base/data/HashEq";
 import { assert } from "@fncts/base/util/assert";
 
@@ -34,7 +34,7 @@ export class HashMap<K, V> implements Iterable<readonly [K, V]> {
   }
 
   [Symbol.iterator](): Iterator<readonly [K, V]> {
-    return new HashMapIterator(this.table, (nd) => [nd.key, nd.value]);
+    return new TableIterator(this.table, (nd) => [nd.key, nd.value]);
   }
 
   static empty<K, V>(config?: HashEq<K>): HashMap<K, V> {
@@ -79,57 +79,20 @@ export class HashMap<K, V> implements Iterable<readonly [K, V]> {
   }
 
   updateWith(key: K, f: (v: Maybe<V>) => Maybe<V>): Maybe<V> {
-    const hash                               = this.computeHash(key);
-    const indexedHash                        = this.index(hash);
-    let foundNode: Node<K, V> | undefined    = undefined;
-    let previousNode: Node<K, V> | undefined = undefined;
-    const n = this.table[indexedHash];
-    if (n) {
-      let prev: Node<K, V> | undefined = undefined;
-      let nd: Node<K, V> | undefined   = n;
-      while (nd) {
-        if (hash === nd.hash && this.config.equals(key, nd.key)) {
-          previousNode = prev;
-          foundNode    = nd;
-          break;
-        } else if (nd.next === undefined || nd.hash > hash) {
-          break;
-        } else {
-          prev = nd;
-          nd   = nd.next;
-        }
-      }
-    }
+    const hash          = this.computeHash(key);
+    const n             = this.table[this.index(hash)];
+    const foundNode     = n === undefined ? undefined : n.findNode(key, hash, this.config.equals);
     const previousValue = foundNode === undefined ? Nothing() : Just(foundNode.value);
     const nextValue     = f(previousValue);
-    previousValue.match(
-      () =>
-        nextValue.match(
-          () => {
-            /* do nothing */
-          },
-          (value) => {
-            const newIndexedHash =
-              this.contentSize + 1 > this.threshold
-                ? (this.growTable(this.table.length * 2), this.index(hash))
-                : indexedHash;
-            this._set0(key, value, false, hash, newIndexedHash);
-          },
-        ),
-      () =>
-        nextValue.match(
-          () => {
-            if (previousNode !== undefined) {
-              previousNode.next = foundNode!.next;
-            } else {
-              this.table[indexedHash] = foundNode!.next;
-            }
-            this.contentSize -= 1;
-          },
-          (newValue) => {
-            foundNode!.value = newValue;
-          },
-        ),
+    nextValue.match(
+      () => {
+        if (foundNode !== undefined) {
+          this._deleteHash(key, hash);
+        }
+      },
+      (value) => {
+        this._setHash(key, value, hash, false);
+      },
     );
     return nextValue;
   }
@@ -306,47 +269,5 @@ class Node<K, V> {
       f(n.key, n.value);
       n = n.next;
     }
-  }
-}
-
-export class HashMapIterator<K, V, A> implements Iterator<A> {
-  private node: Node<K, V> | undefined;
-  private i = 0;
-  private len: number;
-  private done = false;
-  constructor(
-    private table: Array<Node<K, V> | undefined>,
-    private extract: (nd: Node<K, V>) => A,
-  ) {
-    this.len = table.length;
-  }
-
-  next(): IteratorResult<A> {
-    if (this.done) {
-      return this.return();
-    }
-    if (this.node === undefined) {
-      while (this.i < this.len) {
-        const n = this.table[this.i];
-        this.i += 1;
-        if (n != null) {
-          this.node = n;
-          break;
-        }
-      }
-      if (this.node === undefined) {
-        return this.return();
-      }
-    }
-    const value = this.extract(this.node);
-    this.node   = this.node.next;
-    return { done: false, value };
-  }
-
-  return(value?: unknown): IteratorReturnResult<unknown> {
-    if (!this.done) {
-      this.done = true;
-    }
-    return { done: true, value };
   }
 }

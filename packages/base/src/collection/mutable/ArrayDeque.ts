@@ -1,10 +1,10 @@
-const STABLE_SIZE          = 128;
-const DEFAULT_INITIAL_SIZE = 16;
+const STABLE_SIZE                 = 128;
+export const DEFAULT_INITIAL_SIZE = 16;
 
-function alloc(len: number): number {
+export function alloc(len: number): number {
   if (len < 0) throw new Error("Non-negative array size required");
+  if (len >= 1 << 30) throw new Error(`ArrayDeque too big - cannot allocate ArrayDeque of length ${len}`);
   const size = ((1 << 31) >>> Math.clz32(len)) << 1;
-  if (size < 0) throw new Error(`ArrayDeque too big - cannot allocate ArrayDeque of length ${len}`);
   return Math.max(size, DEFAULT_INITIAL_SIZE);
 }
 

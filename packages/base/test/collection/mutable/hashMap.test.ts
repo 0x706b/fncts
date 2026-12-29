@@ -2,6 +2,7 @@ import type {} from "@fncts/base/global";
 import type {} from "@fncts/io/global";
 
 import { HashMap } from "@fncts/base/collection/mutable/HashMap";
+import { TableIterator } from "@fncts/base/collection/mutable/internal";
 import { HashEq } from "@fncts/base/data/HashEq";
 import { isJust, isNothing } from "@fncts/test/control/Assertion";
 
@@ -199,6 +200,91 @@ suite("MutableHashMap", () => {
       const result = map.updateWith(0, () => Nothing());
       return result.assert(isNothing) && map.has(0).assert(isFalse) && map.size.assert(strictEqualTo(0));
     });
+
+    test("re-entrant clear and return Nothing keeps size 0", () => {
+      const map = HashMap.empty<number, string>();
+      map.set(0, "a");
+      const result = map.updateWith(0, () => {
+        map.clear();
+        return Nothing();
+      });
+      return result.assert(isNothing) && map.has(0).assert(isFalse) && map.size.assert(strictEqualTo(0));
+    });
+
+    test("re-entrant delete and return Nothing keeps size 0", () => {
+      const map = HashMap.empty<number, string>();
+      map.set(0, "a");
+      const result = map.updateWith(0, () => {
+        map.delete(0);
+        return Nothing();
+      });
+      return result.assert(isNothing) && map.has(0).assert(isFalse) && map.size.assert(strictEqualTo(0));
+    });
+
+    test("re-entrant table growth re-indexes target key", () => {
+      const config = HashEq({
+        hash: (n: number) => n,
+        equals: (a: number, b: number) => a === b,
+      });
+      const map    = HashMap.empty<number, string>(config);
+      const result = map.updateWith(16, () => {
+        for (let i = 0; i < 12; i++) {
+          map.set(i, `v${i}`);
+        }
+        return Just("target");
+      });
+      return (
+        result.assert(isJust(strictEqualTo("target"))) &&
+        map.get(16).assert(isJust(strictEqualTo("target"))) &&
+        map.size.assert(strictEqualTo(13))
+      );
+    });
+
+    test("re-entrant insert when missing and return Just updates in place without duplicates", () => {
+      const map    = HashMap.empty<number, string>();
+      const result = map.updateWith(0, () => {
+        map.set(0, "inner");
+        return Just("outer");
+      });
+      return (
+        result.assert(isJust(strictEqualTo("outer"))) &&
+        map.get(0).assert(isJust(strictEqualTo("outer"))) &&
+        map.size.assert(strictEqualTo(1))
+      );
+    });
+
+    test("re-entrant insert when missing and return Nothing keeps inserted entry", () => {
+      const map    = HashMap.empty<number, string>();
+      const result = map.updateWith(0, () => {
+        map.set(0, "inner");
+        return Nothing();
+      });
+      return (
+        result.assert(isNothing) &&
+        map.get(0).assert(isJust(strictEqualTo("inner"))) &&
+        map.size.assert(strictEqualTo(1))
+      );
+    });
+
+    test("propagates callback error without running deferred write", () => {
+      const map   = HashMap.empty<number, string>();
+      const boom  = new Error("boom");
+      let caught: unknown;
+      try {
+        map.updateWith(0, () => {
+          map.set(1, "before-throw");
+          throw boom;
+        });
+      } catch (err) {
+        caught = err;
+      }
+      return (
+        (caught === boom).assert(isTrue) &&
+        map.has(0).assert(isFalse) &&
+        map.get(1).assert(isJust(strictEqualTo("before-throw"))) &&
+        map.size.assert(strictEqualTo(1))
+      );
+    });
   });
 
   suite("forEach", () => {
@@ -250,6 +336,37 @@ suite("MutableHashMap", () => {
       const iterator = map[Symbol.iterator]();
       const first    = iterator.next();
       return first.done!.assert(isTrue);
+    });
+
+    test("returns a TableIterator instance", () => {
+      const map      = HashMap.empty<number, string>();
+      const iterator = map[Symbol.iterator]();
+      return (iterator instanceof TableIterator).assert(isTrue);
+    });
+
+    test("exhausted iterator returns { done: true, value: undefined }", () => {
+      const map = HashMap.empty<number, string>();
+      map.set(0, "a");
+      const iterator = map[Symbol.iterator]();
+      iterator.next();
+      const done = iterator.next();
+      return done.done!.assert(isTrue) && (done.value === undefined).assert(isTrue);
+    });
+
+    test("early return() keeps iterator done", () => {
+      const map = HashMap.empty<number, string>();
+      map.set(0, "a");
+      map.set(1, "b");
+      const iterator = map[Symbol.iterator]();
+      const first    = iterator.next();
+      const ret      = iterator.return!();
+      const after    = iterator.next();
+      return (
+        first.done!.assert(isFalse) &&
+        ret.done!.assert(isTrue) &&
+        after.done!.assert(isTrue) &&
+        (after.value === undefined).assert(isTrue)
+      );
     });
   });
 

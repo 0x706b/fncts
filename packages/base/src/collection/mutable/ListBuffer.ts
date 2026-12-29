@@ -17,7 +17,8 @@ import { _Nil } from "@fncts/base/collection/immutable/List/definition";
 export class ListBuffer<A> implements Iterable<A> {
   private first: List<A>             = _Nil;
   private last0: Cons<A> | undefined = undefined;
-  private len = 0;
+  private len                        = 0;
+  private exported                   = false;
 
   [Symbol.iterator](): Iterator<A> {
     return this.first[Symbol.iterator]();
@@ -42,6 +43,9 @@ export class ListBuffer<A> implements Iterable<A> {
     if (this.isEmpty) {
       throw new NoSuchElementError("tail on empty ListBuffer");
     }
+    if (this.len > 1) {
+      this.exported = true;
+    }
     return (this.first as Cons<A>).tail;
   }
 
@@ -50,6 +54,7 @@ export class ListBuffer<A> implements Iterable<A> {
     if (this.len === 0) {
       this.first = last1;
     } else {
+      this.ensureUnaliased();
       this.last0!.tail = last1;
     }
     this.last0 = last1;
@@ -69,20 +74,28 @@ export class ListBuffer<A> implements Iterable<A> {
     const h    = (this.first as Cons<A>).head;
     this.first = (this.first as Cons<A>).tail;
     this.len  -= 1;
+    if (this.len === 0) {
+      this.last0    = undefined;
+      this.exported = false;
+    }
     return h;
   }
 
   get toList(): List<A> {
+    this.exported = !this.isEmpty;
     return this.first;
   }
 
   insert(idx: number, elem: A): this {
     if (idx < 0 || idx > this.len) {
-      throw new IndexOutOfBoundsError(`${idx} is out of bounds (min 0, max ${this.len - 1})`);
+      throw new IndexOutOfBoundsError(`${idx} is out of bounds (min 0, max ${this.len})`);
     }
     if (idx === this.len) {
       this.append(elem);
     } else {
+      if (idx > 0) {
+        this.ensureUnaliased();
+      }
       const p  = this.locate(idx);
       const nx = new Cons(elem, this.getNext(p));
       if (p === undefined) {
@@ -119,5 +132,26 @@ export class ListBuffer<A> implements Iterable<A> {
       }
       return p;
     }
+  }
+
+  private ensureUnaliased(): void {
+    if (this.exported) {
+      this.copy();
+    }
+  }
+
+  private copy(): void {
+    const first1 = new Cons((this.first as Cons<A>).head, _Nil);
+    let last1    = first1;
+    let cur      = (this.first as Cons<A>).tail;
+    while (cur._tag === "Cons") {
+      const next = new Cons(cur.head, _Nil);
+      last1.tail = next;
+      last1      = next;
+      cur        = cur.tail;
+    }
+    this.first    = first1;
+    this.last0    = last1;
+    this.exported = false;
   }
 }

@@ -2,6 +2,7 @@ import type {} from "@fncts/base/global";
 import type {} from "@fncts/io/global";
 
 import { HashSet } from "@fncts/base/collection/mutable/HashSet";
+import { TableIterator } from "@fncts/base/collection/mutable/internal";
 import { HashEq } from "@fncts/base/data/HashEq";
 
 suite("MutableHashSet", () => {
@@ -198,6 +199,37 @@ suite("MutableHashSet", () => {
       const iterator = set[Symbol.iterator]();
       const first    = iterator.next();
       return first.done!.assert(isTrue);
+    });
+
+    test("returns a TableIterator instance", () => {
+      const set      = HashSet.empty<number>();
+      const iterator = set[Symbol.iterator]();
+      return (iterator instanceof TableIterator).assert(isTrue);
+    });
+
+    test("exhausted iterator returns { done: true, value: undefined }", () => {
+      const set = HashSet.empty<number>();
+      set.add(0);
+      const iterator = set[Symbol.iterator]();
+      iterator.next();
+      const done = iterator.next();
+      return done.done!.assert(isTrue) && (done.value === undefined).assert(isTrue);
+    });
+
+    test("early return() keeps iterator done", () => {
+      const set = HashSet.empty<number>();
+      set.add(0);
+      set.add(1);
+      const iterator = set[Symbol.iterator]();
+      const first    = iterator.next();
+      const ret      = iterator.return!();
+      const after    = iterator.next();
+      return (
+        first.done!.assert(isFalse) &&
+        ret.done!.assert(isTrue) &&
+        after.done!.assert(isTrue) &&
+        (after.value === undefined).assert(isTrue)
+      );
     });
   });
 
