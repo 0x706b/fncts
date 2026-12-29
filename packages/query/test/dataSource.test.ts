@@ -25,9 +25,9 @@ suite("DataSource", () => {
   suite("batchN", () => {
     const invalidSizes = [0, -1, 0.5, NaN, Infinity, -Infinity];
 
-    for (const size of invalidSizes) {
-      test.io(
-        `halts with IllegalArgumentError for invalid size ${String(size)} on non-empty and empty requests`,
+    test.io.for(invalidSizes)(
+      "halts with IllegalArgumentError for invalid size %s on non-empty and empty requests",
+      (size) =>
         IO.gen(function* (_) {
           const source   = new RecordingDataSource("test");
           const batched  = source.batchN(size);
@@ -65,8 +65,7 @@ suite("DataSource", () => {
             source.calls.length.assert(strictEqualTo(0))
           );
         }),
-      );
-    }
+    );
 
     test.io(
       "batches requests for valid integer and fractional sizes including empty requests",

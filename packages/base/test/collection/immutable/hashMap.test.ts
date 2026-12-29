@@ -574,22 +574,23 @@ suite("HashMap", () => {
     const alphabet = Array.from({ length: 58 }, (_, i) => String.fromCharCode(65 + i));
 
     suite("size", () => {
-      for (const explicit of [false, true]) {
-        test(explicit ? "array-node hashes 0..56" : "unordered insert and shuffled removal", () => {
-          let map     = HashMap.empty<string, number>();
-          const sizes = [map.size];
-          for (const [i, k] of insert.entries()) {
-            map = explicit ? setHash(map, k, i, i) : map.set(k, i);
-            sizes.push(map.size);
-          }
-          for (const [i, k] of (explicit ? insert : remove).entries()) {
-            map = explicit ? removeHash(map, k, i) : map.remove(k);
-            sizes.push(map.size);
-          }
-          const expected = Array.from({ length: 115 }, (_, i) => 57 - Math.abs(57 - i));
-          return sizes.assert(deepEqualTo(expected));
-        });
-      }
+      test.for([
+        { name: "unordered insert and shuffled removal", explicit: false },
+        { name: "array-node hashes 0..56", explicit: true },
+      ])("$name", ({ explicit }) => {
+        let map     = HashMap.empty<string, number>();
+        const sizes = [map.size];
+        for (const [i, k] of insert.entries()) {
+          map = explicit ? setHash(map, k, i, i) : map.set(k, i);
+          sizes.push(map.size);
+        }
+        for (const [i, k] of (explicit ? insert : remove).entries()) {
+          map = explicit ? removeHash(map, k, i) : map.remove(k);
+          sizes.push(map.size);
+        }
+        const expected = Array.from({ length: 115 }, (_, i) => 57 - Math.abs(57 - i));
+        return sizes.assert(deepEqualTo(expected));
+      });
     });
 
     suite("isEmpty", () => {
@@ -692,31 +693,32 @@ suite("HashMap", () => {
         );
       });
 
-      for (const pinned of [false, true]) {
-        test(pinned ? "three hash-0 entries" : "three entries in any order", () => {
-          const map     = pinned ? setHash(collision, "c", 0, 7) : single.set("b", 5).set("c", 7);
-          const it      = map[Symbol.iterator]();
-          const steps   = [it.next(), it.next(), it.next()];
-          const entries = steps.map((step) => step.value);
-          const expected: Array<readonly [string, number]> = pinned
-            ? [
-                ["b", 5],
-                ["a", 3],
-                ["c", 7],
-              ]
-            : [
-                ["a", 3],
-                ["b", 5],
-                ["c", 7],
-              ];
-          return (
-            steps.every((step) => step.done === false).assert(isTrue) &&
-            it.next().done!.assert(isTrue) &&
-            (pinned ? entries : sorted(entries)).assert(deepEqualTo(expected)) &&
-            (pinned ? Array.from(map) : sorted(map)).assert(deepEqualTo(expected))
-          );
-        });
-      }
+      test.for([
+        { name: "three entries in any order", pinned: false },
+        { name: "three hash-0 entries", pinned: true },
+      ])("$name", ({ pinned }) => {
+        const map     = pinned ? setHash(collision, "c", 0, 7) : single.set("b", 5).set("c", 7);
+        const it      = map[Symbol.iterator]();
+        const steps   = [it.next(), it.next(), it.next()];
+        const entries = steps.map((step) => step.value);
+        const expected: Array<readonly [string, number]> = pinned
+          ? [
+              ["b", 5],
+              ["a", 3],
+              ["c", 7],
+            ]
+          : [
+              ["a", 3],
+              ["b", 5],
+              ["c", 7],
+            ];
+        return (
+          steps.every((step) => step.done === false).assert(isTrue) &&
+          it.next().done!.assert(isTrue) &&
+          (pinned ? entries : sorted(entries)).assert(deepEqualTo(expected)) &&
+          (pinned ? Array.from(map) : sorted(map)).assert(deepEqualTo(expected))
+        );
+      });
 
       test("for..of sums 20,000 entries", () => {
         let total = 0;
@@ -865,26 +867,30 @@ suite("HashMap", () => {
         }
       }
 
-      for (const shape of ["standalone", "collision"]) {
-        for (const method of ["modify", "modifyHash"]) {
-          test(`${method} with a fresh Just preserves the ${shape} leaf and representative`, () => {
-            const key   = { id: 1 };
-            const other = { id: 1 };
-            const one   = byId.set(key, 3);
-            const base  = shape === "standalone" ? one : one.set({ id: 2 }, 5);
-            const root  = base.root;
-            const leaf  = firstLeaf(base);
-            const next  = method === "modify" ? base.modify(other, () => Just(3)) : base.modifyHash(other, 0, () => Just(3));
-            return (
-              (next === base).assert(isTrue) &&
-              (next.root === root).assert(isTrue) &&
-              (firstLeaf(next) === leaf).assert(isTrue) &&
-              (leaf?.key === key).assert(isTrue)
-            );
-          });
-        }
+      test.for([
+        { shape: "standalone", method: "modify" },
+        { shape: "standalone", method: "modifyHash" },
+        { shape: "collision", method: "modify" },
+        { shape: "collision", method: "modifyHash" },
+      ] as const)("$method with a fresh Just preserves the $shape leaf and representative", ({ shape, method }) => {
+        const key   = { id: 1 };
+        const other = { id: 1 };
+        const one   = byId.set(key, 3);
+        const base  = shape === "standalone" ? one : one.set({ id: 2 }, 5);
+        const root  = base.root;
+        const leaf  = firstLeaf(base);
+        const next  = method === "modify" ? base.modify(other, () => Just(3)) : base.modifyHash(other, 0, () => Just(3));
+        return (
+          (next === base).assert(isTrue) &&
+          (next.root === root).assert(isTrue) &&
+          (firstLeaf(next) === leaf).assert(isTrue) &&
+          (leaf?.key === key).assert(isTrue)
+        );
+      });
 
-        test(`only the original Maybe preserves a ${shape} NaN leaf`, () => {
+      test.for(["standalone", "collision"] as const)(
+        "only the original Maybe preserves a %s NaN leaf",
+        (shape) => {
           const key     = { id: 1 };
           const other   = { id: 1 };
           const one     = byId.set(key, NaN);
@@ -909,8 +915,8 @@ suite("HashMap", () => {
               })
               .assert(isTrue)
           );
-        });
-      }
+        },
+      );
     });
 
     suite("remove", () => {

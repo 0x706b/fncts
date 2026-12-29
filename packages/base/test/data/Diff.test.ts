@@ -183,13 +183,11 @@ suite("Diff", () => {
       ["HashMap", HashMap([1, 1]), HashMap([1, 2])],
       ["HashSet", HashSet.make(1), HashSet.make(2)],
     ];
-    for (const [name, a, b] of pairs) {
-      test(name, () => {
-        const diff      = Diff.unknown.run(a, b);
-        const container = diff.isRecord() || diff.isSequence() || diff.isSet();
-        return isDiffable(a).assert(isTrue) && (container && diff.label === name && diff.hasChanges).assert(isTrue);
-      });
-    }
+    test.each(pairs)("%s", (name, a, b) => {
+      const diff      = Diff.unknown.run(a, b);
+      const container = diff.isRecord() || diff.isSequence() || diff.isSet();
+      return isDiffable(a).assert(isTrue) && (container && diff.label === name && diff.hasChanges).assert(isTrue);
+    });
     test("empty variants and mismatched tags", () =>
       isDiffable(Nothing()).assert(isTrue) &&
       isDiffable(List.empty()).assert(isTrue) &&
