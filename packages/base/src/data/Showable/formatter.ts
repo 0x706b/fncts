@@ -9,7 +9,10 @@ import {
   strEscape,
   strEscapeSequencesReplacer,
 } from "@fncts/base/data/Showable/util";
+import { getOwnOrInheritedDescriptor } from "@fncts/base/internal/property";
 import { isFunction, isObject, isSymbol } from "@fncts/base/util/predicates";
+
+export { getOwnOrInheritedDescriptor };
 
 /**
  * A pluggable formatter evaluated sequentially by `formatValue`.
@@ -173,21 +176,6 @@ export function formatBlock(args: FormatBlockArgs): ShowComputation {
         .zipLeft(Pure.update((s: ShowState) => ({ ...s, depth: prevDepth })));
     }),
   );
-}
-
-/**
- * Walks the prototype chain of `value` and returns the first property descriptor found for `key`.
- */
-export function getOwnOrInheritedDescriptor(value: object, key: PropertyKey): PropertyDescriptor | undefined {
-  let owner: object | null = value;
-  while (owner !== null) {
-    const descriptor = Object.getOwnPropertyDescriptor(owner, key);
-    if (descriptor !== undefined) {
-      return descriptor;
-    }
-    owner = Object.getPrototypeOf(owner);
-  }
-  return undefined;
 }
 
 /**

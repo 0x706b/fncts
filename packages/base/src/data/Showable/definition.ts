@@ -1,5 +1,7 @@
 import type { ShowComputation } from "@fncts/base/data/Showable/env";
 
+import { getOwnOrInheritedMethod } from "@fncts/base/internal/property";
+
 /**
  * Symbol key used to define custom `Showable` formatting methods on objects.
  */
@@ -27,15 +29,7 @@ export interface Showable {
  * `[showableSymbol]` method if present as a function-valued data property, without invoking getters.
  */
 export function getShowableMethod(value: object): (() => ShowComputation) | undefined {
-  let current: object | null = value;
-  while (current !== null) {
-    const descriptor = Object.getOwnPropertyDescriptor(current, showableSymbol);
-    if (descriptor !== undefined) {
-      return typeof descriptor.value === "function" ? (descriptor.value as () => ShowComputation) : undefined;
-    }
-    current = Object.getPrototypeOf(current);
-  }
-  return undefined;
+  return getOwnOrInheritedMethod<() => ShowComputation>(value, showableSymbol);
 }
 
 /**

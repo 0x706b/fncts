@@ -1,5 +1,7 @@
 import type { DiffComputation } from "./env.js";
 
+import { getOwnOrInheritedMethod } from "@fncts/base/internal/property";
+
 export const diffSymbol: unique symbol = Symbol.for("fncts.Diffable");
 
 /**
@@ -45,15 +47,7 @@ export function makeDiff<A>(D: Diff<A>): Diff<A> {
 }
 
 export function getDiffableMethod(value: object): ((actual: unknown) => DiffComputation) | undefined {
-  let current: object | null = value;
-  while (current !== null) {
-    const descriptor = Object.getOwnPropertyDescriptor(current, diffSymbol);
-    if (descriptor !== undefined) {
-      return typeof descriptor.value === "function" ? descriptor.value : undefined;
-    }
-    current = Object.getPrototypeOf(current);
-  }
-  return undefined;
+  return getOwnOrInheritedMethod<(actual: unknown) => DiffComputation>(value, diffSymbol);
 }
 
 /**
