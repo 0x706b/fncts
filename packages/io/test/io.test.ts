@@ -1993,13 +1993,13 @@ suite("IO", () => {
   suite("heap", () => {
     test.io(
       "unit.forever is safe",
+      { timeout: 6_000 },
       Do((Δ) => {
         const fiber = Δ(IO.unit.forever.fork);
         Δ(Live.live(IO.sleep((5).seconds)));
         Δ(fiber.interrupt);
         return true.assert(completes);
       }),
-      { timeout: 6_000 },
     );
   });
 

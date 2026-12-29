@@ -618,12 +618,12 @@ suite("Iterable", () => {
 
     test.io(
       "concat toArray is concatenation",
+      { timeout: 10_000 },
       Gen.int.array.zip(Gen.int.array).check(([as, bs]) => {
         const actual   = as.toIterable.concat(bs.toIterable).toArray;
         const expected = as.concat(bs);
         return actual.assert(deepEqualTo(expected));
       }),
-      { timeout: 10_000 },
     );
 
     test.io(

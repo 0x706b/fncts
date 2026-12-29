@@ -858,10 +858,10 @@ suite("ReadonlyArray", () => {
 
     test.io(
       "concat length is sum",
+      { timeout: 10_000 },
       Gen.int.array
         .zip(Gen.int.array)
         .check(([as, bs]) => as.concat(bs).length.assert(strictEqualTo(as.length + bs.length))),
-      { timeout: 10_000 },
     );
 
     test.io(

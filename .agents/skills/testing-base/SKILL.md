@@ -115,13 +115,13 @@ import type {} from "@fncts/io/global";
 
 test.io(
   "buffer used",
+  { timeout: 20_000 },
   Gen.int.conc.zip(Gen.int.conc).check(([as, bs]) => {
     const effect = IO.succeed(bs.foldLeft(as, (acc, a) => acc.append(a)));
     const actual = IO.allConcurrent(Iterable.replicate(100, effect));
     const expected = as.concat(bs);
     return actual.assertIO(every(strictEqualTo(expected)));
   }),
-  { timeout: 20_000 },
 );
 ```
 
