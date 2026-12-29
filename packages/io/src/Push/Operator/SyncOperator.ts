@@ -67,7 +67,7 @@ const SyncOperatorFusionMap: SyncOperatorFusionMap = {
   },
   [SyncOperatorTag.Filter]: {
     [SyncOperatorTag.Map]: (op1, op2) => FilterMap((a) => (op1.f(a) ? Just(op2.f(a)) : Nothing())),
-    [SyncOperatorTag.Filter]: (op1, op2) => Filter(op1.f && op2.f),
+    [SyncOperatorTag.Filter]: (op1, op2) => Filter((a) => op1.f(a) && op2.f(a)),
     [SyncOperatorTag.FilterMap]: (op1, op2) => FilterMap((a) => (op1.f(a) ? op2.f(a) : Nothing())),
   },
   [SyncOperatorTag.FilterMap]: {

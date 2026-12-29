@@ -88,8 +88,10 @@ const IOOperatorFusionMap: IOOperatorFusionMap = {
   [IOOperatorTag.FilterIO]: {
     [IOOperatorTag.MapIO]: (op1, op2) =>
       FilterMapIO((a) => op1.f(a).flatMap((b) => (b ? op2.f(a).map(Maybe.just) : IO.succeedNow(Nothing())))),
-    [IOOperatorTag.TapIO]: (op1, op2) => FilterIO((a) => op1.f(a).tap(() => op2.f(a))),
-    [IOOperatorTag.FilterIO]: (op1, op2) => FilterIO((a) => op1.f(a).zipWith(op2.f(a), (b1, b2) => b1 && b2)),
+    [IOOperatorTag.TapIO]: (op1, op2) =>
+      FilterIO((a) => op1.f(a).flatMap((b) => (b ? op2.f(a).as(true) : IO.succeedNow(false)))),
+    [IOOperatorTag.FilterIO]: (op1, op2) =>
+      FilterIO((a) => op1.f(a).flatMap((b) => (b ? op2.f(a) : IO.succeedNow(false)))),
     [IOOperatorTag.FilterMapIO]: (op1, op2) =>
       FilterMapIO((a) => op1.f(a).flatMap((b) => (b ? op2.f(a) : IO.succeedNow(Nothing())))),
   },
@@ -101,7 +103,7 @@ const IOOperatorFusionMap: IOOperatorFusionMap = {
         op1.f(a).flatMap((mb) =>
           mb.match(
             () => IO.succeedNow(Nothing()),
-            (b) => op2.f(b).as(() => a),
+            (b) => op2.f(b).as(Just(b)),
           ),
         ),
       ),

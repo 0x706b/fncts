@@ -1,6 +1,6 @@
 import type { Scope } from "../Scope.js";
 import type { Push } from "@fncts/io/Push";
-import type { UnsafeSink } from "@fncts/io/Push/Sink";
+import type { Sink } from "@fncts/io/Push/Sink";
 
 import { HashSet as MutableHashSet } from "@fncts/base/collection/mutable/HashSet";
 import { PushTypeId, PushVariance } from "@fncts/io/Push/definition";
@@ -23,7 +23,7 @@ export class AtomicSubject<E, A> extends PSubject<Scope, never, E, E, A, A> {
     return this.sinks.size;
   }
 
-  protected sinks = MutableHashSet.empty<readonly [UnsafeSink<any, E, A>, Environment<any>, Scope.Closeable]>();
+  protected sinks = MutableHashSet.empty<readonly [Sink<any, E, A>, Environment<any>, Scope.Closeable]>();
 
   protected interruptScopes = IO.fiberIdWith((fiberId) =>
     this.sinks.foreachDiscardIO(([, , scope]) => scope.close(Exit.interrupt(fiberId))),
@@ -31,7 +31,7 @@ export class AtomicSubject<E, A> extends PSubject<Scope, never, E, E, A, A> {
 
   readonly interrupt = this.interruptScopes;
 
-  run<R1>(sink: UnsafeSink<R1, E, A>): IO<Scope | R1, never, void> {
+  run<R1>(sink: Sink<R1, E, A>): IO<Scope | R1, never, void> {
     return this.addSink(sink, (scope) => scope.awaitClose);
   }
 
@@ -43,10 +43,7 @@ export class AtomicSubject<E, A> extends PSubject<Scope, never, E, E, A, A> {
     return IO.defer(this.unsafeOnFailure(cause));
   }
 
-  protected addSink<R, R1, B>(
-    sink: UnsafeSink<R, E, A>,
-    f: (scope: Scope) => IO<R1, never, B>,
-  ): IO<Scope | R1, never, B> {
+  protected addSink<R, R1, B>(sink: Sink<R, E, A>, f: (scope: Scope) => IO<R1, never, B>): IO<Scope | R1, never, B> {
     return withScope(
       (innerScope) =>
         IO.environmentWithIO((environment) => {

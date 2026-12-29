@@ -79,7 +79,7 @@ export function syncOnce<A>(f: () => A): UIO<A> {
 /**
  * @@ fluent fncts.io.Push.SyncProducer runSink
  */
-export function runSink<R, E, A>(self: SyncProducer<A>, sink: Push.UnsafeSink<R, E, A>): IO<R, never, unknown> {
+export function runSink<R, E, A>(self: SyncProducer<A>, sink: Push.Sink<R, E, A>): IO<R, never, unknown> {
   switch (self._tag) {
     case SyncProducerTag.Success:
       return sink.onSuccess(self.source);
@@ -92,7 +92,7 @@ export function runSink<R, E, A>(self: SyncProducer<A>, sink: Push.UnsafeSink<R,
   }
 }
 
-function arrayToSink<A, R>(array: ReadonlyArray<A>, sink: Push.UnsafeSink<R, never, A>): IO<R, never, unknown> {
+function arrayToSink<A, R>(array: ReadonlyArray<A>, sink: Push.Sink<R, never, A>): IO<R, never, unknown> {
   if (array.length === 0) return IO.unit;
   else if (array.length === 1) return sink.onSuccess(array[0]);
   else {
@@ -100,6 +100,6 @@ function arrayToSink<A, R>(array: ReadonlyArray<A>, sink: Push.UnsafeSink<R, nev
   }
 }
 
-function iterableToSink<A, R>(iterable: Iterable<A>, sink: Push.UnsafeSink<R, never, A>): IO<R, never, unknown> {
+function iterableToSink<A, R>(iterable: Iterable<A>, sink: Push.Sink<R, never, A>): IO<R, never, unknown> {
   return IO.foreach(iterable, (a) => sink.onSuccess(a));
 }

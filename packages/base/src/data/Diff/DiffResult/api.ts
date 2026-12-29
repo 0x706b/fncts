@@ -23,14 +23,14 @@ export function hasChanges(self: DiffResult): boolean {
       return self.ops.some((op) => op._tag !== "Keep");
     case DiffResultTag.Sequence:
       return self.ops.some(
-        (op) => op._tag === "Remove" || op._tag === "Add" || (op._tag === "Change" && hasChanges(op.diff)),
+        (op) => op._tag === "Remove" || op._tag === "Add" || (op._tag === "Change" && op.diff.hasChanges),
       );
     case DiffResultTag.Record:
       return self.entries.some(
         (entry) =>
           entry.op._tag === "Remove" ||
           entry.op._tag === "Add" ||
-          (entry.op._tag === "Change" && hasChanges(entry.op.diff)),
+          (entry.op._tag === "Change" && entry.op.diff.hasChanges),
       );
     case DiffResultTag.Set:
       return self.ops.some((op) => op._tag !== "Keep");

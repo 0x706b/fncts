@@ -1,12 +1,11 @@
 import type { Atomic } from "./Atomic.js";
 import type { Cause } from "@fncts/base/data/Cause";
 import type { Either } from "@fncts/base/data/Either";
-import type { UnsafeSink } from "@fncts/io/Push/Sink";
+import type { Sink } from "@fncts/io/Push/Sink";
 import type { PRef } from "@fncts/io/Ref";
 import type { Scope } from "@fncts/io/Scope";
 
 import { IO } from "@fncts/io/IO";
-import { Sink } from "@fncts/io/Push/Sink";
 import { type PSynchronized, PSynchronizedInternal } from "@fncts/io/Ref";
 
 import { PRefSubject } from "./RefSubject.js";
@@ -171,7 +170,7 @@ export class Derived<EnvIn, EnvOut, ErrIn, ErrOut, ErrInRef, In, Out> extends PR
     );
   }
 
-  run<R1>(sink: UnsafeSink<R1, ErrOut, Out>): IO<Scope | EnvOut | R1, never, void> {
+  run<R1>(sink: Sink<R1, ErrOut, Out>): IO<Scope | EnvOut | R1, never, void> {
     return this.use(({ ref, mapGet, mapGetError }) =>
       ref.run(
         Sink.unsafeMake(

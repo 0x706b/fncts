@@ -1,7 +1,7 @@
 import type { Scope } from "../Scope.js";
 import type { Subject } from "../Subject.js";
 import type { Cause } from "@fncts/base/data/Cause";
-import type { UnsafeSink } from "@fncts/io/Push/Sink";
+import type { Sink } from "@fncts/io/Push/Sink";
 
 import { AtomicReference } from "@fncts/base/internal/AtomicReference";
 
@@ -29,7 +29,7 @@ export class HoldSubject<E, A> extends AtomicSubject<E, A> implements Hold<E, A>
     });
   }
 
-  run<R1>(sink: UnsafeSink<R1, E, A>): IO<Scope | R1, never, void> {
+  run<R1>(sink: Sink<R1, E, A>): IO<Scope | R1, never, void> {
     return this.addSink(
       sink,
       (scope) =>

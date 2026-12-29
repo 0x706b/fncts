@@ -1,5 +1,4 @@
 import type { MergeStrategy } from "./MergeStrategy.js";
-import type { UnsafeSink } from "@fncts/io/Push/Sink";
 
 import { IO, IOTag } from "@fncts/io/IO";
 import { Push, PushPrimitive, PushTag } from "@fncts/io/Push/definition";
@@ -30,7 +29,7 @@ class BracketExit<R, E, A, R1, E1, B, R2, E2, C> extends Push<R | R1 | R2, E | E
     super();
   }
 
-  run<R3>(sink: Push.UnsafeSink<R3, E | E1 | E2, B>): IO<R | R1 | R2 | R3, never, void> {
+  run<R3>(sink: Push.Sink<R3, E | E1 | E2, B>): IO<R | R1 | R2 | R3, never, void> {
     return IO.bracketExit(
       this.acquire,
       (a) => this.use(a).run(sink),
@@ -53,38 +52,40 @@ class CombineLatest<R, E, A> extends Push<R | Scope, E, ReadonlyArray<A>> {
     super();
   }
 
-  run<R1>(sink: UnsafeSink<R1, E, readonly A[]>): IO<Scope | R | R1, never, void> {
-    return FlattenStrategy.Unbounded.withFork((fork) =>
-      Do((Δ) => {
-        const size          = this.streams.size;
-        const latch         = Δ(CountdownLatch(size));
-        const ref: Array<A> = Array(size).fill(CombineLatest.UNSET, 0, size);
-        const emitIfReady   = IO.defer(sink.onSuccess(ref)).whenIO(latch.isOpen);
+  run<R1>(sink: Sink<R1, E, readonly A[]>): IO<Scope | R | R1, never, void> {
+    return FlattenStrategy.Unbounded.withFork(
+      (fork) =>
+        Do((Δ) => {
+          const size          = this.streams.size;
+          const latch         = Δ(CountdownLatch(size));
+          const ref: Array<A> = Array(size).fill(CombineLatest.UNSET, 0, size);
+          const emitIfReady   = IO.defer(sink.onSuccess(ref.slice())).whenIO(latch.isOpen);
 
-        Δ(
-          IO.foreach(this.streams.zipWithIndex, ([i, stream]) =>
-            fork(
-              stream.run(
-                Sink.unsafeMake(
-                  (value) =>
-                    IO.defer(() => {
-                      const indexEmpty = ref[i] === CombineLatest.UNSET;
+          Δ(
+            IO.foreach(this.streams.zipWithIndex, ([i, stream]) =>
+              fork(
+                stream.run(
+                  Sink.unsafeMake(
+                    (value) =>
+                      IO.defer(() => {
+                        const indexEmpty = ref[i] === CombineLatest.UNSET;
 
-                      ref[i] = value;
+                        ref[i] = value;
 
-                      if (indexEmpty) {
-                        return latch.countDown;
-                      } else {
-                        return IO.unit;
-                      }
-                    }) > emitIfReady,
-                  (cause) => sink.onFailure(cause),
+                        if (indexEmpty) {
+                          return latch.countDown;
+                        } else {
+                          return IO.unit;
+                        }
+                      }) > emitIfReady,
+                    (cause) => sink.onFailure(cause),
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-      }),
+          );
+        }),
+      ExecutionStrategy.concurrent,
     );
   }
 }
@@ -108,7 +109,7 @@ class ContramapEnvironment<R, E, A, R1> extends Push<R1, E, A> {
     super();
   }
 
-  run<R2>(sink: UnsafeSink<R2, E, A>): IO<R1 | R2, never, void> {
+  run<R2>(sink: Sink<R2, E, A>): IO<R1 | R2, never, void> {
     return this.self.run(sink).contramapEnvironment(this.f);
   }
 }
@@ -127,7 +128,7 @@ class Defer<R, E, A> extends Push<R, E, A> {
   constructor(readonly self: Lazy<Push<R, E, A>>) {
     super();
   }
-  run<R1>(sink: UnsafeSink<R1, E, A>): IO<R | R1, never, void> {
+  run<R1>(sink: Sink<R1, E, A>): IO<R | R1, never, void> {
     return IO.defer(this.self().run(sink));
   }
 }
@@ -164,7 +165,7 @@ class Filter<R, E, A, B extends A = A> extends Push<R, E, B> {
   ) {
     super();
   }
-  run<R1>(sink: UnsafeSink<R1, E, B>): IO<R | R1, never, void> {
+  run<R1>(sink: Sink<R1, E, B>): IO<R | R1, never, void> {
     return this.self.run(
       Sink.unsafeMake(
         (value) => {
@@ -195,7 +196,7 @@ class FilterMap<R, E, A, B> extends Push<R, E, B> {
   ) {
     super();
   }
-  run<R1>(sink: UnsafeSink<R1, E, B>): IO<R | R1, never, void> {
+  run<R1>(sink: Sink<R1, E, B>): IO<R | R1, never, void> {
     return this.self.run(
       Sink.unsafeMake(
         (value) =>
@@ -235,7 +236,7 @@ export function flatMap<R, E, A, R1, E1, B>(
 export function flatMapUnbounded<R, E, A, R1, E1, B>(
   self: Push<R, E, A>,
   f: (a: A) => Push<R1, E1, B>,
-): Push<R | R1, E | E1, B> {
+): Push<R | R1 | Scope, E | E1, B> {
   return self.flatMapWithStrategy(f, FlattenStrategy.Unbounded, ExecutionStrategy.concurrent);
 }
 
@@ -247,7 +248,7 @@ export function flatMapWithStrategy<R, E, A, R1, E1, B>(
   f: (a: A) => Push<R1, E1, B>,
   flattenStrategy: FlattenStrategy,
   executionStrategy: ExecutionStrategy,
-): Push<R | R1, E | E1, B> {
+): Push<R | R1 | Scope, E | E1, B> {
   const op = new PushPrimitive(PushTag.OnSuccessWithStrategy);
   op.i0    = self;
   op.i1    = f;
@@ -325,7 +326,7 @@ export function haltNow(error: unknown): Push<never, never, never> {
  * @@ static fncts.io.PushOps __call
  */
 export function makePush<R, E, A>(
-  run: <R1>(sink: Push.UnsafeSink<R1, E, A>) => IO<R | R1, never, unknown>,
+  run: <R1>(sink: Push.Sink<R1, E, A>) => IO<R | R1, never, unknown>,
 ): Push<R, E, A> {
   const op = new PushPrimitive(PushTag.FromPush) as any;
   op.i0    = run;
@@ -339,7 +340,7 @@ class Map<R, E, A, B> extends Push<R, E, B> {
   ) {
     super();
   }
-  run<R1>(sink: UnsafeSink<R1, E, B>): IO<R | R1, never, void> {
+  run<R1>(sink: Sink<R1, E, B>): IO<R | R1, never, void> {
     return this.self.run(
       Sink.unsafeMake(
         (value) => sink.onSuccess(this.f(value)),
@@ -365,7 +366,7 @@ class MapAccum<R, E, A, S, B> extends Push<R, E, B> {
     super();
   }
 
-  run<R1>(sink: UnsafeSink<R1, E, B>): IO<R | R1, never, void> {
+  run<R1>(sink: Sink<R1, E, B>): IO<R | R1, never, void> {
     return IO.defer(() => {
       let acc = this.seed;
       return this.self.run(
@@ -401,7 +402,7 @@ class MapIO<R, E, A, R1, E1, B> extends Push<R | R1, E | E1, B> {
     super();
   }
 
-  run<R2>(sink: UnsafeSink<R2, E | E1, B>): IO<R | R1 | R2, never, void> {
+  run<R2>(sink: Sink<R2, E | E1, B>): IO<R | R1 | R2, never, void> {
     return this.self.run(
       Sink.unsafeMake(
         (value) => this.f(value).matchCauseIO(sink.onFailure, sink.onSuccess),
@@ -426,7 +427,7 @@ export function mapIOWithStrategy<R, E, A, R1, E1, B>(
   f: (a: A) => IO<R1, E1, B>,
   flattenStrategy: FlattenStrategy,
   executionStrategy: ExecutionStrategy,
-): Push<R | R1, E | E1, B> {
+): Push<R | R1 | Scope, E | E1, B> {
   return self.flatMapWithStrategy((a) => Push.fromIO(f(a)), flattenStrategy, executionStrategy);
 }
 
@@ -443,7 +444,7 @@ class MergeWithStrategy<Ps extends ReadonlyArray<Push<any, any, any>>> extends P
   }
 
   run<R1>(
-    sink: UnsafeSink<R1, Push.ErrorOf<Ps[number]>, Push.ValueOf<Ps[number]>>,
+    sink: Sink<R1, Push.ErrorOf<Ps[number]>, Push.ValueOf<Ps[number]>>,
   ): IO<Push.EnvironmentOf<Ps[number]> | R1, never, void> {
     return this.mergeStrategy.runMerge(this.ps, sink);
   }
@@ -462,18 +463,59 @@ export function mergeWithStrategy<Ps extends ReadonlyArray<Push<any, any, any>>>
 /**
  * @@ fluent fncts.io.Push observe
  */
-export function observe<R, E, A, R1>(self: Push<R, E, A>, f: (a: A) => IO<R1, never, void>): IO<R | R1, never, void> {
-  return self.run(Sink.unsafeMake(f, (cause) => IO.failCause(cause).orHalt));
+export function observe<R, E, A, R1, E1>(
+  self: Push<R, E, A>,
+  f: (a: A) => IO<R1, E1, unknown>,
+): IO<R | R1, E | E1, void> {
+  return IO.uninterruptibleMask((restore) =>
+    Do((Δ) => {
+      const done   = Δ(Future.make<E | E1, void>());
+      let finished = false;
+
+      const onFailure = (cause: Cause<E | E1>): UIO<void> =>
+        IO.defer(() => {
+          if (finished) {
+            return IO.unit;
+          }
+          finished = true;
+          return done.failCause(cause).asUnit;
+        });
+
+      const onSuccess = (value: A): IO<R1, never, void> =>
+        IO.defer(() => {
+          if (finished) {
+            return IO.unit;
+          }
+          return f(value).catchAllCause(onFailure).asUnit;
+        });
+
+      const fiber = Δ(
+        restore(
+          self.run(Sink.unsafeMake(onSuccess, onFailure)).matchCauseIO(onFailure, () =>
+            IO.defer(() => {
+              if (finished) {
+                return IO.unit;
+              }
+              finished = true;
+              return done.succeed(undefined).asUnit;
+            }),
+          ),
+        ).fork,
+      );
+
+      Δ(restore(done.await).ensuring(fiber.interrupt));
+    }),
+  );
 }
 
-class OrElseCause<R, E, A, R1, E1, B> extends Push<R | R1, E | E1, A | B> {
+class OrElseCause<R, E, A, R1, E1, B> extends Push<R | R1, E1, A | B> {
   constructor(
     readonly self: Push<R, E, A>,
     readonly that: (cause: Cause<E>) => Push<R1, E1, B>,
   ) {
     super();
   }
-  run<R2>(sink: UnsafeSink<R2, E | E1, A | B>): IO<R | R1 | R2, never, void> {
+  run<R2>(sink: Sink<R2, E1, A | B>): IO<R | R1 | R2, never, void> {
     return this.self.run(Sink.unsafeMake(sink.onSuccess, (cause) => this.that(cause).run(sink)));
   }
 }
@@ -484,7 +526,7 @@ class OrElseCause<R, E, A, R1, E1, B> extends Push<R | R1, E | E1, A | B> {
 export function orElseCause<R, A, E, R1, E1, B>(
   self: Push<R, E, A>,
   that: (cause: Cause<E>) => Push<R1, E1, B>,
-): Push<R | R1, E | E1, A | B> {
+): Push<R | R1, E1, A | B> {
   return new OrElseCause(self, that);
 }
 
@@ -502,7 +544,7 @@ class ProvideLayer<R, E, A, R1, E1, R2> extends Push<Exclude<R, R2> | R1, E | E1
   ) {
     super();
   }
-  run<R3>(sink: UnsafeSink<R3, E | E1, A>): IO<R1 | Exclude<R, R2> | R3, never, void> {
+  run<R3>(sink: Sink<R3, E | E1, A>): IO<R1 | Exclude<R, R2> | R3, never, void> {
     return IO.bracketExit(
       Scope.make,
       (scope) =>
@@ -562,7 +604,7 @@ export function switchMap<R, E, A, R1, E1, B>(
   self: Push<R, E, A>,
   f: (a: A) => Push<R1, E1, B>,
   executionStrategy?: ExecutionStrategy,
-): Push<R | R1, E | E1, B> {
+): Push<R | R1 | Scope, E | E1, B> {
   return self.flatMapWithStrategy(f, FlattenStrategy.Switch, executionStrategy ?? ExecutionStrategy.sequential);
 }
 
@@ -583,7 +625,7 @@ class Unwrap<R, E, R1, E1, A> extends Push<R | R1, E | E1, A> {
   constructor(readonly io: IO<R, E, Push<R1, E1, A>>) {
     super();
   }
-  run<R2>(sink: UnsafeSink<R2, E | E1, A>): IO<R | R1 | R2, never, void> {
+  run<R2>(sink: Sink<R2, E | E1, A>): IO<R | R1 | R2, never, void> {
     return this.io.matchCauseIO(
       (cause) => sink.onFailure(cause),
       (stream) => stream.run(sink),

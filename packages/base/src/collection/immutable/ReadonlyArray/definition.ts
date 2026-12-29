@@ -14,8 +14,3 @@ declare global {
    */
   export interface ArrayConstructor {}
 }
-
-export type ESArray<A> = globalThis.Array<A>;
-export type ESReadonlyArray<A> = globalThis.ReadonlyArray<A>;
-
-export const ESArray = Array;

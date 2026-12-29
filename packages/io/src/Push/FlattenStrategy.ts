@@ -45,7 +45,7 @@ export const SwitchStrategy: FlattenStrategy = {
 /**
  * @@ static fncts.io.Push.FlattenStrategyOps Exhaust
  */
-export const ExhaustStratey: FlattenStrategy = {
+export const ExhaustStrategy: FlattenStrategy = {
   withFork<R>(
     f: (fork: Fork, scope: Scope) => IO<R, never, void>,
     executionStrategy: ExecutionStrategy,
@@ -82,9 +82,18 @@ export const ExhaustStratey: FlattenStrategy = {
  * @@ static fncts.io.Push.FlattenStrategyOps Unbounded
  */
 export const UnboundedStrategy = {
-  withFork<R>(f: (fork: Fork, scope: Scope) => IO<R, never, void>): IO<R | Scope, never, void> {
-    return IO.scopeWith((scope) =>
-      FiberSet.make<never, void>().flatMap((fiberSet) => f((io) => fiberSet.run(io), scope) > Fiber.joinAll(fiberSet)),
+  withFork<R>(
+    f: (fork: Fork, scope: Scope) => IO<R, never, void>,
+    executionStrategy: ExecutionStrategy,
+  ): IO<R | Scope, never, void> {
+    return withScope(
+      (scope) =>
+        scope.extend(
+          FiberSet.make<never, void>().flatMap(
+            (fiberSet) => f((io) => fiberSet.run(io).asUnit, scope) > Fiber.joinAll(fiberSet),
+          ),
+        ),
+      executionStrategy,
     );
   },
 } satisfies FlattenStrategy;
@@ -93,6 +102,9 @@ export const UnboundedStrategy = {
  * @@ static fncts.io.Push.FlattenStrategyOps Bounded
  */
 export function makeBounded(capacity: number): FlattenStrategy {
+  if (!Number.isSafeInteger(capacity) || capacity <= 0) {
+    throw new RangeError(`capacity must be a positive safe integer, received ${capacity}`);
+  }
   return new BoundedStrategy(capacity);
 }
 
@@ -103,30 +115,14 @@ class BoundedStrategy implements FlattenStrategy {
     f: (fork: Fork, scope: Scope) => IO<R, never, void>,
     executionStrategy: ExecutionStrategy,
   ): IO<R | Scope, never, void> {
-    return withScopedFork(
-      (fork, scope) =>
-        Do((Δ) => {
-          const ref       = Δ(Ref.make<HashSet<Fiber.Runtime<never, void>>>(HashSet.empty()));
-          const semaphore = Δ(Semaphore.make(this.capacity));
-          Δ(
-            f(
-              (io) =>
-                Do((Δ) => {
-                  const fiber = Δ(fork(semaphore.withPermit(io)));
-                  Δ(ref.update((set) => set.add(fiber)));
-                  Δ(scope.addFinalizer(ref.update((set) => set.remove(fiber))));
-                }),
-              scope,
-            ),
-          );
-          return ref;
-        }).flatMap((ref) =>
-          ref.get.flatMap((fibers) => {
-            if (fibers.size > 0) {
-              return Fiber.joinAll(fibers);
-            } else {
-              return IO.unit;
-            }
+    return withScope(
+      (scope) =>
+        scope.extend(
+          Do((Δ) => {
+            const semaphore = Δ(Semaphore.make(this.capacity));
+            const fiberSet  = Δ(FiberSet.make<never, void>());
+            Δ(f((io) => fiberSet.run(semaphore.withPermit(io)).asUnit, scope));
+            Δ(Fiber.joinAll(fiberSet));
           }),
         ),
       executionStrategy,

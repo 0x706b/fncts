@@ -38,14 +38,14 @@ export type IOProducer<R, E, A> = FromIO<R, E, A> | FromScheduled<R, E, any, any
  */
 export function runSink<R, E, A, R1>(
   self: IOProducer<R, E, A>,
-  sink: Push.UnsafeSink<R1, E, A>,
+  sink: Push.Sink<R1, E, A>,
 ): IO<R | R1, never, unknown> {
   switch (self._tag) {
     case IOProducerTag.FromIO:
       return self.source.matchCauseIO(sink.onFailure, sink.onSuccess);
     case IOProducerTag.Scheduled:
       return self.input
-        .matchCauseIO(sink.onFailure, sink.onSuccess)
+        .flatMap((a) => sink.onSuccess(a))
         .schedule(self.schedule)
         .catchAllCause(sink.onFailure);
     case IOProducerTag.FromScheduled:

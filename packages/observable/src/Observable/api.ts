@@ -455,40 +455,41 @@ export function makeZip<O extends ReadonlyArray<ObservableInput<any, any>>>(
     [K in keyof O]: Observable.TypeOf<O[K]>;
   }
 > {
-  return sources.length
-    ? new Observable((subscriber, environment) => {
-        let buffers: unknown[][] = sources.map(() => []);
-        let completed            = sources.map(() => false);
-        subscriber.add(() => {
-          buffers = completed = null!;
-        });
-        for (let sourceIndex = 0; !subscriber._closed && sourceIndex < sources.length; sourceIndex++) {
-          from(sources[sourceIndex]!)
-            .provideEnvironment(environment)
-            .subscribe(
-              operatorSubscriber(subscriber, {
-                next: (value) => {
-                  buffers[sourceIndex]!.push(value);
-                  if (buffers.every((buffer) => buffer.length)) {
-                    const result: any = buffers.map((buffer) => buffer.shift()!);
-                    subscriber.next(result);
-                    if (buffers.some((buffer, i) => !buffer.length && completed[i])) {
-                      subscriber.complete();
-                    }
-                  }
-                },
-                complete: () => {
-                  completed[sourceIndex] = true;
-                  !buffers[sourceIndex]!.length && subscriber.complete();
-                },
-              }),
-            );
-        }
-        return () => {
-          buffers = completed = null!;
-        };
-      })
-    : empty();
+  if (!sources.length) {
+    return empty();
+  }
+  return new Observable((subscriber, environment) => {
+    let buffers: unknown[][] = sources.map(() => []);
+    let completed            = sources.map(() => false);
+    subscriber.add(() => {
+      buffers = completed = null!;
+    });
+    for (let sourceIndex = 0; !subscriber._closed && sourceIndex < sources.length; sourceIndex++) {
+      from(sources[sourceIndex]!)
+        .provideEnvironment(environment)
+        .subscribe(
+          operatorSubscriber(subscriber, {
+            next: (value) => {
+              buffers[sourceIndex]!.push(value);
+              if (buffers.every((buffer) => buffer.length)) {
+                const result: any = buffers.map((buffer) => buffer.shift()!);
+                subscriber.next(result);
+                if (buffers.some((buffer, i) => !buffer.length && completed[i])) {
+                  subscriber.complete();
+                }
+              }
+            },
+            complete: () => {
+              completed[sourceIndex] = true;
+              !buffers[sourceIndex]!.length && subscriber.complete();
+            },
+          }),
+        );
+    }
+    return () => {
+      buffers = completed = null!;
+    };
+  });
 }
 
 /**

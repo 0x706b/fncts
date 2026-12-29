@@ -1,10 +1,8 @@
-import type { Sink as Sink_, UnsafeSink, UnsafeSink as UnsafeSink_ } from "./Sink.js";
+import type { Sink, Sink as Sink_ } from "./Sink.js";
 import type { FlattenStrategy } from "@fncts/io/Push/FlattenStrategy";
 import type { IOProducer } from "@fncts/io/Push/Producer/IOProducer";
 
 import { type SyncProducer } from "@fncts/io/Push/Producer/SyncProducer";
-
-import { Sink } from "./Sink.js";
 
 export const PushVariance = Symbol.for("fncts.io.Push.Variance");
 export type PushVariance = typeof PushVariance;
@@ -43,24 +41,23 @@ export abstract class Push<R, E, A> {
     this.run = this.run.bind(this);
   }
 
-  run<R1>(sink: UnsafeSink<R1, E, A>): IO<R | R1, never, void> {
+  run<R1>(sink: Sink<R1, E, A>): IO<R | R1, never, void> {
     return this.unsafeRun(sink);
   }
 }
 
 export declare namespace Push {
-  export type Run<R, E, A> = <R1>(emitter: UnsafeSink<R1, E, A>) => IO<R | R1, never, unknown>;
+  export type Run<R, E, A> = <R1>(emitter: Sink<R1, E, A>) => IO<R | R1, never, unknown>;
   export type EnvironmentOf<X> = [X] extends [{ [PushVariance]: { readonly _R: (_: never) => infer R } }] ? R : never;
   export type ErrorOf<X> = [X] extends [{ [PushVariance]: { readonly _E: (_: never) => infer E } }] ? E : never;
   export type ValueOf<X> = [X] extends [{ [PushVariance]: { readonly _A: (_: never) => infer A } }] ? A : never;
-  export type Sink<Env, R, E, A> = Sink_<Env, R, E, A>;
-  export type UnsafeSink<R, E, A> = UnsafeSink_<R, E, A>;
+  export type Sink<R, E, A> = Sink_<R, E, A>;
 }
 
 /**
  * @@ fluent fncts.io.Push unsafeRun
  */
-export function unsafeRun<R, E, A, R1>(push: Push<R, E, A>, sink: UnsafeSink<R1, E, A>): IO<R | R1, never, void> {
+export function unsafeRun<R, E, A, R1>(push: Push<R, E, A>, sink: Sink<R1, E, A>): IO<R | R1, never, void> {
   return unsafeRunPush(push, sink);
 }
 
@@ -176,7 +173,7 @@ export function concrete(push: Push<any, any, any>): asserts push is Primitive {
   //
 }
 
-export function unsafeRunPush(push: Push<any, any, any>, sink: UnsafeSink<any, any, any>): IO<any, never, void> {
+export function unsafeRunPush(push: Push<any, any, any>, sink: Sink<any, any, any>): IO<any, never, void> {
   concrete(push);
   switch (push._pushOpCode) {
     case PushTag.Defer: {
@@ -224,7 +221,7 @@ export function unsafeRunPush(push: Push<any, any, any>, sink: UnsafeSink<any, a
       );
     }
     case PushTag.FromPush: {
-      return IO.environmentWith((environment) => push.i0(sink).provideSomeEnvironment(environment));
+      return push.i0(sink);
     }
     case PushTag.Transform: {
       return IO.defer(push.i1(push.i0.unsafeRun(sink)));

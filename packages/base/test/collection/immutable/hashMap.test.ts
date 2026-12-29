@@ -888,35 +888,32 @@ suite("HashMap", () => {
         );
       });
 
-      test.for(["standalone", "collision"] as const)(
-        "only the original Maybe preserves a %s NaN leaf",
-        (shape) => {
-          const key     = { id: 1 };
-          const other   = { id: 1 };
-          const one     = byId.set(key, NaN);
-          const base    = shape === "standalone" ? one : one.set({ id: 2 }, 5);
-          const leaf    = firstLeaf(base);
-          const same    = base.modify(other, (v) => v);
-          const changed = [base.set(other, NaN), base.modify(other, () => Just(NaN))];
-          return (
-            (same === base).assert(isTrue) &&
-            (firstLeaf(same) === leaf).assert(isTrue) &&
-            (leaf?.key === key).assert(isTrue) &&
-            changed
-              .every((m) => {
-                const value = m.get(key);
-                return (
-                  m !== base &&
-                  firstLeaf(m) !== leaf &&
-                  firstLeaf(m)?.key === other &&
-                  value.isJust() &&
-                  Number.isNaN(value.value)
-                );
-              })
-              .assert(isTrue)
-          );
-        },
-      );
+      test.for(["standalone", "collision"] as const)("only the original Maybe preserves a %s NaN leaf", (shape) => {
+        const key     = { id: 1 };
+        const other   = { id: 1 };
+        const one     = byId.set(key, NaN);
+        const base    = shape === "standalone" ? one : one.set({ id: 2 }, 5);
+        const leaf    = firstLeaf(base);
+        const same    = base.modify(other, (v) => v);
+        const changed = [base.set(other, NaN), base.modify(other, () => Just(NaN))];
+        return (
+          (same === base).assert(isTrue) &&
+          (firstLeaf(same) === leaf).assert(isTrue) &&
+          (leaf?.key === key).assert(isTrue) &&
+          changed
+            .every((m) => {
+              const value = m.get(key);
+              return (
+                m !== base &&
+                firstLeaf(m) !== leaf &&
+                firstLeaf(m)?.key === other &&
+                value.isJust() &&
+                Number.isNaN(value.value)
+              );
+            })
+            .assert(isTrue)
+        );
+      });
     });
 
     suite("remove", () => {

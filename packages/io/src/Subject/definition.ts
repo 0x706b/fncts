@@ -1,4 +1,4 @@
-import type { UnsafeSink } from "../Push/Sink.js";
+import type { Sink } from "../Push/Sink.js";
 import type { Cause } from "@fncts/base/data/Cause";
 import type { IO } from "@fncts/io/IO";
 
@@ -12,7 +12,7 @@ export type SubjectTypeId = typeof SubjectTypeId;
  */
 export abstract class PSubject<out EnvIn, out EnvOut, in ErrIn, out ErrOut, in In, Out>
   extends Push<EnvOut | Scope, ErrOut, Out>
-  implements Push<EnvOut | Scope, ErrOut, Out>, UnsafeSink<EnvIn, ErrIn, In>
+  implements Push<EnvOut | Scope, ErrOut, Out>, Sink<EnvIn, ErrIn, In>
 {
   readonly _pushOpCode                    = null;
   readonly [PushTypeId]: PushTypeId       = PushTypeId;

@@ -106,19 +106,19 @@ export function fuseSyncOperatorBefore(that: SyncOperator) {
         self.match({
           Loop: (lop) =>
             FilterMapLoopOperator(lop.seed, (acc, a) => {
-              const [b, c] = lop.f(acc, a);
               if (op.f(a)) {
+                const [b, c] = lop.f(acc, a);
                 return [Just(b), c];
               } else {
-                return [Nothing(), c];
+                return [Nothing(), acc];
               }
             }),
           FilterMapLoop: (lop) =>
             FilterMapLoopOperator(lop.seed, (acc, a) => {
               if (op.f(a)) {
-                return [Nothing(), acc];
-              } else {
                 return lop.f(acc, a);
+              } else {
+                return [Nothing(), acc];
               }
             }),
         }),
@@ -138,7 +138,7 @@ export function fuseSyncOperatorBefore(that: SyncOperator) {
             FilterMapLoopOperator(lop.seed, (acc, a) =>
               op.f(a).match(
                 () => [Nothing(), acc],
-                (x) => lop.f(acc, x.value),
+                (x) => lop.f(acc, x),
               ),
             ),
         }),

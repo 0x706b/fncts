@@ -1,5 +1,5 @@
 import type { Runtime } from "@fncts/io/IO/runtime";
-import type { UnsafeSink } from "@fncts/io/Push/Sink";
+import type { Sink } from "@fncts/io/Push/Sink";
 import type { Scope } from "@fncts/io/Scope";
 
 import { EitherTag } from "@fncts/base/data/Either";
@@ -72,7 +72,7 @@ export class Atomic<R, E, A> extends PRefSubject<never, never, E, E, E, A, A> {
 
   readonly subscribers = this.subject.subscribers;
 
-  run<R1>(sink: UnsafeSink<R1, E, A>): IO<Scope | R1, never, void> {
+  run<R1>(sink: Sink<R1, E, A>): IO<Scope | R1, never, void> {
     return this.subject.run(sink);
   }
 

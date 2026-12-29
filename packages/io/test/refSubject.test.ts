@@ -1,5 +1,5 @@
 import { Console } from "@fncts/io/Console";
-import { UnsafeSink } from "@fncts/io/Push/Sink";
+import { Sink } from "@fncts/io/Push/Sink";
 import { strictEqualTo } from "@fncts/test/control/Assertion";
 import { TestConsole } from "@fncts/test/control/TestConsole";
 
@@ -12,7 +12,7 @@ suite("RefSubject", () => {
 
         const fiber = Δ(
           refSubject.run(
-            UnsafeSink.unsafeMake(
+            Sink(
               (value) => Console.show(value),
               (cause) => Console.show(cause),
             ),
