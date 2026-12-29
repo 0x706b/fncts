@@ -32,16 +32,18 @@ export abstract class DataSource<out R, in A> implements Hashable, Equatable {
 
   /**
    * Returns a data source that executes at most `n` requests in parallel.
+   * `n` must be a finite number of at least `1`; positive `Infinity` is
+   * rejected rather than meaning unlimited batching.
    */
   batchN(n: number): DataSource<R, A> {
     const self = this;
     return new (class extends DataSource<R, A> {
       get identifier(): string {
-        return `${this.identifier}.batchN(${n})`;
+        return `${self.identifier}.batchN(${n})`;
       }
       runAll(requests: Conc<Conc<A>>, __tsplusTrace?: string): IO<R, never, CompletedRequestMap> {
-        if (n < 1) {
-          return IO.halt(new IllegalArgumentError("n must be at least 1", "DataSource.batchN"));
+        if (!Number.isFinite(n) || n < 1) {
+          return IO.halt(new IllegalArgumentError("n must be a finite number of at least 1", "DataSource.batchN"));
         } else {
           return self.runAll(requests.foldLeft(Conc.empty(), (b, a) => b.concat(a.chunksOf(n))));
         }

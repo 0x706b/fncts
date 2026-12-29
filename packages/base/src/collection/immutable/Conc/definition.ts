@@ -3,9 +3,11 @@ import type { DiffComputation } from "@fncts/base/data/Diff/env";
 import { succeedNow } from "@fncts/base/control/Pure/core";
 import { diffIterable } from "@fncts/base/data/Diff/api";
 import { different } from "@fncts/base/data/Diff/DiffResult/constructors";
+import { AtomicReference } from "@fncts/base/internal/AtomicReference";
 
 import { Iterable } from "../../Iterable/definition.js";
 export const MAX_CONC_DEPTH     = 256;
+export const MAX_ARRAY_LENGTH   = 2 ** 32 - 1;
 export const BUFFER_SIZE        = 64;
 export const UPDATE_BUFFER_SIZE = 256;
 export const ConcTypeId         = Symbol.for("fncts.Conc");
@@ -72,7 +74,8 @@ abstract class ConcImplementation<A> implements Iterable<A> {
   abstract readonly left: ConcImplementation<A>;
   abstract readonly right: ConcImplementation<A>;
 
-  readonly depth: number = 0;
+  readonly depth: number       = 0;
+  readonly concatDepth: number = 0;
 
   arrayIterator(): Iterator<ArrayLike<A>> {
     return this.materialize().arrayIterator();
@@ -131,17 +134,17 @@ abstract class ConcImplementation<A> implements Iterable<A> {
       const conc = fromArray(that.bufferUsed === 0 ? [] : (that.buffer as B[]).slice(-that.bufferUsed));
       return this.concat(conc).concat(that.end);
     }
-    const diff = that.depth - this.depth;
+    const diff = that.concatDepth - this.concatDepth;
     if (Math.abs(diff) <= 1) {
       return new Concat<A | B>(this, that);
     } else if (diff < -1) {
-      if (this.left.depth >= this.right.depth) {
+      if (this.left.concatDepth >= this.right.concatDepth) {
         const nr = this.right.concat(that);
         return new Concat(this.left, nr);
       } else {
         concrete(this.right);
         const nrr = this.right.right.concat(that);
-        if (nrr.depth === this.depth - 3) {
+        if (nrr.concatDepth === this.concatDepth - 3) {
           const nr = new Concat(this.right.left, nrr);
           return new Concat(this.left, nr);
         } else {
@@ -150,13 +153,13 @@ abstract class ConcImplementation<A> implements Iterable<A> {
         }
       }
     } else {
-      if (that.right.depth >= that.left.depth) {
+      if (that.right.concatDepth >= that.left.concatDepth) {
         const nl = this.concat(that.left);
         return new Concat(nl, that.right);
       } else {
         concrete(that.left);
         const nll = this.concat(that.left.left);
-        if (nll.depth === that.depth - 3) {
+        if (nll.concatDepth === that.concatDepth - 3) {
           const nl = new Concat(nll, that.left.right);
           return new Concat(nl, that.right);
         } else {
@@ -187,19 +190,19 @@ abstract class ConcImplementation<A> implements Iterable<A> {
   }
   append<A1>(a: A1): ConcImplementation<A | A1> {
     const binary = this.binary && isByte(a);
-    const buffer = this.binary && binary ? alloc(BUFFER_SIZE) : Array<A | A1>(BUFFER_SIZE);
+    const buffer = binary ? alloc(BUFFER_SIZE) : Array<A | A1>(BUFFER_SIZE);
     buffer[0]    = a;
-    return new AppendN<A | A1>(this as ConcImplementation<A | A1>, buffer, 1, this.binary && binary);
+    return new AppendN<A | A1>(this as ConcImplementation<A | A1>, buffer, 1, binary, new AtomicReference(1));
   }
   prepend<A1>(a: A1): ConcImplementation<A | A1> {
     const binary            = this.binary && isByte(a);
-    const buffer            = this.binary && binary ? alloc(BUFFER_SIZE) : Array<A | A1>(BUFFER_SIZE);
+    const buffer            = binary ? alloc(BUFFER_SIZE) : Array<A | A1>(BUFFER_SIZE);
     buffer[BUFFER_SIZE - 1] = a;
-    return new PrependN<A | A1>(this as ConcImplementation<A | A1>, buffer, 1, this.binary && binary);
+    return new PrependN<A | A1>(this as ConcImplementation<A | A1>, buffer, 1, binary, new AtomicReference(1));
   }
 
   update<A1>(index: number, a1: A1): ConcImplementation<A | A1> {
-    if (index < 0 || index >= this.length) {
+    if (!Number.isInteger(index) || index < 0 || index >= this.length) {
       throw new IndexOutOfBoundsError(`Conc.update access to ${index}`);
     }
     const binary        = this.binary && isByte(a1);
@@ -207,7 +210,7 @@ abstract class ConcImplementation<A> implements Iterable<A> {
     const bufferValues  = binary ? alloc(UPDATE_BUFFER_SIZE) : Array<any>(UPDATE_BUFFER_SIZE);
     bufferIndices[0]    = index;
     bufferValues[0]     = a1;
-    return new Update(this, bufferIndices, bufferValues, 1, binary);
+    return new Update(this, bufferIndices, bufferValues, 1, binary, new AtomicReference(1));
   }
 
   /**
@@ -228,6 +231,196 @@ abstract class ConcImplementation<A> implements Iterable<A> {
 }
 
 const alloc = typeof Buffer !== "undefined" ? Buffer.alloc : (n: number) => new Uint8Array(n);
+
+const typedArrayToStringTag = Object.getOwnPropertyDescriptor(
+  Object.getPrototypeOf(Uint8Array.prototype),
+  Symbol.toStringTag,
+)?.get;
+
+function isUint8Array(u: unknown): u is Uint8Array {
+  return u instanceof Uint8Array || (ArrayBuffer.isView(u) && typedArrayToStringTag?.call(u) === "Uint8Array");
+}
+
+function concatBalanced<A>(parts: ReadonlyArray<ConcImplementation<A>>): ConcImplementation<A> {
+  if (parts.length === 0) {
+    return _Empty;
+  }
+  if (parts.length === 1) {
+    return parts[0]!;
+  }
+  const mid = parts.length >>> 1;
+  return concatBalanced(parts.slice(0, mid)).concat(concatBalanced(parts.slice(mid)));
+}
+
+function sliceConc<A>(node: ConcImplementation<A>, offset: number, len: number): ConcImplementation<A> {
+  if (len <= 0) {
+    return _Empty;
+  }
+  if (offset === 0 && len === node.length) {
+    return node;
+  }
+  concrete(node);
+  switch (node._tag) {
+    case ConcTag.Slice:
+      return sliceConc(node.conc, node.offset + offset, len);
+    case ConcTag.Concat: {
+      const leftLen = node.left.length;
+      if (offset + len <= leftLen) {
+        return sliceConc(node.left, offset, len);
+      }
+      if (offset >= leftLen) {
+        return sliceConc(node.right, offset - leftLen, len);
+      }
+      const firstLen = leftLen - offset;
+      return sliceConc(node.left, offset, firstLen).concat(sliceConc(node.right, 0, len - firstLen));
+    }
+    default:
+      return new Slice(node, offset, len);
+  }
+}
+
+const COMPACT_CONCAT_DEPTH_THRESHOLD = MAX_CONC_DEPTH >>> 1;
+
+function compactOversized<A>(
+  node: ConcImplementation<A>,
+  memo: Map<ConcImplementation<A>, ConcImplementation<A>>,
+): ConcImplementation<A> {
+  const cached = memo.get(node);
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  const prefixes: Array<ConcImplementation<A>> = [];
+  const suffixes: Array<ConcImplementation<A>> = [];
+  const overrides                = new Map<number, A>();
+  let cur: ConcImplementation<A> = node;
+  let winOffset                  = 0;
+  let winLen                     = node.length;
+  let globalBase                 = 0;
+
+  while (winLen > 0) {
+    concrete(cur);
+    switch (cur._tag) {
+      case ConcTag.Slice:
+        winOffset += cur.offset;
+        cur        = cur.conc;
+        break;
+      case ConcTag.Update: {
+        const winEnd = winOffset + winLen;
+        for (let j = cur.used - 1; j >= 0; j--) {
+          const idx = cur.bufferIndices[j]!;
+          if (idx >= winOffset && idx < winEnd) {
+            const gIdx = globalBase + (idx - winOffset);
+            if (!overrides.has(gIdx)) {
+              overrides.set(gIdx, cur.bufferValues[j]);
+            }
+          }
+        }
+        cur = cur.conc;
+        break;
+      }
+      case ConcTag.PrependN: {
+        const bufEnd = Math.min(winOffset + winLen, cur.bufferUsed);
+        if (winOffset < bufEnd) {
+          const count     = bufEnd - winOffset;
+          const physStart = BUFFER_SIZE - cur.bufferUsed + winOffset;
+          const slice     = isUint8Array(cur.buffer)
+            ? cur.buffer.subarray(physStart, physStart + count)
+            : cur.buffer.slice(physStart, physStart + count);
+          prefixes.push(fromArray(slice as ArrayLike<A>));
+          globalBase += count;
+          winLen     -= count;
+          winOffset   = 0;
+        } else {
+          winOffset -= cur.bufferUsed;
+        }
+        cur = cur.end;
+        break;
+      }
+      case ConcTag.AppendN: {
+        const startLen = cur.start.length;
+        const bufStart = Math.max(0, winOffset - startLen);
+        const bufEnd   = winOffset + winLen - startLen;
+        if (bufStart < bufEnd) {
+          const count = bufEnd - bufStart;
+          const slice = isUint8Array(cur.buffer)
+            ? cur.buffer.subarray(bufStart, bufEnd)
+            : cur.buffer.slice(bufStart, bufEnd);
+          suffixes.push(fromArray(slice as ArrayLike<A>));
+          winLen -= count;
+        }
+        cur = cur.start;
+        break;
+      }
+      default:
+        break;
+    }
+    concrete(cur);
+    if (
+      cur._tag !== ConcTag.Slice &&
+      cur._tag !== ConcTag.Update &&
+      cur._tag !== ConcTag.PrependN &&
+      cur._tag !== ConcTag.AppendN
+    ) {
+      break;
+    }
+  }
+
+  if (winLen > 0) {
+    concrete(cur);
+    if (cur._tag === ConcTag.Concat && cur.depth >= COMPACT_CONCAT_DEPTH_THRESHOLD) {
+      const left  = cur.left.depth >= COMPACT_CONCAT_DEPTH_THRESHOLD ? compactOversized(cur.left, memo) : cur.left;
+      const right = cur.right.depth >= COMPACT_CONCAT_DEPTH_THRESHOLD ? compactOversized(cur.right, memo) : cur.right;
+      cur         = left.concat(right);
+    }
+  }
+
+  const pieces: Array<ConcImplementation<A>> = [...prefixes];
+  if (winLen > 0) {
+    pieces.push(sliceConc(cur, winOffset, winLen));
+  }
+  for (let i = suffixes.length - 1; i >= 0; i--) {
+    pieces.push(suffixes[i]!);
+  }
+  const base = concatBalanced(pieces);
+
+  if (overrides.size === 0) {
+    memo.set(node, base);
+    return base;
+  }
+
+  const sortedOverrides                     = Array.from(overrides.entries()).sort((a, b) => a[0] - b[0]);
+  const parts: Array<ConcImplementation<A>> = [];
+  let pos = 0;
+  let k   = 0;
+  while (k < sortedOverrides.length) {
+    const startIdx = sortedOverrides[k]![0];
+    if (startIdx > pos) {
+      parts.push(sliceConc(base, pos, startIdx - pos));
+    }
+    const run: Array<A> = [sortedOverrides[k]![1]];
+    let endIdx          = startIdx + 1;
+    k++;
+    while (k < sortedOverrides.length && sortedOverrides[k]![0] === endIdx) {
+      run.push(sortedOverrides[k]![1]);
+      endIdx++;
+      k++;
+    }
+    parts.push(fromArray(run));
+    pos = endIdx;
+  }
+  if (pos < node.length) {
+    parts.push(sliceConc(base, pos, node.length - pos));
+  }
+
+  const result = concatBalanced(parts);
+  memo.set(node, result);
+  return result;
+}
+
+function reduceDepth<A>(node: ConcImplementation<A>): ConcImplementation<A> {
+  return compactOversized(node, new Map());
+}
 
 export class Empty<A> extends ConcImplementation<A> {
   readonly _tag = ConcTag.Empty;
@@ -281,6 +474,7 @@ export class Concat<A> extends ConcImplementation<A> {
 
   readonly length: number;
   readonly depth: number;
+  readonly concatDepth: number;
   readonly binary: boolean;
 
   constructor(
@@ -288,9 +482,10 @@ export class Concat<A> extends ConcImplementation<A> {
     readonly right: ConcImplementation<A>,
   ) {
     super();
-    this.length = this.left.length + this.right.length;
-    this.depth  = 1 + Math.max(this.left.depth, this.right.depth);
-    this.binary = this.left.binary && this.right.binary;
+    this.length      = this.left.length + this.right.length;
+    this.depth       = 1 + Math.max(this.left.depth, this.right.depth);
+    this.concatDepth = 1 + Math.max(this.left.concatDepth, this.right.concatDepth);
+    this.binary      = this.left.binary && this.right.binary;
   }
   get(n: number): A {
     return n < this.left.length ? this.left.get(n) : this.right.get(n - this.left.length);
@@ -332,8 +527,12 @@ class AppendN<A> extends ConcImplementation<A> {
     readonly buffer: Array<unknown> | Uint8Array,
     readonly bufferUsed: number,
     readonly binary: boolean,
+    readonly bufferUsedRef: AtomicReference<number>,
   ) {
     super();
+    if (this.start.depth >= MAX_CONC_DEPTH) {
+      this.start = reduceDepth(this.start);
+    }
     this.length = this.start.length + this.bufferUsed;
     this.depth  = this.start.depth + 1;
   }
@@ -349,7 +548,7 @@ class AppendN<A> extends ConcImplementation<A> {
     if (this.bufferUsed < this.buffer.length) {
       if (this.binary && !binary) {
         const buffer = Array(BUFFER_SIZE);
-        for (let i = 0; i < BUFFER_SIZE; i++) {
+        for (let i = 0; i < this.bufferUsed; i++) {
           buffer[i] = this.buffer[i];
         }
         buffer[this.bufferUsed] = a;
@@ -357,27 +556,33 @@ class AppendN<A> extends ConcImplementation<A> {
           this.start as ConcImplementation<A | A1>,
           buffer,
           this.bufferUsed + 1,
-          this.binary && binary,
+          false,
+          new AtomicReference(this.bufferUsed + 1),
         );
       }
-      this.buffer[this.bufferUsed] = a;
-      return new AppendN<A | A1>(
-        this.start as ConcImplementation<A | A1>,
-        this.buffer,
-        this.bufferUsed + 1,
-        this.binary && binary,
-      );
-    } else {
-      const buffer = this.binary && binary ? alloc(BUFFER_SIZE) : Array(BUFFER_SIZE);
-      buffer[0]    = a;
-      const conc   = fromArray(this.buffer as Array<A>).take(this.bufferUsed);
-      return new AppendN<A | A1>(
-        this.start.concat(conc) as ConcImplementation<A | A1>,
-        buffer,
-        1,
-        this.binary && binary,
-      );
+      if (this.bufferUsedRef.compareAndSet(this.bufferUsed, this.bufferUsed + 1)) {
+        this.buffer[this.bufferUsed] = a;
+        return new AppendN<A | A1>(
+          this.start as ConcImplementation<A | A1>,
+          this.buffer,
+          this.bufferUsed + 1,
+          binary,
+          this.bufferUsedRef,
+        );
+      }
     }
+    const buffer = binary ? alloc(BUFFER_SIZE) : Array(BUFFER_SIZE);
+    buffer[0]    = a;
+    const conc   = fromArray(
+      isUint8Array(this.buffer) ? this.buffer.subarray(0, this.bufferUsed) : this.buffer.slice(0, this.bufferUsed),
+    ) as ConcImplementation<A>;
+    return new AppendN<A | A1>(
+      this.start.concat(conc) as ConcImplementation<A | A1>,
+      buffer,
+      1,
+      binary,
+      new AtomicReference(1),
+    );
   }
 
   get(n: number): A {
@@ -414,10 +619,11 @@ export class PrependN<A> extends ConcImplementation<A> {
     readonly buffer: Array<unknown> | Uint8Array,
     readonly bufferUsed: number,
     readonly binary: boolean,
+    readonly bufferUsedRef: AtomicReference<number>,
   ) {
     super();
     if (this.end.depth >= MAX_CONC_DEPTH) {
-      this.end = this.end.materialize();
+      this.end = reduceDepth(this.end);
     }
     this.depth  = this.end.depth + 1;
     this.length = this.end.length + this.bufferUsed;
@@ -434,7 +640,7 @@ export class PrependN<A> extends ConcImplementation<A> {
     if (this.bufferUsed < this.buffer.length) {
       if (this.binary && !binary) {
         const buffer = Array(BUFFER_SIZE);
-        for (let i = 0; i < BUFFER_SIZE; i++) {
+        for (let i = BUFFER_SIZE - this.bufferUsed; i < BUFFER_SIZE; i++) {
           buffer[i] = this.buffer[i];
         }
         buffer[BUFFER_SIZE - this.bufferUsed - 1] = a;
@@ -442,31 +648,35 @@ export class PrependN<A> extends ConcImplementation<A> {
           this.end as ConcImplementation<A | A1>,
           buffer,
           this.bufferUsed + 1,
-          this.binary && binary,
+          false,
+          new AtomicReference(this.bufferUsed + 1),
         );
       }
-      this.buffer[BUFFER_SIZE - this.bufferUsed - 1] = a;
-      return new PrependN<A | A1>(
-        this.end as ConcImplementation<A | A1>,
-        this.buffer,
-        this.bufferUsed + 1,
-        this.binary && binary,
-      );
-    } else {
-      const buffer            = this.binary && binary ? alloc(BUFFER_SIZE) : Array(BUFFER_SIZE);
-      buffer[BUFFER_SIZE - 1] = a;
-      const conc              = fromArray(
-        "subarray" in this.buffer
-          ? this.buffer.subarray(this.buffer.length - this.bufferUsed)
-          : this.buffer.slice(this.buffer.length - this.bufferUsed),
-      ) as ConcImplementation<A>;
-      return new PrependN<A | A1>(
-        conc.concat(this.end) as ConcImplementation<A | A1>,
-        buffer,
-        1,
-        this.binary && binary,
-      );
+      if (this.bufferUsedRef.compareAndSet(this.bufferUsed, this.bufferUsed + 1)) {
+        this.buffer[BUFFER_SIZE - this.bufferUsed - 1] = a;
+        return new PrependN<A | A1>(
+          this.end as ConcImplementation<A | A1>,
+          this.buffer,
+          this.bufferUsed + 1,
+          binary,
+          this.bufferUsedRef,
+        );
+      }
     }
+    const buffer            = binary ? alloc(BUFFER_SIZE) : Array(BUFFER_SIZE);
+    buffer[BUFFER_SIZE - 1] = a;
+    const conc              = fromArray(
+      isUint8Array(this.buffer)
+        ? this.buffer.subarray(this.buffer.length - this.bufferUsed)
+        : this.buffer.slice(this.buffer.length - this.bufferUsed),
+    ) as ConcImplementation<A>;
+    return new PrependN<A | A1>(
+      conc.concat(this.end) as ConcImplementation<A | A1>,
+      buffer,
+      1,
+      binary,
+      new AtomicReference(1),
+    );
   }
 
   get(n: number): A {
@@ -503,60 +713,70 @@ class Update<A> extends ConcImplementation<A> {
     readonly bufferValues: Array<any> | Uint8Array,
     readonly used: number,
     readonly binary: boolean,
+    readonly usedRef: AtomicReference<number>,
   ) {
     super();
     if (this.conc.depth >= MAX_CONC_DEPTH) {
-      this.conc = this.conc.materialize();
+      this.conc = reduceDepth(this.conc);
     }
     this.depth  = this.conc.depth + 1;
     this.length = this.conc.length;
   }
 
   get(n: number): A {
-    let a: A = null!;
-    for (let j = this.used; j >= 0; j--) {
+    for (let j = this.used - 1; j >= 0; j--) {
       if (this.bufferIndices[j] === n) {
-        a = this.bufferValues[j];
-        break;
+        return this.bufferValues[j];
       }
     }
-    return a !== null ? a : this.conc.get(n);
+    return this.conc.get(n);
   }
 
   update<A1>(i: number, a: A1): ConcImplementation<A | A1> {
-    if (i < 0 || i >= this.length) {
+    if (!Number.isInteger(i) || i < 0 || i >= this.length) {
       throw new IndexOutOfBoundsError(`Conc.update access to ${i}`);
     }
     const binary = this.binary && isByte(a);
     if (this.used < UPDATE_BUFFER_SIZE) {
-      if (this.binary && !binary) {
-        const buffer = Array(UPDATE_BUFFER_SIZE);
-        for (let j = 0; j < UPDATE_BUFFER_SIZE; j++) {
-          buffer[j] = this.bufferValues[j];
-        }
+      if (!(this.binary && !binary) && this.usedRef.compareAndSet(this.used, this.used + 1)) {
         this.bufferIndices[this.used] = i;
-        buffer[this.used]             = a;
-        return new Update(this.conc, this.bufferIndices, buffer, this.used + 1, this.binary && binary);
+        this.bufferValues[this.used]  = a;
+        return new Update(this.conc, this.bufferIndices, this.bufferValues, this.used + 1, binary, this.usedRef);
       }
-      this.bufferIndices[this.used] = i;
-      this.bufferValues[this.used]  = a;
-      return new Update(this.conc, this.bufferIndices, this.bufferValues, this.used + 1, this.binary && binary);
-    } else {
       const bufferIndices = Array<number>(UPDATE_BUFFER_SIZE);
-      const bufferValues  = this.binary && binary ? alloc(UPDATE_BUFFER_SIZE) : Array<any>(UPDATE_BUFFER_SIZE);
+      const bufferValues  = binary ? alloc(UPDATE_BUFFER_SIZE) : Array<any>(UPDATE_BUFFER_SIZE);
+      for (let j = 0; j < this.used; j++) {
+        bufferIndices[j] = this.bufferIndices[j]!;
+        bufferValues[j]  = this.bufferValues[j]!;
+      }
+      bufferIndices[this.used] = i;
+      bufferValues[this.used]  = a;
+      return new Update(
+        this.conc,
+        bufferIndices,
+        bufferValues,
+        this.used + 1,
+        binary,
+        new AtomicReference(this.used + 1),
+      );
+    } else {
+      if (this.length > MAX_ARRAY_LENGTH) {
+        throw new RangeError(`Conc.update cannot materialize collection of length ${this.length}`);
+      }
+      const bufferIndices = Array<number>(UPDATE_BUFFER_SIZE);
+      const bufferValues  = binary ? alloc(UPDATE_BUFFER_SIZE) : Array<any>(UPDATE_BUFFER_SIZE);
       bufferIndices[0]    = i;
       bufferValues[0]     = a;
-      const array         = toArray(this.conc);
-      return new Update(fromArray(array), bufferIndices, bufferValues, 1, this.binary && binary);
+      return new Update(this.materialize(), bufferIndices, bufferValues, 1, binary, new AtomicReference(1));
     }
   }
 
-  copyToArray(n: number, dest: Array<A>): void {
+  copyToArray(n: number, dest: Array<A> | Uint8Array): void {
     this.conc.copyToArray(n, dest);
     for (let i = 0; i < this.used; i++) {
-      const index = this.bufferIndices[i]!;
-      const value = this.bufferValues[i]!;
-      dest[index] = value;
+      const index     = this.bufferIndices[i]!;
+      const value     = this.bufferValues[i]!;
+      dest[n + index] = value;
     }
   }
 }
@@ -616,7 +836,7 @@ export class Slice<A> extends ConcImplementation<A> {
   ) {
     super();
     if (this.conc.depth >= MAX_CONC_DEPTH) {
-      this.conc = this.conc.materialize();
+      this.conc = reduceDepth(this.conc);
     }
     this.depth  = this.conc.depth + 1;
     this.binary = this.conc.binary;
@@ -737,7 +957,8 @@ export class ByteChunk<A> extends ConcImplementation<A> {
  */
 export function concrete<A>(
   _: Conc<A>,
-): asserts _ is Empty<A> | Singleton<A> | Concat<A> | AppendN<A> | PrependN<A> | Slice<A> | Chunk<A> | ByteChunk<A> {
+): asserts _ is
+  Empty<A> | Singleton<A> | Concat<A> | AppendN<A> | PrependN<A> | Update<A> | Slice<A> | Chunk<A> | ByteChunk<A> {
   //
 }
 
@@ -761,7 +982,7 @@ export function fromArray<A>(array: ArrayLike<A>): ConcImplementation<A> {
   if (array.length === 0) {
     return _Empty;
   } else {
-    return "buffer" in array ? (new ByteChunk(array as any) as any) : new Chunk(Array.from(array));
+    return isUint8Array(array) ? (new ByteChunk(array) as any) : new Chunk(Array.from(array));
   }
 }
 

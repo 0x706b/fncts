@@ -1,19 +1,16 @@
-import type { Concat } from "@fncts/base/collection/immutable/Conc/definition";
 import type * as P from "@fncts/base/typeclass";
 import type { Eq } from "@fncts/base/typeclass";
 
 import {
   _Empty,
-  BUFFER_SIZE,
   Chunk,
   concrete,
   ConcTag,
-  Singleton,
+  MAX_ARRAY_LENGTH,
   Slice,
 } from "@fncts/base/collection/immutable/Conc/definition";
 import { EitherTag } from "@fncts/base/data/Either";
-import { identity, pipe, tuple } from "@fncts/base/data/function";
-import { Stack } from "@fncts/base/internal/Stack";
+import { identity, tuple } from "@fncts/base/data/function";
 
 /**
  * @@ fluent fncts.Conc align
@@ -161,7 +158,11 @@ export function chop<A, B>(self: Conc<A>, f: (as: Conc<A>) => readonly [B, Conc<
  * @@ fluent fncts.Conc chunksOf
  */
 export function chunksOf<A>(self: Conc<A>, n: number): Conc<Conc<A>> {
-  return self.chop((as) => as.splitAt(n));
+  if (!Number.isFinite(n) || n < 1) {
+    throw new RangeError(`Conc.chunksOf size must be a finite number of at least 1, got ${n}`);
+  }
+  const size = Math.floor(n);
+  return self.chop((as) => as.splitAt(size));
 }
 
 /**
@@ -171,27 +172,16 @@ export function chunksOf<A>(self: Conc<A>, n: number): Conc<Conc<A>> {
  */
 export function collectWhile<A, B>(as: Conc<A>, f: (a: A) => Maybe<B>): Conc<B> {
   concrete(as);
-  switch (as._tag) {
-    case ConcTag.Singleton: {
-      return f(as.value).match(() => Conc.empty(), Conc.single);
-    }
-    case ConcTag.Chunk: {
-      const array = as.arrayLike();
-      let dest    = Conc.empty<B>();
-      for (let i = 0; i < array.length; i++) {
-        const rhs = f(array[i]!);
-        if (rhs.isJust()) {
-          dest = dest.append(rhs.value);
-        } else {
-          return dest;
-        }
-      }
-      return dest;
-    }
-    default: {
-      return (as.materialize() as Conc<A>).collectWhile(f);
+  const out = builder<B>();
+  for (let i = 0; i < as.length; i++) {
+    const rhs = f(as.get(i));
+    if (rhs.isJust()) {
+      out.append(rhs.value);
+    } else {
+      return out.result();
     }
   }
+  return out.result();
 }
 
 /**
@@ -609,155 +599,26 @@ export function mapAccum<A, S, B>(self: Conc<A>, s: S, f: (s: S, a: A) => readon
   return tuple(state, out.result());
 }
 
-function mapArrayLike<A, B>(as: ArrayLike<A>, len: number, startIndex: number, f: (i: number, a: A) => B): Conc<B> {
-  let bs = Conc.empty<B>();
-  for (let i = 0; i < len; i++) {
-    bs = bs.append(f(i + startIndex, as[i]!));
-  }
-  return bs;
-}
-
-function mapArrayLikeReverse<A, B>(
-  as: ArrayLike<A>,
-  len: number,
-  endIndex: number,
-  f: (i: number, a: A) => B,
-): Conc<B> {
-  let bs = Conc.empty<B>();
-  for (let i = BUFFER_SIZE - len, j = len - 1; i < BUFFER_SIZE; i++, j--) {
-    bs = bs.append(f(endIndex - j, as[i]!));
-  }
-  return bs;
-}
-
-class DoneFrame {
-  readonly _tag = "Done";
-}
-
-class ConcatLeftFrame<A> {
-  readonly _tag = "ConcatLeft";
-
-  constructor(
-    readonly conc: Concat<A>,
-    readonly currentIndex: number,
-  ) {}
-}
-
-class ConcatRightFrame<B> {
-  readonly _tag = "ConcatRight";
-  constructor(readonly leftResult: Conc<B>) {}
-}
-
-class AppendFrame<A> {
-  readonly _tag = "Append";
-  constructor(
-    readonly buffer: ArrayLike<A>,
-    readonly bufferUsed: number,
-    readonly startIndex: number,
-  ) {}
-}
-
-class PrependFrame<A, B> {
-  readonly _tag = "Prepend";
-  constructor(
-    readonly pre: Conc<B>,
-    readonly end: Conc<A>,
-  ) {}
-}
-
-type Frame<A, B> = DoneFrame | ConcatLeftFrame<A> | ConcatRightFrame<B> | AppendFrame<A> | PrependFrame<A, B>;
-
 /**
  * @@ fluent fncts.Conc mapWithIndex
  */
 export function mapWithIndex<A, B>(self: Conc<A>, f: (i: number, a: A) => B): Conc<B> {
-  let current = self;
-  let index   = 0;
-  const stack = Stack<Frame<A, B>>();
-  stack.push(new DoneFrame());
-  let result: Conc<B> = Conc.empty();
-  recursion: while (stack.hasNext) {
-    pushing: while (true) {
-      concrete<A>(current);
-      switch (current._tag) {
-        case ConcTag.Singleton: {
-          result = new Singleton(f(index++, current.value));
-          break pushing;
-        }
-        case ConcTag.Empty: {
-          result = _Empty;
-          break pushing;
-        }
-        case ConcTag.Chunk: {
-          result = new Chunk(current._array.map((a, i) => f(i + index, a)));
-          index += current.length;
-          break pushing;
-        }
-        case ConcTag.Concat: {
-          stack.push(new ConcatLeftFrame(current, index));
-          current = current.left;
-          continue pushing;
-        }
-        case ConcTag.AppendN: {
-          stack.push(new AppendFrame(current.buffer as ArrayLike<A>, current.bufferUsed, index));
-          current = current.start;
-          continue pushing;
-        }
-        case ConcTag.PrependN: {
-          stack.push(
-            new PrependFrame(
-              mapArrayLikeReverse(
-                current.buffer as ArrayLike<A>,
-                current.bufferUsed,
-                index + current.bufferUsed - 1,
-                f,
-              ),
-              current.end,
-            ),
-          );
-          index += current.bufferUsed;
-          break pushing;
-        }
-        case ConcTag.Slice: {
-          let r = Conc.empty<B>();
-          for (let i = 0; i < current.length; i++) {
-            r = r.append(f(i + index, current.get(i)));
-          }
-          result = r;
-          index += current.length;
-          break pushing;
-        }
-      }
-    }
-
-    popping: while (true) {
-      const top = stack.pop()!;
-      switch (top._tag) {
-        case "Done": {
-          return result;
-        }
-        case "ConcatLeft": {
-          current = top.conc.right;
-          stack.push(new ConcatRightFrame(result));
-          continue recursion;
-        }
-        case "ConcatRight": {
-          result = top.leftResult.concat(result);
-          continue popping;
-        }
-        case "Append": {
-          result = result.concat(mapArrayLike(top.buffer, top.bufferUsed, index, f));
-          continue popping;
-        }
-        case "Prepend": {
-          current = top.end;
-          stack.push(new ConcatRightFrame(top.pre));
-          continue recursion;
-        }
-      }
-    }
+  concrete(self);
+  if (self.length === 0) {
+    return _Empty;
   }
-  throw new Error("bug");
+  if (self.length <= MAX_ARRAY_LENGTH) {
+    const out = new Array<B>(self.length);
+    self.forEach(0, (i, a) => {
+      out[i] = f(i, a);
+    });
+    return new Chunk(out);
+  }
+  const out = builder<B>();
+  for (let i = 0; i < self.length; i++) {
+    out.append(f(i, self.get(i)));
+  }
+  return out.result();
 }
 
 /**
@@ -1048,6 +909,9 @@ export function unfold<A, B>(b: B, f: (b: B) => Maybe<readonly [A, B]>): Conc<A>
  */
 export function unsafeGet<A>(self: Conc<A>, n: number): A {
   concrete(self);
+  if (!Number.isInteger(n) || n < 0 || n >= self.length) {
+    throw new ArrayIndexOutOfBoundsError(`Conc.get access to ${n}`);
+  }
   return self.get(n);
 }
 
@@ -1093,8 +957,11 @@ export function unsafeUpdateAt<A, A1>(self: Conc<A>, i: number, a: A1): Conc<A |
 export function updateAt<A, A1>(self: Conc<A>, i: number, a: A1): Maybe<Conc<A | A1>> {
   try {
     return Just(self.unsafeUpdateAt(i, a));
-  } catch {
-    return Nothing();
+  } catch (e) {
+    if (e instanceof IndexOutOfBoundsError) {
+      return Nothing();
+    }
+    throw e;
   }
 }
 
