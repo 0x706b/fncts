@@ -17,8 +17,8 @@ import { _Nil } from "@fncts/base/collection/immutable/List/definition";
 export class ListBuffer<A> implements Iterable<A> {
   private first: List<A>             = _Nil;
   private last0: Cons<A> | undefined = undefined;
-  private len                        = 0;
-  private exported                   = false;
+  private len      = 0;
+  private exported = false;
 
   [Symbol.iterator](): Iterator<A> {
     return this.first[Symbol.iterator]();

@@ -1,0 +1,11 @@
+{
+  "extends": "./packages/config/tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "sourceMap": true,
+    "tsPlusConfig": "./packages/config/tsplus.config.json"
+  },
+  "include": ["./packages/*/src/**/*", "./packages/*/test/**/*"]
+}

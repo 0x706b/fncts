@@ -10,6 +10,10 @@ const requiredOutputs = [
   "built/npm/typescript/package.json",
   "built/npm/typescript/bin/tsc.js",
   "built/npm/typescript-linux-x64/lib/tsc",
+  "built/local/tsc",
+  "packages/typescript/dist/api/async/api.js",
+  "packages/vite-plugin-tsplus/dist/index.js",
+  "packages/vite-plugin-tsplus/dist/index.d.ts",
 ];
 
 function createFixture(t, options = {}) {
@@ -54,7 +58,7 @@ for (const rel of ${JSON.stringify(shouldCreate)}) {
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, "stub");
 }
-process.exitCode = ${JSON.stringify(exitCode)};
+process.exitCode = ${JSON.stringify(options.failArgs)} === undefined || process.argv.slice(2).join(" ") === ${JSON.stringify(options.failArgs)} ? ${JSON.stringify(exitCode)} : 0;
 `;
     fs.writeFileSync(stubPath, stub, { mode: 0o755 });
   }
@@ -85,7 +89,7 @@ function runSetup(fixture, extraNodeArgs = [], envOverrides = {}) {
   });
 }
 
-test("runs submodule update, npm ci, and compiler build in order from resolved directories", (t) => {
+test("builds the compiler, local API executable, and Vitest plugin in order from resolved directories", (t) => {
   const fixture = createFixture(t);
   const result = runSetup(fixture);
 
@@ -104,6 +108,16 @@ test("runs submodule update, npm ci, and compiler build in order from resolved d
     {
       command: "npx",
       args: ["hereby", "typescript:build"],
+      cwd: fixture.compilerDir,
+    },
+    {
+      command: "npx",
+      args: ["hereby", "local"],
+      cwd: fixture.compilerDir,
+    },
+    {
+      command: "npm",
+      args: ["run", "build", "--workspace", "vite-plugin-tsplus"],
       cwd: fixture.compilerDir,
     },
   ]);
@@ -131,7 +145,7 @@ test("rebuilds existing outputs unless cache reuse is explicitly enabled", (t) =
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(
       readLog(fixture.logFile).map((entry) => entry.command),
-      ["git", "npm", "npx"],
+      ["git", "npm", "npx", "npx", "npm"],
     );
   }
 });
@@ -181,6 +195,29 @@ test("stops and preserves exit code when a setup command fails", (t) => {
   ]) {
     const fixture = createFixture(t, {
       failStep: { [failingCommand]: 23 },
+    });
+    const result = runSetup(fixture);
+
+    assert.equal(result.status, 23, result.stderr);
+    assert.deepEqual(
+      readLog(fixture.logFile).map((entry) => entry.command),
+      expectedCommands,
+    );
+  }
+});
+
+test("stops when the local API executable or Vitest plugin build fails", (t) => {
+  for (const [command, args, expectedCommands] of [
+    ["npx", "hereby local", ["git", "npm", "npx", "npx"]],
+    [
+      "npm",
+      "run build --workspace vite-plugin-tsplus",
+      ["git", "npm", "npx", "npx", "npm"],
+    ],
+  ]) {
+    const fixture = createFixture(t, {
+      failStep: { [command]: 23 },
+      failArgs: args,
     });
     const result = runSetup(fixture);
 

@@ -2,6 +2,7 @@ import type { Fresh } from "@fncts/io/Layer/definition";
 
 import { tuple } from "@fncts/base/data/function";
 import { LayerHash, LayerTag } from "@fncts/io/Layer/definition";
+import { Finalizer } from "@fncts/io/Scope/Finalizer";
 
 /**
  * A `MemoMap` memoizes dependencies.

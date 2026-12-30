@@ -94,7 +94,8 @@ const mockState = vi.hoisted(() => {
 });
 
 vi.mock("vitest", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("vitest")>();
+  // Spreading exports does not need Vitest's recursive module types.
+  const actual = await importOriginal<object>();
   return {
     ...actual,
     it: mockState.mockIt,

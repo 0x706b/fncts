@@ -81,7 +81,7 @@ export class HashMap<K, V> implements Iterable<readonly [K, V]> {
   updateWith(key: K, f: (v: Maybe<V>) => Maybe<V>): Maybe<V> {
     const hash          = this.computeHash(key);
     const n             = this.table[this.index(hash)];
-    const foundNode     = n === undefined ? undefined : n.findNode(key, hash, this.config.equals);
+    const foundNode = n === undefined ? undefined : n.findNode(key, hash, this.config.equals);
     const previousValue = foundNode === undefined ? Nothing() : Just(foundNode.value);
     const nextValue     = f(previousValue);
     nextValue.match(

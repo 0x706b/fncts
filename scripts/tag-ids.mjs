@@ -151,7 +151,7 @@ export function insertTagIds(
   return { source, sourceMap: map ? JSON.stringify(map) : undefined };
 }
 
-function readProjects(configFile, seen = new Set()) {
+export function readProjects(configFile, seen = new Set()) {
   configFile = path.resolve(configFile);
   if (fs.statSync(configFile).isDirectory())
     configFile = path.join(configFile, "tsconfig.json");

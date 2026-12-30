@@ -4,5 +4,5 @@
     "noEmit": true,
     "allowJs": true
   },
-  "include": ["./*.ts", "./*.js"]
+  "include": ["./*.ts", "./*.js", "../../scripts/tag-ids.mjs"]
 }

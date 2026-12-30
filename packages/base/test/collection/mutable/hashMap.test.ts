@@ -267,8 +267,8 @@ suite("MutableHashMap", () => {
     });
 
     test("propagates callback error without running deferred write", () => {
-      const map   = HashMap.empty<number, string>();
-      const boom  = new Error("boom");
+      const map  = HashMap.empty<number, string>();
+      const boom = new Error("boom");
       let caught: unknown;
       try {
         map.updateWith(0, () => {

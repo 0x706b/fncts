@@ -1,4 +1,5 @@
 import type { SubscriberOverrides } from "./Subscriber.js";
+import type { Finalizer } from "./Subscription.js";
 
 export interface Operator<E, A> {
   call(subscriber: Subscriber<E, A>, source: any, environment: Environment<any>): Finalizer;

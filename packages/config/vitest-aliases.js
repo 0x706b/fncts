@@ -21,11 +21,11 @@ const packages = [
 
 export const aliases = packages.flatMap((name) => [
   {
-    find: RegExp(`^@fncts\/${name}$`),
-    replacement: path.resolve(projectDir, "packages", name, "build", "esm", "index.js"),
+    find: RegExp(`^@fncts/${name}$`),
+    replacement: path.resolve(projectDir, "packages", name, "src", "index.ts"),
   },
   {
-    find: RegExp(`^@fncts\/${name}\/(.*)$`),
-    replacement: path.resolve(projectDir, "packages", name, "build", "esm", "$1"),
+    find: RegExp(`^@fncts/${name}/(.*)$`),
+    replacement: path.resolve(projectDir, "packages", name, "src", "$1"),
   },
 ]);

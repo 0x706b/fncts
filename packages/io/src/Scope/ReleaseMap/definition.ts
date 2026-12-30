@@ -1,3 +1,5 @@
+import type { Finalizer } from "../Finalizer.js";
+
 export class Exited {
   readonly _tag = "Exited";
   constructor(

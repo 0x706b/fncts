@@ -11,6 +11,10 @@ const requiredOutputs = [
   "built/npm/typescript/package.json",
   "built/npm/typescript/bin/tsc.js",
   "built/npm/typescript-linux-x64/lib/tsc",
+  "built/local/tsc",
+  "packages/typescript/dist/api/async/api.js",
+  "packages/vite-plugin-tsplus/dist/index.js",
+  "packages/vite-plugin-tsplus/dist/index.d.ts",
 ];
 
 function fail(message, code = 1) {
@@ -38,6 +42,17 @@ const steps = [
   {
     command: "npx",
     args: ["hereby", "typescript:build"],
+    cwd: compilerDir,
+  },
+  // The plugin's workspace API resolves its compiler executable from built/local.
+  {
+    command: "npx",
+    args: ["hereby", "local"],
+    cwd: compilerDir,
+  },
+  {
+    command: "npm",
+    args: ["run", "build", "--workspace", "vite-plugin-tsplus"],
     cwd: compilerDir,
   },
 ];

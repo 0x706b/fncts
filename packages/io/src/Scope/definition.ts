@@ -1,3 +1,5 @@
+import type { Finalizer } from "./Finalizer.js";
+
 export const ScopeTypeId = Symbol.for("fncts.io.Scope");
 export type ScopeTypeId = typeof ScopeTypeId;
 

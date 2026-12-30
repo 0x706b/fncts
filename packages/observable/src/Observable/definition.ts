@@ -1,3 +1,5 @@
+import type { Finalizer } from "../Subscription.js";
+
 export declare namespace Observable {
   export type TypeOf<X> = X extends ObservableInput<any, any, infer A> ? A : never;
   export type ErrorOf<X> = X extends ObservableInput<any, infer E, any> ? E : never;

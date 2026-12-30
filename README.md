@@ -15,8 +15,8 @@ pnpm install
 pnpm build
 ```
 
-Each `pnpm install` also prepares and builds the pinned compiler in the
-`tsplus` Git submodule. This step can require network access.
+Each `pnpm install` also prepares and builds the pinned compiler and Vitest
+plugin in the `tsplus` Git submodule. This step can require network access.
 
 If you install with `--ignore-scripts`, run `pnpm setup:compiler` before building.
 Use `pnpm build` rather than the raw compiler because the build also adds IDs
@@ -51,15 +51,20 @@ commit the updated pin with any changes needed for the new compiler.
 
 ## Tests
 
-Tests run compiled JavaScript, not TypeScript source. After each source or test
-change, build before running tests:
+Vitest runs TypeScript tests and workspace dependencies through the local
+`vite-plugin-tsplus` integration. Source aliases and `tsconfig.vitest.json` let
+tests use library changes without a rebuild:
 
 ```sh
-pnpm build
 pnpm test run
 ```
 
-To build and test only the base package and its dependencies, run:
+The `tagIds()` plugin from `@fncts/config/vite-tag-ids` runs after tsplus and
+applies build-time Tag-ID processing in memory. Explicit IDs stay unchanged.
+Each transformed module keeps its inserted IDs across evaluations. A fresh
+module transform generates new IDs.
+
+To test only the base package, run:
 
 ```sh
 pnpm --filter @fncts/base test run

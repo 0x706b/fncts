@@ -1,3 +1,4 @@
+import { Finalizer } from "../../Finalizer.js";
 import { Exited, ReleaseMap } from "../definition.js";
 
 /**

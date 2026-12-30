@@ -7,6 +7,10 @@
   },
   "private": true,
   "type": "module",
+  "scripts": {
+    "lint": "pnpm -w run org:eslint \"./*.{ts,js}\"",
+    "format": "pnpm -w run org:prettier --list-different -w \"./*.{ts,js}\""
+  },
   "exports": {
     "./prettier": {
       "import": "./prettier.config.js"
@@ -14,8 +18,15 @@
     "./vitest-aliases": {
       "import": "./vitest-aliases.js"
     },
+    "./vite-tag-ids": {
+      "import": "./vite-tag-ids.js"
+    },
     "./makeRolldownConfig": {
       "import": "./makeRolldownConfig.js"
     }
+  },
+  "devDependencies": {
+    "@fncts/config": "workspace:*",
+    "@fncts/eslint-config": "workspace:*"
   }
 }

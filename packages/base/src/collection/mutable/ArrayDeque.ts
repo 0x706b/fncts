@@ -1,4 +1,4 @@
-const STABLE_SIZE                 = 128;
+const STABLE_SIZE          = 128;
 export const DEFAULT_INITIAL_SIZE = 16;
 
 export function alloc(len: number): number {

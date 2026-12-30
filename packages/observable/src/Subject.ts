@@ -1,3 +1,5 @@
+import type { Finalizer } from "./Subscription.js";
+
 export interface SubjectLike<E, A> extends Observer<E, A>, Subscribable<E, A> {}
 
 /**

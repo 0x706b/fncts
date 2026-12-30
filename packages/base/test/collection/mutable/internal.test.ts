@@ -33,9 +33,9 @@ suite("mutable/internal", () => {
 
     test("skips undefined buckets in sparse table", () => {
       const table: Array<TestNode | undefined> = [undefined, node(1), undefined, undefined, node(2), undefined];
-      const it                                 = new TableIterator(table, (n) => n.value);
-      const values: number[]                   = [];
-      let res                                  = it.next();
+      const it               = new TableIterator(table, (n) => n.value);
+      const values: number[] = [];
+      let res                = it.next();
       while (!res.done) {
         values.push(res.value);
         res = it.next();
@@ -45,9 +45,9 @@ suite("mutable/internal", () => {
 
     test("traverses collision chains", () => {
       const table: Array<TestNode | undefined> = [node(1, node(2, node(3))), undefined, node(4, node(5))];
-      const it                                 = new TableIterator(table, (n) => n.value);
-      const values: number[]                   = [];
-      let res                                  = it.next();
+      const it               = new TableIterator(table, (n) => n.value);
+      const values: number[] = [];
+      let res                = it.next();
       while (!res.done) {
         values.push(res.value);
         res = it.next();

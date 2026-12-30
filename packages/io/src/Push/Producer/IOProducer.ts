@@ -36,10 +36,7 @@ export type IOProducer<R, E, A> = FromIO<R, E, A> | FromScheduled<R, E, any, any
 /**
  * @@ fluent fncts.io.Push.IOProducer runSink
  */
-export function runSink<R, E, A, R1>(
-  self: IOProducer<R, E, A>,
-  sink: Push.Sink<R1, E, A>,
-): IO<R | R1, never, unknown> {
+export function runSink<R, E, A, R1>(self: IOProducer<R, E, A>, sink: Push.Sink<R1, E, A>): IO<R | R1, never, unknown> {
   switch (self._tag) {
     case IOProducerTag.FromIO:
       return self.source.matchCauseIO(sink.onFailure, sink.onSuccess);

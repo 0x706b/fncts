@@ -325,9 +325,7 @@ export function haltNow(error: unknown): Push<never, never, never> {
 /**
  * @@ static fncts.io.PushOps __call
  */
-export function makePush<R, E, A>(
-  run: <R1>(sink: Push.Sink<R1, E, A>) => IO<R | R1, never, unknown>,
-): Push<R, E, A> {
+export function makePush<R, E, A>(run: <R1>(sink: Push.Sink<R1, E, A>) => IO<R | R1, never, unknown>): Push<R, E, A> {
   const op = new PushPrimitive(PushTag.FromPush) as any;
   op.i0    = run;
   return op;

@@ -1,3 +1,5 @@
+import { Finalizer } from "@fncts/io/Scope/Finalizer";
+
 /**
  * @@ static fncts.io.IOOps addFinalizerExit
  */

@@ -1,6 +1,7 @@
 import { ExecutionStrategy } from "@fncts/base/data/ExecutionStrategy";
 
 import { Closeable } from "./definition.js";
+import { Finalizer } from "./Finalizer.js";
 import { ReleaseMap } from "./ReleaseMap.js";
 
 /**

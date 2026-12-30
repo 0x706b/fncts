@@ -11,15 +11,15 @@ function resolveAlias(specifier) {
   return alias ? specifier.replace(alias.find, alias.replacement) : specifier;
 }
 
-test("vitest-aliases resolves package roots to emitted JavaScript", () => {
+test("vitest-aliases resolves package roots to TypeScript source", () => {
   for (const name of ["base", "io", "observable", "schema", "test", "typelevel"]) {
-    assert.equal(resolveAlias(`@fncts/${name}`), path.join(packagesDir, name, "build", "esm", "index.js"));
+    assert.equal(resolveAlias(`@fncts/${name}`), path.join(packagesDir, name, "src", "index.ts"));
   }
 });
 
 test("vitest-aliases preserves subpaths and explicit JavaScript extensions", () => {
   for (const subpath of ["vitest", "vitest.js", "control/Assertion", "control/Assertion.js"]) {
-    assert.equal(resolveAlias(`@fncts/test/${subpath}`), path.join(packagesDir, "test", "build", "esm", subpath));
+    assert.equal(resolveAlias(`@fncts/test/${subpath}`), path.join(packagesDir, "test", "src", subpath));
   }
 });
 

@@ -4,7 +4,7 @@ export function tableSizeFor(capacity: number) {
 
 export class TableIterator<N extends { next: N | undefined }, A> implements Iterator<A> {
   private node: N | undefined;
-  private i    = 0;
+  private i = 0;
   private len: number;
   private done = false;
   constructor(

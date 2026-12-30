@@ -183,14 +183,14 @@ suite("vitest wrapper modifiers", () => {
 
 suite("vitest wrapper isolated multi-test checks", () => {
   it("verifies conditional counts and concurrent overlap in an isolated Vitest run", { timeout: 20_000 }, async () => {
-    const pkgRoot = path.resolve(import.meta.dirname, "..", "..");
-    const vitest  = await startVitest(["build/test/fixtures/vitest-isolated.fixture.js"], {
+    const pkgRoot = path.resolve(import.meta.dirname, "..");
+    const vitest  = await startVitest(["test/fixtures/vitest-isolated.fixture.ts"], {
       root: pkgRoot,
       watch: false,
       run: true,
       maxConcurrency: 5,
       reporters: [],
-      include: ["build/test/fixtures/vitest-isolated.fixture.js"],
+      include: ["test/fixtures/vitest-isolated.fixture.ts"],
     });
     try {
       expect(vitest.state.getUnhandledErrors()).toEqual([]);

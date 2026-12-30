@@ -7,7 +7,7 @@ export default defineConfig({
   },
   test: {
     projects: ["packages/*/vitest.config.ts"],
-    fsModuleCache: true,
+    fsModuleCache: false,
     maxWorkers: Math.max(1, Math.min(2, os.availableParallelism() - 1)),
     pool: "threads",
   },
