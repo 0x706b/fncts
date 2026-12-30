@@ -28,7 +28,7 @@ if (process.platform !== "linux" || process.arch !== "x64") {
   );
 }
 
-const steps = [
+const setupSteps = [
   {
     command: "git",
     args: ["submodule", "update", "--init", "--recursive", "--", "tsplus"],
@@ -39,6 +39,9 @@ const steps = [
     args: ["ci"],
     cwd: compilerDir,
   },
+];
+
+const buildSteps = [
   {
     command: "npx",
     args: ["hereby", "typescript:build"],
@@ -57,23 +60,27 @@ const steps = [
   },
 ];
 
-if (process.env.FNCTS_USE_CACHED_COMPILER !== "true") {
-  for (const step of steps) {
-    const result = spawnSync(step.command, step.args, {
-      cwd: step.cwd,
-      stdio: "inherit",
-    });
-    if (result.error) {
-      fail(
-        `Failed to run ${step.command} ${step.args.join(" ")}: ${result.error.message}`,
-      );
-    }
-    if (result.status !== 0) {
-      fail(
-        `Command failed with exit code ${result.status ?? 1}: ${step.command} ${step.args.join(" ")}`,
-        result.status ?? 1,
-      );
-    }
+// Cached build outputs still need npm's workspace dependency links.
+const steps =
+  process.env.FNCTS_USE_CACHED_COMPILER === "true"
+    ? setupSteps
+    : [...setupSteps, ...buildSteps];
+
+for (const step of steps) {
+  const result = spawnSync(step.command, step.args, {
+    cwd: step.cwd,
+    stdio: "inherit",
+  });
+  if (result.error) {
+    fail(
+      `Failed to run ${step.command} ${step.args.join(" ")}: ${result.error.message}`,
+    );
+  }
+  if (result.status !== 0) {
+    fail(
+      `Command failed with exit code ${result.status ?? 1}: ${step.command} ${step.args.join(" ")}`,
+      result.status ?? 1,
+    );
   }
 }
 

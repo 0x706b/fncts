@@ -123,12 +123,23 @@ test("builds the compiler, local API executable, and Vitest plugin in order from
   ]);
 });
 
-test("reuses complete cached outputs without running setup commands", (t) => {
+test("installs workspace dependencies while reusing complete cached outputs without rebuilding", (t) => {
   const fixture = createFixture(t, { existingOutputs: requiredOutputs });
   const result = runSetup(fixture, [], { FNCTS_USE_CACHED_COMPILER: "true" });
 
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(readLog(fixture.logFile), []);
+  assert.deepEqual(readLog(fixture.logFile), [
+    {
+      command: "git",
+      args: ["submodule", "update", "--init", "--recursive", "--", "tsplus"],
+      cwd: fixture.root,
+    },
+    {
+      command: "npm",
+      args: ["ci"],
+      cwd: fixture.compilerDir,
+    },
+  ]);
   for (const relativePath of requiredOutputs) {
     assert.equal(
       fs.readFileSync(path.join(fixture.compilerDir, relativePath), "utf8"),
@@ -150,7 +161,7 @@ test("rebuilds existing outputs unless cache reuse is explicitly enabled", (t) =
   }
 });
 
-test("rejects incomplete cached outputs without running setup commands", (t) => {
+test("rejects incomplete cached outputs without rebuilding", (t) => {
   for (const missingOutput of requiredOutputs) {
     const fixture = createFixture(t, {
       existingOutputs: requiredOutputs.filter((file) => file !== missingOutput),
@@ -160,7 +171,10 @@ test("rejects incomplete cached outputs without running setup commands", (t) => 
     assert.equal(result.status, 1);
     assert.match(result.stderr, /Required compiler output is missing/);
     assert.ok(result.stderr.includes(missingOutput));
-    assert.deepEqual(readLog(fixture.logFile), []);
+    assert.deepEqual(
+      readLog(fixture.logFile).map((entry) => entry.command),
+      ["git", "npm"],
+    );
   }
 });
 
@@ -204,6 +218,21 @@ test("stops and preserves exit code when a setup command fails", (t) => {
       expectedCommands,
     );
   }
+});
+
+test("stops when workspace dependency installation fails with cached outputs", (t) => {
+  const fixture = createFixture(t, {
+    existingOutputs: requiredOutputs,
+    failStep: { npm: 23 },
+  });
+  const result = runSetup(fixture, [], { FNCTS_USE_CACHED_COMPILER: "true" });
+
+  assert.equal(result.status, 23, result.stderr);
+  assert.match(result.stderr, /Command failed with exit code 23: npm ci/);
+  assert.deepEqual(
+    readLog(fixture.logFile).map((entry) => entry.command),
+    ["git", "npm"],
+  );
 });
 
 test("stops when the local API executable or Vitest plugin build fails", (t) => {
