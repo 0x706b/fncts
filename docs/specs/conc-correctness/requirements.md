@@ -6,7 +6,7 @@ Status: Draft for review. This spec does not authorize implementation.
 
 ## Scope
 
-Repair findings 1–14 in [`doc/reviews/conc.md`](../../reviews/conc.md), add the append-depth guard, and address the design review requirements captured in [`doc/design/28-12-2026.conc-review.md`](../../design/28-12-2026.conc-review.md).
+Repair findings 1–14 in [`docs/reviews/conc.md`](../../reviews/conc.md), add the append-depth guard, and address the design review requirements captured in [`docs/designs/28-12-2026.conc-review.md`](../../designs/28-12-2026.conc-review.md).
 
 Preserve all public signatures, TypeScript Plus annotations, and borrowing of caller-owned `Uint8Array` buffers. Reuse `AtomicReference<number>` without modifying it. Unrelated collection fixes and new dependencies are out of scope.
 

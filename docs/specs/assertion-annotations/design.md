@@ -2,11 +2,11 @@
 
 [Requirements](./requirements.md) · [Tasks](./tasks.md)
 
-The [source design](../../design/27-12-2026.assertion-annotations.md) defines the interfaces, algorithms, and file changes for this spec. The sections below map those decisions to requirements without duplicating the implementation examples. All paths are relative to `packages/test/src`.
+The [source design](../../designs/27-12-2026.assertion-annotations.md) defines the interfaces, algorithms, and file changes for this spec. The sections below map those decisions to requirements without duplicating the implementation examples. All paths are relative to `packages/test/src`.
 
 ## Typed keys and ordered storage (R1, R2)
 
-Follow the schema key pattern without importing schema. `data/AssertionAnnotation.ts` defines a typed key with an identifier, `Tag<V>`, `combine`, and optional `format(value, av, ctx): Maybe<ShowComputation>`. Implement `Hashable`, `Equatable`, the type guard, and tsplus type, companion, and static declarations. Use the [five key payloads and formatting rules](../../design/27-12-2026.assertion-annotations.md#4-selected-approach-key-decisions-and-reasons) from the source design. `Format` stores a callback; the other four keys carry the data previously held by `AssertionMeta`.
+Follow the schema key pattern without importing schema. `data/AssertionAnnotation.ts` defines a typed key with an identifier, `Tag<V>`, `combine`, and optional `format(value, av, ctx): Maybe<ShowComputation>`. Implement `Hashable`, `Equatable`, the type guard, and tsplus type, companion, and static declarations. Use the [five key payloads and formatting rules](../../designs/27-12-2026.assertion-annotations.md#4-selected-approach-key-decisions-and-reasons) from the source design. `Format` stores a callback; the other four keys carry the data previously held by `AssertionMeta`.
 
 `data/AssertionAnnotationMap.ts` imports the key as a type only. A `HashMap` stores values; a `ReadonlyArray` stores each key once in order of last annotation. Hash bucket order cannot represent precedence. On replacement, merge the previous and incoming values, remove the equivalent key from the order, and append the incoming key. Fold `that.order` through `annotate` for map combination. Associative combination requires an associative user merge function.
 
@@ -16,7 +16,7 @@ For equality, compare map sizes, then use `Iterable.corresponds` over both order
 
 `AssertionIO` owns the empty default. `Assertion` forwards the optional map to `super`. Construction APIs forward maps; equality, negation, labels, and binary combinators attach the corresponding built-in key to the assertion they create.
 
-A wrapper alone cannot change the assertion captured by `Assertion.make`. Both pipeable operations therefore use the [shared rewrite algorithm](../../design/27-12-2026.assertion-annotations.md#4-selected-approach-key-decisions-and-reasons) in `control/AssertionIO/internal.ts`. Map synchronous results directly and effectful results through `IO.map`. Compare `av.assertion.value` to the original assertion by identity, not by render text or result identity. Return unrelated values unchanged. For a match, rebuild the value with a lazy reference to the wrapper and defer the recursive rewrite of `av.result.value` inside `LazyValue`. This handles fresh `asSuccess` and `asFailure` results without forcing them or adding frames.
+A wrapper alone cannot change the assertion captured by `Assertion.make`. Both pipeable operations therefore use the [shared rewrite algorithm](../../designs/27-12-2026.assertion-annotations.md#4-selected-approach-key-decisions-and-reasons) in `control/AssertionIO/internal.ts`. Map synchronous results directly and effectful results through `IO.map`. Compare `av.assertion.value` to the original assertion by identity, not by render text or result identity. Return unrelated values unchanged. For a match, rebuild the value with a lazy reference to the wrapper and defer the recursive rewrite of `av.result.value` inside `LazyValue`. This handles fresh `asSuccess` and `asFailure` results without forcing them or adding frames.
 
 Each annotation adds a mapping pass. Defer optimization until measurements justify it. Check both receiver types because `Assertion` inherits the `AssertionIO` tsplus tag.
 

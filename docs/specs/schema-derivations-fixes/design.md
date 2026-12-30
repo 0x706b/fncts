@@ -3,7 +3,7 @@
 Status: Ready for review. Implementation is not authorized until approved.
 
 Related documents: [Requirements](./requirements.md) and [Tasks](./tasks.md).
-Source: [Schema derivations fixes design](../../design/25-12-2026.schema-derivations-fixes.md).
+Source: [Schema derivations fixes design](../../designs/25-12-2026.schema-derivations-fixes.md).
 Compiler prerequisite: [tsplus derivation fixes](../../../tsplus/docs/tsplus/specs/tsplus-derivation-fixes/design.md) (commit `9bd7fbe22a`).
 
 ## Overview

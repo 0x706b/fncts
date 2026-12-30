@@ -1,6 +1,6 @@
 # Requirements: Assertion annotations
 
-[Design](./design.md) · [Tasks](./tasks.md) · [Source design](../../design/27-12-2026.assertion-annotations.md)
+[Design](./design.md) · [Tasks](./tasks.md) · [Source design](../../designs/27-12-2026.assertion-annotations.md)
 
 Replace `AssertionMeta` in `@fncts/test` so users can extend an assertion without editing a closed union or registering a global formatter. Removing `AssertionMeta` and `.meta` breaks callers that use them directly. Implementation changes are limited to `packages/test`. Changes to `TestAnnotation`, `TestAnnotationMap`, and `packages/schema` are out of scope.
 

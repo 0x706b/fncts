@@ -4,7 +4,7 @@ Status: Draft for review. [Requirements](./requirements.md) · [Tasks](./tasks.m
 
 ## Overview
 
-Fix all storage, tree-balancing, traversal, bounds-checking, and query-batching defects identified in [`doc/reviews/conc.md`](../../reviews/conc.md) and [`doc/design/28-12-2026.conc-review.md`](../../design/28-12-2026.conc-review.md) without changing public signatures, TypeScript Plus annotations, or external dependencies.
+Fix all storage, tree-balancing, traversal, bounds-checking, and query-batching defects identified in [`docs/reviews/conc.md`](../../reviews/conc.md) and [`docs/designs/28-12-2026.conc-review.md`](../../designs/28-12-2026.conc-review.md) without changing public signatures, TypeScript Plus annotations, or external dependencies.
 
 Affected files:
 - `packages/base/src/collection/immutable/Conc/definition.ts`

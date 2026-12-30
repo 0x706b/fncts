@@ -1,6 +1,6 @@
 # Tasks: Assertion annotations
 
-[Requirements](./requirements.md) · [Design](./design.md) · [Detailed file inventory](../../design/27-12-2026.assertion-annotations.md#5-affected-files-interfaces-and-compatibility-or-data-changes)
+[Requirements](./requirements.md) · [Design](./design.md) · [Detailed file inventory](../../designs/27-12-2026.assertion-annotations.md#5-affected-files-interfaces-and-compatibility-or-data-changes)
 
 Work in order. Paths are relative to `packages/test` unless noted. Run validation commands from the repository root.
 

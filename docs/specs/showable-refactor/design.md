@@ -3,7 +3,7 @@
 Status: Ready for review. Implementation is not authorized until approved.
 
 Related documents: [Requirements](./requirements.md) and [Tasks](./tasks.md).
-Source: [Showable refactor design](../../design/25-12-2026.showable-refactor.md).
+Source: [Showable refactor design](../../designs/25-12-2026.showable-refactor.md).
 
 ## Overview
 

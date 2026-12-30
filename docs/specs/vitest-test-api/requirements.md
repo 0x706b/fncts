@@ -2,7 +2,7 @@
 
 Status: Draft for review. This spec does not authorize implementation.
 
-[Source decisions](../../design/29-12-2026.vitest-test-api.md) · [Design](./design.md) · [Tasks](./tasks.md)
+[Source decisions](../../designs/29-12-2026.vitest-test-api.md) · [Design](./design.md) · [Tasks](./tasks.md)
 
 ## R1. Register cases from a table
 

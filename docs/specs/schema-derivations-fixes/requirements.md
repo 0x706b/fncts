@@ -3,7 +3,7 @@
 Status: Accepted as the basis for design and task planning. Implementation is not authorized.
 
 Related documents: [Design](./design.md) and [Tasks](./tasks.md).
-Source: [Schema derivations fixes design](../../design/25-12-2026.schema-derivations-fixes.md).
+Source: [Schema derivations fixes design](../../designs/25-12-2026.schema-derivations-fixes.md).
 Compiler prerequisite: [tsplus derivation fixes](../../../tsplus/docs/tsplus/specs/tsplus-derivation-fixes/requirements.md) (commit `9bd7fbe22a`).
 
 ## Goal and scope

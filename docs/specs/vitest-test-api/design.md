@@ -1,6 +1,6 @@
 # Design: Vitest parameterized tests and modifiers
 
-Status: Proposed, not approved for implementation. [Requirements](./requirements.md) · [Tasks](./tasks.md) · [Source note](../../design/29-12-2026.vitest-test-api.md)
+Status: Proposed, not approved for implementation. [Requirements](./requirements.md) · [Tasks](./tasks.md) · [Source note](../../designs/29-12-2026.vitest-test-api.md)
 
 ## Registration boundary (R1, R2, R4, R5)
 
