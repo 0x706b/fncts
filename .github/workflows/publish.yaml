@@ -38,7 +38,11 @@ jobs:
         id: compiler-cache
         uses: actions/cache/restore@v5
         with:
-          path: tsplus/built/npm
+          path: |
+            tsplus/built/npm
+            tsplus/built/local
+            tsplus/packages/typescript/dist
+            tsplus/packages/vite-plugin-tsplus/dist
           key: ${{ needs.check.outputs.compiler-cache-key }}
 
       - uses: ./tsplus/.github/actions/setup-go
