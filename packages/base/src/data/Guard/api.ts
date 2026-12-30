@@ -1,11 +1,11 @@
 import type { Brand, Validation } from "@fncts/base/data/Branded";
-import type { Check } from "@fncts/typelevel";
+import type { Check, Union } from "@fncts/typelevel";
 import type { Literal } from "@fncts/typelevel/Any";
 import type { OptionalKeys, RequiredKeys } from "@fncts/typelevel/Object";
 
 import { Guard } from "@fncts/base/data/Guard/definition";
 import { AssertionError } from "@fncts/base/util/assert";
-import { isArray, isNull, isUndefined } from "@fncts/base/util/predicates";
+import { isNull, isRecord, isSymbol, isUndefined } from "@fncts/base/util/predicates";
 
 /**
  * @@ fluent fncts.Guard __call
@@ -34,46 +34,84 @@ export function assert<A>(self: Guard<A>, u: unknown): asserts u is A {
 }
 
 /**
- * @@ implicit
  * @@ static fncts.GuardOps unknown
  */
 export const unknown: Guard<unknown> = Guard((_): _ is unknown => true);
 
 /**
- * @@ implicit
  * @@ static fncts.GuardOps undefined
  */
 export const _undefined: Guard<undefined> = Guard(isUndefined);
 
 /**
- * @@ implicit
  * @@ static fncts.GuardOps null
  */
 export const _null: Guard<null> = Guard(isNull);
 
 /**
- * @@ implicit
  * @@ static fncts.GuardOps string
  */
 export const string: Guard<string> = String.Guard;
 
 /**
- * @@ implicit
  * @@ static fncts.GuardOps number
  */
 export const number: Guard<number> = Number.Guard;
 
 /**
- * @@ implicit
  * @@ static fncts.GuardOps boolean
  */
 export const boolean: Guard<boolean> = Boolean.Guard;
 
 /**
- * @@ implicit
  * @@ static fncts.GuardOps bigint
  */
 export const bigint: Guard<bigint> = BigInt.Guard;
+
+/** @@ static fncts.GuardOps symbol */
+export const symbol: Guard<symbol> = Guard(isSymbol);
+
+type Exact<A, T> = [A] extends [T] ? ([T] extends [A] ? [] : never) : never;
+
+/** @@ derive fncts.Guard<_> 5 */
+export function deriveString<A>(..._: Exact<A, string>): Guard<A> {
+  return unsafeCoerce(string);
+}
+
+/** @@ derive fncts.Guard<_> 5 */
+export function deriveNumber<A>(..._: Exact<A, number>): Guard<A> {
+  return unsafeCoerce(number);
+}
+
+/** @@ derive fncts.Guard<_> 5 */
+export function deriveBoolean<A>(..._: Exact<A, boolean>): Guard<A> {
+  return unsafeCoerce(boolean);
+}
+
+/** @@ derive fncts.Guard<_> 5 */
+export function deriveBigInt<A>(..._: Exact<A, bigint>): Guard<A> {
+  return unsafeCoerce(bigint);
+}
+
+/** @@ derive fncts.Guard<_> 5 */
+export function deriveSymbol<A>(..._: Exact<A, symbol>): Guard<A> {
+  return unsafeCoerce(symbol);
+}
+
+/** @@ derive fncts.Guard<_> 5 */
+export function deriveNull<A>(..._: Exact<A, null>): Guard<A> {
+  return unsafeCoerce(_null);
+}
+
+/** @@ derive fncts.Guard<_> 5 */
+export function deriveUndefined<A>(..._: Exact<A, undefined>): Guard<A> {
+  return unsafeCoerce(_undefined);
+}
+
+/** @@ derive fncts.Guard<_> 5 */
+export function deriveUnknown<A>(..._: Exact<A, unknown>): Guard<A> {
+  return unsafeCoerce(unknown);
+}
 
 /**
  * @@ static fncts.GuardOps object
@@ -84,7 +122,7 @@ export const object: Guard<{}> = Object.Guard;
  * @@ static fncts.GuardOps nullable
  */
 export function nullable<A>(base: Guard<A>): Guard<A | null | undefined> {
-  return Derive();
+  return deriveUnion(base, _null, _undefined);
 }
 
 /**
@@ -142,25 +180,33 @@ export function deriveStruct<A extends Record<string, any>>(
           ? []
           : [
               optionalFields: {
-                [k in OptionalKeys<A>]: Guard<NonNullable<A[k]>>;
+                [k in OptionalKeys<A>]: Guard<Exclude<A[k], undefined>>;
               },
             ]),
       ]
     : never
 ): Guard<A> {
+  return fieldGuard(requiredFields, optionalFields);
+}
+
+type Fields = Record<PropertyKey, Guard<unknown>>;
+
+function fieldGuard<A>(required: Fields, optional: Fields = {}): Guard<A> {
+  const requiredKeys = Reflect.ownKeys(required);
+  const optionalKeys = Reflect.ownKeys(optional);
   return Guard((u): u is A => {
-    if (!isObject(u)) {
+    if (!isRecord(u)) {
       return false;
     }
-    for (const key in requiredFields) {
-      // @ts-expect-error
-      if (!(key in u) || !(requiredFields[key] as Guard<any>).is(u[key])) {
+    for (const key of requiredKeys) {
+      if (!Object.prototype.hasOwnProperty.call(u, key) || !required[key]!.is(u[key])) {
         return false;
       }
     }
-    if (optionalFields) {
-      for (const key in optionalFields) {
-        if (key in u && typeof u[key] !== "undefined" && !(optionalFields[key] as Guard<any>).is(u[key])) {
+    for (const key of optionalKeys) {
+      if (Object.prototype.hasOwnProperty.call(u, key)) {
+        const value = u[key];
+        if (value !== undefined && !optional[key]!.is(value)) {
           return false;
         }
       }
@@ -173,34 +219,14 @@ export function deriveStruct<A extends Record<string, any>>(
  * @@ static fncts.GuardOps struct
  */
 export function struct<A extends Record<string, any>>(fields: { [K in keyof A]: Guard<A[K]> }): Guard<A> {
-  return Guard((u): u is A => {
-    if (!isObject(u)) {
-      return false;
-    }
-    for (const key in fields) {
-      if (!(key in u) || !fields[key].is(u[key])) {
-        return false;
-      }
-    }
-    return true;
-  });
+  return fieldGuard(fields);
 }
 
 /**
  * @@ static fncts.GuardOps partial
  */
 export function partial<A extends Record<string, any>>(fields: { [K in keyof A]: Guard<A[K]> }): Guard<Partial<A>> {
-  return Guard((u): u is A => {
-    if (!isObject(u)) {
-      return false;
-    }
-    for (const key in fields) {
-      if (key in u && typeof u[key] !== "undefined" && !fields[key].is(u[key])) {
-        return false;
-      }
-    }
-    return true;
-  });
+  return fieldGuard({}, fields);
 }
 
 /**
@@ -232,11 +258,20 @@ export function deriveArray<A extends Array<any>>(
       : never
     : never
 ): Guard<A> {
-  return Guard((u): u is A => {
-    if (Array.isArray(u)) {
-      return u.every(element.is);
+  return arrayGuard(element, false) as Guard<A>;
+}
+
+function arrayGuard<A>(element: Guard<A>, nonEmpty: boolean): Guard<Array<A>> {
+  return Guard((u): u is Array<A> => {
+    if (!Array.isArray(u) || (nonEmpty && u.length === 0)) {
+      return false;
     }
-    return false;
+    for (let i = 0; i < u.length; i++) {
+      if (!element.is(u[i])) {
+        return false;
+      }
+    }
+    return true;
   });
 }
 
@@ -244,8 +279,8 @@ export function deriveArray<A extends Array<any>>(
  * @@ static fncts.GuardOps array
  * @@ static fncts.ArrayOps Guard
  */
-export function array<A>(/** @@ implicit local */ base: Guard<A>): Guard<Array<A>> {
-  return Derive();
+export function array<A>(base: Guard<A>): Guard<Array<A>> {
+  return arrayGuard(base, false);
 }
 
 /**
@@ -263,8 +298,8 @@ export const deriveReadonlyArray: <A extends ReadonlyArray<any>>(
  * @@ static fncts.GuardOps readonlyArray
  * @@ static fncts.ReadonlyArrayOps Guard
  */
-export function readonlyArray<A>(/** @@ implicit local */ base: Guard<A>): Guard<ReadonlyArray<A>> {
-  return Derive();
+export function readonlyArray<A>(base: Guard<A>): Guard<ReadonlyArray<A>> {
+  return arrayGuard(base, false);
 }
 
 /**
@@ -273,18 +308,7 @@ export function readonlyArray<A>(/** @@ implicit local */ base: Guard<A>): Guard
 export function deriveRecord<A extends Record<PropertyKey, any>>(
   ...[_, value]: Check<Check.IsRecord<A>> extends Check.True ? [key: Guard<keyof A>, value: Guard<A[keyof A]>] : never
 ): Guard<A> {
-  return Guard((record): record is A => {
-    if (!Derive<Guard<{}>>().is(record)) {
-      return false;
-    }
-    for (const k of Object.keys(record)) {
-      // @ts-expect-error
-      if (!value.is(record[k])) {
-        return false;
-      }
-    }
-    return true;
-  });
+  return recordGuard(value, true);
 }
 
 /**
@@ -293,14 +317,24 @@ export function deriveRecord<A extends Record<PropertyKey, any>>(
 export function deriveDictionary<A extends Record<string, any>>(
   ...[value]: Check<Check.IsDictionary<A>> extends Check.True ? [value: Guard<A[keyof A]>] : never
 ): Guard<A> {
+  return recordGuard(value, false);
+}
+
+function recordGuard<A>(value: Guard<unknown>, includeSymbols: boolean): Guard<A> {
   return Guard((u): u is A => {
-    if (!Derive<Guard<{}>>().is(u)) {
+    if (!isRecord(u)) {
       return false;
     }
-    for (const k of Object.keys(u)) {
-      // @ts-expect-error
-      if (!value.is(u[k])) {
+    for (const key of Object.keys(u)) {
+      if (!value.is(u[key])) {
         return false;
+      }
+    }
+    if (includeSymbols) {
+      for (const key of Object.getOwnPropertySymbols(u)) {
+        if (!value.is(u[key])) {
+          return false;
+        }
       }
     }
     return true;
@@ -309,52 +343,18 @@ export function deriveDictionary<A extends Record<string, any>>(
 
 /**
  * @@ static fncts.GuardOps record
- * @@ static fncts.GuardOps record
  */
 export function record<A>(codomain: Guard<A>): Guard<Record<PropertyKey, A>> {
-  return Derive();
-}
-
-/**
- * @@ derive fncts.Guard[fncts.ReadonlyArray]<_> 10
- */
-export function deriveImmutableArray<A extends ReadonlyArray<any>>(
-  ...[element]: [A] extends [ReadonlyArray<infer A>] ? [element: Guard<A>] : never
-): Guard<A> {
-  return Guard((u): u is A => {
-    if (Array.isArray(u)) {
-      return u.every(element.is);
-    }
-    return false;
-  });
-}
-
-/**
- * @@ static fncts.GuardOps immutableArray
- */
-export function immutableArray<A>(base: Guard<A>): Guard<ReadonlyArray<A>> {
-  return Derive();
+  return recordGuard(codomain, true);
 }
 
 /**
  * @@ derive fncts.Guard[fncts.ReadonlyNonEmptyArray]<_> 10
  */
-export function deriveImmutableNonEmptyArray<A extends ReadonlyNonEmptyArray<any>>(
+export function deriveReadonlyNonEmptyArray<A extends ReadonlyNonEmptyArray<any>>(
   ...[elem]: [A] extends [ReadonlyNonEmptyArray<infer _A>] ? [elem: Guard<_A>] : never
 ): Guard<A> {
-  return Guard((u): u is A => {
-    if (Array.isArray(u)) {
-      return u.every(elem.is);
-    }
-    return false;
-  });
-}
-
-/**
- * @@ static fncts.GuardOps immutableNonEmptyArray
- */
-export function immutableNonEmptyArray<A>(base: Guard<A>): Guard<ReadonlyNonEmptyArray<A>> {
-  return Derive();
+  return arrayGuard(elem, true) as unknown as Guard<A>;
 }
 
 /**
@@ -379,7 +379,8 @@ export function conc<A>(base: Guard<A>): Guard<Conc<A>> {
 }
 
 /**
- * @@ derive fncts.Guard<_> 10
+ * A branded guard is assignable to its base guard, but cannot serve as its own base.
+ * @@ derive fncts.Guard<_> 10 no-recursion
  */
 export function deriveValidation<A extends Brand.Valid<any, any>>(
   ...[base, brands]: Check<Brand.IsValidated<A>> extends Check.True
@@ -395,40 +396,71 @@ export function deriveValidation<A extends Brand.Valid<any, any>>(
   return Guard((u): u is A => base.is(u) && validations.every((brand) => brand.validate(u as A)));
 }
 
+type ValidationBrands<A, B extends ReadonlyArray<Validation<A, any>>> = Union.IntersectionOf<
+  { [K in keyof B]: B[K] extends Validation<A, infer S> ? Brand.Valid<A, S> : never }[number]
+>;
+
 /**
  * @@ static fncts.GuardOps validation
  */
-export function validation<A, B extends ReadonlyArray<Validation<A, any>>>(...validations: B) {
-  return (
-    base: Guard<A>,
-  ): Guard<A & { [K in keyof B]: B[K] extends Validation<any, infer S> ? Brand.Valid<A, S> : never }[number]> =>
-    Guard(
-      (u): u is A & { [K in keyof B]: B[K] extends Validation<any, infer S> ? Brand.Valid<A, S> : never }[number] => {
-        if (!base.is(u)) {
-          return false;
-        }
-        for (const validation of validations) {
-          if (!validation.validate(u)) {
-            return false;
-          }
-        }
-        return true;
-      },
-    );
+export function validation<A, B extends ReadonlyArray<Validation<A, any>>, T extends A = A>(
+  base: Guard<T>,
+  ...validations: B & ReadonlyArray<Validation<A, any>>
+): Guard<T & ValidationBrands<A, B>> {
+  return Guard((u): u is T & ValidationBrands<A, B> => {
+    if (!base.is(u)) {
+      return false;
+    }
+    for (const validation of validations) {
+      if (!validation.validate(u)) {
+        return false;
+      }
+    }
+    return true;
+  });
 }
+
+type TupleReq<A extends ReadonlyArray<unknown>> = A extends readonly [infer H, ...infer T]
+  ? [Guard<H>, ...TupleReq<T>]
+  : [];
+
+type TupleOpt<A extends ReadonlyArray<unknown>> = A extends readonly [unknown, ...infer T]
+  ? TupleOpt<T>
+  : TupleReq<Required<A>>;
 
 /**
  * @@ derive fncts.Guard<_> 10
  */
+export function deriveTupleParts<A extends ReadonlyArray<unknown>>(
+  ...[required, optional]: Check<Check.IsTuple<A>> extends Check.True
+    ? [required: TupleReq<A>, optional: TupleOpt<A>]
+    : never
+): Guard<A> {
+  return tupleGuard(required, optional);
+}
+
 export function deriveTuple<A extends ReadonlyArray<unknown>>(
   ...[components]: Check<Check.IsTuple<A>> extends Check.True ? [components: { [K in keyof A]: Guard<A[K]> }] : never
 ): Guard<A> {
-  return Guard((inp): inp is A => {
-    if (!isArray(inp)) {
+  return tupleGuard(components);
+}
+
+function tupleGuard<A>(
+  required: ReadonlyArray<Guard<unknown>>,
+  optional: ReadonlyArray<Guard<unknown>> = [],
+): Guard<A> {
+  return Guard((u): u is A => {
+    if (!Array.isArray(u) || u.length < required.length || u.length > required.length + optional.length) {
       return false;
     }
-    for (let i = 0; i < inp.length; i++) {
-      if (!components[i]!.is(inp[i])) {
+    for (let i = 0; i < required.length; i++) {
+      if (!required[i]!.is(u[i])) {
+        return false;
+      }
+    }
+    for (let i = required.length; i < u.length; i++) {
+      const value = u[i];
+      if (value !== undefined && !optional[i - required.length]!.is(value)) {
         return false;
       }
     }
@@ -440,5 +472,5 @@ export function deriveTuple<A extends ReadonlyArray<unknown>>(
  * @@ static fncts.GuardOps tuple
  */
 export function tuple<A extends ReadonlyArray<unknown>>(...components: { [K in keyof A]: Guard<A[K]> }): Guard<A> {
-  return deriveTuple(components as [never]).unsafeCoerce();
+  return tupleGuard(components as [never]).unsafeCoerce();
 }

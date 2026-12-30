@@ -31,6 +31,5 @@ export const Ord: P.Ord<string> = P.Ord({
 
 /**
  * @@ static fncts.StringOps Guard
- * @@ implicit
  */
 export const Guard: P.Guard<string> = P.Guard(isString);
