@@ -426,9 +426,12 @@ importers:
 
   packages/pattern:
     dependencies:
-      ts-pattern:
-        specifier: ^5.9.2
-        version: 5.9.2
+      '@fncts/base':
+        specifier: workspace:*
+        version: link:../base/dist
+      '@fncts/typelevel':
+        specifier: workspace:*
+        version: link:../typelevel/dist
     devDependencies:
       '@fncts/config':
         specifier: workspace:*
@@ -436,6 +439,9 @@ importers:
       '@fncts/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config/dist
+      '@fncts/test':
+        specifier: workspace:*
+        version: link:../test/dist
     publishDirectory: dist
 
   packages/query:

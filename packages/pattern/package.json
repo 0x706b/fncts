@@ -41,10 +41,12 @@
     "clean": "rm -rf ./build ./dist"
   },
   "dependencies": {
-    "ts-pattern": "^5.9.2"
+    "@fncts/base": "workspace:*",
+    "@fncts/typelevel": "workspace:*"
   },
   "devDependencies": {
     "@fncts/config": "workspace:*",
-    "@fncts/eslint-config": "workspace:*"
+    "@fncts/eslint-config": "workspace:*",
+    "@fncts/test": "workspace:*"
   }
 }

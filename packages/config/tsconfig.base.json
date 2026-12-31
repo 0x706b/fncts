@@ -40,6 +40,7 @@
       "@fncts/http/*": ["../http/src/*"],
       "@fncts/http": ["../http/src/index"],
       "@fncts/codegen/*": ["../codegen/src/*"],
+      "@fncts/pattern/*": ["../pattern/src/*"],
       "@fncts/pattern": ["../pattern/src/index.ts"]
     }
   },

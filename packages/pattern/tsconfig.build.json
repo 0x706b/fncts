@@ -12,6 +12,9 @@
   "include": ["./src/**/*"],
   "references": [
     {
+      "path": "../typelevel/tsconfig.build.json"
+    },
+    {
       "path": "../base/tsconfig.build.json"
     }
   ]
