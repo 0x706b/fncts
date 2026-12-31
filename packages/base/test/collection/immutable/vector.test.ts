@@ -1,6 +1,8 @@
 import type {} from "@fncts/base/global";
 import type {} from "@fncts/io/global";
 
+import { isVector, VectorTypeId } from "@fncts/base/collection/immutable/Vector";
+
 suite("Vector", () => {
   suite("constructors", () => {
     test("empty", Vector.empty<number>().assert(strictEqualTo(Vector.empty())));
@@ -938,5 +940,31 @@ suite("Vector", () => {
         return vec.slice(0, Math.floor(vec.length / 2)).length.assert(strictEqualTo(Math.floor(vec.length / 2)));
       }),
     );
+  });
+
+  suite("isVector", () => {
+    test("accepts genuine Vector and rejects spread, own, shadowed, wrong, and primitives", () => {
+      const vec      = Vector(1, 2, 3);
+      const shadowed = Vector(1);
+      Object.defineProperty(shadowed, VectorTypeId, { value: VectorTypeId, configurable: true });
+      const wrongInherited = Object.create({ [VectorTypeId]: Symbol.for("wrong") });
+
+      return (
+        isVector(Vector.empty()).assert(isTrue) &&
+        isVector(vec).assert(isTrue) &&
+        isVector({ ...vec }).assert(isFalse) &&
+        isVector({ [VectorTypeId]: VectorTypeId }).assert(isFalse) &&
+        isVector(shadowed).assert(isFalse) &&
+        isVector(Object.create({ [VectorTypeId]: VectorTypeId })).assert(isTrue) &&
+        isVector(wrongInherited).assert(isFalse) &&
+        isVector({}).assert(isFalse) &&
+        isVector(null).assert(isFalse) &&
+        isVector(undefined).assert(isFalse) &&
+        isVector(0).assert(isFalse) &&
+        isVector("vec").assert(isFalse) &&
+        isVector(true).assert(isFalse) &&
+        isVector(Symbol()).assert(isFalse)
+      );
+    });
   });
 });

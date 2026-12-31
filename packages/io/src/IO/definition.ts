@@ -16,7 +16,9 @@ export type IOTypeId = typeof IOTypeId;
  * @@ companion fncts.io.IOOps
  */
 export abstract class IO<R, E, A> {
-  readonly [IOTypeId]: IOTypeId = IOTypeId;
+  get [IOTypeId](): IOTypeId {
+    return IOTypeId;
+  }
   declare [IOVariance]: {
     _R: () => R;
     _E: () => E;
@@ -102,12 +104,14 @@ export class IOPrimitive {
   public i1: any                   = undefined;
   public i2: any                   = undefined;
   public trace: string | undefined = undefined;
-  readonly [IOTypeId]: IOTypeId    = IOTypeId;
+  get [IOTypeId](): IOTypeId {
+    return IOTypeId;
+  }
   constructor(readonly _ioOpCode: unknown) {}
 }
 
 export function isIO(u: unknown): u is IO<any, any, any> {
-  return isObject(u) && IOTypeId in u;
+  return hasInheritedTypeId(u, IOTypeId);
 }
 
 export interface Sync<A = any> extends IOOp<

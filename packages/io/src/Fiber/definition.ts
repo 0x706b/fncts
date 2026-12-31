@@ -98,7 +98,9 @@ export interface RuntimeFiber<E, A> extends FiberCommon<E, A> {
 export class SyntheticFiber<E, A> implements FiberCommon<E, A> {
   readonly _tag = "SyntheticFiber";
 
-  readonly [FiberTypeId]: FiberTypeId = FiberTypeId;
+  get [FiberTypeId](): FiberTypeId {
+    return FiberTypeId;
+  }
   declare [FiberVariance]: {
     readonly _E: (_: never) => E;
     readonly _A: (_: never) => A;
@@ -131,7 +133,7 @@ export function concrete<E, A>(_fiber: Fiber<E, A>): asserts _fiber is ConcreteF
 }
 
 export function isFiber(u: unknown): u is Fiber<unknown, unknown> {
-  return isObject(u) && FiberTypeId in u;
+  return hasInheritedTypeId(u, FiberTypeId);
 }
 
 /**

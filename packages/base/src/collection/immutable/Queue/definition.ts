@@ -23,7 +23,7 @@ export type QueueTypeId = typeof QueueTypeId;
  * @@ static fncts.ImmutableQueueOps is
  */
 export function isQueue(u: unknown): u is Queue<unknown> {
-  return isObject(u) && QueueTypeId in u;
+  return hasInheritedTypeId(u, QueueTypeId);
 }
 
 /**
@@ -31,7 +31,9 @@ export function isQueue(u: unknown): u is Queue<unknown> {
  * @@ companion fncts.ImmutableQueueOps
  */
 export class Queue<A> implements Iterable<A>, Equatable {
-  readonly [QueueTypeId]: QueueTypeId = QueueTypeId;
+  get [QueueTypeId](): QueueTypeId {
+    return QueueTypeId;
+  }
 
   constructor(
     /* @internal */

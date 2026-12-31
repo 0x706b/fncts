@@ -18,7 +18,9 @@ export class Observable<R, E, A> implements Subscribable<E, A>, AsyncIterable<A>
   declare _E: () => E;
   declare _A: () => A;
 
-  readonly [ObservableTypeId]: ObservableTypeId = ObservableTypeId;
+  get [ObservableTypeId](): ObservableTypeId {
+    return ObservableTypeId;
+  }
 
   protected source: Observable<any, any, any> | undefined;
   protected environment: Environment<any> = Environment();
@@ -33,49 +35,58 @@ export class Observable<R, E, A> implements Subscribable<E, A>, AsyncIterable<A>
 
   [Symbol.asyncIterator]<E, A>(this: Observable<never, E, A>) {
     let done         = false;
+    let hasError     = false;
     const queue: A[] = [];
 
     let error: Cause<E>;
-    let resolveCurrent: ((a: A) => void) | undefined;
+    let resolveCurrent: ((result: IteratorResult<A, undefined>) => void) | undefined;
     let rejectCurrent: ((err: unknown) => void) | undefined;
 
     this.subscribe({
       next: (value) => {
         if (resolveCurrent) {
-          resolveCurrent(value);
+          const resolve  = resolveCurrent;
+          resolveCurrent = undefined;
+          rejectCurrent  = undefined;
+          resolve({ done: false, value });
         } else {
           queue.push(value);
         }
       },
       error: (err) => {
+        hasError = true;
+        error    = err;
         if (rejectCurrent) {
-          rejectCurrent(err);
-        } else {
-          error = err;
+          const reject   = rejectCurrent;
+          resolveCurrent = undefined;
+          rejectCurrent  = undefined;
+          reject(err);
         }
       },
       complete: () => {
         done = true;
+        if (resolveCurrent) {
+          const resolve  = resolveCurrent;
+          resolveCurrent = undefined;
+          rejectCurrent  = undefined;
+          resolve({ done: true, value: undefined });
+        }
       },
     });
     return {
-      next() {
-        if (error) {
+      next(): Promise<IteratorResult<A, undefined>> {
+        if (queue.length > 0) {
+          return Promise.resolve({ done: false, value: queue.shift()! });
+        }
+        if (hasError) {
           return Promise.reject(error);
         }
         if (done) {
-          return Promise.resolve({ done, value: undefined });
+          return Promise.resolve({ done: true, value: undefined });
         }
-        if (queue.length) {
-          return Promise.resolve({ done, value: queue.shift()! });
-        }
-        return new Promise<A>((resolve, reject) => {
+        return new Promise<IteratorResult<A, undefined>>((resolve, reject) => {
           resolveCurrent = resolve;
           rejectCurrent  = reject;
-        }).then((value) => {
-          resolveCurrent = undefined;
-          rejectCurrent  = undefined;
-          return { done: false, value };
         });
       },
     };
@@ -131,5 +142,9 @@ export class EnvironmentWith<R0, R, E, A> extends Observable<R0 | R, E, A> {
 }
 export const EMPTY: Observable<never, never, never> = new Observable((subscriber) => subscriber.complete());
 export function isObservable(u: unknown): u is Observable<unknown, unknown, unknown> {
-  return isObject(u) && ObservableTypeId in u;
+  return (
+    hasInheritedTypeId(u, ObservableTypeId) &&
+    typeof u["subscribe"] === "function" &&
+    typeof u["provideEnvironment"] === "function"
+  );
 }

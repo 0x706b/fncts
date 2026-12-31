@@ -23,7 +23,9 @@ export type VectorTypeId = typeof VectorTypeId;
  * @@ companion fncts.VectorOps
  */
 export class Vector<A> implements Iterable<A>, Equatable {
-  readonly [VectorTypeId]: VectorTypeId = VectorTypeId;
+  get [VectorTypeId](): VectorTypeId {
+    return VectorTypeId;
+  }
   declare [VectorVariance]: {
     readonly _A: (_: never) => A;
   };
@@ -95,7 +97,7 @@ export interface MutableVector<A> {
  * @@ static fncts.VectorOps is
  */
 export function isVector(u: unknown): u is Vector<unknown> {
-  return isObject(u) && VectorTypeId in u;
+  return hasInheritedTypeId(u, VectorTypeId);
 }
 
 /**

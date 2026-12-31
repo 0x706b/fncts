@@ -1,3 +1,4 @@
+import { isRoseTree, RoseTreeTypeId } from "@fncts/base/collection/immutable/RoseTree";
 import { strictNotEqualTo } from "@fncts/test/control/Assertion";
 
 suite("RoseTree", () => {
@@ -31,6 +32,25 @@ suite("RoseTree", () => {
     test("isRoseTree on plain object", RoseTree.is({}).assert(isFalse));
 
     test("isRoseTree on array", RoseTree.is([1, 2]).assert(isFalse));
+
+    test("rejects spread, own, shadowed, wrong inherited, and primitives", () => {
+      const tree     = RoseTree(1);
+      const shadowed = RoseTree(1);
+      Object.defineProperty(shadowed, RoseTreeTypeId, { value: RoseTreeTypeId, configurable: true });
+      const wrongInherited = Object.create({ [RoseTreeTypeId]: Symbol.for("wrong") });
+
+      return (
+        isRoseTree({ ...tree }).assert(isFalse) &&
+        isRoseTree({ [RoseTreeTypeId]: RoseTreeTypeId }).assert(isFalse) &&
+        isRoseTree(shadowed).assert(isFalse) &&
+        isRoseTree(Object.create({ [RoseTreeTypeId]: RoseTreeTypeId })).assert(isTrue) &&
+        isRoseTree(wrongInherited).assert(isFalse) &&
+        isRoseTree(undefined).assert(isFalse) &&
+        isRoseTree("tree").assert(isFalse) &&
+        isRoseTree(true).assert(isFalse) &&
+        isRoseTree(Symbol()).assert(isFalse)
+      );
+    });
   });
 
   suite("equality", () => {

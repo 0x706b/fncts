@@ -1,3 +1,6 @@
+import { ExitTypeId, isExit } from "@fncts/base/data/Exit";
+import { hasInheritedTypeId } from "@fncts/base/util/predicates";
+
 const fiberA = FiberId.synthetic;
 const fiberB = FiberId.unsafeMake();
 const defect = new Error("defect");
@@ -439,5 +442,36 @@ suite("Exit", () => {
       "parallel interruption is interrupted",
       Exit.failCause(Cause.parallel(interruptA(), failA())).isInterrupt().assert(isTrue),
     );
+  });
+
+  suite("isExit", () => {
+    test("accepts Success and Failure, retains inherited IO marker, and rejects invalid inputs", () => {
+      const IOTypeId = Symbol.for("fncts.io.IO");
+      const succ     = Exit.succeed(1);
+      const fail     = exitFailA();
+      const shadowed = Exit.succeed(1);
+      Object.defineProperty(shadowed, ExitTypeId, { value: ExitTypeId, configurable: true });
+      const wrongInherited = Object.create({ [ExitTypeId]: Symbol.for("wrong") });
+
+      return (
+        isExit(succ).assert(isTrue) &&
+        isExit(fail).assert(isTrue) &&
+        hasInheritedTypeId(succ, IOTypeId).assert(isTrue) &&
+        hasInheritedTypeId(fail, IOTypeId).assert(isTrue) &&
+        isExit({ ...succ }).assert(isFalse) &&
+        isExit({ ...fail }).assert(isFalse) &&
+        isExit({ [ExitTypeId]: ExitTypeId }).assert(isFalse) &&
+        isExit(shadowed).assert(isFalse) &&
+        isExit(Object.create({ [ExitTypeId]: ExitTypeId })).assert(isTrue) &&
+        isExit(wrongInherited).assert(isFalse) &&
+        isExit({}).assert(isFalse) &&
+        isExit(null).assert(isFalse) &&
+        isExit(undefined).assert(isFalse) &&
+        isExit(0).assert(isFalse) &&
+        isExit("exit").assert(isFalse) &&
+        isExit(true).assert(isFalse) &&
+        isExit(Symbol()).assert(isFalse)
+      );
+    });
   });
 });

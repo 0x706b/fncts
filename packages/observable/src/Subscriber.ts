@@ -19,7 +19,9 @@ export interface SubscriberOverrides<E, A> {
  * @@ type fncts.observable.Subscriber
  */
 export class Subscriber<E, A> extends Subscription implements Observer<E, A> {
-  readonly [SubscriberTypeId]: SubscriberTypeId = SubscriberTypeId;
+  get [SubscriberTypeId](): SubscriberTypeId {
+    return SubscriberTypeId;
+  }
 
   private isStopped = false;
   protected destination: Subscriber<E, A> | Observer<E, A> | null;
@@ -197,7 +199,7 @@ function hasAddAndUnsubscribe(value: any): value is Subscription {
 }
 
 export function isSubscriber(u: unknown): u is Subscriber<any, any> {
-  return isObject(u) && SubscriberTypeId in u;
+  return hasInheritedTypeId(u, SubscriberTypeId);
 }
 
 function handleStoppedNotification<E, A>(notification: Notification<E, A>, subscriber: Subscriber<E, A>) {

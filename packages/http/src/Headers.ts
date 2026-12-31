@@ -6,7 +6,9 @@ export type HeadersTypeId = typeof HeadersTypeId;
  * @@ companion fncts.http.HeadersOps
  */
 export class Headers {
-  readonly [HeadersTypeId]: HeadersTypeId = HeadersTypeId;
+  get [HeadersTypeId](): HeadersTypeId {
+    return HeadersTypeId;
+  }
   constructor(readonly backing: HashMap<string, string>) {}
 
   set(key: string, value: string): Headers {
@@ -53,7 +55,7 @@ export declare namespace Headers {
  * @@ static fncts.http.HeadersOps isHeaders
  */
 export function isHeaders(u: unknown): u is Headers {
-  return isObject(u) && HeadersTypeId in u;
+  return hasInheritedTypeId(u, HeadersTypeId);
 }
 
 /**

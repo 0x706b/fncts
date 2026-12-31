@@ -1,7 +1,7 @@
 import { popNumber } from "@fncts/observable/internal/args";
 import { arrayOrObject, arrayRemove, readableStreamToAsyncGenerator } from "@fncts/observable/internal/util";
 import { Notification } from "@fncts/observable/Notification";
-import { EMPTY, EnvironmentWith, Observable } from "@fncts/observable/Observable/definition";
+import { EMPTY, EnvironmentWith, isObservable, Observable } from "@fncts/observable/Observable/definition";
 import { caughtSchedule } from "@fncts/observable/Scheduler";
 
 export interface Subscribable<E, A> {
@@ -68,8 +68,8 @@ export function fail<E>(e: E): Observable<never, E, never> {
  * @@ static fncts.observable.ObservableOps from
  */
 export function from<R = never, E = never, A = never>(input: ObservableInput<R, E, A>): Observable<R, E, A> {
-  if (input instanceof Observable) {
-    return input;
+  if (isObservable(input)) {
+    return input as Observable<R, E, A>;
   }
   if (isArrayLike(input)) {
     return fromArrayLike(input);

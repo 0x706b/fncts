@@ -11,7 +11,9 @@ export type EnvironmentTypeId = typeof EnvironmentTypeId;
  * @@ companion fncts.EnvironmentOps
  */
 export class Environment<R> implements Hashable, Equatable {
-  readonly [EnvironmentTypeId]: EnvironmentTypeId = EnvironmentTypeId;
+  get [EnvironmentTypeId](): EnvironmentTypeId {
+    return EnvironmentTypeId;
+  }
   declare [EnvironmentVariance]: {
     _R: (_: never) => R;
   };
@@ -34,5 +36,5 @@ export declare namespace Environment {
 }
 
 export function isEnvironment(u: unknown): u is Environment<unknown> {
-  return isObject(u) && EnvironmentTypeId in u;
+  return hasInheritedTypeId(u, EnvironmentTypeId);
 }

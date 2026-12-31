@@ -19,7 +19,9 @@ export type HashSetTypeId = typeof HashSetTypeId;
  * @@ companion fncts.HashSetOps
  */
 export class HashSet<in out A> implements Iterable<A>, P.Hashable, P.Equatable {
-  readonly [HashSetTypeId]: HashSetTypeId = HashSetTypeId;
+  get [HashSetTypeId](): HashSetTypeId {
+    return HashSetTypeId;
+  }
   declare [HashSetVariance]: {
     readonly _A: (_: A) => A;
   };
@@ -85,7 +87,7 @@ export class HashSet<in out A> implements Iterable<A>, P.Hashable, P.Equatable {
 export function isHashSet<A>(u: Iterable<A>): u is HashSet<A>;
 export function isHashSet(u: unknown): u is HashSet<unknown>;
 export function isHashSet(u: unknown): u is HashSet<unknown> {
-  return isObject(u) && HashSetTypeId in u;
+  return hasInheritedTypeId(u, HashSetTypeId);
 }
 
 class HashSetIterator<A, T> implements IterableIterator<T> {

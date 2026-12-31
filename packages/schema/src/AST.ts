@@ -20,7 +20,9 @@ export abstract class Annotated {
  * @@ companion fncts.schema.ASTOps
  */
 export abstract class AST extends Annotated implements Equatable {
-  readonly [ASTTypeId]: ASTTypeId = ASTTypeId;
+  get [ASTTypeId](): ASTTypeId {
+    return ASTTypeId;
+  }
 
   abstract clone(newProperties: Partial<this>): AST;
 
@@ -102,7 +104,7 @@ export function concrete(_: AST): asserts _ is Concrete {
 }
 
 export function isAST(u: unknown): u is AST {
-  return isObject(u) && ASTTypeId in u;
+  return hasInheritedTypeId(u, ASTTypeId);
 }
 
 function hasTag<K extends Concrete["_tag"]>(u: unknown, tag: K): u is Extract<Concrete, { _tag: K }> {

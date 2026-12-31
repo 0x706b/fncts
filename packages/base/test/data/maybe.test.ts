@@ -1,3 +1,6 @@
+import { isMaybe, MaybeTypeId } from "@fncts/base/data/Maybe";
+import { hasInheritedTypeId } from "@fncts/base/util/predicates";
+
 suite("Maybe", () => {
   suite("ap", () => {
     test(
@@ -68,4 +71,35 @@ suite("Maybe", () => {
         .filter((n) => n === 42)
         .assert(strictEqualTo(Nothing())),
   );
+
+  suite("isMaybe", () => {
+    test("accepts Just and Nothing, retains inherited IO marker, and rejects invalid inputs", () => {
+      const IOTypeId = Symbol.for("fncts.io.IO");
+      const just     = Just(1);
+      const nothing  = Nothing<number>();
+      const shadowed = Just(1);
+      Object.defineProperty(shadowed, MaybeTypeId, { value: MaybeTypeId, configurable: true });
+      const wrongInherited = Object.create({ [MaybeTypeId]: Symbol.for("wrong") });
+
+      return (
+        isMaybe(just).assert(isTrue) &&
+        isMaybe(nothing).assert(isTrue) &&
+        hasInheritedTypeId(just, IOTypeId).assert(isTrue) &&
+        hasInheritedTypeId(nothing, IOTypeId).assert(isTrue) &&
+        isMaybe({ ...just }).assert(isFalse) &&
+        isMaybe({ ...nothing }).assert(isFalse) &&
+        isMaybe({ [MaybeTypeId]: MaybeTypeId }).assert(isFalse) &&
+        isMaybe(shadowed).assert(isFalse) &&
+        isMaybe(Object.create({ [MaybeTypeId]: MaybeTypeId })).assert(isTrue) &&
+        isMaybe(wrongInherited).assert(isFalse) &&
+        isMaybe({}).assert(isFalse) &&
+        isMaybe(null).assert(isFalse) &&
+        isMaybe(undefined).assert(isFalse) &&
+        isMaybe(0).assert(isFalse) &&
+        isMaybe("maybe").assert(isFalse) &&
+        isMaybe(true).assert(isFalse) &&
+        isMaybe(Symbol()).assert(isFalse)
+      );
+    });
+  });
 });

@@ -1,4 +1,4 @@
-import { failed, flipCauseOption, isCause } from "@fncts/base/data/Cause";
+import { CauseTypeId, failed, flipCauseOption, isCause } from "@fncts/base/data/Cause";
 import { containsString, isJust, isLeft, isNothing, isRight } from "@fncts/test/control/Assertion";
 
 const traceA = Trace(FiberId.synthetic, Conc.empty());
@@ -27,6 +27,38 @@ suite("Cause", () => {
   suite("isCause", () => {
     test("recognizes causes", isCause(Cause.empty()).assert(isTrue));
     test("rejects non-causes", isCause({}).assert(isFalse));
+    test("accepts all Cause variants and rejects spread, own, shadowed, wrong, and primitives", () => {
+      const fail     = failA();
+      const halt     = haltA();
+      const intr     = interruptA();
+      const seq      = Cause.sequential(fail, halt);
+      const par      = Cause.parallel(fail, intr);
+      const sl       = Cause.stackless(fail, true);
+      const shadowed = failA();
+      Object.defineProperty(shadowed, CauseTypeId, { value: CauseTypeId, configurable: true });
+      const wrongInherited = Object.create({ [CauseTypeId]: Symbol.for("wrong") });
+
+      return (
+        isCause(Cause.empty()).assert(isTrue) &&
+        isCause(fail).assert(isTrue) &&
+        isCause(halt).assert(isTrue) &&
+        isCause(intr).assert(isTrue) &&
+        isCause(seq).assert(isTrue) &&
+        isCause(par).assert(isTrue) &&
+        isCause(sl).assert(isTrue) &&
+        isCause({ ...fail }).assert(isFalse) &&
+        isCause({ [CauseTypeId]: CauseTypeId }).assert(isFalse) &&
+        isCause(shadowed).assert(isFalse) &&
+        isCause(Object.create({ [CauseTypeId]: CauseTypeId })).assert(isTrue) &&
+        isCause(wrongInherited).assert(isFalse) &&
+        isCause(null).assert(isFalse) &&
+        isCause(undefined).assert(isFalse) &&
+        isCause(0).assert(isFalse) &&
+        isCause("cause").assert(isFalse) &&
+        isCause(true).assert(isFalse) &&
+        isCause(Symbol()).assert(isFalse)
+      );
+    });
   });
 
   suite("empty", () => {

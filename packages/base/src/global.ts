@@ -264,4 +264,4 @@ import { Has } from "@fncts/base/typeclass/Has";
 /**
  * @@ global
  */
-import { hasTypeId, isByte, isObject } from "@fncts/base/util/predicates";
+import { hasInheritedTypeId, hasTypeId, isByte, isObject } from "@fncts/base/util/predicates";

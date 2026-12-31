@@ -27,7 +27,9 @@ const initialHash     = Hashable.combine(datumHash, Hashable.string(DatumTag.Ini
  */
 export class Initial implements Hashable, Equatable {
   readonly _tag = DatumTag.Initial;
-  readonly [DatumTypeId]: DatumTypeId = DatumTypeId;
+  get [DatumTypeId](): DatumTypeId {
+    return DatumTypeId;
+  }
   get [Symbol.hash](): number {
     return initialHash;
   }
@@ -43,7 +45,9 @@ const pendingHash = Hashable.combine(datumHash, Hashable.string(DatumTag.Pending
  * @@ companion fncts.Datum.PendingOps
  */
 export class Pending implements Hashable, Equatable {
-  readonly [DatumTypeId]: DatumTypeId = DatumTypeId;
+  get [DatumTypeId](): DatumTypeId {
+    return DatumTypeId;
+  }
   readonly _tag = DatumTag.Pending;
   get [Symbol.hash](): number {
     return pendingHash;
@@ -58,7 +62,9 @@ export class Pending implements Hashable, Equatable {
  * @@ companion fncts.Datum.RefreshOps
  */
 export class Refresh<A> implements Hashable, Equatable {
-  readonly [DatumTypeId]: DatumTypeId = DatumTypeId;
+  get [DatumTypeId](): DatumTypeId {
+    return DatumTypeId;
+  }
   readonly _tag = DatumTag.Refresh;
   constructor(readonly value: A) {}
   get [Symbol.hash](): number {
@@ -74,7 +80,9 @@ export class Refresh<A> implements Hashable, Equatable {
  * @@ companion fncts.Datum.RepleteOps
  */
 export class Replete<A> implements Hashable, Equatable {
-  readonly [DatumTypeId]: DatumTypeId = DatumTypeId;
+  get [DatumTypeId](): DatumTypeId {
+    return DatumTypeId;
+  }
   readonly _tag = DatumTag.Replete;
   constructor(readonly value: A) {}
   get [Symbol.hash](): number {
@@ -89,5 +97,5 @@ export class Replete<A> implements Hashable, Equatable {
  * @@ static fncts.DatumOps is
  */
 export function isDatum(u: unknown): u is Datum<unknown> {
-  return isObject(u) && DatumTypeId in u;
+  return hasInheritedTypeId(u, DatumTypeId);
 }

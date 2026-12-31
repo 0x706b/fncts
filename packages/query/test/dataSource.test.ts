@@ -4,7 +4,7 @@ import type {} from "@fncts/test/global";
 
 import { HashMap } from "@fncts/base/collection/immutable/HashMap";
 import { CompletedRequestMap } from "@fncts/query/CompletedRequestMap";
-import { DataSource } from "@fncts/query/DataSource";
+import { DataSource, DataSourceTypeId, isDataSource } from "@fncts/query/DataSource";
 import { deepEqualTo, isFalse, isJust, isTrue, strictEqualTo } from "@fncts/test/control/Assertion";
 import { suite, test } from "@fncts/test/vitest";
 
@@ -104,6 +104,33 @@ suite("DataSource", () => {
         b1[Symbol.equals](b3).assert(isFalse) &&
         map.get(b2).assert(isJust(strictEqualTo("batched-users"))) &&
         map.get(b3).isNothing().assert(isTrue)
+      );
+    });
+  });
+
+  suite("isDataSource", () => {
+    test("accepts genuine DataSource subclasses and rejects invalid inputs", () => {
+      const source   = new RecordingDataSource("users");
+      const batched  = source.batchN(2);
+      const shadowed = new RecordingDataSource("users");
+      Object.defineProperty(shadowed, DataSourceTypeId, { value: DataSourceTypeId, configurable: true });
+      const wrongInherited = Object.create({ [DataSourceTypeId]: Symbol.for("wrong") });
+
+      return (
+        isDataSource(source).assert(isTrue) &&
+        isDataSource(batched).assert(isTrue) &&
+        isDataSource({ ...source }).assert(isFalse) &&
+        isDataSource({ [DataSourceTypeId]: DataSourceTypeId }).assert(isFalse) &&
+        isDataSource(shadowed).assert(isFalse) &&
+        isDataSource(Object.create({ [DataSourceTypeId]: DataSourceTypeId })).assert(isTrue) &&
+        isDataSource(wrongInherited).assert(isFalse) &&
+        isDataSource({}).assert(isFalse) &&
+        isDataSource(null).assert(isFalse) &&
+        isDataSource(undefined).assert(isFalse) &&
+        isDataSource(0).assert(isFalse) &&
+        isDataSource("ds").assert(isFalse) &&
+        isDataSource(true).assert(isFalse) &&
+        isDataSource(Symbol()).assert(isFalse)
       );
     });
   });

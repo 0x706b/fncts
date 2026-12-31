@@ -35,8 +35,6 @@ export type Continuation = OnSuccess | OnSuccessAndFailure | WhileLoop | UpdateR
 export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
   readonly _tag = "RuntimeFiber";
 
-  readonly [FiberTypeId]: FiberTypeId = FiberTypeId;
-
   declare [FiberVariance]: {
     readonly _E: (_: never) => E;
     readonly _A: (_: never) => A;
@@ -52,6 +50,10 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
 
   get fiberRefs(): UIO<FiberRefs> {
     return IO(this._fiberRefs);
+  }
+
+  get [FiberTypeId](): FiberTypeId {
+    return FiberTypeId;
   }
 
   get id(): FiberId.Runtime {

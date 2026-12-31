@@ -4,7 +4,9 @@ export type FiberIdTypeId = typeof FiberIdTypeId;
 const _hashNone = Hashable.string("fncts.FiberId.None");
 
 export class None implements Hashable, Equatable {
-  readonly [FiberIdTypeId]: FiberIdTypeId = FiberIdTypeId;
+  get [FiberIdTypeId](): FiberIdTypeId {
+    return FiberIdTypeId;
+  }
   readonly _tag = "None";
   [Symbol.equals](that: unknown) {
     return isFiberId(that) && isNone(that);
@@ -17,7 +19,9 @@ export class None implements Hashable, Equatable {
 const _hashRuntime = Hashable.string("fncts.FiberId.Runtime");
 
 export class Runtime implements Hashable, Equatable {
-  readonly [FiberIdTypeId]: FiberIdTypeId = FiberIdTypeId;
+  get [FiberIdTypeId](): FiberIdTypeId {
+    return FiberIdTypeId;
+  }
   readonly _tag = "Runtime";
   constructor(
     readonly id: number,
@@ -35,7 +39,9 @@ export class Runtime implements Hashable, Equatable {
 const _hashComposite = Hashable.string("fncts.FiberId.Composite");
 
 export class Composite implements Hashable, Equatable {
-  readonly [FiberIdTypeId]: FiberIdTypeId = FiberIdTypeId;
+  get [FiberIdTypeId](): FiberIdTypeId {
+    return FiberIdTypeId;
+  }
   readonly _tag = "Composite";
   constructor(readonly fiberIds: HashSet<Runtime>) {}
   [Symbol.equals](that: unknown) {
@@ -68,7 +74,7 @@ export declare namespace FiberId {
  * @@ static fncts.FiberIdOps isFiberId
  */
 export function isFiberId(u: unknown): u is FiberId {
-  return isObject(u) && FiberIdTypeId in u;
+  return hasInheritedTypeId(u, FiberIdTypeId);
 }
 
 /**

@@ -6,7 +6,9 @@ export type DurationTypeId = typeof DurationTypeId;
  * @@ companion fncts.DurationOps
  */
 export class Duration implements Equatable, Hashable {
-  readonly [DurationTypeId]: DurationTypeId = DurationTypeId;
+  get [DurationTypeId](): DurationTypeId {
+    return DurationTypeId;
+  }
   constructor(readonly milliseconds: number) {}
 
   [Symbol.equals](that: unknown): boolean {
@@ -19,5 +21,5 @@ export class Duration implements Equatable, Hashable {
 }
 
 export function isDuration(u: unknown): u is Duration {
-  return isObject(u) && DurationTypeId in u;
+  return hasInheritedTypeId(u, DurationTypeId);
 }

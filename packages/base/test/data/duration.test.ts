@@ -1,3 +1,5 @@
+import { DurationTypeId, isDuration } from "@fncts/base/data/Duration";
+
 suite("Duration", () => {
   test("milliseconds", Duration.milliseconds(1).milliseconds.assert(strictEqualTo(1)));
   test("seconds", Duration.seconds(1).milliseconds.assert(strictEqualTo(1000)));
@@ -28,4 +30,29 @@ suite("Duration", () => {
     "greaterThan",
     ((100).milliseconds > (50).milliseconds).assert(isTrue) && ((50).milliseconds > (100).milliseconds).assert(isFalse),
   );
+
+  suite("isDuration", () => {
+    test("accepts genuine Duration and rejects spread, own, shadowed, wrong, and primitives", () => {
+      const dur      = Duration.milliseconds(10);
+      const shadowed = Duration.milliseconds(10);
+      Object.defineProperty(shadowed, DurationTypeId, { value: DurationTypeId, configurable: true });
+      const wrongInherited = Object.create({ [DurationTypeId]: Symbol.for("wrong") });
+
+      return (
+        isDuration(dur).assert(isTrue) &&
+        isDuration({ ...dur }).assert(isFalse) &&
+        isDuration({ [DurationTypeId]: DurationTypeId }).assert(isFalse) &&
+        isDuration(shadowed).assert(isFalse) &&
+        isDuration(Object.create({ [DurationTypeId]: DurationTypeId })).assert(isTrue) &&
+        isDuration(wrongInherited).assert(isFalse) &&
+        isDuration({}).assert(isFalse) &&
+        isDuration(null).assert(isFalse) &&
+        isDuration(undefined).assert(isFalse) &&
+        isDuration(0).assert(isFalse) &&
+        isDuration("dur").assert(isFalse) &&
+        isDuration(true).assert(isFalse) &&
+        isDuration(Symbol()).assert(isFalse)
+      );
+    });
+  });
 });

@@ -41,7 +41,9 @@ export type AssertionAnnotationFormatter<V> = (
  * @@ companion fncts.test.data.AssertionAnnotationOps
  */
 export class AssertionAnnotation<V> implements Hashable, Equatable {
-  readonly [AssertionAnnotationTypeId]: AssertionAnnotationTypeId = AssertionAnnotationTypeId;
+  get [AssertionAnnotationTypeId](): AssertionAnnotationTypeId {
+    return AssertionAnnotationTypeId;
+  }
   declare [AssertionAnnotationVariance]: {
     readonly _V: (_: never) => V;
   };
@@ -63,7 +65,7 @@ export class AssertionAnnotation<V> implements Hashable, Equatable {
 
 /** This guard returns `true` if `u` is an {@link AssertionAnnotation}. */
 export function isAssertionAnnotation(u: unknown): u is AssertionAnnotation<unknown> {
-  return isObject(u) && AssertionAnnotationTypeId in u;
+  return hasInheritedTypeId(u, AssertionAnnotationTypeId);
 }
 
 /** This interface describes the value of the built-in {@link Equality} annotation. */

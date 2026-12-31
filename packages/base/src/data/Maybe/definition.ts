@@ -3,7 +3,7 @@ import type { DiffComputation } from "@fncts/base/data/Diff/env";
 
 import { DiffResult } from "@fncts/base/data/Diff/DiffResult/definition";
 
-import { isObject } from "../../util/predicates.js";
+import { hasInheritedTypeId } from "../../util/predicates.js";
 
 export const enum MaybeTag {
   Just = "Just",
@@ -30,9 +30,13 @@ export abstract class Maybe<A> {
   declare [MaybeVariance]: {
     readonly _A: (_: never) => A;
   };
-  readonly _ioOpCode                  = null;
-  readonly [MaybeTypeId]: MaybeTypeId = MaybeTypeId;
-  readonly [IOTypeId]: IOTypeId       = IOTypeId;
+  readonly _ioOpCode = null;
+  get [MaybeTypeId](): MaybeTypeId {
+    return MaybeTypeId;
+  }
+  get [IOTypeId](): IOTypeId {
+    return IOTypeId;
+  }
   readonly trace?: string | undefined = undefined;
 }
 
@@ -102,7 +106,7 @@ export function unifyMaybe<X extends Maybe<any>>(
  * @@ static fncts.MaybeOps isMaybe
  */
 export function isMaybe(u: unknown): u is Maybe<unknown> {
-  return isObject(u) && MaybeTypeId in u;
+  return hasInheritedTypeId(u, MaybeTypeId);
 }
 
 /**

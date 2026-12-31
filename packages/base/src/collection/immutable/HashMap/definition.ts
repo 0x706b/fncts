@@ -19,7 +19,9 @@ export type HashMapTypeId = typeof HashMapTypeId;
  * @@ companion fncts.HashMapOps
  */
 export class HashMap<in out K, in out V> implements Iterable<readonly [K, V]>, Hashable, Equatable {
-  readonly [HashMapTypeId]: HashMapTypeId = HashMapTypeId;
+  get [HashMapTypeId](): HashMapTypeId {
+    return HashMapTypeId;
+  }
 
   declare [HashMapVariance]: {
     readonly _K: (_: K) => K;
@@ -78,7 +80,7 @@ export class HashMap<in out K, in out V> implements Iterable<readonly [K, V]>, H
 export function isHashMap<K, V>(u: Iterable<readonly [K, V]>): u is HashMap<K, V>;
 export function isHashMap(u: unknown): u is HashMap<unknown, unknown>;
 export function isHashMap(u: unknown): u is HashMap<unknown, unknown> {
-  return isObject(u) && HashMapTypeId in u;
+  return hasInheritedTypeId(u, HashMapTypeId);
 }
 
 export class HashMapIterator<K, V, T> implements IterableIterator<T> {

@@ -54,6 +54,15 @@ export function hasTypeId<X extends symbol>(
   return isObject(value) && typeId in value;
 }
 
+export function hasInheritedTypeId<X extends symbol>(
+  value: unknown,
+  typeId: X,
+): value is {
+  readonly [K in X]: X;
+} & Record<PropertyKey, unknown> {
+  return isObject(value) && !Object.prototype.hasOwnProperty.call(value, typeId) && value[typeId] === typeId;
+}
+
 export function isFunction(value: unknown): value is Function {
   return typeof value === "function";
 }

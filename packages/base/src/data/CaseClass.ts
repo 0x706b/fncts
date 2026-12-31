@@ -16,12 +16,15 @@ export interface Copy<T> {
 }
 
 export interface CaseConstructor {
-  [CaseClassTypeId]: ReadonlyArray<string>;
   new <T>(args: Equals<T, {}> extends True ? void : T): T & Copy<T> & CaseArgs;
 }
 
-export function isCaseClass(u: unknown): u is CaseConstructor {
-  return isObject(u) && CaseClassTypeId in u;
+export function isCaseClass(u: unknown): u is CaseArgs {
+  if (!isObject(u) || Object.prototype.hasOwnProperty.call(u, CaseClassTypeId)) {
+    return false;
+  }
+  const keys = u[CaseClassTypeId];
+  return Array.isArray(keys) && keys.findIndex((k) => typeof k !== "string") === -1;
 }
 
 const hash0 = Hashable.string("fncts.CaseClass");

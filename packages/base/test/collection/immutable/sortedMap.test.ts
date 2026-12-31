@@ -1,4 +1,4 @@
-import { backward, forward } from "@fncts/base/collection/immutable/SortedMap";
+import { backward, forward, isSortedMap, TypeId as SortedMapTypeId } from "@fncts/base/collection/immutable/SortedMap";
 import { isJust, isNothing } from "@fncts/test/control/Assertion";
 
 suite("SortedMap", () => {
@@ -524,5 +524,31 @@ suite("SortedMap", () => {
         return map.isEmpty.assert(isTrue);
       }),
     );
+  });
+
+  suite("isSortedMap", () => {
+    test("accepts genuine SortedMap and rejects spread, own, shadowed, wrong, and primitives", () => {
+      const map      = fromNumbers([1, "a"]);
+      const shadowed = fromNumbers([1, "a"]);
+      Object.defineProperty(shadowed, SortedMapTypeId, { value: SortedMapTypeId, configurable: true });
+      const wrongInherited = Object.create({ [SortedMapTypeId]: Symbol.for("wrong") });
+
+      return (
+        isSortedMap(SortedMap.make(Number.Ord)).assert(isTrue) &&
+        isSortedMap(map).assert(isTrue) &&
+        isSortedMap({ ...map }).assert(isFalse) &&
+        isSortedMap({ [SortedMapTypeId]: SortedMapTypeId }).assert(isFalse) &&
+        isSortedMap(shadowed).assert(isFalse) &&
+        isSortedMap(Object.create({ [SortedMapTypeId]: SortedMapTypeId })).assert(isTrue) &&
+        isSortedMap(wrongInherited).assert(isFalse) &&
+        isSortedMap({}).assert(isFalse) &&
+        isSortedMap(null).assert(isFalse) &&
+        isSortedMap(undefined).assert(isFalse) &&
+        isSortedMap(0).assert(isFalse) &&
+        isSortedMap("map").assert(isFalse) &&
+        isSortedMap(true).assert(isFalse) &&
+        isSortedMap(Symbol()).assert(isFalse)
+      );
+    });
   });
 });

@@ -1,4 +1,5 @@
 import * as HashSetMod from "@fncts/base/collection/immutable/HashSet";
+import { HashSetTypeId, isHashSet } from "@fncts/base/collection/immutable/HashSet";
 import { HashEq } from "@fncts/base/typeclass";
 
 suite("HashSet", () => {
@@ -1165,6 +1166,32 @@ suite("HashSet", () => {
         const leaked = forbidden.filter((name) => name in HashSetMod);
         return leaked.assert(deepEqualTo([] as Array<string>));
       });
+    });
+  });
+
+  suite("isHashSet", () => {
+    test("accepts genuine HashSet and rejects spread, own, shadowed, wrong, and primitives", () => {
+      const set      = HashSet.from([1, 2]);
+      const shadowed = HashSet.from([1, 2]);
+      Object.defineProperty(shadowed, HashSetTypeId, { value: HashSetTypeId, configurable: true });
+      const wrongInherited = Object.create({ [HashSetTypeId]: Symbol.for("wrong") });
+
+      return (
+        isHashSet(HashSet.empty()).assert(isTrue) &&
+        isHashSet(set).assert(isTrue) &&
+        isHashSet({ ...set }).assert(isFalse) &&
+        isHashSet({ [HashSetTypeId]: HashSetTypeId }).assert(isFalse) &&
+        isHashSet(shadowed).assert(isFalse) &&
+        isHashSet(Object.create({ [HashSetTypeId]: HashSetTypeId })).assert(isTrue) &&
+        isHashSet(wrongInherited).assert(isFalse) &&
+        isHashSet({}).assert(isFalse) &&
+        isHashSet(null).assert(isFalse) &&
+        isHashSet(undefined).assert(isFalse) &&
+        isHashSet(0).assert(isFalse) &&
+        isHashSet("set").assert(isFalse) &&
+        isHashSet(true).assert(isFalse) &&
+        isHashSet(Symbol()).assert(isFalse)
+      );
     });
   });
 });

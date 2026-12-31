@@ -15,22 +15,15 @@ const enum HandoffStateTag {
   Full,
 }
 
-export const StateTypeId = Symbol.for("fncts.io.Stream.Handoff.State");
-
-export class Empty {
-  readonly [StateTypeId]: typeof StateTypeId = StateTypeId;
-  readonly _tag = HandoffStateTag.Empty;
-  constructor(readonly notifyConsumer: Future<never, void>) {}
+export interface Empty {
+  readonly _tag: HandoffStateTag.Empty;
+  readonly notifyConsumer: Future<never, void>;
 }
 
-export class Full<A> {
-  readonly [StateTypeId]: typeof StateTypeId = StateTypeId;
-  readonly _tag = HandoffStateTag.Full;
-
-  constructor(
-    readonly a: A,
-    readonly notifyProducer: Future<never, void>,
-  ) {}
+export interface Full<A> {
+  readonly _tag: HandoffStateTag.Full;
+  readonly a: A;
+  readonly notifyProducer: Future<never, void>;
 }
 
 export type State<A> = Empty | Full<A>;
@@ -40,7 +33,7 @@ export type State<A> = Empty | Full<A>;
  */
 export function make<A>(): UIO<Handoff<A>> {
   return Future.make<never, void>()
-    .flatMap((p) => Ref.make<State<A>>(new Empty(p)))
+    .flatMap((p) => Ref.make<State<A>>({ _tag: HandoffStateTag.Empty, notifyConsumer: p }))
     .map((refState) => new Handoff(refState));
 }
 
@@ -55,7 +48,11 @@ export function offer<A>(handoff: Handoff<A>, a: A): UIO<void> {
           case HandoffStateTag.Full:
             return tuple(s.notifyProducer.await.zipRight(handoff.offer(a)), s);
           case HandoffStateTag.Empty:
-            return tuple(s.notifyConsumer.succeed(undefined).zipRight(p.await), new Full(a, p));
+            return tuple(s.notifyConsumer.succeed(undefined).zipRight(p.await), {
+              _tag: HandoffStateTag.Full,
+              a,
+              notifyProducer: p,
+            });
         }
       }).flatten,
   );
@@ -70,7 +67,10 @@ export function take<A>(handoff: Handoff<A>): UIO<A> {
       handoff.ref.modify((s) => {
         switch (s._tag) {
           case HandoffStateTag.Full:
-            return tuple(s.notifyProducer.succeed(undefined).as(s.a), new Empty(p));
+            return tuple(s.notifyProducer.succeed(undefined).as(s.a), {
+              _tag: HandoffStateTag.Empty,
+              notifyConsumer: p,
+            });
           case HandoffStateTag.Empty:
             return tuple(s.notifyConsumer.await.zipRight(handoff.take), s);
         }
@@ -87,7 +87,10 @@ export function poll<A>(handoff: Handoff<A>): UIO<Maybe<A>> {
       handoff.ref.modify((s) => {
         switch (s._tag) {
           case HandoffStateTag.Full:
-            return tuple(s.notifyProducer.succeed(undefined).as(Just(s.a)), new Empty(p));
+            return tuple(s.notifyProducer.succeed(undefined).as(Just(s.a)), {
+              _tag: HandoffStateTag.Empty,
+              notifyConsumer: p,
+            });
           case HandoffStateTag.Empty:
             return tuple(IO.succeedNow(Nothing()), s);
         }
@@ -95,34 +98,25 @@ export function poll<A>(handoff: Handoff<A>): UIO<Maybe<A>> {
   );
 }
 
-export const HandoffSignalTypeId = Symbol.for("fncts.io.Stream.HandoffSignal");
-
 const enum HandoffSignalTag {
   Emit,
   Halt,
   End,
 }
 
-export class Emit<A> {
-  readonly [HandoffSignalTypeId]: typeof HandoffSignalTypeId = HandoffSignalTypeId;
-  readonly _tag = HandoffSignalTag.Emit;
-  constructor(readonly els: Conc<A>) {}
+export interface Emit<A> {
+  readonly _tag: HandoffSignalTag.Emit;
+  readonly els: Conc<A>;
 }
 
-export const HaltTypeId = Symbol.for("fncts.io.Stream.HandoffSignal.Halt");
-export type HaltTypeId = typeof HaltTypeId;
-export class Halt<E> {
-  readonly [HandoffSignalTypeId]: typeof HandoffSignalTypeId = HandoffSignalTypeId;
-  readonly _tag = HandoffSignalTag.Halt;
-  constructor(readonly error: Cause<E>) {}
+export interface Halt<E> {
+  readonly _tag: HandoffSignalTag.Halt;
+  readonly error: Cause<E>;
 }
 
-export const EndTypeId = Symbol("fncts.io.Stream.HandoffSignal.End");
-export type EndTypeId = typeof EndTypeId;
-export class End {
-  readonly [HandoffSignalTypeId]: typeof HandoffSignalTypeId = HandoffSignalTypeId;
-  readonly _tag = HandoffSignalTag.End;
-  constructor(readonly reason: SinkEndReason) {}
+export interface End {
+  readonly _tag: HandoffSignalTag.End;
+  readonly reason: SinkEndReason;
 }
 
 /**
@@ -140,21 +134,21 @@ export const HandoffSignal: HandoffSignalOps = {};
  * @@ static fncts.io.Stream.HandoffSignalOps Emit
  */
 export function emit<A>(els: Conc<A>): HandoffSignal<never, A> {
-  return new Emit(els);
+  return { _tag: HandoffSignalTag.Emit, els };
 }
 
 /**
  * @@ static fncts.io.Stream.HandoffSignalOps Halt
  */
 export function halt<E>(error: Cause<E>): HandoffSignal<E, never> {
-  return new Halt(error);
+  return { _tag: HandoffSignalTag.Halt, error };
 }
 
 /**
  * @@ static fncts.io.Stream.HandoffSignalOps End
  */
 export function end(reason: SinkEndReason): HandoffSignal<never, never> {
-  return new End(reason);
+  return { _tag: HandoffSignalTag.End, reason };
 }
 
 /**

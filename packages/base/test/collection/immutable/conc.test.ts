@@ -1,4 +1,11 @@
-import { BUFFER_SIZE, concrete, MAX_CONC_DEPTH, UPDATE_BUFFER_SIZE } from "@fncts/base/collection/immutable/Conc";
+import {
+  BUFFER_SIZE,
+  concrete,
+  ConcTypeId,
+  isConc,
+  MAX_CONC_DEPTH,
+  UPDATE_BUFFER_SIZE,
+} from "@fncts/base/collection/immutable/Conc";
 import vm from "node:vm";
 
 suite("Conc", { timeout: 20_000 }, () => {
@@ -1751,6 +1758,39 @@ suite("Conc", { timeout: 20_000 }, () => {
               })
               .assert(isTrue);
           }),
+      );
+    });
+  });
+
+  suite("isConc", () => {
+    test("accepts genuine Conc variants and rejects spread, own, shadowed, wrong, and primitives", () => {
+      const empty     = Conc.empty<number>();
+      const single    = Conc.single(1);
+      const chunk     = Conc.fromArray([1, 2, 3]);
+      const byteChunk = Conc.fromArray(new Uint8Array([1, 2]));
+      const concat    = single.concat(chunk);
+      const shadowed  = Conc.single(1);
+      Object.defineProperty(shadowed, ConcTypeId, { value: ConcTypeId, configurable: true });
+      const wrongInherited = Object.create({ [ConcTypeId]: Symbol.for("wrong") });
+
+      return (
+        isConc(empty).assert(isTrue) &&
+        isConc(single).assert(isTrue) &&
+        isConc(chunk).assert(isTrue) &&
+        isConc(byteChunk).assert(isTrue) &&
+        isConc(concat).assert(isTrue) &&
+        isConc({ ...single }).assert(isFalse) &&
+        isConc({ [ConcTypeId]: ConcTypeId }).assert(isFalse) &&
+        isConc(shadowed).assert(isFalse) &&
+        isConc(Object.create({ [ConcTypeId]: ConcTypeId })).assert(isTrue) &&
+        isConc(wrongInherited).assert(isFalse) &&
+        isConc({}).assert(isFalse) &&
+        isConc(null).assert(isFalse) &&
+        isConc(undefined).assert(isFalse) &&
+        isConc(0).assert(isFalse) &&
+        isConc("conc").assert(isFalse) &&
+        isConc(true).assert(isFalse) &&
+        isConc(Symbol()).assert(isFalse)
       );
     });
   });

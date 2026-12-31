@@ -1,6 +1,6 @@
 import * as P from "../../typeclass.js";
 import { Hashable } from "../../typeclass.js";
-import { isObject } from "../../util/predicates.js";
+import { hasInheritedTypeId } from "../../util/predicates.js";
 import { tuple } from "../function.js";
 
 export const CauseVariance = Symbol.for("fncts.Cause.Variance");
@@ -22,7 +22,7 @@ export interface CauseOps {}
 export const Cause: CauseOps = {};
 
 export function isCause(u: unknown): u is Cause<unknown> {
-  return isObject(u) && CauseTypeId in u;
+  return hasInheritedTypeId(u, CauseTypeId);
 }
 
 export const enum CauseTag {
@@ -41,7 +41,9 @@ const _emptyHash = Hashable.string("fncts.Cause");
  * @@ companion fncts.Cause.EmptyOps
  */
 export class Empty implements Equatable {
-  readonly [CauseTypeId]: CauseTypeId = CauseTypeId;
+  get [CauseTypeId](): CauseTypeId {
+    return CauseTypeId;
+  }
   declare [CauseVariance]: {
     readonly _E: (_: never) => never;
   };
@@ -75,7 +77,9 @@ export const _Empty = new Empty();
  * @@ companion fncts.Cause.FailOps
  */
 export class Fail<E> implements Equatable {
-  readonly [CauseTypeId]: CauseTypeId = CauseTypeId;
+  get [CauseTypeId](): CauseTypeId {
+    return CauseTypeId;
+  }
   declare [CauseVariance]: {
     readonly _E: (_: never) => E;
   };
@@ -115,7 +119,9 @@ export class Fail<E> implements Equatable {
  * @@ companion fncts.Cause.HaltOps
  */
 export class Halt implements Equatable {
-  readonly [CauseTypeId]: CauseTypeId = CauseTypeId;
+  get [CauseTypeId](): CauseTypeId {
+    return CauseTypeId;
+  }
   declare [CauseVariance]: {
     readonly _E: (_: never) => never;
   };
@@ -155,7 +161,9 @@ export class Halt implements Equatable {
  * @@ companion fncts.Cause.InterruptOps
  */
 export class Interrupt implements Equatable {
-  readonly [CauseTypeId]: CauseTypeId = CauseTypeId;
+  get [CauseTypeId](): CauseTypeId {
+    return CauseTypeId;
+  }
   declare [CauseVariance]: {
     readonly _E: (_: never) => never;
   };
@@ -196,7 +204,9 @@ export class Interrupt implements Equatable {
  * @@ companion fncts.Cause.SequentialOps
  */
 export class Sequential<E> implements Equatable {
-  readonly [CauseTypeId]: CauseTypeId = CauseTypeId;
+  get [CauseTypeId](): CauseTypeId {
+    return CauseTypeId;
+  }
   declare [CauseVariance]: {
     readonly _E: (_: never) => E;
   };
@@ -232,7 +242,9 @@ export class Sequential<E> implements Equatable {
  * @@ companion fncts.Cause.ParallelOps
  */
 export class Parallel<E> implements Equatable {
-  readonly [CauseTypeId]: CauseTypeId = CauseTypeId;
+  get [CauseTypeId](): CauseTypeId {
+    return CauseTypeId;
+  }
   declare [CauseVariance]: {
     readonly _E: (_: never) => E;
   };
@@ -268,7 +280,9 @@ export class Parallel<E> implements Equatable {
  * @@ companion fncts.Cause.StacklessOps
  */
 export class Stackless<E> implements Equatable {
-  readonly [CauseTypeId]: CauseTypeId = CauseTypeId;
+  get [CauseTypeId](): CauseTypeId {
+    return CauseTypeId;
+  }
   declare [CauseVariance]: {
     readonly _E: (_: never) => E;
   };

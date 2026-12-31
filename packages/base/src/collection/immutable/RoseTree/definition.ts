@@ -9,7 +9,9 @@ export type RoseTreeTypeId = typeof RoseTreeTypeId;
  * @@ companion fncts.RoseTreeOps
  */
 export class RoseTree<A> implements Hashable, Equatable {
-  readonly [RoseTreeTypeId]: RoseTreeTypeId = RoseTreeTypeId;
+  get [RoseTreeTypeId](): RoseTreeTypeId {
+    return RoseTreeTypeId;
+  }
   declare [RoseTreeVariance]: {
     readonly _A: (_: never) => A;
   };
@@ -34,5 +36,5 @@ export class RoseTree<A> implements Hashable, Equatable {
  * @@ static fncts.RoseTree is
  */
 export function isRoseTree(u: unknown): u is RoseTree<unknown> {
-  return isObject(u) && RoseTreeTypeId in u;
+  return hasInheritedTypeId(u, RoseTreeTypeId);
 }

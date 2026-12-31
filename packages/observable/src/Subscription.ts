@@ -16,7 +16,9 @@ export type SubscriptionTypeId = typeof SubscriptionTypeId;
  * @@ companion fncts.observable.SubscriptionOps
  */
 export class Subscription implements SubscriptionLike {
-  readonly [SubscriptionTypeId]: SubscriptionTypeId = SubscriptionTypeId;
+  get [SubscriptionTypeId](): SubscriptionTypeId {
+    return SubscriptionTypeId;
+  }
 
   public _closed = false;
   private finalizers: Set<Finalizer> | null = null;
@@ -114,7 +116,7 @@ export class Subscription implements SubscriptionLike {
 }
 
 export function isSubscription(u: unknown): u is Subscription {
-  return isObject(u) && SubscriptionTypeId in u;
+  return hasInheritedTypeId(u, SubscriptionTypeId);
 }
 
 function executeFinalizer(finalizer: Finalizer): void {

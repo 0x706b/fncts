@@ -10,7 +10,7 @@ import type {} from "@fncts/io";
 /**
  * @@ global
  */
-import { hasTypeId, isByte, isObject } from "@fncts/base/util/predicates";
+import { hasInheritedTypeId, hasTypeId, isByte, isObject } from "@fncts/base/util/predicates";
 /**
  * @@ global
  */

@@ -25,10 +25,14 @@ type IOTypeId = typeof IOTypeId;
  * @@ companion fncts.EitherOps
  */
 export abstract class Either<E, A> {
-  readonly [EitherTypeId]: EitherTypeId = EitherTypeId;
-  readonly [IOTypeId]: IOTypeId         = IOTypeId;
-  readonly trace?: string | undefined   = undefined;
-  readonly _ioOpCode                    = null;
+  get [EitherTypeId](): EitherTypeId {
+    return EitherTypeId;
+  }
+  get [IOTypeId](): IOTypeId {
+    return IOTypeId;
+  }
+  readonly trace?: string | undefined = undefined;
+  readonly _ioOpCode                  = null;
   declare [EitherVariance]: {
     readonly _E: (_: never) => E;
     readonly _A: (_: never) => A;
@@ -128,7 +132,7 @@ export function concrete<E, A>(self: Either<E, A>): asserts self is Left<E> | Ri
  * @@ static fncts.EitherOps isEither
  */
 export function isEither(u: unknown): u is Either<unknown, unknown> {
-  return isObject(u) && EitherTypeId in u;
+  return hasInheritedTypeId(u, EitherTypeId);
 }
 
 /**

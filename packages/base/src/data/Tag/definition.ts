@@ -16,10 +16,14 @@ type IOTypeId = typeof IOTypeId;
  * @@ companion fncts.TagOps
  */
 export class Tag<in out T, in out Identifier = T> implements Hashable, Equatable {
-  readonly _ioOpCode                  = null;
-  readonly _tag                       = "Tag";
-  readonly [TagTypeId]: TagTypeId     = TagTypeId;
-  readonly [IOTypeId]: IOTypeId       = IOTypeId;
+  readonly _ioOpCode = null;
+  readonly _tag      = "Tag";
+  get [TagTypeId](): TagTypeId {
+    return TagTypeId;
+  }
+  get [IOTypeId](): IOTypeId {
+    return IOTypeId;
+  }
   readonly trace?: string | undefined = undefined;
   declare [TagVariance]: {
     readonly _T: (_: T) => T;
@@ -43,7 +47,7 @@ export declare namespace Tag {
 }
 
 export function isTag(u: unknown): u is Tag<unknown> {
-  return isObject(u) && TagTypeId in u;
+  return hasInheritedTypeId(u, TagTypeId);
 }
 
 /**

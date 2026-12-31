@@ -34,14 +34,18 @@ const _successHash = Hashable.string("fncts.Exit.Success");
  * @@ companion fncts.Exit.FailureOps
  */
 export class Failure<E> {
-  readonly [ExitTypeId]: ExitTypeId = ExitTypeId;
-  readonly _ioOpCode                = null;
+  get [ExitTypeId](): ExitTypeId {
+    return ExitTypeId;
+  }
+  readonly _ioOpCode = null;
   declare [ExitVariance]: {
     readonly _E: (_: never) => E;
     readonly _A: (_: never) => never;
   };
-  readonly [IOTypeId]: IOTypeId = IOTypeId;
-  readonly _tag                 = ExitTag.Failure;
+  get [IOTypeId](): IOTypeId {
+    return IOTypeId;
+  }
+  readonly _tag = ExitTag.Failure;
   constructor(
     readonly cause: Cause<E>,
     readonly trace?: string,
@@ -60,14 +64,18 @@ export class Failure<E> {
  * @@ companion fncts.Exit.SuccessOps
  */
 export class Success<A> implements P.Hashable, P.Equatable {
-  readonly [ExitTypeId]: ExitTypeId = ExitTypeId;
-  readonly _ioOpCode                = null;
+  get [ExitTypeId](): ExitTypeId {
+    return ExitTypeId;
+  }
+  readonly _ioOpCode = null;
   declare [ExitVariance]: {
     readonly _E: (_: never) => never;
     readonly _A: (_: never) => A;
   };
-  readonly [IOTypeId]: IOTypeId = IOTypeId;
-  readonly _tag                 = ExitTag.Success;
+  get [IOTypeId](): IOTypeId {
+    return IOTypeId;
+  }
+  readonly _tag = ExitTag.Success;
   constructor(
     readonly value: A,
     readonly trace?: string,
@@ -85,7 +93,7 @@ export class Success<A> implements P.Hashable, P.Equatable {
  * @@ static fncts.ExitOps isExit
  */
 export function isExit(u: unknown): u is Exit<unknown, unknown> {
-  return isObject(u) && ExitTypeId in u;
+  return hasInheritedTypeId(u, ExitTypeId);
 }
 
 /**

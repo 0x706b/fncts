@@ -1,5 +1,10 @@
 import * as HashMapMod from "@fncts/base/collection/immutable/HashMap";
-import { fromFoldable as hashMapFromFoldable, HashMap } from "@fncts/base/collection/immutable/HashMap";
+import {
+  fromFoldable as hashMapFromFoldable,
+  HashMap,
+  HashMapTypeId,
+  isHashMap,
+} from "@fncts/base/collection/immutable/HashMap";
 import * as ReadonlyArray from "@fncts/base/collection/immutable/ReadonlyArray";
 import { HashEq } from "@fncts/base/data/HashEq";
 import { isJust, isNothing } from "@fncts/test/control/Assertion";
@@ -1661,6 +1666,32 @@ suite("HashMap", () => {
         const leaked = forbidden.filter((name) => name in HashMapMod);
         return leaked.assert(deepEqualTo([] as Array<string>));
       });
+    });
+  });
+
+  suite("isHashMap", () => {
+    test("accepts genuine HashMap and rejects spread, own, shadowed, wrong, and primitives", () => {
+      const map      = HashMap(["a", 1]);
+      const shadowed = HashMap(["a", 1]);
+      Object.defineProperty(shadowed, HashMapTypeId, { value: HashMapTypeId, configurable: true });
+      const wrongInherited = Object.create({ [HashMapTypeId]: Symbol.for("wrong") });
+
+      return (
+        isHashMap(HashMap.empty()).assert(isTrue) &&
+        isHashMap(map).assert(isTrue) &&
+        isHashMap({ ...map }).assert(isFalse) &&
+        isHashMap({ [HashMapTypeId]: HashMapTypeId }).assert(isFalse) &&
+        isHashMap(shadowed).assert(isFalse) &&
+        isHashMap(Object.create({ [HashMapTypeId]: HashMapTypeId })).assert(isTrue) &&
+        isHashMap(wrongInherited).assert(isFalse) &&
+        isHashMap({}).assert(isFalse) &&
+        isHashMap(null).assert(isFalse) &&
+        isHashMap(undefined).assert(isFalse) &&
+        isHashMap(0).assert(isFalse) &&
+        isHashMap("map").assert(isFalse) &&
+        isHashMap(true).assert(isFalse) &&
+        isHashMap(Symbol()).assert(isFalse)
+      );
     });
   });
 });

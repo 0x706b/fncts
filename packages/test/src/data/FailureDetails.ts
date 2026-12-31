@@ -4,7 +4,7 @@ import type { FreeBooleanAlgebra } from "./FreeBooleanAlgebra.js";
 import type { GenFailureDetails } from "./GenFailureDetails.js";
 import type { SourceLocation } from "@fncts/base/data/TraceElement";
 
-import { isObject } from "@fncts/base/util/predicates";
+import { hasInheritedTypeId } from "@fncts/base/util/predicates";
 
 /**
  * @@ type fncts.test.FreeBooleanAlgebra
@@ -33,7 +33,9 @@ export const FailureDetailsTypeId = Symbol.for("fncts.test.data.FailureDetails")
 export type FailureDetailsTypeId = typeof FailureDetailsTypeId;
 
 export class FailureDetails {
-  readonly [FailureDetailsTypeId]: FailureDetailsTypeId = FailureDetailsTypeId;
+  get [FailureDetailsTypeId](): FailureDetailsTypeId {
+    return FailureDetailsTypeId;
+  }
   constructor(
     readonly assertion: Cons<AssertionValue<any>>,
     readonly gen: Maybe<GenFailureDetails<any>>,
@@ -49,5 +51,5 @@ export class FailureDetails {
 }
 
 export function isFailureDetails(u: unknown): u is FailureDetails {
-  return isObject(u) && FailureDetailsTypeId in u;
+  return hasInheritedTypeId(u, FailureDetailsTypeId);
 }

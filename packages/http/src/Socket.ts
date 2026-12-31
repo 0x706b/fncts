@@ -38,7 +38,9 @@ export const SocketCloseErrorTypeId = Symbol.for("fncts.http.Socket.SocketCloseE
 export type SocketCloseErrorTypeId = typeof SocketCloseErrorTypeId;
 
 export class SocketCloseError extends Error {
-  readonly [SocketCloseErrorTypeId]: SocketCloseErrorTypeId = SocketCloseErrorTypeId;
+  get [SocketCloseErrorTypeId](): SocketCloseErrorTypeId {
+    return SocketCloseErrorTypeId;
+  }
   constructor(
     readonly reason: "Close",
     readonly code: number,
@@ -56,7 +58,7 @@ export class SocketCloseError extends Error {
 }
 
 export function isSocketCloseError(u: unknown): u is SocketCloseError {
-  return isObject(u) && SocketCloseErrorTypeId in u;
+  return hasInheritedTypeId(u, SocketCloseErrorTypeId);
 }
 
 export type SocketError = SocketGenericError | SocketCloseError;

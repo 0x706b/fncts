@@ -27,8 +27,10 @@ export type ListTypeId = typeof ListTypeId;
  * @@ companion fncts.ConsOps
  */
 export class Cons<A> implements Iterable<A>, Equatable {
-  readonly _tag                     = "Cons";
-  readonly [ListTypeId]: ListTypeId = ListTypeId;
+  readonly _tag = "Cons";
+  get [ListTypeId](): ListTypeId {
+    return ListTypeId;
+  }
   constructor(
     readonly head: A,
     public tail: List<A> = _Nil,
@@ -82,8 +84,10 @@ export class Cons<A> implements Iterable<A>, Equatable {
  * @@ companion fncts.NilOps
  */
 export class Nil<A> implements Iterable<A>, Equatable {
-  readonly _tag                     = "Nil";
-  readonly [ListTypeId]: ListTypeId = ListTypeId;
+  readonly _tag = "Nil";
+  get [ListTypeId](): ListTypeId {
+    return ListTypeId;
+  }
 
   [Symbol.diff](actual: unknown): DiffComputation {
     return isList(actual) ? diffIterable(this, actual, { label: "List" }) : succeedNow(different(this, actual));
@@ -109,7 +113,7 @@ export class Nil<A> implements Iterable<A>, Equatable {
  * @@ static fncts.ListOps is
  */
 export function isList(u: unknown): u is List<unknown> {
-  return isObject(u) && ListTypeId in u;
+  return hasInheritedTypeId(u, ListTypeId);
 }
 
 export const _Nil = new Nil<never>();

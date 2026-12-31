@@ -1,6 +1,8 @@
 import type {} from "@fncts/base/global";
 import type {} from "@fncts/io/global";
 
+import { isQueue, QueueTypeId } from "@fncts/base/collection/immutable/Queue";
+
 function Q<A>(...as: A[]): ImmutableQueue<A> {
   let q = ImmutableQueue.empty<A>();
   for (const a of as) {
@@ -462,5 +464,31 @@ suite("ImmutableQueue", () => {
         return q.prepend(42).length.assert(strictEqualTo(q.length + 1));
       }),
     );
+  });
+
+  suite("isQueue", () => {
+    test("accepts genuine Queue and rejects spread, own, shadowed, wrong, and primitives", () => {
+      const q        = Q(1, 2);
+      const shadowed = Q(1);
+      Object.defineProperty(shadowed, QueueTypeId, { value: QueueTypeId, configurable: true });
+      const wrongInherited = Object.create({ [QueueTypeId]: Symbol.for("wrong") });
+
+      return (
+        isQueue(ImmutableQueue.empty()).assert(isTrue) &&
+        isQueue(q).assert(isTrue) &&
+        isQueue({ ...q }).assert(isFalse) &&
+        isQueue({ [QueueTypeId]: QueueTypeId }).assert(isFalse) &&
+        isQueue(shadowed).assert(isFalse) &&
+        isQueue(Object.create({ [QueueTypeId]: QueueTypeId })).assert(isTrue) &&
+        isQueue(wrongInherited).assert(isFalse) &&
+        isQueue({}).assert(isFalse) &&
+        isQueue(null).assert(isFalse) &&
+        isQueue(undefined).assert(isFalse) &&
+        isQueue(0).assert(isFalse) &&
+        isQueue("queue").assert(isFalse) &&
+        isQueue(true).assert(isFalse) &&
+        isQueue(Symbol()).assert(isFalse)
+      );
+    });
   });
 });

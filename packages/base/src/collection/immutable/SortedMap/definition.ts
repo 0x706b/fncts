@@ -13,7 +13,9 @@ export type TypeId = typeof TypeId;
  * @@ companion fncts.SortedMapOps
  */
 export class SortedMap<K, V> implements SortedMapIterable<K, V>, Equatable {
-  readonly [TypeId]: TypeId = TypeId;
+  get [TypeId](): TypeId {
+    return TypeId;
+  }
 
   constructor(
     readonly ord: Ord<K>,
@@ -42,5 +44,5 @@ export class SortedMap<K, V> implements SortedMapIterable<K, V>, Equatable {
  * @@ static fncts.SortedMapOps is
  */
 export function isSortedMap(u: unknown): u is SortedMap<unknown, unknown> {
-  return isObject(u) && TypeId in u;
+  return hasInheritedTypeId(u, TypeId);
 }

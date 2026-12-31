@@ -9,7 +9,9 @@ export type TestAnnotationTypeId = typeof TestAnnotationTypeId;
  * @@ companion fncts.test.TestAnnotationOps
  */
 export class TestAnnotation<V> implements Hashable, Equatable {
-  readonly [TestAnnotationTypeId]: TestAnnotationTypeId = TestAnnotationTypeId;
+  get [TestAnnotationTypeId](): TestAnnotationTypeId {
+    return TestAnnotationTypeId;
+  }
   declare [TestAnnotationVariance]: {
     readonly _V: (_: never) => V;
   };
@@ -33,5 +35,5 @@ export class TestAnnotation<V> implements Hashable, Equatable {
 }
 
 export function isTestAnnotation(u: unknown): u is TestAnnotation<unknown> {
-  return isObject(u) && TestAnnotationTypeId in u;
+  return hasInheritedTypeId(u, TestAnnotationTypeId);
 }

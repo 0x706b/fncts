@@ -12,7 +12,9 @@ export const SchedulerTypeId = Symbol.for("fncts.observable.Scheduler");
 export type SchedulerTypeId = typeof SchedulerTypeId;
 
 export class Scheduler implements SchedulerLike {
-  readonly [SchedulerTypeId]: SchedulerTypeId = SchedulerTypeId;
+  get [SchedulerTypeId](): SchedulerTypeId {
+    return SchedulerTypeId;
+  }
 
   public now: () => number;
   constructor(
@@ -28,7 +30,7 @@ export class Scheduler implements SchedulerLike {
 }
 
 export function isScheduler(u: unknown): u is Scheduler {
-  return isObject(u) && SchedulerTypeId in u;
+  return hasInheritedTypeId(u, SchedulerTypeId);
 }
 
 export function caughtSchedule<E, A>(

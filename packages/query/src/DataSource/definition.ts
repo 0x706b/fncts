@@ -13,7 +13,9 @@ export type DataSourceVariance = typeof DataSourceVariance;
  * @@ companion fncts.query.DataSourceOps
  */
 export abstract class DataSource<out R, in A> implements Hashable, Equatable {
-  readonly [DataSourceTypeId]: DataSourceTypeId = DataSourceTypeId;
+  get [DataSourceTypeId](): DataSourceTypeId {
+    return DataSourceTypeId;
+  }
   declare [DataSourceVariance]: {
     readonly _R: (_: never) => R;
     readonly _A: (_: A) => void;
@@ -76,5 +78,5 @@ export abstract class Batched<R, A> extends DataSource<R, A> {
 }
 
 export function isDataSource(u: unknown): u is DataSource<unknown, unknown> {
-  return hasTypeId(u, DataSourceTypeId);
+  return hasInheritedTypeId(u, DataSourceTypeId);
 }

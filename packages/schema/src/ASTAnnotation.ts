@@ -11,7 +11,9 @@ export type ASTAnnotationTypeId = typeof ASTAnnotationTypeId;
  * @@ companion fncts.schema.ASTAnnotationOps
  */
 export class ASTAnnotation<V> implements Hashable, Equatable {
-  readonly [ASTAnnotationTypeId]: ASTAnnotationTypeId = ASTAnnotationTypeId;
+  get [ASTAnnotationTypeId](): ASTAnnotationTypeId {
+    return ASTAnnotationTypeId;
+  }
   declare [ASTAnnotationVariance]: {
     readonly _V: (_: never) => V;
   };
@@ -29,7 +31,7 @@ export class ASTAnnotation<V> implements Hashable, Equatable {
 }
 
 export function isASTAnnotation(u: unknown): u is ASTAnnotation<unknown> {
-  return isObject(u) && ASTAnnotationTypeId in u;
+  return hasInheritedTypeId(u, ASTAnnotationTypeId);
 }
 
 export const TitleTag = Tag<string>();

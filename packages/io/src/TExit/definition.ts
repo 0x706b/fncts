@@ -32,11 +32,13 @@ const _failHash = Hashable.string("fncts.TExit.Fail");
  * @@ static fncts.TExitOps isTExit
  */
 export function isTExit(u: unknown): u is TExit<unknown, unknown> {
-  return isObject(u) && TExitTypeId in u;
+  return hasInheritedTypeId(u, TExitTypeId);
 }
 
 export class Fail<E> {
-  readonly [TExitTypeId]: TExitTypeId = TExitTypeId;
+  get [TExitTypeId](): TExitTypeId {
+    return TExitTypeId;
+  }
   readonly _tag = TExitTag.Fail;
   constructor(readonly value: E) {}
   get [Symbol.hash](): number {
@@ -57,7 +59,9 @@ export function isFail<E, A>(self: TExit<E, A>): self is Fail<E> {
 const _succeedHash = P.Hashable.string("fncts.TExit.Succeed");
 
 export class Succeed<A> {
-  readonly [TExitTypeId]: TExitTypeId = TExitTypeId;
+  get [TExitTypeId](): TExitTypeId {
+    return TExitTypeId;
+  }
   readonly _tag = TExitTag.Succeed;
   constructor(readonly value: A) {}
   get [Symbol.hash](): number {
@@ -78,7 +82,9 @@ export function isSucceed<E, A>(self: TExit<E, A>): self is Succeed<A> {
 const _haltHash = Hashable.string("fncts.TExit.Halt");
 
 export class Halt {
-  readonly [TExitTypeId]: TExitTypeId = TExitTypeId;
+  get [TExitTypeId](): TExitTypeId {
+    return TExitTypeId;
+  }
   readonly _tag = TExitTag.Halt;
   constructor(readonly value: unknown) {}
   get [Symbol.hash](): number {
@@ -99,8 +105,10 @@ export function isHalt<E, A>(self: TExit<E, A>): self is Halt {
 const _interruptHash = Hashable.string("fncts.dete.TExit.Interrupt");
 
 export class Interrupt {
-  readonly [TExitTypeId] = TExitTypeId;
-  readonly _tag          = TExitTag.Interrupt;
+  get [TExitTypeId](): TExitTypeId {
+    return TExitTypeId;
+  }
+  readonly _tag = TExitTag.Interrupt;
   constructor(readonly fiberId: FiberId) {}
   get [Symbol.hash](): number {
     return Hashable.combine(_interruptHash, Hashable.unknown(this.fiberId));
@@ -120,7 +128,9 @@ export function isInterrupt<E, A>(self: TExit<E, A>): self is Interrupt {
 const _retryHash = Hashable.string("fncts.TExit.Retry");
 
 export class Retry {
-  readonly [TExitTypeId]: TExitTypeId = TExitTypeId;
+  get [TExitTypeId](): TExitTypeId {
+    return TExitTypeId;
+  }
   readonly _tag = TExitTag.Retry;
   get [Symbol.hash](): number {
     return _retryHash;

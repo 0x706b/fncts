@@ -1,3 +1,5 @@
+import { isList, ListTypeId } from "@fncts/base/collection/immutable/List";
+
 suite("List", () => {
   suite("constructors", () => {
     test("empty", List.empty<number>().assert(strictEqualTo(Nil())));
@@ -466,5 +468,36 @@ suite("List", () => {
         return list.reverse.length.assert(strictEqualTo(list.length));
       }),
     );
+  });
+
+  suite("isList", () => {
+    test("accepts Cons and Nil and rejects spread, own, shadowed, wrong, and primitives", () => {
+      class DerivedNil extends Nil<number> {}
+
+      const cons     = List(1, 2);
+      const nil      = Nil<number>();
+      const shadowed = List(1);
+      Object.defineProperty(shadowed, ListTypeId, { value: ListTypeId, configurable: true });
+      const wrongInherited = Object.create({ [ListTypeId]: Symbol.for("wrong") });
+
+      return (
+        isList(cons).assert(isTrue) &&
+        isList(nil).assert(isTrue) &&
+        isList(new DerivedNil()).assert(isTrue) &&
+        isList(Object.create({ [ListTypeId]: ListTypeId })).assert(isTrue) &&
+        isList({ ...cons }).assert(isFalse) &&
+        isList({ ...nil }).assert(isFalse) &&
+        isList({ [ListTypeId]: ListTypeId }).assert(isFalse) &&
+        isList(shadowed).assert(isFalse) &&
+        isList(wrongInherited).assert(isFalse) &&
+        isList({}).assert(isFalse) &&
+        isList(null).assert(isFalse) &&
+        isList(undefined).assert(isFalse) &&
+        isList(0).assert(isFalse) &&
+        isList("list").assert(isFalse) &&
+        isList(true).assert(isFalse) &&
+        isList(Symbol()).assert(isFalse)
+      );
+    });
   });
 });

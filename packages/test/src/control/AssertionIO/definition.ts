@@ -14,7 +14,9 @@ export type AssertionIOTypeId = typeof AssertionIOTypeId;
  * @@ companion fncts.test.AssertionIOOps
  */
 export class AssertionIO<A> {
-  readonly [AssertionIOTypeId]: AssertionIOTypeId = AssertionIOTypeId;
+  get [AssertionIOTypeId](): AssertionIOTypeId {
+    return AssertionIOTypeId;
+  }
   constructor(
     readonly render: Render,
     readonly runIO: (actual: A) => AssertResultIO<A>,
@@ -26,5 +28,5 @@ export class AssertionIO<A> {
 }
 
 export function isAssertionIO(u: unknown): u is AssertionIO<unknown> {
-  return isObject(u) && AssertionIOTypeId in u;
+  return hasInheritedTypeId(u, AssertionIOTypeId);
 }

@@ -1,3 +1,6 @@
+import { EitherTypeId, isEither } from "@fncts/base/data/Either";
+import { hasInheritedTypeId } from "@fncts/base/util/predicates";
+
 suite("Either", () => {
   test(
     "ap",
@@ -329,6 +332,37 @@ suite("Either", () => {
         Either.right<number, number>(1)
           .zip(Either.right<number, number>(2))
           .assert(deepEqualTo(Either.right(Zipped(1, 2)))),
+      );
+    });
+  });
+
+  suite("isEither", () => {
+    test("accepts Left and Right, retains inherited IO marker, and rejects invalid inputs", () => {
+      const IOTypeId = Symbol.for("fncts.io.IO");
+      const left     = Either.left("e");
+      const right    = Either.right(1);
+      const shadowed = Either.right(1);
+      Object.defineProperty(shadowed, EitherTypeId, { value: EitherTypeId, configurable: true });
+      const wrongInherited = Object.create({ [EitherTypeId]: Symbol.for("wrong") });
+
+      return (
+        isEither(left).assert(isTrue) &&
+        isEither(right).assert(isTrue) &&
+        hasInheritedTypeId(left, IOTypeId).assert(isTrue) &&
+        hasInheritedTypeId(right, IOTypeId).assert(isTrue) &&
+        isEither({ ...left }).assert(isFalse) &&
+        isEither({ ...right }).assert(isFalse) &&
+        isEither({ [EitherTypeId]: EitherTypeId }).assert(isFalse) &&
+        isEither(shadowed).assert(isFalse) &&
+        isEither(Object.create({ [EitherTypeId]: EitherTypeId })).assert(isTrue) &&
+        isEither(wrongInherited).assert(isFalse) &&
+        isEither({}).assert(isFalse) &&
+        isEither(null).assert(isFalse) &&
+        isEither(undefined).assert(isFalse) &&
+        isEither(0).assert(isFalse) &&
+        isEither("either").assert(isFalse) &&
+        isEither(true).assert(isFalse) &&
+        isEither(Symbol()).assert(isFalse)
       );
     });
   });

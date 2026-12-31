@@ -31,7 +31,9 @@ export const enum ConcTag {
 export abstract class Conc<A> implements Iterable<A>, Hashable, Equatable {
   declare _A: () => A;
 
-  readonly [ConcTypeId]: ConcTypeId = ConcTypeId;
+  get [ConcTypeId](): ConcTypeId {
+    return ConcTypeId;
+  }
   abstract readonly length: number;
   abstract [Symbol.iterator](): Iterator<A>;
 
@@ -57,7 +59,9 @@ abstract class ConcImplementation<A> implements Iterable<A> {
     return diffConc(this, actual);
   }
 
-  readonly [ConcTypeId]: ConcTypeId = ConcTypeId;
+  get [ConcTypeId](): ConcTypeId {
+    return ConcTypeId;
+  }
   declare _A: () => A;
   get [Symbol.hash](): number {
     return Hashable.iterator(this[Symbol.iterator]());
@@ -992,7 +996,7 @@ export function fromArray<A>(array: ArrayLike<A>): ConcImplementation<A> {
 export function isConc<A>(u: Iterable<A>): u is Conc<A>;
 export function isConc(u: unknown): u is Conc<unknown>;
 export function isConc(u: unknown): u is Conc<unknown> {
-  return isObject(u) && ConcTypeId in u;
+  return hasInheritedTypeId(u, ConcTypeId);
 }
 
 /**

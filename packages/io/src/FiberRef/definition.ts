@@ -12,7 +12,9 @@ export type FiberRefTypeId = typeof FiberRefTypeId;
  * @@ companion fncts.io.FiberRefOps
  */
 export abstract class FiberRef<Value> {
-  readonly [FiberRefTypeId]: FiberRefTypeId = FiberRefTypeId;
+  get [FiberRefTypeId](): FiberRefTypeId {
+    return FiberRefTypeId;
+  }
   declare [FiberRefVariance]: {
     readonly _Value: (_: Value) => Value;
   };
@@ -58,7 +60,7 @@ export class FiberRefInternal<Value, Patch> extends FiberRef<Value> implements H
 }
 
 export function isFiberRef(u: unknown): u is FiberRef<unknown> {
-  return isObject(u) && FiberRefTypeId in u;
+  return hasInheritedTypeId(u, FiberRefTypeId);
 }
 
 type Concrete<Value, Patch> = FiberRefInternal<Value, Patch>;
