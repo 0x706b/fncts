@@ -1,0 +1,71 @@
+# Implementation Plan: Semaphore Rewrite
+
+All tasks below remain unchecked because this workflow covers planning documents only.
+
+- [x] 1. Remove legacy reservation module and update barrel export
+  - [x] 1.1 Delete `packages/io/src/Semaphore/Reservation.ts` and remove its export from `packages/io/src/Semaphore.ts`
+    - Remove `packages/io/src/Semaphore/Reservation.ts`.
+    - Update the barrel file `packages/io/src/Semaphore.ts` so it exports only `./Semaphore/constructors.js` and `./Semaphore/definition.js` (matching `eslint --fix` barrel codegen output).
+    - _Requirements: R7_
+
+- [x] 2. Rewrite `Semaphore` in `packages/io/src/Semaphore/definition.ts`
+  - [x] 2.1 Implement `Waiter`, sentinels, private fields, and low-level queue and permit helpers
+    - Keep the tsplus annotations (`@@ type fncts.io.Semaphore`, `@@ companion fncts.io.SemaphoreOps`) and `constructor(permits: number)`.
+    - Remove `ref`, `reserve`, `tryReserve`, `restore`, and `releaseN`.
+    - Define private `Waiter` (`requested`, `missing`, `prev`, `next`, `queued`, `hasLeft`, `state`), `Granted` symbol, `Acquired` sentinel, `blockingOnNone`, and `negativePermits(n, location)`.
+    - Initialize `free = Math.max(permits, 0)`, `shortage = Math.min(permits, 0)`, `head = null`, `tail = null`, and `waiters = 0`.
+    - Implement `tryAcquire`, `acquireOrWait`, `append`, `unlink`, `release`, `handOut`, `wake`, `leave`, `grant`, `interruptWait`, and `await` (using `IOPrimitive(IOTag.Async)` with synchronous `IO.concrete(...)` return when `waiter.state !== null`).
+    - Follow the `WaiterState` transition table in `design.md` so `grant` never overwrites interruption state, `interruptWait` overwrites `Granted` with `IO.interruptAs(closerId)` to cover the grant-to-resume window, and `leave` is idempotent via `hasLeft`.
+    - _Requirements: R1, R2, R3, R4, R6, R7_
+  - [x] 2.2 Implement inspection, non-scoped acquisition, and release methods
+    - Implement `available(__tsplusTrace?: string): UIO<number>` returning `0` when `head !== null` and `free + shortage` otherwise.
+    - Implement `awaiting(__tsplusTrace?: string): UIO<number>` returning `waiters`.
+    - Implement cached single-permit release closures (`releaseOneAfterFailure`, `releaseOneAfterSuccess`), generic `releaseAfterFailure<E>(n)` and `releaseAfterSuccess<A>(n)` helpers (casting only inside those helpers so `any` does not leak into `matchCauseIO`), and `runThenRelease`.
+    - Implement `withPermits(permits: number)` (curried, matching the existing signature) and `withPermit` using `IO.uninterruptibleMask`, calling `this.acquireOrWait(n)` directly (using its O(1) `Acquired` fast path), and a single `matchCauseIO` covering wait and body.
+    - Implement `tryWithPermits(permits: number)` (using `tryAcquire(n)` and normalizing `__tsPlusTrace` to `__tsplusTrace`) and `tryWithPermit`.
+    - Use `IO.failCauseNow` and `IO.succeedNow` inside `matchCauseIO` handlers.
+    - Handle `n === 0` immediately without waiting and halt with `IllegalArgumentError` when `n < 0`.
+    - _Requirements: R1, R2, R3, R4, R6, R7_
+  - [x] 2.3 Implement scoped acquisition methods `withPermitsScoped` and `withPermitScoped`
+    - Change `withPermitsScoped(permits: number, __tsplusTrace?: string): IO<Scope, never, void>` and `withPermitScoped(__tsplusTrace?: string): IO<Scope, never, void>` to take no `io` parameter.
+    - Handle `n === 0` by returning `IO.unit` and `n < 0` by halting with `IllegalArgumentError`.
+    - On the fast path (`waiter === Acquired`), register `IO.addFinalizer(() => IO.succeed(() => this.release(n)))`.
+    - On the waiting path, register a scope finalizer before waiting that reads `closerId` via `IO.fiberIdWith`, calls `leave(waiter)`, and calls `interruptWait(waiter, closerId)`.
+    - Run `restore(this.await(waiter)).matchCauseIO(...)`: on failure, call `leave(waiter)`, set `waiter.state = IO.unit`, and return `IO.failCauseNow(cause)`; on success, read `state = waiter.state`, set `waiter.state = IO.unit`, and return `state` if it is a `UIO<void>` (otherwise `IO.unit`) so a scope closed between `grant` and resumption never succeeds with zero permits.
+    - _Requirements: R4, R5, R6, R7_
+
+- [x] 3. Add semaphore test suite in `packages/io/test/semaphore.test.ts`
+  - [x] 3.1 Create `packages/io/test/semaphore.test.ts` with test helpers
+    - Use `suite`, `test.io`, and `Do((Δ) => ...)` from `@fncts/test/vitest` and repository globals.
+    - Add `hold(sem, n)`, `suspended(fiber)` (checking `FiberStatusTag.Suspended`), and `InterruptOnSecondResume` extending `Supervisor<void>` (overriding `unsafeOnResume` and calling `(fiber as FiberRuntime<any, any>).tellInterrupt(Cause.interrupt(FiberId.none))` on the second resume). Attach `InterruptOnSecondResume` around `.fork` (for example `effect.fork.supervised(supervisor)`) so the first resume is counted.
+    - _Requirements: R1, R2, R3, R4, R5, R6_
+  - [x] 3.2 Add basic, `awaiting`, and fairness tests
+    - Test `withPermit` release on interruption, failure, and defect.
+    - Test `tryWithPermit` and `tryWithPermits` returning `Just` when free and `Nothing` when held or while waiters exist.
+    - Test `awaiting()` counting queued waiters and returning to `0`.
+    - Test fairness: a waiter needing more permits than are free keeps later requests out, and a request larger than semaphore capacity blocks later requests until interrupted.
+    - Test leftover permits on queue drain: on a 2-permit semaphore where fiber A holds 2 and fiber B waits for 1, releasing A leaves `available() === 1` while B holds its permit (regression test for the old `releaseN` bug).
+    - _Requirements: R1, R2, R3_
+  - [x] 3.3 Add interruption and concurrency invariant tests
+    - Test interrupting a waiter returning partial permits, interrupting the first waiter unblocking the second, and interrupting the second waiter not granting permits to the first.
+    - Test interrupting a waiter right as it resumes via `InterruptOnSecondResume` (wrapping `.fork` with `.supervised(supervisor)`) returning its permits without running the body.
+    - Test waiters failing, halting, or being interrupted after waiting releasing permits once.
+    - Test random concurrent interruptions losing no permits and leaving `awaiting() === 0`.
+    - Test repeated contention waking waiters without deadlock and concurrent multi-permit usage never exceeding capacity.
+    - _Requirements: R2, R4, R6_
+  - [x] 3.4 Add edge case and scoped acquisition tests
+    - Test negative initial permits (`available()` returns the negative number, requests wait, interruption preserves it).
+    - Test `Number.MAX_SAFE_INTEGER` permits held, waited for, and released.
+    - Test `withPermits(0)`, `tryWithPermits(0)`, and `withPermitsScoped(0)` running without waiting when no permits are free.
+    - Test negative permit requests halting with `IllegalArgumentError` without changing `available()`.
+    - Test `withPermitsScoped` waiting, interruption, release on scope close, leaving immediately when interrupted while scope stays open, timeout while scope stays open (via `Live.live(scope.extend(sem.withPermitScoped.timeout((1).milliseconds)))` or `TestClock.adjust(1)` after forking), scope close interrupting only the waiting fiber (including inside `uninterruptible`), scope close as a fiber starts waiting, holding the permit with a second scope (`holderScope = Δ(Scope.make); Δ(holderScope.extend(sem.withPermitScoped))`) and running `holderScope.close(Exit.unit) > waiterScope.close(Exit.unit)` while a waiter is suspended (must fail with interruption as the closer and leave `available() === 1`, without using `hold` which yields on `fiber.join`), and concurrent scope close with permit release to neighboring waiters.
+    - Exclude the JVM `WeakReference` and `System.gc()` test.
+    - _Requirements: R1, R3, R4, R5, R6_
+
+- [x] 4. Run repository validation checks
+  - [x] 4.1 Build, run tests, and lint `@fncts/io`
+    - Run `pnpm build`.
+    - Run `pnpm build-pack && CI=1 pnpm --filter @fncts/io test run`.
+    - Run `pnpm --filter @fncts/io lint` and make sure that barrel codegen and style rules pass.
+    - Make sure that all existing internal callers (`Ref.Synchronized`, `SubscriptionRef`, `RefSubject`, `Stream`, `Channel`, and `Push`) continue to build and pass tests without changes.
+    - _Requirements: R1, R2, R3, R4, R5, R6, R7_
