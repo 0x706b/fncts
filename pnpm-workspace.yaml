@@ -70,3 +70,5 @@ minimumReleaseAgeExclude:
   - semver@7.8.6
   - semver@6.3.2
   - vite@8.3.7
+  - '@0x706b/eslint-plugin-align-assignments@0.2.0'
+  - '@0x706b/eslint-plugin-module-specifier-extensions@0.3.0'

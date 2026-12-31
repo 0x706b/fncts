@@ -13,8 +13,8 @@
     "postclean": "pnpm build-pack"
   },
   "dependencies": {
-    "@0x706b/eslint-plugin-align-assignments": "^0.1.2",
-    "@0x706b/eslint-plugin-module-specifier-extensions": "^0.2.0",
+    "@0x706b/eslint-plugin-align-assignments": "^0.2.0",
+    "@0x706b/eslint-plugin-module-specifier-extensions": "^0.3.0",
     "@eslint/compat": "^2.1.1",
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "10.0.1",

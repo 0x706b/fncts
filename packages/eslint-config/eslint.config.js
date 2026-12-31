@@ -1,32 +1,24 @@
-import { FlatCompat } from "@eslint/eslintrc";
+import alignAssignments from "@0x706b/eslint-plugin-align-assignments";
+import moduleSpecifierExtensions from "@0x706b/eslint-plugin-module-specifier-extensions";
 import eslint from "@eslint/js";
 import { codegen } from "@fncts/codegen/codegen";
-import { legacyPlugin } from "@fncts/eslint-config/legacyPlugin";
 import { defineConfig } from "eslint/config";
+import importPlugin from "eslint-plugin-import";
 import perfectionist from "eslint-plugin-perfectionist";
+import simpleImportSort from "eslint-plugin-simple-import-sort";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import tseslint from "typescript-eslint";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const compat = new FlatCompat({ baseDirectory: dirname, recommendedConfig: eslint.configs.recommended });
-
 export default defineConfig(eslint.configs.recommended, ...tseslint.configs.recommended, {
   plugins: {
-    import: legacyPlugin(compat, "eslint-plugin-import", "import"),
-    "simple-import-sort": legacyPlugin(compat, "eslint-plugin-simple-import-sort", "simple-import-sort"),
+    import: importPlugin,
+    "simple-import-sort": simpleImportSort,
     codegen: { rules: { codegen } },
-    "@0x706b/align-assignments": legacyPlugin(
-      compat,
-      "@0x706b/eslint-plugin-align-assignments",
-      "@0x706b/align-assignments",
-    ),
-    "@0x706b/module-specifier-extensions": legacyPlugin(
-      compat,
-      "@0x706b/eslint-plugin-module-specifier-extensions",
-      "@0x706b/module-specifier-extensions",
-    ),
+    "@0x706b/align-assignments": alignAssignments,
+    "@0x706b/module-specifier-extensions": moduleSpecifierExtensions,
     perfectionist,
   },
   settings: {
