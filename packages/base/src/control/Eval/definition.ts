@@ -5,7 +5,9 @@ export const EvalTypeId = Symbol.for("@fncts/control/Eval");
 export type EvalTypeId = typeof EvalTypeId;
 
 export class EvalPrimitive {
-  readonly [EvalTypeId]: EvalTypeId = EvalTypeId;
+  get [EvalTypeId](): EvalTypeId {
+    return EvalTypeId;
+  }
   declare [EvalVariance]: {
     readonly _A: (_: never) => never;
   };
@@ -72,4 +74,11 @@ export function concrete(_: Eval<any>): asserts _ is Primitive {
  */
 export function unifyEval<X extends Eval<any>>(self: X): Eval<[X] extends [Eval<infer A>] ? A : never> {
   return self;
+}
+
+/**
+ * @@ static fncts.control.Eval is
+ */
+export function isEval(u: unknown): u is Eval<unknown> {
+  return hasInheritedTypeId(u, EvalTypeId);
 }
