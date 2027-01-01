@@ -5,7 +5,6 @@ import type { UpstreamPullStrategy } from "@fncts/io/Channel/UpstreamPullStrateg
 
 import { Queue } from "@fncts/base/collection/immutable/Queue";
 import { identity } from "@fncts/base/data/function";
-import { Stack } from "@fncts/base/internal/Stack";
 import { ChannelPrimitive, ChannelTag, concrete, concreteContinuation } from "@fncts/io/Channel/definition";
 import * as State from "@fncts/io/Channel/internal/ChannelState";
 import { UpstreamPullRequest } from "@fncts/io/Channel/UpstreamPullRequest";
@@ -180,10 +179,13 @@ export function readUpstream<R, E, A, E1>(
   cont: () => IO<R, E1, A>,
   onFailure: (cause: Cause<E>) => IO<R, E1, A>,
 ): IO<R, E1, A> {
-  const readStack: Stack<State.Read<any, any>> = Stack.single(r);
+  const readStack: Array<State.Read<any, any>> = [r];
+  let resume: IO<R, E1, A> | undefined;
   const finish = (effect: IO<any, any, void> | null): IO<R, E1, A> => {
-    const next = readStack.isEmpty ? cont : read;
-    return effect === null ? IO.defer(next) : effect.matchCauseIO(onFailure, next);
+    if (effect !== null) {
+      return effect.matchCauseIO(onFailure, readStack.length === 0 ? cont : read);
+    }
+    return readStack.length === 0 ? IO.defer(cont) : (resume ??= IO.defer(read));
   };
   const read = (): IO<R, E1, A> => {
     const current = readStack.pop()!;
@@ -208,9 +210,8 @@ export function readUpstream<R, E, A, E1>(
         );
       }
       case State.ChannelStateTag.Read: {
-        readStack.push(current);
-        readStack.push(state);
-        return IO.defer(read());
+        readStack.push(current, state);
+        return (resume ??= IO.defer(read));
       }
     }
   };

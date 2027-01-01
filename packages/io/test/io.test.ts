@@ -1183,6 +1183,26 @@ suite("IO", () => {
     });
   });
 
+  suite("withChildren", () => {
+    it.io("tracks live children and excludes the fiber querying them", () =>
+      IO.withChildren((children) =>
+        Do((Δ) => {
+          const child   = Δ(IO.never.fork);
+          const live    = Δ(children);
+          const sibling = Δ(children.fork);
+          const seen    = Δ(sibling.join);
+          Δ(child.interrupt);
+          const after = Δ(children);
+          return (
+            live.toArray.assert(deepEqualTo([child])) &&
+            seen.toArray.assert(deepEqualTo([child])) &&
+            after.length.assert(strictEqualTo(0))
+          );
+        }),
+      ),
+    );
+  });
+
   suite("ensuringChildren", () => {
     it.io("supervise fibers", () => {
       const makeChild = (n: number): UIO<Fiber<never, void>> => (Clock.sleep((20).milliseconds * n) > IO.never).fork;

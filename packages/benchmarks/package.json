@@ -12,8 +12,10 @@
     "clean": "rm -rf ./build"
   },
   "devDependencies": {
+    "@fncts/base": "workspace:*",
     "@fncts/config": "workspace:*",
     "@fncts/eslint-config": "workspace:*",
+    "@fncts/io": "workspace:*",
     "@types/node": "^26.6.5",
     "tinybench": "^6.2.2"
   }

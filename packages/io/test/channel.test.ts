@@ -18,7 +18,8 @@ import * as State from "@fncts/io/Channel/internal/ChannelState";
 import { MergeDecision } from "@fncts/io/Channel/internal/MergeDecision";
 import { makeSingleProducerAsyncInput } from "@fncts/io/Channel/internal/SingleProducerAsyncInput";
 import { UpstreamPullStrategy } from "@fncts/io/Channel/UpstreamPullStrategy";
-import { containsCause, deepEqualTo, halts } from "@fncts/test/control/Assertion";
+import { FiberStatusTag } from "@fncts/io/FiberStatus/definition";
+import { containsCause, deepEqualTo, halts, succeeds } from "@fncts/test/control/Assertion";
 
 function refReader<T>(ref: Ref<List<T>>): Channel<never, unknown, unknown, unknown, never, T, void> {
   return Channel.fromIO(() =>
@@ -645,6 +646,379 @@ suite("ChannelExecutor", () => {
     );
   });
 
+  suite("Executor performance characterization", () => {
+    test.io(
+      "runScoped preserves outputs and terminal values through 2,048 suspended read frames",
+      Do((Δ) => {
+        let channel: Channel<never, unknown, unknown, unknown, never, number, string> = (
+          Channel.fromIO(IO.yieldNow) > Channel.writeNow(7)
+        ).as("done");
+        for (let i = 0; i < 2_048; i++) {
+          channel = channel.pipeTo(Channel.id<never, number, string>());
+        }
+        const [elems, done] = Δ(IO.scoped(channel.doneCollect.runScoped));
+        return elems.toArray.assert(deepEqualTo([7])) && done.assert(strictEqualTo("done"));
+      }),
+    );
+
+    test.io(
+      "toPull preserves outputs and terminal values through 2,048 suspended read frames",
+      Do((Δ) => {
+        let channel: Channel<never, unknown, unknown, unknown, never, number, string> = (
+          Channel.fromIO(IO.yieldNow) > Channel.writeNow(7)
+        ).as("done");
+        for (let i = 0; i < 2_048; i++) {
+          channel = channel.pipeTo(Channel.id<never, number, string>());
+        }
+        const [elem, done] = Δ(IO.scoped(channel.toPull.flatMap((pull) => pull.zip(pull))));
+        return elem.assert(isRight(strictEqualTo(7))) && done.assert(isLeft(strictEqualTo("done")));
+      }),
+    );
+
+    const drivers                 = ["runScoped", "toPull"] as const;
+    const outcomes                = ["success", "failure"] as const;
+    const boundaries              = ["terminal", "continuation"] as const;
+    const driverOutcomes          = drivers.flatMap((driver) => outcomes.map((outcome) => [driver, outcome] as const));
+    const driverOutcomeBoundaries = driverOutcomes.flatMap(([driver, outcome]) =>
+      boundaries.map((boundary) => [driver, outcome, boundary] as const),
+    );
+
+    test.io.each(driverOutcomes)("%s unwinds 10,000 %s folds without overflowing", (driver, outcome) =>
+      Do((Δ) => {
+        let channel: Channel<never, unknown, unknown, unknown, number, never, number> =
+          outcome === "success" ? Channel.succeedNow(0) : Channel.failNow(0);
+        for (let i = 0; i < 10_000; i++) {
+          channel = channel.matchChannel(
+            (n) => Channel.failNow(n + 1),
+            (n) => Channel.succeedNow(n + 1),
+          );
+        }
+        const run =
+          driver === "runScoped"
+            ? channel.runScoped
+            : channel.toPull.flatMap((pull) => pull.map((done) => done.match(identity, identity)));
+        const exit = Δ(IO.scoped(run).result);
+        return outcome === "success"
+          ? exit.assert(succeeds(strictEqualTo(10_000)))
+          : exit.assert(fails(strictEqualTo(10_000)));
+      }),
+    );
+
+    test.io.each(driverOutcomes)(
+      "%s detaches only the %s finalizer batch above the next continuation",
+      (driver, outcome) =>
+        Do((Δ) => {
+          const EnvTag = Tag<string>();
+          const events = Δ(Ref.make<ReadonlyArray<string>>([]));
+          const record = (event: string) => events.update((all) => [...all, event]);
+          const body: Channel<never, unknown, unknown, unknown, string, never, number> =
+            outcome === "success" ? Channel.succeedNow(7) : Channel.failNow("typed");
+          const channel = body
+            .ensuringWith((exit) => IO.service(EnvTag).flatMap((env) => record(`inner:${env}:${exit.isFailure()}`)))
+            .provideEnvironment(Environment.empty.add("inner", EnvTag))
+            .ensuring(IO.service(EnvTag).flatMap((env) => record(`outer:${env}`)))
+            .provideEnvironment(Environment.empty.add("outer", EnvTag))
+            .matchChannel(
+              () => Channel.fromIO(record("recover")).as(-1),
+              (n) => Channel.fromIO(record("continue")).as(n),
+            )
+            .ensuring(record("terminal"));
+          const [done, beforeClose] = Δ(
+            IO.scoped(
+              Do((Δ) => {
+                const done = Δ(
+                  driver === "runScoped"
+                    ? channel.runScoped
+                    : channel.toPull.flatMap((pull) => pull.map((done) => done.match(identity, identity))),
+                );
+                const beforeClose = Δ(events.get);
+                return [done, beforeClose] as const;
+              }),
+            ),
+          );
+          const afterClose = Δ(events.get);
+          const expected   = [
+            `inner:inner:${outcome === "failure"}`,
+            "outer:outer",
+            outcome === "success" ? "continue" : "recover",
+          ];
+          return (
+            done.assert(strictEqualTo(outcome === "success" ? 7 : -1)) &&
+            beforeClose.assert(deepEqualTo(expected)) &&
+            afterClose.assert(deepEqualTo([...expected, "terminal"]))
+          );
+        }),
+    );
+
+    test.io.each(driverOutcomeBoundaries)(
+      "%s preserves sequential cleanup causes on %s at a %s boundary",
+      (driver, outcome, boundary) =>
+        Do((Δ) => {
+          const first  = new Error("first cleanup");
+          const second = new Error("second cleanup");
+          const closed = Δ(Ref.make<ReadonlyArray<string>>([]));
+          const body: Channel<never, unknown, unknown, unknown, string, never, number> =
+            outcome === "success" ? Channel.succeedNow(7) : Channel.failNow("typed");
+          const finalized = body
+            .ensuring(closed.update((all) => [...all, "first"]) > IO.halt(first))
+            .ensuring(closed.update((all) => [...all, "second"]) > IO.halt(second));
+          const channel = boundary === "terminal" ? finalized : finalized.flatMap(() => Channel.succeedNow(0));
+          const run     = driver === "runScoped"
+              ? channel.runScoped
+              : channel.toPull.flatMap((pull) => pull.map((done) => done.match(identity, identity)));
+          const exit         = Δ(IO.scoped(run).result);
+          const order        = Δ(closed.get);
+          const cleanupCause = Cause.sequential(Cause.halt(first), Cause.halt(second));
+          const expected     = outcome === "success" ? cleanupCause : Cause.sequential(Cause.fail("typed"), cleanupCause);
+          return (
+            order.assert(deepEqualTo(["first", "second"])) &&
+            (exit.isFailure() && exit.cause.failures.toArray.length === (outcome === "success" ? 0 : 1)).assert(
+              isTrue,
+            ) &&
+            (exit.isFailure() && exit.cause.defects.toArray.length === 2).assert(isTrue) &&
+            (exit.isFailure() ? exit.cause : Cause.empty<string>()).assert(containsCause(expected))
+          );
+        }),
+    );
+
+    test.io.for(drivers)("%s routes a deep upstream effect failure to the read callback exactly once", (driver) =>
+      Do((Δ) => {
+        const events = Δ(Ref.make<ReadonlyArray<string>>([]));
+        const record = (event: string) => events.update((all) => [...all, event]);
+        let upstream: Channel<never, unknown, unknown, unknown, string, number, void> =
+          Channel.fromIO(record("effect") > IO.failNow("typed")) > Channel.writeNow(1);
+        for (let i = 0; i < 256; i++) {
+          upstream = upstream.pipeTo(Channel.id<string, number, void>());
+        }
+        const reader = Channel.readWithCause(
+          (_: number) => Channel.fromIO(record("unexpected element")),
+          (cause: Cause<string>) => Channel.fromIO(record("failure")) > Channel.failCauseNow(cause),
+          (_: void) => Channel.fromIO(record("unexpected done")),
+        );
+        const channel = upstream.pipeTo(reader);
+        const exit    = Δ(
+          IO.scoped(driver === "runScoped" ? channel.runScoped : channel.toPull.flatMap((pull) => pull.asUnit)).result,
+        );
+        const seen = Δ(events.get);
+        return exit.assert(fails(strictEqualTo("typed"))) && seen.assert(deepEqualTo(["effect", "failure"]));
+      }),
+    );
+
+    test.io.for(drivers)("%s retains suspended reads while an unrelated fiber makes progress", (driver) =>
+      Do((Δ) => {
+        const entered    = Δ(Future.make<never, void>());
+        const release    = Δ(Future.make<never, void>());
+        const progressed = Δ(Ref.make(false));
+        let channel: Channel<never, unknown, unknown, unknown, never, never, number> = Channel.fromIO(
+          entered.succeed(undefined) > release.await,
+        ).as(9);
+        for (let i = 0; i < 256; i++) {
+          channel = channel.pipeTo(Channel.id<never, never, number>());
+        }
+        const run =
+          driver === "runScoped"
+            ? channel.runScoped
+            : channel.toPull.flatMap((pull) => pull.map((done) => done.match(identity, identity)));
+        const fiber = Δ(IO.scoped(run).fork);
+        Δ(entered.await);
+        const other = Δ((progressed.set(true) > release.succeed(undefined)).fork);
+        Δ(other.join);
+        const done = Δ(fiber.join);
+        const ran  = Δ(progressed.get);
+        return done.assert(strictEqualTo(9)) && ran.assert(isTrue);
+      }),
+    );
+
+    test.io.for(drivers)(
+      "%s preserves interruption and each finalizer's captured environment through deep reads",
+      (driver) =>
+        Do((Δ) => {
+          const EnvTag  = Tag<string>();
+          const entered = Δ(Future.make<never, void>());
+          const events  = Δ(Ref.make<ReadonlyArray<string>>([]));
+          const cleanup = (label: string) =>
+            IO.service(EnvTag).flatMap((env) => events.update((all) => [...all, `${label}:${env}`]));
+          let channel: Channel<never, unknown, unknown, unknown, never, never, void> = Channel.fromIO(
+            entered.succeed(undefined) > IO.never,
+          )
+            .ensuring(cleanup("inner"))
+            .provideEnvironment(Environment.empty.add("inner", EnvTag))
+            .ensuring(cleanup("outer"))
+            .provideEnvironment(Environment.empty.add("outer", EnvTag));
+          for (let i = 0; i < 256; i++) {
+            channel = channel.pipeTo(Channel.id<never, never, void>());
+          }
+          const run   = driver === "runScoped" ? channel.runScoped : channel.toPull.flatMap((pull) => pull.asUnit);
+          const fiber = Δ(IO.scoped(run).fork);
+          Δ(entered.await);
+          const exit   = Δ(fiber.interrupt);
+          const closed = Δ(events.get);
+          return exit.assert(isInterrupted) && closed.assert(deepEqualTo(["inner:inner", "outer:outer"]));
+        }),
+    );
+
+    test.io(
+      "early pull scope close runs captured finalizers once without evaluating the next callback",
+      Do((Δ) => {
+        const EnvTag   = Tag<string>();
+        const events   = Δ(Ref.make<ReadonlyArray<string>>([]));
+        const advanced = Δ(Ref.make(false));
+        const cleanup  = (label: string) =>
+          IO.service(EnvTag).flatMap((env) => events.update((all) => [...all, `${label}:${env}`]));
+        const channel = (Channel.writeNow(1) > Channel.fromIO(advanced.set(true)) > Channel.writeNow(2))
+          .ensuring(cleanup("inner"))
+          .provideEnvironment(Environment.empty.add("inner", EnvTag))
+          .ensuring(cleanup("outer"))
+          .provideEnvironment(Environment.empty.add("outer", EnvTag));
+        const [elem, beforeClose] = Δ(IO.scoped(channel.toPull.flatMap((pull) => pull.zip(events.get))));
+        const afterClose          = Δ(events.get);
+        const ranNext             = Δ(advanced.get);
+        return (
+          elem.assert(isRight(strictEqualTo(1))) &&
+          beforeClose.assert(deepEqualTo([])) &&
+          afterClose.assert(deepEqualTo(["inner:inner", "outer:outer"])) &&
+          ranNext.assert(isFalse)
+        );
+      }),
+    );
+
+    test.io(
+      "interruption during a detached finalizer batch waits for cleanup and does not replay it",
+      Do((Δ) => {
+        const entered = Δ(Future.make<never, void>());
+        const release = Δ(Future.make<never, void>());
+        const events  = Δ(Ref.make<ReadonlyArray<string>>([]));
+        const record  = (event: string) => events.update((all) => [...all, event]);
+        const channel = Channel.unit
+          .ensuring(record("start") > entered.succeed(undefined) > release.await > record("end"))
+          .flatMap(() => Channel.fromIO(record("unexpected continuation")))
+          .ensuring(record("outer"));
+        const fiber = Δ(IO.scoped(channel.runScoped).fork);
+        Δ(entered.await);
+        Δ(fiber.interruptFork);
+        const beforeRelease = Δ(events.get);
+        Δ(release.succeed(undefined));
+        const exit   = Δ(fiber.await);
+        const closed = Δ(events.get);
+        return (
+          beforeRelease.assert(deepEqualTo(["start"])) &&
+          exit.assert(isInterrupted) &&
+          closed.assert(deepEqualTo(["start", "end", "outer"]))
+        );
+      }),
+    );
+
+    const pullStrategies = ["next", "all"] as const;
+
+    test.io.for(pullStrategies)(
+      "%s pull strategy preserves yielded children, separators, drain counts and cleanup order",
+      (strategy) =>
+        Do((Δ) => {
+          const closed                     = Δ(Ref.make<ReadonlyArray<string>>([]));
+          const drainCounts: Array<number> = [];
+          const channel                    = Channel.writeAll([1, 2, 3])
+            .as(100)
+            .ensuring(closed.update((all) => [...all, "upstream"]))
+            .concatMapWithCustom(
+              (n) =>
+                (Channel.writeNow(n) > Channel.writeNow(n + 10))
+                  .as(n)
+                  .ensuring(closed.update((all) => [...all, `child:${n}`])),
+              (a: number, b: number) => a + b,
+              (children: number, upstream: number) => [children, upstream] as const,
+              (request) => {
+                if (request._tag === "NoUpstream") {
+                  drainCounts.push(request.activeDownstreamCount);
+                  return UpstreamPullStrategy.PullAfterAllEnqueued(Just(-1));
+                }
+                return strategy === "next"
+                  ? UpstreamPullStrategy.PullAfterNext(Just(-1))
+                  : UpstreamPullStrategy.PullAfterAllEnqueued(Just(-1));
+              },
+              () => ChildExecutorDecision.Yield,
+            );
+          const [elems, done] = Δ(channel.runCollect);
+          const order         = Δ(closed.get);
+          const expected      = strategy === "next" ? [-1, 1, -1, 2, -1, 3, 11, 12, 13, -1, -1] : [-1, 1, -1, 2, 11, -1, 3, 12, 13, -1, -1];
+          return (
+            elems.toArray.assert(deepEqualTo(expected)) &&
+            done.assert(deepEqualTo([6, 100] as const)) &&
+            drainCounts.assert(deepEqualTo(strategy === "next" ? [3, 0] : [1, 0])) &&
+            order.assert(deepEqualTo(["child:1", "child:2", "child:3", "upstream"]))
+          );
+        }),
+    );
+
+    test.io.for(pullStrategies)(
+      "%s pull strategy closes children with the decision's done value without evaluating their tails",
+      (strategy) =>
+        Do((Δ) => {
+          const tails   = Δ(Ref.make(0));
+          const closed  = Δ(Ref.make<ReadonlyArray<readonly [number, number]>>([]));
+          const channel = Channel.writeAll([1, 2, 3])
+            .as(100)
+            .concatMapWithCustom(
+              (n) =>
+                (Channel.writeNow(n) > Channel.fromIO(tails.update((n) => n + 1)) > Channel.writeNow(n + 10))
+                  .as(999)
+                  .ensuringWith((exit) =>
+                    closed.update((all) => [...all, [n, exit.match(() => -1, identity)] as const]),
+                  ),
+              (a: number, b: number) => a + b,
+              (children: number, upstream: number) => [children, upstream] as const,
+              () =>
+                strategy === "next"
+                  ? UpstreamPullStrategy.PullAfterNext(Just(-1))
+                  : UpstreamPullStrategy.PullAfterAllEnqueued(Just(-1)),
+              (n) => ChildExecutorDecision.Close(n * 100),
+            );
+          const [elems, done] = Δ(channel.runCollect);
+          const advanced      = Δ(tails.get);
+          const exits         = Δ(closed.get);
+          return (
+            elems.toArray.assert(deepEqualTo([-1, 1, -1, 2, -1, 3])) &&
+            done.assert(deepEqualTo([600, 100] as const)) &&
+            advanced.assert(strictEqualTo(0)) &&
+            exits.assert(
+              deepEqualTo([
+                [1, 100],
+                [2, 200],
+                [3, 300],
+              ] as const),
+            )
+          );
+        }),
+    );
+
+    test.io(
+      "2,048 short children preserve every output, done contribution and exactly-once finalizer",
+      Do((Δ) => {
+        const inputs                = Array.from({ length: 2_048 }, (_, n) => n);
+        const closed: Array<number> = [];
+        const channel               = Channel.writeAll(inputs)
+          .as(inputs.length)
+          .concatMapWith(
+            (n) =>
+              Channel.writeAll([n * 2, n * 2 + 1])
+                .as(1)
+                .ensuring(
+                  IO.succeed(() => {
+                    closed.push(n);
+                  }),
+                ),
+            (a: number, b: number) => a + b,
+            (children: number, upstream: number) => children + upstream,
+          );
+        const [elems, done] = Δ(channel.runCollect);
+        return (
+          elems.toArray.assert(deepEqualTo(Array.from({ length: inputs.length * 2 }, (_, n) => n))) &&
+          done.assert(strictEqualTo(inputs.length * 2)) &&
+          closed.assert(deepEqualTo(inputs))
+        );
+      }),
+    );
+  });
+
   suite("SingleProducerAsyncInput", () => {
     test.io(
       "awaitRead blocks while empty and unblocks when a consumer reads",
@@ -807,6 +1181,30 @@ suite("Channel", () => {
   );
 
   suite("Channel.fromIO", () => {
+    test.io(
+      "pull evaluates lazy callbacks only as far as the next output",
+      IO.scoped(
+        Do((Δ) => {
+          const events: string[] = [];
+          const channel          = Channel.fromIO(IO.succeed(() => events.push("effect")))
+            .flatMap(() => Channel.write(() => events.push("emit")))
+            .flatMap(() => Channel.end(() => events.push("end")));
+          const pull   = Δ(channel.toPull);
+          const before = events.slice();
+          const first  = Δ(pull);
+          const after  = events.slice();
+          const last   = Δ(pull);
+          return (
+            before.assert(deepEqualTo([])) &&
+            first.assert(deepEqualTo(Either.right(2))) &&
+            after.assert(deepEqualTo(["effect", "emit"])) &&
+            last.assert(deepEqualTo(Either.left(3))) &&
+            events.assert(deepEqualTo(["effect", "emit", "end"]))
+          );
+        }),
+      ),
+    );
+
     test.io(
       "IO.unit produces unit",
       Do((Δ) => {
@@ -1356,6 +1754,523 @@ suite("Channel", () => {
     );
   });
 
+  function awaitSuspended(fiber: Fiber.Runtime<unknown, unknown>): UIO<void> {
+    return fiber.status.flatMap((status) =>
+      status._tag === FiberStatusTag.Suspended ? IO.unit : IO.yieldNow > awaitSuspended(fiber),
+    );
+  }
+
+  suite("Channel#mapOutConcurrentIO ordered handles", () => {
+    test.io.for(["resume", "close completed", "close blocked"] as const)(
+      "one pending offer with a full queue: %s",
+      (mode) =>
+        Live.live(
+          Do((Δ) => {
+            const producer         = Δ(Future.make<never, Fiber.Runtime<unknown, unknown>>());
+            const third            = Δ(Future.make<never, void>());
+            const pulls: number[]  = [];
+            const starts: number[] = [];
+            const closed: number[] = [];
+            const mapped           = Channel.writeAll([1, 2, 3, 4])
+              .mapOutIO((n) =>
+                IO.withFiberRuntime<never, never, number>((fiber) => {
+                  pulls.push(n);
+                  return producer.succeed(fiber).as(n);
+                }),
+              )
+              .as("done")
+              .mapOutConcurrentIO(1, (n) =>
+                IO.defer(() => {
+                  starts.push(n);
+                  const work = n === 3 && mode === "close blocked" ? third.succeed(undefined) > IO.never : IO.unit;
+                  return work
+                    .as(n)
+                    .ensuring(IO.succeed(() => closed.push(n)) > (n === 3 ? third.succeed(undefined).asUnit : IO.unit));
+                }),
+              );
+            const observed = Δ(
+              IO.scoped(
+                Do((Δ) => {
+                  const pull  = Δ(mapped.toPull);
+                  const first = Δ(pull);
+                  Δ(third.await);
+                  const fiber = Δ(producer.await);
+                  Δ(awaitSuspended(fiber));
+                  const before = pulls.slice();
+                  const rest   = Δ(
+                    mode === "resume" ? IO.foreach([2, 3, 4, 5], () => pull) : IO.succeedNow(Conc.empty()),
+                  );
+                  return { first, before, rest: rest.toArray };
+                }),
+              ).uninterruptible,
+            );
+            const expected = mode === "resume" ? [1, 2, 3, 4] : [1, 2, 3];
+            return (
+              observed.first.assert(deepEqualTo(Either.right(1))) &&
+              observed.before.assert(deepEqualTo([1, 2, 3])) &&
+              observed.rest.assert(
+                deepEqualTo(
+                  mode === "resume" ? [Either.right(2), Either.right(3), Either.right(4), Either.left("done")] : [],
+                ),
+              ) &&
+              pulls.assert(deepEqualTo(expected)) &&
+              starts.assert(deepEqualTo(expected)) &&
+              closed.assert(deepEqualTo(expected))
+            );
+          }).timeoutFail((3).seconds, "pending offer did not shut down"),
+        ),
+    );
+
+    test.io(
+      "interruption while waiting for a permit and start latch does not require the first mapper to finish",
+      Live.live(
+        Do((Δ) => {
+          const started          = Δ(Future.make<never, void>());
+          const second           = Δ(Future.make<never, Fiber.Runtime<unknown, unknown>>());
+          const closed: number[] = [];
+          const fiber            = Δ(
+            Channel.writeAll([1, 2])
+              .mapOutIO((n) =>
+                n === 1
+                  ? IO.succeedNow(n)
+                  : IO.withFiberRuntime<never, never, number>((producer) => second.succeed(producer).as(n)),
+              )
+              .mapOutConcurrentIO(1, (n) =>
+                (started.succeed(undefined) > IO.never).ensuring(IO.succeed(() => closed.push(n))),
+              ).runDrain.fork,
+          );
+          Δ(started.await);
+          const producer = Δ(second.await);
+          Δ(awaitSuspended(producer));
+          const exit = Δ(fiber.interrupt);
+          return exit.assert(isInterrupted) && closed.assert(deepEqualTo([1]));
+        }).timeoutFail((3).seconds, "permit cancellation stalled"),
+      ),
+    );
+
+    test.io(
+      "Stream starts a third mapper with one result queued and cleans it up on close",
+      Live.live(
+        Do((Δ) => {
+          const third           = Δ(Future.make<never, void>());
+          const trace: number[] = [];
+          const stream          = Stream.fromChunkNow(Conc.from([1, 2, 3, 4])).mapIOConcurrently(
+            1,
+            (n) =>
+              IO.succeed(() => trace.push(n)) >
+              (n === 3
+                ? (third.succeed(undefined) > IO.never).ensuring(IO.succeed(() => trace.push(-3)))
+                : IO.succeedNow(n)),
+          );
+          Δ(IO.scoped(stream.channel.toPull.flatMap((pull) => pull > third.await)));
+          return trace.assert(deepEqualTo([1, 2, 3, -3]));
+        }).timeoutFail((3).seconds, "stream shutdown stalled"),
+      ),
+    );
+
+    test.io(
+      "cleans up workers on scope close inside daemonChildren",
+      Live.live(
+        Do((Δ) => {
+          const started   = Δ(Future.make<never, void>());
+          const finalized = Δ(Future.make<never, void>());
+          const closed    = Δ(Ref.make(0));
+          const channel   = Channel.writeNow(1).mapOutConcurrentIO(1, () =>
+            (started.succeed(undefined) > IO.never).ensuring(
+              closed.update((n) => n + 1) > finalized.succeed(undefined),
+            ),
+          );
+          Δ(IO.scoped(channel.toPull.flatMap((pull) => pull.fork > started.await)).daemonChildren);
+          Δ(finalized.await);
+          const count = Δ(closed.get);
+          return count.assert(strictEqualTo(1));
+        }).timeoutFail((3).seconds, "worker leaked under daemonChildren"),
+      ),
+    );
+
+    test.io(
+      "does not deadlock when upstream forks a long-lived child fiber",
+      Live.live(
+        Do((Δ) => {
+          const [outputs, done] = Δ(
+            (Channel.fromIO(IO.never.fork) > Channel.writeNow(1).as("done")).mapOutConcurrentIO(1, (n) =>
+              IO.succeedNow(n * 2),
+            ).runCollect,
+          );
+          return outputs.toArray.assert(deepEqualTo([2])) && done.assert(strictEqualTo("done"));
+        }).timeoutFail((3).seconds, "upstream child fiber deadlocked completion"),
+      ),
+    );
+  });
+
+  suite("Channel#mapOutConcurrentIO baseline", () => {
+    test.io(
+      "preserves empty and sequential output and terminal values",
+      Live.live(
+        IO.scoped(
+          Do((Δ) => {
+            const calls              = Δ(Ref.make(0));
+            const [empty, emptyDone] = Δ(
+              Channel.writeAll<number>([])
+                .as("empty")
+                .mapOutConcurrentIO(1, (n) => calls.update((count) => count + 1).as(n)).runCollect,
+            );
+            const emptyCalls    = Δ(calls.get);
+            const [elems, done] = Δ(
+              Channel.writeAll([1, 2, 3])
+                .as("done")
+                .mapOutConcurrentIO(1, (n) => IO.succeedNow(n * 10)).runCollect,
+            );
+            return (
+              empty.toArray.assert(deepEqualTo([])) &&
+              emptyDone.assert(strictEqualTo("empty")) &&
+              emptyCalls.assert(strictEqualTo(0)) &&
+              elems.toArray.assert(deepEqualTo([10, 20, 30])) &&
+              done.assert(strictEqualTo("done"))
+            );
+          }),
+        ).timeoutFail((3).seconds, "ordered mapping baseline timed out"),
+      ),
+    );
+
+    test.io(
+      "holds later successes and terminal delivery behind the first result",
+      Live.live(
+        IO.scoped(
+          Do((Δ) => {
+            const scope          = Δ(IO.scope);
+            const releaseFirst   = Δ(Future.make<never, void>());
+            const releaseSecond  = Δ(Future.make<never, void>());
+            const secondFinished = Δ(Future.make<never, void>());
+            const thirdFinished  = Δ(Future.make<never, void>());
+            const upstreamEnded  = Δ(Future.make<never, void>());
+            const channel        = (
+              Channel.writeAll([1, 2, 3]) > Channel.fromIO(upstreamEnded.succeed(undefined)).as("done")
+            ).mapOutConcurrentIO(
+              3,
+              (n) =>
+                (n === 1
+                  ? releaseFirst.await.as(10)
+                  : n === 2
+                    ? (releaseSecond.await > secondFinished.succeed(undefined)).as(20)
+                    : thirdFinished.succeed(undefined).as(30)
+                ).interruptible,
+            );
+            const fiber = Δ(channel.runCollect.forkIn(scope));
+            Δ(IO.addFinalizer(releaseFirst.succeed(undefined) > releaseSecond.succeed(undefined)));
+            Δ(thirdFinished.await > upstreamEnded.await);
+            Δ(releaseSecond.succeed(undefined) > secondFinished.await);
+            const pending = Δ(fiber.poll);
+            Δ(releaseFirst.succeed(undefined));
+            const [elems, done] = Δ(fiber.join);
+            return (
+              pending.assert(isNothing) &&
+              elems.toArray.assert(deepEqualTo([10, 20, 30])) &&
+              done.assert(strictEqualTo("done"))
+            );
+          }),
+        ).timeoutFail((3).seconds, "ordered mapping baseline timed out"),
+      ),
+    );
+
+    test.io(
+      "observes a later typed failure only after the earlier success",
+      Live.live(
+        IO.scoped(
+          Do((Δ) => {
+            const scope        = Δ(IO.scope);
+            const releaseFirst = Δ(Future.make<never, void>());
+            const laterFailed  = Δ(Future.make<never, void>());
+            const pull         = Δ(
+              Channel.writeAll([1, 2]).mapOutConcurrentIO(
+                2,
+                (n) =>
+                  (n === 1
+                    ? releaseFirst.await.as(10)
+                    : IO.fail("later failure").ensuring(laterFailed.succeed(undefined))
+                  ).interruptible,
+              ).toPull,
+            );
+            const first = Δ(pull.forkIn(scope));
+            Δ(IO.addFinalizer(releaseFirst.succeed(undefined)));
+            Δ(laterFailed.await);
+            const pending = Δ(first.poll);
+            Δ(releaseFirst.succeed(undefined));
+            const value   = Δ(first.join);
+            const failure = Δ(pull.result);
+            return (
+              pending.assert(isNothing) &&
+              value.assert(isRight(strictEqualTo(10))) &&
+              failure.assert(fails(strictEqualTo("later failure")))
+            );
+          }),
+        ).timeoutFail((3).seconds, "ordered mapping baseline timed out"),
+      ),
+    );
+
+    test.io(
+      "preserves a mapper's combined typed failure and defect cause",
+      Live.live(
+        IO.scoped(
+          Do((Δ) => {
+            const defect = new Error("mapper defect");
+            const cause  = Cause.sequential(Cause.fail("mapper failure"), Cause.halt(defect));
+            const exit   = Δ(Channel.writeNow(1).mapOutConcurrentIO(1, () => IO.failCauseNow(cause)).runCollect.result);
+            return (
+              exit.assert(fails(strictEqualTo("mapper failure"))) &&
+              exit.assert(halts(strictEqualTo(defect))) &&
+              exit
+                .match(
+                  (actual) => actual.contains(cause),
+                  () => false,
+                )
+                .assert(isTrue)
+            );
+          }),
+        ).timeoutFail((3).seconds, "ordered mapping baseline timed out"),
+      ),
+    );
+
+    test.io(
+      "propagates mapper interruption",
+      Live.live(
+        IO.scoped(
+          Do((Δ) => {
+            const exit = Δ(Channel.writeNow(1).mapOutConcurrentIO(1, () => IO.interrupt).runCollect.result);
+            return exit.assert(isInterrupted);
+          }),
+        ).timeoutFail((3).seconds, "ordered mapping baseline timed out"),
+      ),
+    );
+
+    test.io(
+      "does not inherit mapper fiber refs into the consumer",
+      Live.live(
+        IO.scoped(
+          Do((Δ) => {
+            const local   = Δ(FiberRef.make(0));
+            const [elems] = Δ(
+              Channel.writeAll([1, 2, 3])
+                .mapOutConcurrentIO(3, (n) => local.set(n).as(n))
+                .mapOutIO((n) => local.get.map((value) => [n, value] as const)).runCollect,
+            );
+            const parent = Δ(local.get);
+            return (
+              elems.toArray.assert(
+                deepEqualTo([
+                  [1, 0],
+                  [2, 0],
+                  [3, 0],
+                ]),
+              ) && parent.assert(strictEqualTo(0))
+            );
+          }),
+        ).timeoutFail((3).seconds, "ordered mapping baseline timed out"),
+      ),
+    );
+
+    test.io.for([1, 4])("bounds active mappers at %i while draining all results", (concurrency) =>
+      Live.live(
+        IO.scoped(
+          Do((Δ) => {
+            const scope   = Δ(IO.scope);
+            const inputs  = Array.from({ length: 12 }, (_, n) => n);
+            const active  = Δ(Ref.make(0));
+            const peak    = Δ(Ref.make(0));
+            const full    = Δ(Future.make<never, void>());
+            const release = Δ(Future.make<never, void>());
+            const fiber   = Δ(
+              Channel.writeAll(inputs)
+                .mapOutConcurrentIO(
+                  concurrency,
+                  (n) =>
+                    Do((Δ) => {
+                      const count = Δ(active.modify((count) => [count + 1, count + 1] as const));
+                      Δ(peak.update((maximum) => Math.max(maximum, count)));
+                      Δ(count === concurrency ? full.succeed(undefined).asUnit : IO.unit);
+                      Δ(release.await);
+                      return n;
+                    }).ensuring(active.update((count) => count - 1)).interruptible,
+                )
+                .runCollect.forkIn(scope),
+            );
+            Δ(IO.addFinalizer(release.succeed(undefined)));
+            Δ(full.await);
+            const whileBlocked = Δ(active.get);
+            Δ(release.succeed(undefined));
+            const [elems]   = Δ(fiber.join);
+            const maximum   = Δ(peak.get);
+            const remaining = Δ(active.get);
+            return [whileBlocked, maximum, remaining, elems.toArray].assert(
+              deepEqualTo([concurrency, concurrency, 0, inputs]),
+            );
+          }),
+        ).timeoutFail((3).seconds, "ordered mapping baseline timed out"),
+      ),
+    );
+
+    test.io(
+      "upstream failure preserves its cause and cancels an active mapper",
+      Live.live(
+        IO.scoped(
+          Do((Δ) => {
+            const started = Δ(Future.make<never, void>());
+            const cleaned = Δ(Ref.make(0));
+            const defect  = new Error("upstream defect");
+            const cause   = Cause.parallel(Cause.fail("upstream failure"), Cause.halt(defect));
+            const source  = Channel.writeNow(1) > Channel.fromIO(started.await) > Channel.failCauseNow(cause);
+            const exit    = Δ(
+              source.mapOutConcurrentIO(
+                2,
+                () =>
+                  (started.succeed(undefined) > IO.never).ensuring(cleaned.update((count) => count + 1)).interruptible,
+              ).runCollect.result,
+            );
+            const finalizers = Δ(cleaned.get);
+            return (
+              exit.assert(fails(strictEqualTo("upstream failure"))) &&
+              exit.assert(halts(strictEqualTo(defect))) &&
+              exit
+                .match(
+                  (actual) => actual.contains(cause),
+                  () => false,
+                )
+                .assert(isTrue) &&
+              finalizers.assert(strictEqualTo(1))
+            );
+          }),
+        ).timeoutFail((3).seconds, "ordered mapping baseline timed out"),
+      ),
+    );
+
+    test.io(
+      "closing a pull scope interrupts and awaits an active interruptible mapper",
+      Live.live(
+        IO.scoped(
+          Do((Δ) => {
+            const secondStarted = Δ(Future.make<never, void>());
+            const cleaned       = Δ(Ref.make(0));
+            const first         = Δ(
+              IO.scoped(
+                Do((Δ) => {
+                  const pull = Δ(
+                    Channel.writeAll([1, 2]).mapOutConcurrentIO(2, (n) =>
+                      n === 1
+                        ? IO.succeedNow(n)
+                        : (secondStarted.succeed(undefined) > IO.never).ensuring(cleaned.update((count) => count + 1))
+                            .interruptible,
+                    ).toPull,
+                  );
+                  const first = Δ(pull);
+                  Δ(secondStarted.await);
+                  return first;
+                }),
+              ),
+            );
+            const finalizers = Δ(cleaned.get);
+            return first.assert(isRight(strictEqualTo(1))) && finalizers.assert(strictEqualTo(1));
+          }),
+        ).timeoutFail((3).seconds, "ordered mapping baseline timed out"),
+      ),
+    );
+
+    test.io(
+      "interruption after a second pull cleans up once the held permit is released",
+      Live.live(
+        IO.scoped(
+          Do((Δ) => {
+            const scope        = Δ(IO.scope);
+            const firstStarted = Δ(Future.make<never, void>());
+            const secondPulled = Δ(Future.make<never, void>());
+            const releaseFirst = Δ(Future.make<never, void>());
+            const active       = Δ(Ref.make(0));
+            const starts       = Δ(Ref.make(0));
+            const cleaned      = Δ(Ref.make(0));
+            const fiber        = Δ(
+              Channel.writeAll([1, 2])
+                .mapOutIO((n) => (n === 2 ? secondPulled.succeed(undefined).as(n) : IO.succeedNow(n)))
+                .mapOutConcurrentIO(1, (n) =>
+                  IO.bracket(
+                    active.update((count) => count + 1) > starts.update((count) => count + 1),
+                    () => (n === 1 ? firstStarted.succeed(undefined) > releaseFirst.await : IO.unit).as(n),
+                    () => active.update((count) => count - 1) > cleaned.update((count) => count + 1),
+                  ),
+                )
+                .runCollect.forkIn(scope),
+            );
+            Δ(IO.addFinalizer(releaseFirst.succeed(undefined)));
+            Δ(firstStarted.await > secondPulled.await);
+            Δ(fiber.interruptFork);
+            Δ(releaseFirst.succeed(undefined));
+            const exit       = Δ(fiber.await);
+            const remaining  = Δ(active.get);
+            const started    = Δ(starts.get);
+            const finalizers = Δ(cleaned.get);
+            return (
+              exit.assert(isInterrupted) &&
+              remaining.assert(strictEqualTo(0)) &&
+              (started >= 1 && started <= 2).assert(isTrue) &&
+              finalizers.assert(strictEqualTo(started))
+            );
+          }),
+        ).timeoutFail((3).seconds, "ordered mapping baseline timed out"),
+      ),
+    );
+  });
+
+  suite("Stream#mapIOConcurrently baseline", () => {
+    test.io(
+      "keeps stream output ordered when the later mapper finishes first",
+      Live.live(
+        IO.scoped(
+          Do((Δ) => {
+            const scope         = Δ(IO.scope);
+            const releaseFirst  = Δ(Future.make<never, void>());
+            const laterFinished = Δ(Future.make<never, void>());
+            const fiber         = Δ(
+              Stream.fromChunkNow(Conc.from([1, 2]))
+                .mapIOConcurrently(
+                  2,
+                  (n) => (n === 1 ? releaseFirst.await.as(10) : laterFinished.succeed(undefined).as(20)).interruptible,
+                )
+                .runCollect.forkIn(scope),
+            );
+            Δ(IO.addFinalizer(releaseFirst.succeed(undefined)));
+            Δ(laterFinished.await);
+            const pending = Δ(fiber.poll);
+            Δ(releaseFirst.succeed(undefined));
+            const elems = Δ(fiber.join);
+            return pending.assert(isNothing) && elems.toArray.assert(deepEqualTo([10, 20]));
+          }),
+        ).timeoutFail((3).seconds, "ordered stream mapping baseline timed out"),
+      ),
+    );
+
+    test.io(
+      "taking one stream result interrupts and awaits the other interruptible mapper",
+      Live.live(
+        IO.scoped(
+          Do((Δ) => {
+            const secondStarted = Δ(Future.make<never, void>());
+            const cleaned       = Δ(Ref.make(0));
+            const elems         = Δ(
+              Stream.fromChunkNow(Conc.from([1, 2]))
+                .mapIOConcurrently(2, (n) =>
+                  n === 1
+                    ? secondStarted.await.as(n).interruptible
+                    : (secondStarted.succeed(undefined) > IO.never).ensuring(cleaned.update((count) => count + 1))
+                        .interruptible,
+                )
+                .take(1).runCollect,
+            );
+            const finalizers = Δ(cleaned.get);
+            return elems.toArray.assert(deepEqualTo([1])) && finalizers.assert(strictEqualTo(1));
+          }),
+        ).timeoutFail((3).seconds, "ordered stream mapping baseline timed out"),
+      ),
+    );
+  });
+
   suite("Channel.concatMap", () => {
     test.io(
       "plain",
@@ -1517,6 +2432,293 @@ suite("Channel", () => {
         return exit.assert(fails(strictEqualTo("error")));
       }),
     );
+  });
+
+  suite("Channel performance handoff and merge characterization", () => {
+    suite("SingleProducerAsyncInput waiting consumers", () => {
+      test.io(
+        "delivers each duplicate element once, in waiting-consumer order",
+        Do((Δ) => {
+          const input = Δ(makeSingleProducerAsyncInput<string, number, string>());
+          const read  = input.takeWith(
+            () => "error",
+            (n) => `elem:${n}`,
+            (done) => `done:${done}`,
+          );
+          const first = Δ(read.fork);
+          Δ(awaitSuspended(first));
+          const second = Δ(read.fork);
+          Δ(awaitSuspended(second));
+          const third = Δ(read.fork);
+          Δ(awaitSuspended(third));
+          Δ(input.emit(4) > input.emit(4) > input.emit(9));
+          const a      = Δ(first.join);
+          const b      = Δ(second.join);
+          const c      = Δ(third.join);
+          const values = [a, b, c];
+          Δ(input.done("end"));
+          const terminal = Δ(read);
+          return (
+            values.assert(deepEqualTo(["elem:4", "elem:4", "elem:9"])) && terminal.assert(strictEqualTo("done:end"))
+          );
+        }),
+      );
+
+      test.io.for(["done", "error"] as const)(
+        "%s broadcasts to all waiting consumers and remains available to later consumers",
+        (terminal) =>
+          Do((Δ) => {
+            const input = Δ(makeSingleProducerAsyncInput<string, number, string>());
+            const cause = Cause.sequential(Cause.fail("boom"), Cause.halt("defect"));
+            const read  = input.takeWith<Exit<string, string>>(
+              Exit.failCause,
+              (n) => Exit.succeed(`elem:${n}`),
+              (done) => Exit.succeed(`done:${done}`),
+            );
+            const first = Δ(read.fork);
+            Δ(awaitSuspended(first));
+            const second = Δ(read.fork);
+            Δ(awaitSuspended(second));
+            Δ(terminal === "done" ? input.done("end") : input.error(cause));
+            const firstExit  = Δ(first.join);
+            const secondExit = Δ(second.join);
+            const laterExit  = Δ(read);
+            const expected   = terminal === "done" ? Exit.succeed("done:end") : Exit.failCause(cause);
+            const emitExit   = Δ(input.emit(1).result);
+            const doneExit   = Δ(input.done("again").result);
+            const errorExit  = Δ(input.error(Cause.fail("again")).result);
+            return (
+              firstExit.assert(deepEqualTo(expected)) &&
+              secondExit.assert(deepEqualTo(expected)) &&
+              laterExit.assert(deepEqualTo(expected)) &&
+              emitExit.assert(isInterrupted) &&
+              doneExit.assert(isInterrupted) &&
+              errorExit.assert(isInterrupted)
+            );
+          }),
+      );
+
+      test.io.for(["emit", "awaitRead"] as const)(
+        "interrupts an empty %s wait without preventing a subsequent handoff",
+        (wait) =>
+          Do((Δ) => {
+            const input  = Δ(makeSingleProducerAsyncInput<string, number, string>());
+            const waiter = Δ((wait === "emit" ? input.emit(1) : input.awaitRead).fork);
+            Δ(awaitSuspended(waiter));
+            const exit     = Δ(waiter.interrupt);
+            const consumer = Δ(input.take.fork);
+            Δ(awaitSuspended(consumer));
+            Δ(input.emit(7));
+            const value = Δ(consumer.join);
+            Δ(input.done("end"));
+            return exit.assert(isInterrupted) && value.assert(deepEqualTo(Exit.succeed(7)));
+          }),
+      );
+
+      test.io(
+        "terminal delivery reaches a live consumer after a waiting consumer is interrupted",
+        Do((Δ) => {
+          const input = Δ(makeSingleProducerAsyncInput<string, number, string>());
+          const read  = input.takeWith(
+            () => "error",
+            () => "element",
+            (done) => done,
+          );
+          const cancelled = Δ(read.fork);
+          Δ(awaitSuspended(cancelled));
+          const exit = Δ(cancelled.interrupt);
+          const live = Δ(read.fork);
+          Δ(awaitSuspended(live));
+          // Do not assume that interruption removes a consumer's queued notification.
+          Δ(input.done("end"));
+          const value = Δ(live.join);
+          return exit.assert(isInterrupted) && value.assert(strictEqualTo("end"));
+        }),
+      );
+    });
+
+    suite("mergeWith characterization", () => {
+      test.io.for(["left", "right"] as const)(
+        "Done on the %s failure interrupts and finalizes the sibling before returning its cause",
+        (firstSide) =>
+          Do((Δ) => {
+            const started = Δ(Future.make<never, void>());
+            const closed  = Δ(Ref.make(0));
+            const cause   = Cause.sequential(Cause.fail("winner-failed"), Cause.halt("winner-defect"));
+            const loser   = Channel.fromIO(started.succeed(undefined) > IO.never).ensuring(closed.update((n) => n + 1));
+            const winner  = Channel.fromIO(started.await) > Channel.failCauseNow(cause);
+            const left    = firstSide === "left" ? winner : loser;
+            const right   = firstSide === "left" ? loser : winner;
+            const exit    = Δ(
+              left.mergeWith(
+                right,
+                (done) => MergeDecision.Done(IO.fromExitNow(done)),
+                (done) => MergeDecision.Done(IO.fromExitNow(done)),
+              ).runDrain.result,
+            );
+            const finalizers = Δ(closed.get);
+            return finalizers.assert(strictEqualTo(1)) && exit.assert(deepEqualTo(Exit.failCause(cause)));
+          }),
+      );
+    });
+
+    suite("mergeAllWith characterization", () => {
+      test.io(
+        "BackPressure waits for a permit before starting another child and combines every completion",
+        Do((Δ) => {
+          const firstStarted  = Δ(Future.make<never, void>());
+          const releaseFirst  = Δ(Future.make<never, void>());
+          const secondPulled  = Δ(Future.make<never, void>());
+          const secondStarted = Δ(Future.make<never, void>());
+          const first         = Channel.fromIO(firstStarted.succeed(undefined) > releaseFirst.await).as(1);
+          const second        = Channel.fromIO(secondStarted.succeed(undefined)).as(2);
+          const outer         = (
+            Channel.writeNow(first) >
+            Channel.fromIO(firstStarted.await > secondPulled.succeed(undefined)) >
+            Channel.writeNow(second)
+          ).as(10);
+          const fiber = Δ(outer.mergeAllWith(1, (a, b) => a + b, 1, "BackPressure").runCollect.fork);
+          Δ(secondPulled.await);
+          const before = Δ(secondStarted.isDone);
+          Δ(releaseFirst.succeed(undefined));
+          const [outputs, done] = Δ(fiber.join);
+          const after           = Δ(secondStarted.isDone);
+          return (
+            before.assert(isFalse) &&
+            after.assert(isTrue) &&
+            outputs.toArray.assert(deepEqualTo([])) &&
+            done.assert(strictEqualTo(13))
+          );
+        }),
+      );
+
+      test.io(
+        "BufferSliding cancels the oldest unfinished child and runs its finalizer before its replacement starts",
+        Do((Δ) => {
+          const started    = Δ(Future.make<never, void>());
+          const closed     = Δ(Future.make<never, void>());
+          const finalizers = Δ(Ref.make(0));
+          const oldest     = Channel.fromIO(started.succeed(undefined) > IO.never)
+            .as(100)
+            .ensuring(finalizers.update((n) => n + 1) > closed.succeed(undefined));
+          const replacement = Channel.fromIO(closed.isDone)
+            .flatMap((closedBeforeStart) => Channel.writeAll([closedBeforeStart, closedBeforeStart]))
+            .as(1);
+          const outer = (Channel.writeNow(oldest) > Channel.fromIO(started.await) > Channel.writeNow(replacement)).as(
+            10,
+          );
+          const [outputs, done] = Δ(outer.mergeAllWith(1, (a, b) => a + b, 1, "BufferSliding").runCollect);
+          const count           = Δ(finalizers.get);
+          return (
+            outputs.toArray.assert(deepEqualTo([true, true])) &&
+            done.assert(strictEqualTo(11)) &&
+            count.assert(strictEqualTo(1))
+          );
+        }),
+      );
+
+      const mergeStrategies = ["BackPressure", "BufferSliding"] as const;
+
+      test.io.for(mergeStrategies)(
+        "%s bounds queued output while the consumer stalls and resumes without dropping elements",
+        (strategy) =>
+          IO.scoped(
+            Do((Δ) => {
+              const thirdReached = Δ(Future.make<never, void>());
+              const thirdOffered = Δ(Future.make<never, void>());
+              const child        = (
+                Channel.writeNow(1) >
+                Channel.writeNow(2) >
+                Channel.fromIO(thirdReached.succeed(undefined)) >
+                Channel.writeNow(3) >
+                Channel.fromIO(thirdOffered.succeed(undefined))
+              ).as(1);
+              const pull = Δ(
+                Channel.writeNow(child)
+                  .as(10)
+                  .mergeAllWith(1, (a, b) => a + b, 1, strategy).toPull,
+              );
+              const first = Δ(pull);
+              Δ(thirdReached.await);
+              const before = Δ(thirdOffered.isDone);
+              const second = Δ(pull);
+              Δ(thirdOffered.await);
+              const third    = Δ(pull);
+              const terminal = Δ(pull);
+              return (
+                first.assert(deepEqualTo(Either.right(1))) &&
+                before.assert(isFalse) &&
+                second.assert(deepEqualTo(Either.right(2))) &&
+                third.assert(deepEqualTo(Either.right(3))) &&
+                terminal.assert(deepEqualTo(Either.left(11)))
+              );
+            }),
+          ),
+      );
+
+      test.io.for(mergeStrategies)(
+        "%s scope close interrupts a blocked output offer and runs the child finalizer once",
+        (strategy) =>
+          Do((Δ) => {
+            const thirdReached = Δ(Future.make<never, void>());
+            const thirdOffered = Δ(Ref.make(false));
+            const finalized    = Δ(Future.make<never, void>());
+            const closed       = Δ(Ref.make(0));
+            const child        = (
+              Channel.writeNow(1) >
+              Channel.writeNow(2) >
+              Channel.fromIO(thirdReached.succeed(undefined)) >
+              Channel.writeNow(3) >
+              Channel.fromIO(thirdOffered.set(true))
+            )
+              .as(1)
+              .ensuring(closed.update((n) => n + 1) > finalized.succeed(undefined));
+            const first = Δ(
+              IO.scoped(
+                Do((Δ) => {
+                  const pull = Δ(
+                    Channel.writeNow(child)
+                      .as(10)
+                      .mergeAllWith(1, (a, b) => a + b, 1, strategy).toPull,
+                  );
+                  const value = Δ(pull);
+                  Δ(thirdReached.await);
+                  return value;
+                }),
+              ),
+            );
+            Δ(Live.live(finalized.await.timeoutFail((3).seconds, "blocked child was not finalized")));
+            const offered    = Δ(thirdOffered.get);
+            const finalizers = Δ(closed.get);
+            return (
+              first.assert(deepEqualTo(Either.right(1))) &&
+              offered.assert(isFalse) &&
+              finalizers.assert(strictEqualTo(1))
+            );
+          }),
+      );
+
+      test.io.for(mergeStrategies)("%s propagates a child's full cause and cleans up a blocked sibling", (strategy) =>
+        Do((Δ) => {
+          const started   = Δ(Future.make<never, void>());
+          const closed    = Δ(Ref.make(0));
+          const finalized = Δ(Future.make<never, void>());
+          const cause     = Cause.sequential(Cause.fail("child-failed"), Cause.halt("child-defect"));
+          const blocked   = Channel.fromIO(started.succeed(undefined) > IO.never)
+            .as(1)
+            .ensuring(closed.update((n) => n + 1) > finalized.succeed(undefined));
+          const failed = (Channel.fromIO(started.await) > Channel.failCauseNow(cause)).as(2);
+          const exit   = Δ(
+            Channel.writeAll([blocked, failed])
+              .as(10)
+              .mergeAllWith(2, (a, b) => a + b, 1, strategy).runCollect.result,
+          );
+          Δ(Live.live(finalized.await.timeoutFail((3).seconds, "blocked sibling was not finalized")));
+          const finalizers = Δ(closed.get);
+          return finalizers.assert(strictEqualTo(1)) && exit.assert(deepEqualTo(Exit.failCause(cause)));
+        }),
+      );
+    });
   });
 
   suite("Channel#mergeWith", () => {

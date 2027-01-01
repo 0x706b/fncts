@@ -181,12 +181,18 @@ importers:
 
   packages/benchmarks:
     devDependencies:
+      '@fncts/base':
+        specifier: workspace:*
+        version: link:../base/dist
       '@fncts/config':
         specifier: workspace:*
         version: link:../config
       '@fncts/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config/dist
+      '@fncts/io':
+        specifier: workspace:*
+        version: link:../io/dist
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.5

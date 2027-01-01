@@ -2263,7 +2263,9 @@ export function mapIO<R, E, A, R1, E1, B>(
 /**
  * Maps over elements of the stream with the specified effectful function,
  * executing up to `n` invocations of `f` concurrently. Transformed elements
- * will be emitted in the original order.
+ * will be emitted in the original order. The queue holds `n` handles. With a
+ * full queue, one more mapper can start before its handle is queued. Its side
+ * effects can occur even if downstream stops before consuming that result.
  *
  * @note This combinator destroys the chunking structure. It's recommended to use chunkN afterwards.
  *

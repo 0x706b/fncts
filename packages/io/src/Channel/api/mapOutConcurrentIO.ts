@@ -2,6 +2,10 @@ import { identity } from "@fncts/base/data/function";
 import { SingleProducerAsyncInput } from "@fncts/io/Channel/internal/SingleProducerAsyncInput";
 
 /**
+ * Maps up to `n` elements concurrently and emits results in input order.
+ * The queue holds `n` handles. When it is full, one more mapper can start
+ * before its handle is queued, even if downstream never consumes its result.
+ *
  * @@ fluent fncts.io.Channel mapOutConcurrentIO
  */
 export function mapOutConcurrentIO<Env, InErr, InElem, InDone, OutErr, OutDone, OutElem, Env1, OutErr1, OutElem1>(
@@ -9,68 +13,65 @@ export function mapOutConcurrentIO<Env, InErr, InElem, InDone, OutErr, OutDone, 
   n: number,
   f: (_: OutElem) => IO<Env1, OutErr1, OutElem1>,
 ): Channel<Env | Env1, InErr, InElem, InDone, OutErr | OutErr1, OutElem1, OutDone> {
+  type Worker = Fiber<OutErr | OutErr1, OutElem1>;
+  type Entry = Either<Exit<OutErr, OutDone>, Worker>;
+
   return Channel.unwrapScoped(
-    IO.withChildren((getChildren) =>
-      Do((Δ) => {
-        Δ(IO.addFinalizer(getChildren.flatMap(Fiber.interruptAll)));
-        const scope       = Δ(IO.scope);
-        const input       = Δ(SingleProducerAsyncInput<InErr, InElem, InDone>());
-        const queueReader = Channel.fromInput(input);
-        const queue       = Δ(
-          IO.acquireRelease(
-            Queue.makeBounded<IO<Env1, OutErr | OutErr1, Either<OutDone, OutElem1>>>(n),
-            (queue) => queue.shutdown,
-          ),
-        );
-        const errorSignal = Δ(Future.make<OutErr | OutErr1, never>());
-        const permits     = Δ(Semaphore(n));
-        const pull        = Δ(queueReader.pipeTo(self).toPull);
-        Δ(
-          pull
-            .matchCauseIO(
-              (cause) =>
-                errorSignal
-                  .failCause(cause)
-                  .zipRight(queue.offer(IO.failCauseNow(cause)))
-                  .as(false),
-              (r) =>
-                r.match(
-                  (outDone) =>
-                    permits
-                      .withPermits(n)(IO.unit)
-                      .interruptible.zipRight(queue.offer(IO.succeedNow(Either.left(outDone))))
-                      .as(false),
-                  (outElem) =>
-                    Do((Δ) => {
-                      const p     = Δ(Future.make<OutErr | OutErr1, OutElem1>());
-                      const latch = Δ(Future.make<never, void>());
-                      Δ(queue.offer(p.await.map(Either.right)));
-                      Δ(
-                        permits
-                          .withPermit(
-                            latch.succeed(undefined).zipRight(
-                              errorSignal.await
-                                .raceFirst(f(outElem))
-                                .tapErrorCause((c) => p.failCause(c))
-                                .fulfill(p),
-                            ),
-                          )
-                          .forkIn(scope),
-                      );
-                      Δ(latch.await);
-                      return true;
-                    }),
-                ),
-            )
-            .repeatWhile(identity).uninterruptible.fork,
-        );
-        return [queue, input] as const;
-      }),
-    ).map(([queue, input]) => {
+    Do((Δ) => {
+      const input       = Δ(SingleProducerAsyncInput<InErr, InElem, InDone>());
+      const queue       = Δ(IO.acquireRelease(Queue.makeBounded<Entry>(n), (queue) => queue.shutdown));
+      const errorSignal = Δ(Future.make<OutErr | OutErr1, never>());
+      const permits     = Δ(Semaphore(n));
+      const pull        = Δ(Channel.fromInput(input).pipeTo(self).toPull);
+      const workers     = new Set<Fiber.Runtime<OutErr | OutErr1, OutElem1>>();
+
+      const finish = (exit: Exit<OutErr, OutDone>) =>
+        permits
+          .withPermits(n)(IO.unit)
+          // Permit release precedes exit publication. Do not interrupt finishing workers.
+          .zipRight(IO.defer(() => IO.foreachDiscard(Array.from(workers), (worker) => worker.await)))
+          .zipRight(queue.offer(Either.left(exit)))
+          .as(false);
+
+      const start = (elem: OutElem) =>
+        Do((Δ) => {
+          const latch  = Δ(Future.make<OutErr | OutErr1, void>());
+          const worker = Δ(
+            permits
+              .withPermit(
+                latch
+                  .succeed(undefined)
+                  .zipRight(errorSignal.await.result.raceAwait(IO.defer(() => f(elem)).result).flatMap(IO.fromExitNow)),
+              )
+              .onExit((exit) => (exit.isFailure() ? latch.failCause(exit.cause) : IO.unit)).fork,
+          );
+          workers.add(worker);
+          worker.addObserver(() => workers.delete(worker));
+          // A pre-start failure is replayed from the same handle in input order.
+          Δ(latch.await.result);
+          Δ(queue.offer(Either.right(worker)));
+          return true;
+        });
+
+      Δ(
+        pull
+          .matchCauseIO(
+            (cause) => errorSignal.failCause(cause).zipRight(finish(Exit.failCause(cause))),
+            (result) => result.match((done) => finish(Exit.succeed(done)), start),
+          )
+          .repeatWhile(identity).interruptible.forkScoped,
+      );
+
       const consumer: Channel<Env | Env1, unknown, unknown, unknown, OutErr | OutErr1, OutElem1, OutDone> =
         Channel.unwrap(
-          queue.take.flatten.matchCause(Channel.failCauseNow, (r) =>
-            r.match(Channel.endNow, (outElem) => Channel.writeNow(outElem).zipRight(consumer)),
+          queue.take.map((entry) =>
+            entry.match(
+              (exit) => exit.match(Channel.failCauseNow, Channel.endNow),
+              (worker) =>
+                Channel.fromIO(worker.await.flatMap(IO.fromExitNow)).flatMap((value) =>
+                  Channel.writeNow(value).zipRight(consumer),
+                ),
+            ),
           ),
         );
       return consumer.embedInput(input);
