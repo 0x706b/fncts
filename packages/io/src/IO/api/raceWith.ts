@@ -1,7 +1,6 @@
 import type { FiberRuntime } from "@fncts/io/Fiber/FiberRuntime";
 
 import { ExitTag } from "@fncts/base/data/Exit";
-import { AtomicBoolean } from "@fncts/base/internal/AtomicBoolean";
 
 /**
  * @@ fluent fncts.io.IO raceFibersWith
@@ -18,25 +17,26 @@ export function raceFibersWith<R, E, A, R1, E1, B, R2, E2, C, R3, E3, D>(
   return IO.withFiberRuntime((parentState, parentStatus) => {
     const right0             = right();
     const parentRuntimeFlags = parentStatus.runtimeFlags;
+    let active               = true;
+
     function complete<E0, E1, A, B, R2, E2, C>(
       winner: FiberRuntime<E0, A>,
       loser: FiberRuntime<E1, B>,
       cont: (winner: FiberRuntime<E0, A>, loser: FiberRuntime<E1, B>) => IO<R2, E2, C>,
-      ab: AtomicBoolean,
       cb: (_: IO<R2, E2, C>) => any,
     ): any {
-      if (ab.compareAndSet(true, false)) {
+      if (active) {
+        active = false;
         cb(cont(winner, loser));
       }
     }
 
-    const raceIndicator = new AtomicBoolean(true);
-    const leftFiber     = IO.unsafeMakeChildFiber(left, parentState, parentRuntimeFlags, leftScope, __tsplusTrace);
-    const rightFiber    = IO.unsafeMakeChildFiber(right0, parentState, parentRuntimeFlags, rightScope, __tsplusTrace);
+    const leftFiber  = IO.unsafeMakeChildFiber(left, parentState, parentRuntimeFlags, leftScope, __tsplusTrace);
+    const rightFiber = IO.unsafeMakeChildFiber(right0, parentState, parentRuntimeFlags, rightScope, __tsplusTrace);
 
     return IO.async((cb) => {
-      leftFiber.addObserver(() => complete(leftFiber, rightFiber, leftWins, raceIndicator, cb));
-      rightFiber.addObserver(() => complete(rightFiber, leftFiber, rightWins, raceIndicator, cb));
+      leftFiber.addObserver(() => complete(leftFiber, rightFiber, leftWins, cb));
+      rightFiber.addObserver(() => complete(rightFiber, leftFiber, rightWins, cb));
       leftFiber.startFork(left);
       rightFiber.startFork(right0);
     }, leftFiber.fiberId.combine(rightFiber.fiberId));

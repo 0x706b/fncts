@@ -95,7 +95,7 @@ function applyLoop(supervisor: Supervisor<any>, patches: List<SupervisorPatch>):
     case SupervisorPatchTag.AddSupervisor:
       return applyLoop(supervisor.zip(head.supervisor), tail);
     case SupervisorPatchTag.Combine:
-      return applyLoop(supervisor, Cons(head.first, Cons(head.second, patches)));
+      return applyLoop(supervisor, Cons(head.first, Cons(head.second, tail)));
     case SupervisorPatchTag.Empty:
       return applyLoop(supervisor, tail);
     case SupervisorPatchTag.RemoveSupervisor:

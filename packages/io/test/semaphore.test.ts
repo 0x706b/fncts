@@ -441,7 +441,11 @@ suite("Semaphore", () => {
         const peak = Δ(maxSeen.get);
         const av   = Δ(sem.available());
         const aw   = Δ(sem.awaiting());
-        return peak.assert(isLessThanOrEqualTo(capacity)) && av.assert(strictEqualTo(capacity)) && aw.assert(strictEqualTo(0));
+        return (
+          peak.assert(isLessThanOrEqualTo(capacity)) &&
+          av.assert(strictEqualTo(capacity)) &&
+          aw.assert(strictEqualTo(0))
+        );
       }),
     );
   });
@@ -482,9 +486,7 @@ suite("Semaphore", () => {
         const avInside = Δ(waiter.join);
         const avAfter  = Δ(sem.available());
         return (
-          avHeld.assert(strictEqualTo(0)) &&
-          avInside.assert(strictEqualTo(0)) &&
-          avAfter.assert(strictEqualTo(max))
+          avHeld.assert(strictEqualTo(0)) && avInside.assert(strictEqualTo(0)) && avAfter.assert(strictEqualTo(max))
         );
       }),
     );

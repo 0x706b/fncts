@@ -1,5 +1,4 @@
-import type { RuntimeFlag } from "../RuntimeFlag.js";
-
+import { RuntimeFlag } from "../RuntimeFlag.js";
 import { RuntimeFlags } from "./RuntimeFlags.js";
 
 /**
@@ -23,7 +22,7 @@ export const RuntimeFlagsPatch: RuntimeFlagsPatchOps = Newtype();
  * @@ static fncts.io.RuntimeFlagsPatchOps __call
  */
 export function makeRuntimeFlagsPatch(active: number, enabled: number): RuntimeFlags.Patch {
-  return ((active << 0) + ((enabled & active) << 16)) as RuntimeFlags.Patch;
+  return ((active & 0xffff) | ((enabled & active & 0xffff) << 16)) as RuntimeFlags.Patch;
 }
 
 /**
@@ -68,7 +67,10 @@ export function exclude(patch: RuntimeFlags.Patch, flag: RuntimeFlag): RuntimeFl
   return RuntimeFlags.Patch(active(patch) & ~flag, enabled(patch));
 }
 
-const base = 0xffffffff | 0;
+export const enableInterruption  = makeRuntimeFlagsPatch(RuntimeFlag.Interruption, RuntimeFlag.Interruption);
+export const disableInterruption = makeRuntimeFlagsPatch(RuntimeFlag.Interruption, 0);
+
+const base = 0xffff;
 
 function active(patch: RuntimeFlags.Patch): number {
   return (patch >> 0) & base;

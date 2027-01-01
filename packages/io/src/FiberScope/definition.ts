@@ -1,8 +1,6 @@
 import type { FiberRuntime } from "@fncts/io/Fiber/FiberRuntime";
 import type { RuntimeFlags } from "@fncts/io/RuntimeFlags";
 
-import { FiberMessage } from "@fncts/io/Fiber";
-
 /**
  * A `Scope` represents the scope of a fiber lifetime. The scope of a fiber can
  * be retrieved using IO.descriptor, and when forking fibers, you can
@@ -57,11 +55,7 @@ export class Local extends FiberScope {
   unsafeAdd(currentFiber: FiberRuntime<any, any>, _runtimeFlags: RuntimeFlags, child: FiberRuntime<any, any>): void {
     const parent = this.parentRef.deref();
     if (parent != null) {
-      if (currentFiber === parent) {
-        parent.addChild(child);
-      } else {
-        parent.tellAddChild(child);
-      }
+      parent.addChild(child);
     } else {
       child.tellInterrupt(Cause.interrupt(currentFiber.id));
     }
@@ -75,11 +69,7 @@ export class Local extends FiberScope {
       const parent = this.parentRef.deref();
 
       if (parent != null) {
-        if (currentFiber === parent) {
-          parent.addChildren(children);
-        } else {
-          parent.tellAddChildren(children);
-        }
+        parent.addChildren(children);
       } else {
         const cause = Cause.interrupt(currentFiber.id);
         for (const child of children) {

@@ -1,6 +1,5 @@
 import { FiberRuntime } from "@fncts/io/Fiber";
 import { FiberRefs } from "@fncts/io/FiberRefs";
-import { RuntimeFlag } from "@fncts/io/RuntimeFlag";
 import { RuntimeFlags } from "@fncts/io/RuntimeFlags";
 
 import { StagedScheduler } from "../internal/Scheduler.js";
@@ -16,17 +15,12 @@ export class Runtime<R> {
     const fiberId   = FiberId.unsafeMake(__tsplusTrace);
     const fiberRefs = this.fiberRefs.updateAs(fiberId, FiberRef.currentEnvironment, this.environment);
 
-    const fiber = new FiberRuntime<E, A>(
-      fiberId,
-      fiberRefs,
-      RuntimeFlags(RuntimeFlag.Interruption, RuntimeFlag.CooperativeYielding),
-    );
+    const fiber = new FiberRuntime<E, A>(fiberId, fiberRefs, this.runtimeFlags);
 
     const supervisor = fiber.getSupervisor();
 
     if (supervisor != Supervisor.none) {
       supervisor.unsafeOnStart(this.environment, io, Nothing(), fiber);
-      fiber.addObserver((exit) => supervisor.unsafeOnEnd(exit, fiber));
     }
 
     FiberScope.global.unsafeAdd(null!, fiber.runtimeFlags0, fiber);
@@ -67,12 +61,10 @@ export class Runtime<R> {
   unsafeRunOrFork = <E, A>(io: IO<R, E, A>, __tsplusTrace?: string): Either<Fiber.Runtime<E, A>, Exit<E, A>> => {
     const fiberId   = FiberId.unsafeMake(__tsplusTrace);
     const scheduler = new StagedScheduler();
-    const fiberRefs = this.fiberRefs.updateAs(fiberId, FiberRef.currentEnvironment, this.environment);
-    const fiber     = new FiberRuntime<E, A>(
-      fiberId,
-      fiberRefs,
-      RuntimeFlags(RuntimeFlag.Interruption, RuntimeFlag.CooperativeYielding),
-    );
+    const fiberRefs = this.fiberRefs
+      .updateAs(fiberId, FiberRef.currentEnvironment, this.environment)
+      .updateAs(fiberId, FiberRef.currentScheduler, scheduler);
+    const fiber = new FiberRuntime<E, A>(fiberId, fiberRefs, this.runtimeFlags);
 
     FiberScope.global.unsafeAdd(null!, fiber.runtimeFlags0, fiber);
 
@@ -80,11 +72,10 @@ export class Runtime<R> {
 
     if (supervisor != Supervisor.none) {
       supervisor.unsafeOnStart(this.environment, io, Nothing(), fiber);
-      fiber.addObserver((exit) => supervisor.unsafeOnEnd(exit, fiber));
     }
 
     fiber.start(io);
-    scheduler.flush();
+    scheduler.flush(() => !fiber.isDone());
 
     const result = fiber.exitValue();
     if (result !== null) {

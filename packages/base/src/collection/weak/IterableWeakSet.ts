@@ -8,13 +8,14 @@ export class IterableWeakSet<A extends object> implements Iterable<A>, Set<A> {
       ref: WeakRef<A>;
     }
   >();
-  private refSet            = new Set<WeakRef<A>>();
-  private finalizationGroup = new FinalizationRegistry<{
-    ref: WeakRef<A>;
-    set: Set<WeakRef<A>>;
+  private static readonly finalizationGroup = new FinalizationRegistry<{
+    ref: WeakRef<any>;
+    set: WeakRef<Set<WeakRef<any>>>;
   }>(IterableWeakSet.cleanup);
-  private static cleanup<A extends object>({ ref, set }: { ref: WeakRef<A>; set: Set<WeakRef<A>> }) {
-    set.delete(ref);
+  private refSet    = new Set<WeakRef<A>>();
+  private refSetRef = new WeakRef(this.refSet);
+  private static cleanup<A extends object>({ ref, set }: { ref: WeakRef<A>; set: WeakRef<Set<WeakRef<A>>> }) {
+    set.deref()?.delete(ref);
   }
 
   constructor(iterable?: Iterable<A>) {
@@ -26,11 +27,14 @@ export class IterableWeakSet<A extends object> implements Iterable<A>, Set<A> {
   }
 
   add(this: this, value: A): this {
+    if (this.weakMap.has(value)) {
+      return this;
+    }
     const ref = new WeakRef(value);
 
     this.weakMap.set(value, { ref });
     this.refSet.add(ref);
-    this.finalizationGroup.register(value, { set: this.refSet, ref }, ref);
+    IterableWeakSet.finalizationGroup.register(value, { set: this.refSetRef, ref }, ref);
     return this;
   }
 
@@ -42,7 +46,7 @@ export class IterableWeakSet<A extends object> implements Iterable<A>, Set<A> {
 
     this.weakMap.delete(value);
     this.refSet.delete(entry.ref);
-    this.finalizationGroup.unregister(entry.ref);
+    IterableWeakSet.finalizationGroup.unregister(entry.ref);
     return true;
   }
 
@@ -72,7 +76,7 @@ export class IterableWeakSet<A extends object> implements Iterable<A>, Set<A> {
       const entry = this.weakMap.get(key)!;
       this.weakMap.delete(key);
       this.refSet.delete(entry.ref);
-      this.finalizationGroup.unregister(entry.ref);
+      IterableWeakSet.finalizationGroup.unregister(entry.ref);
     }
     this.refSet.clear();
   }

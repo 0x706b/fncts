@@ -78,7 +78,6 @@ export function unsafeMakeChildFiber<R, E, A, E1, B>(
   const supervisor = childFiber.getSupervisor();
   if (supervisor !== Supervisor.none) {
     supervisor.unsafeOnStart(childEnvironment, effect as IO<any, any, any>, Just(parentFiber), childFiber);
-    childFiber.addObserver((exit) => supervisor.unsafeOnEnd(exit, childFiber));
   }
 
   const parentScope = overrideScope ?? parentFiber.getFiberRef(FiberRef.forkScopeOverride).getOrElse(parentFiber.scope);

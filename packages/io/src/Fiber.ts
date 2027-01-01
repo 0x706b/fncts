@@ -1,7 +1,6 @@
 // codegen:start { preset: barrel, include: Fiber/*.ts }
 export * from "./Fiber/constructors.js";
 export * from "./Fiber/definition.js";
-export * from "./Fiber/FiberMessage.js";
 export * from "./Fiber/FiberRuntime.js";
 // codegen:end
 

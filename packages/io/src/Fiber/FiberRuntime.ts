@@ -1,8 +1,8 @@
 /* eslint perfectionist/sort-classes: "error" */
 
 import type { Running } from "../FiberStatus.js";
-import type { OnSuccess, OnSuccessAndFailure, UIO, UpdateRuntimeFlags } from "../IO/definition.js";
-import type { WhileLoop } from "../IO/definition.js";
+import type { Scheduler } from "../internal/Scheduler.js";
+import type { OnSuccess, OnSuccessAndFailure, UIO, UpdateRuntimeFlags, WhileLoop } from "../IO/definition.js";
 import type { RuntimeFlags } from "../RuntimeFlags.js";
 
 import { IterableWeakSet } from "@fncts/base/collection/weak/IterableWeakSet";
@@ -16,16 +16,13 @@ import { FiberTypeId, FiberVariance } from "@fncts/io/Fiber/definition";
 import { StackTraceBuilder } from "@fncts/io/internal/StackTraceBuilder";
 
 import { FiberStatus } from "../FiberStatus.js";
-import { LinkedQueue } from "../internal/MutableQueue.js";
-import { IOPrimitive } from "../IO/definition.js";
-import { IOTag } from "../IO/definition.js";
+import { IOPrimitive, IOTag } from "../IO/definition.js";
 import { RuntimeFlag } from "../RuntimeFlag.js";
-import { FiberMessage, FiberMessageTag } from "./FiberMessage.js";
+import { disableInterruption, enableInterruption } from "../RuntimeFlags/Patch.js";
 
-const MAX_FORKS_BEFORE_YIELD      = 128;
-const MAX_DEPTH_BEFORE_TRAMPOLINE = 300;
-const INITIAL_STACK_SIZE          = 16;
-const STACK_IDX_GC_THRESHOLD      = 128;
+const MAX_FORKS_BEFORE_YIELD = 128;
+const INITIAL_STACK_SIZE     = 16;
+const STACK_IDX_GC_THRESHOLD = 128;
 
 export type Continuation = OnSuccess | OnSuccessAndFailure | WhileLoop | UpdateRuntimeFlags;
 
@@ -107,17 +104,25 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
   }
 
   private _asyncContWith: ((_: IO<any, any, any>) => any) | null = null;
-  private _blockingOn: FiberId | null   = null;
-  private _children                     = null! as IterableWeakSet<FiberRuntime<any, any>>;
-  private _exitValue: Exit<E, A> | null = null;
+  private _blockingOn: FiberId | null = null;
+  private _children: IterableWeakSet<FiberRuntime<any, any>> | null = null;
+  private _currentScheduler: Scheduler        = FiberRef.currentScheduler.initial;
+  private _currentSupervisor: Supervisor<any> = Supervisor.none;
+  private _exitValue: Exit<E, A> | null       = null;
   private _fiberRefs: FiberRefs;
   private _forksSinceYield = 0;
+  private _isInterrupted   = false;
   private _lastTrace: string | undefined;
+  private readonly _lifecycleSupervisor: Supervisor<any>;
+  private _maxFiberOps                                    = FiberRef.currentMaxFiberOps.initial;
+  private _nextEffect: IO.Concrete | null                 = null;
+  private _observers: Set<(_: Exit<E, A>) => void> | null = null;
+  private _pendingInterrupt = false;
   private _runtimeFlags: RuntimeFlags;
-  private _stack     = null! as Array<Continuation>;
+  private _scheduled = false;
+  private _stack: Array<Continuation> | null = null;
   private _stackSize = 0;
-  private inbox      = new LinkedQueue<FiberMessage>();
-  private observers  = List<(_: Exit<E, A>) => void>();
+  private _unwound   = false;
   private running    = false;
 
   constructor(
@@ -127,47 +132,45 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
   ) {
     this._fiberRefs    = fiberRefs0;
     this._runtimeFlags = runtimeFlags0;
+    this._lastTrace    = fiberId.location;
+    this.syncAllCachedFiberRefs();
+    this._lifecycleSupervisor = this._currentSupervisor;
   }
 
   addChild(child: FiberRuntime<any, any>): void {
-    this.getChildren().add(child);
+    if (!child.isAlive()) {
+      return;
+    }
+    if (this.isAlive()) {
+      this.getChildren().add(child);
+      if (this.shouldInterrupt()) {
+        child.tellInterrupt(this.getInterruptedCause());
+      }
+    } else {
+      child.tellInterrupt(this.getParentInterruptCause());
+    }
   }
 
   addChildren(children: Iterable<FiberRuntime<any, any>>): void {
-    if (this.isAlive()) {
-      const childs = this.getChildren();
-      if (this.shouldInterrupt()) {
-        const cause = this.getInterruptedCause();
-        for (const child of children) {
-          if (child.isAlive()) {
-            childs.add(child);
-            child.tellInterrupt(cause);
-          }
-        }
-      } else {
-        for (const child of children) {
-          if (child.isAlive()) {
-            childs.add(child);
-          }
-        }
-      }
-    } else {
-      const cause = this.getInterruptedCause();
-      for (const child of children) {
-        if (child.isAlive()) {
-          child.tellInterrupt(cause);
-        }
-      }
+    for (const child of children) {
+      this.addChild(child);
     }
   }
 
   addObserver(observer: (exit: Exit<E, A>) => void): void {
-    if (this._exitValue !== null) observer(this._exitValue);
-    else this.observers = Cons(observer, this.observers);
+    if (this._exitValue !== null) {
+      observer(this._exitValue);
+    } else {
+      if (this._observers === null) {
+        this._observers = new Set();
+      }
+      this._observers.add(observer);
+    }
   }
 
   deleteFiberRef(ref: FiberRef<any>): void {
     this._fiberRefs = this._fiberRefs.delete(ref);
+    this.syncCachedFiberRef(ref, ref.initial);
   }
 
   exitValue(): Exit<E, A> | null {
@@ -181,7 +184,7 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
     const size  = this._stackSize;
 
     if (stack !== null) {
-      for (let i = stack.length < size ? stack.length : size; i >= 0; i--) {
+      for (let i = Math.min(stack.length, size) - 1; i >= 0; i--) {
         const k = stack[i];
         if (k != null) {
           builder.append(TraceElement.parse(k.trace));
@@ -203,10 +206,8 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
   }
 
   getFiberRef<A>(fiberRef: FiberRef<A>): A {
-    if (this._fiberRefs.unFiberRefs.has(fiberRef)) {
-      return this._fiberRefs.unFiberRefs.unsafeGet(fiberRef)!.head[1] as A;
-    }
-    return fiberRef.initial;
+    const stack = this._fiberRefs.unFiberRefs.unsafeGet(fiberRef);
+    return stack !== undefined ? (stack.head[1] as A) : fiberRef.initial;
   }
 
   getFiberRefs(): FiberRefs {
@@ -218,7 +219,7 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
   }
 
   getSupervisor(): Supervisor<any> {
-    return this.getFiberRef(FiberRef.currentSupervisor);
+    return this._currentSupervisor;
   }
 
   interruptAs(fiberId: FiberId, __tsplusTrace?: string): UIO<Exit<E, A>> {
@@ -228,7 +229,7 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
         return Exit.succeed(exit);
       } else {
         const cause = Cause.interrupt(fiberId, Trace(this.fiberId, Conc.single(TraceElement.parse(__tsplusTrace))));
-        this.tell(FiberMessage.InterruptSignal(cause));
+        this.tellInterrupt(cause);
         return this.awaitUnsafe(__tsplusTrace);
       }
     });
@@ -237,16 +238,16 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
   interruptAsFork(fiberId: FiberId, __tsplusTrace?: string): UIO<void> {
     return IO.succeed(() => {
       const cause = Cause.interrupt(fiberId);
-      this.tell(FiberMessage.InterruptSignal(cause));
+      this.tellInterrupt(cause);
     });
   }
 
   isAlive(): boolean {
-    return this.exitValue === null;
+    return this._exitValue === null;
   }
 
   isDone(): boolean {
-    return this.exitValue !== null;
+    return this._exitValue !== null;
   }
 
   isFatal(t: unknown): boolean {
@@ -254,7 +255,7 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
   }
 
   isInterrupted(): boolean {
-    return !this.getFiberRef(FiberRef.interruptedCause).isEmpty;
+    return this._isInterrupted;
   }
 
   log(message: () => string, cause: Cause<any>, overrideLogLevel: Maybe<LogLevel>, trace?: string): void {
@@ -284,103 +285,96 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
   }
 
   removeObserver(observer: (exit: Exit<E, A>) => void): void {
-    this.observers = this.observers.filter((f) => f !== observer);
+    if (this._observers !== null) {
+      this._observers.delete(observer);
+    }
   }
 
   resume<R>(effect: IO<R, E, A>) {
-    this.tell(FiberMessage.Resume(effect));
+    this.scheduleResume(IO.concrete(effect));
   }
 
-  runLoop(
-    effect: IO.Concrete,
-    minStackIndex: number,
-    startStackIndex: number,
-    currentDepth: number,
-    currentOps: number,
-  ): Exit<any, any> | null {
+  runLoop(effect: IO.Concrete): Exit<any, any> | null {
     assert(this.running, "Invalid state in FiberRuntime: Fiber is not running");
 
-    let op: IO.Concrete | null = effect;
-    let ops                    = currentOps;
-    let stackIndex             = startStackIndex;
-
-    if (currentDepth >= MAX_DEPTH_BEFORE_TRAMPOLINE) {
-      this.inbox.enqueue(FiberMessage.Resume(effect));
-      return null;
-    }
+    let op: IO.Concrete = effect;
+    let ops             = 0;
+    let stackIndex      = this._stackSize;
 
     while (true) {
       if ((this._runtimeFlags & RuntimeFlag.OpSupervision) !== 0) {
-        this.getSupervisor().unsafeOnEffect(this, op!);
+        this._currentSupervisor.unsafeOnEffect(this, op);
       }
 
-      op = IO.concrete(this.drainQueueWhileRunning(op!));
+      if (this._pendingInterrupt) {
+        this._pendingInterrupt = false;
+        if (this.isInterruptible()) {
+          this.updateLastTrace(op.trace);
+          op = IO.concrete(IO.failCauseNow(this.getInterruptedCause()));
+        }
+      }
 
       ops += 1;
 
-      if (ops > this.getFiberRef(FiberRef.currentMaxFiberOps)) {
+      if (ops > this._maxFiberOps && this._runtimeFlags.cooperativeYielding) {
         this.updateLastTrace(op.trace);
-        this.inbox.enqueue(FiberMessage.Resume(op));
-
+        this._nextEffect = op;
         return null;
       }
 
       switch (op._ioOpCode) {
-        case IOTag.SucceedNow: {
-          const value = op.i0;
-
-          op = null;
-
-          while (op === null && stackIndex > minStackIndex) {
-            stackIndex        -= 1;
-            const continuation = this._stack[stackIndex];
-            this.popStackFrame(stackIndex);
-            switch (continuation._ioOpCode) {
-              case IOTag.OnSuccess:
-                op = continuation.i1(value);
-                break;
-              case IOTag.OnSuccessAndFailure:
-                op = continuation.i2(value);
-                break;
-              case IOTag.UpdateRuntimeFlags:
-                op = this.patchRuntimeFlags(continuation.i0, null, null);
-                break;
-            }
-          }
-
-          if (op === null) {
-            return Exit.succeed(value);
-          }
-
-          break;
-        }
+        case IOTag.SucceedNow:
         case IOTag.Sync: {
-          this.updateLastTrace(op.trace);
-          const value = op.i0();
-
-          op = null;
-
-          while (op === null && stackIndex > minStackIndex) {
-            stackIndex        -= 1;
-            const continuation = this._stack[stackIndex];
-            this.popStackFrame(stackIndex);
-
-            switch (continuation._ioOpCode) {
-              case IOTag.OnSuccess:
-                op = continuation.i1(value);
-                break;
-              case IOTag.OnSuccessAndFailure:
-                op = continuation.i2(value);
-                break;
-              case IOTag.UpdateRuntimeFlags:
-                op = this.patchRuntimeFlags(continuation.i0, null, null);
-                break;
+          let value: any;
+          if (op._ioOpCode === IOTag.SucceedNow) {
+            value = op.i0;
+          } else {
+            this.updateLastTrace(op.trace);
+            value = op.i0();
+            if (this._pendingInterrupt && this.isInterruptible()) {
+              this._pendingInterrupt = false;
+              op                     = IO.concrete(IO.failCauseNow(this.getInterruptedCause()));
+              break;
             }
           }
 
-          if (op === null) {
+          let nextOp: IO.Concrete | null = null;
+
+          while (nextOp === null && stackIndex > 0) {
+            const continuation = this._stack![stackIndex - 1]!;
+            if (continuation._ioOpCode === IOTag.WhileLoop) {
+              continuation.i2(value);
+              if (continuation.i0()) {
+                nextOp = IO.concrete(continuation.i1());
+              } else {
+                stackIndex -= 1;
+                this.popStackFrame(stackIndex);
+                nextOp = IO.concrete(IO.unit);
+              }
+            } else {
+              stackIndex -= 1;
+              this.popStackFrame(stackIndex);
+              switch (continuation._ioOpCode) {
+                case IOTag.OnSuccess:
+                  nextOp = IO.concrete(continuation.i1(value));
+                  break;
+                case IOTag.OnSuccessAndFailure:
+                  nextOp = IO.concrete(continuation.i2(value));
+                  break;
+                case IOTag.UpdateRuntimeFlags:
+                  if (!this.ignoreFlagsUpdate(continuation.i0, stackIndex)) {
+                    nextOp = this.patchRuntimeFlags(continuation.i0, null, null);
+                  }
+                  break;
+              }
+            }
+          }
+
+          if (nextOp === null) {
             return Exit.succeed(value);
           }
+
+          op = nextOp;
           break;
         }
         case IOTag.OnSuccess: {
@@ -389,28 +383,19 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
           const first = op.i0;
 
           if (first === IO.unit) {
-            op = op.i1(undefined);
+            op = IO.concrete(op.i1(undefined));
+          } else if (first._ioOpCode === IOTag.Sync) {
+            this.updateLastTrace(first.trace);
+            const value = first.i0();
+            if (this._pendingInterrupt && this.isInterruptible()) {
+              this._pendingInterrupt = false;
+              op                     = IO.concrete(IO.failCauseNow(this.getInterruptedCause()));
+              break;
+            }
+            op = IO.concrete(op.i1(value));
           } else {
             stackIndex = this.pushStackFrame(op, stackIndex);
-
-            const result = this.runLoop(first, stackIndex, stackIndex, currentDepth + 1, ops);
-            ops         += 1;
-
-            if (result === null) {
-              return null;
-            }
-
-            stackIndex -= 1;
-            this.popStackFrame(stackIndex);
-
-            switch (result._tag) {
-              case ExitTag.Success:
-                op = op.i1(result.value);
-                break;
-              case ExitTag.Failure:
-                op = IO.concrete(IO.failCauseNow(result.cause));
-                break;
-            }
+            op         = IO.concrete(first);
           }
           break;
         }
@@ -418,50 +403,32 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
           this.updateLastTrace(op.trace);
 
           stackIndex = this.pushStackFrame(op, stackIndex);
-
-          const result = this.runLoop(op.i0, stackIndex, stackIndex, currentDepth + 1, ops);
-          ops         += 1;
-
-          if (result === null) {
-            return null;
-          }
-
-          stackIndex -= 1;
-          this.popStackFrame(stackIndex);
-
-          switch (result._tag) {
-            case ExitTag.Success: {
-              op = op.i2(result.value);
-              break;
-            }
-            case ExitTag.Failure: {
-              const cause = result.cause;
-              if (this.shouldInterrupt()) {
-                op = IO.concrete(IO.failCauseNow(cause.stripFailures));
-              } else {
-                op = op.i1(result.cause);
-              }
-            }
-          }
-
+          op         = IO.concrete(op.i0);
           break;
         }
         case IOTag.Async: {
           this.updateLastTrace(op.trace);
-          this._blockingOn = op.i1();
+          const blockingOn = op.i1;
 
-          op = this.initiateAsync(op.i0);
+          let nextOp = this.initiateAsync(op.i0);
 
-          if (op === null) {
-            op = this.drainQueueAfterAsync();
+          if (nextOp === null) {
+            nextOp           = this._nextEffect;
+            this._nextEffect = null;
           }
 
-          if (op === null) {
+          if (nextOp === null) {
+            this._blockingOn = blockingOn();
             return null;
           }
 
+          this._asyncContWith = null;
+          this._blockingOn    = null;
+
           if (this.shouldInterrupt()) {
             op = IO.concrete(IO.failCauseNow(this.getInterruptedCause()));
+          } else {
+            op = nextOp;
           }
 
           break;
@@ -475,48 +442,38 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
 
           if (newRuntimeFlags === oldRuntimeFlags) {
             op = IO.concrete(op.i1(oldRuntimeFlags));
+          } else if (newRuntimeFlags.interruptible && this._isInterrupted) {
+            op = IO.concrete(IO.failCauseNow(this.getInterruptedCause()));
           } else {
-            if (newRuntimeFlags.interruptible && this.isInterrupted()) {
-              op = IO.concrete(IO.failCauseNow(this.getInterruptedCause()));
-            } else {
-              this.patchRuntimeFlagsOnly(updateFlags);
+            this.patchRuntimeFlagsOnly(updateFlags);
 
-              const revertFlags = newRuntimeFlags.diff(oldRuntimeFlags);
+            const revertFlags = newRuntimeFlags.diff(oldRuntimeFlags);
+            const k           = IO.updateRuntimeFlags(revertFlags, trace) as UpdateRuntimeFlags;
 
-              const k = IO.updateRuntimeFlags(revertFlags, trace) as UpdateRuntimeFlags;
-
-              stackIndex = this.pushStackFrame(k, stackIndex);
-
-              const exit = this.runLoop(op.i1(oldRuntimeFlags), stackIndex, stackIndex, currentDepth + 1, ops);
-              ops       += 1;
-
-              if (exit === null) {
-                return null;
-              }
-
-              stackIndex -= 1;
-              this.popStackFrame(stackIndex);
-
-              op = this.patchRuntimeFlags(revertFlags, exit.causeOrNull, exit);
-            }
+            stackIndex = this.pushStackFrame(k, stackIndex);
+            op         = IO.concrete(op.i1(oldRuntimeFlags));
           }
           break;
         }
         case IOTag.Stateful: {
           const trace = op.trace;
           this.updateLastTrace(trace);
-          op = op.i0(this, FiberStatus.running(this._runtimeFlags, trace) as Running);
+          op = IO.concrete(op.i0(this, FiberStatus.running(this._runtimeFlags, trace) as Running));
           break;
         }
         case IOTag.Fail: {
           let cause = op.i0();
 
-          op = null;
+          let nextOp: IO.Concrete | null = null;
 
-          while (op === null && stackIndex > minStackIndex) {
+          if (stackIndex > 0) {
+            this._unwound = true;
+          }
+
+          while (nextOp === null && stackIndex > 0) {
             stackIndex -= 1;
 
-            const continuation = this._stack[stackIndex];
+            const continuation = this._stack![stackIndex]!;
 
             this.popStackFrame(stackIndex);
 
@@ -525,71 +482,43 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
                 if (this.shouldInterrupt()) {
                   cause = cause.stripFailures;
                 } else {
-                  op = continuation.i1(cause);
+                  nextOp = IO.concrete(continuation.i1(cause));
                 }
                 break;
               }
               case IOTag.UpdateRuntimeFlags:
-                op = this.patchRuntimeFlags(continuation.i0, cause, null);
+                if (!this.ignoreFlagsUpdate(continuation.i0, stackIndex)) {
+                  nextOp = this.patchRuntimeFlags(continuation.i0, cause, null);
+                }
                 break;
             }
           }
 
-          if (op === null) {
+          if (nextOp === null) {
             return Exit.failCause(cause);
           }
 
+          op = nextOp;
           break;
         }
         case IOTag.UpdateRuntimeFlags: {
           this.updateLastTrace(op.trace);
-          op = this.patchRuntimeFlags(op.i0, null, IO.unit);
+          op = this.patchRuntimeFlags(op.i0, null, IO.unit)!;
           break;
         }
         case IOTag.WhileLoop: {
-          const iterate = op;
-          this.updateLastTrace(iterate.trace);
-          const check   = iterate.i0;
-          const body    = iterate.i1;
-          const process = iterate.i2;
-
-          stackIndex = this.pushStackFrame(iterate, stackIndex);
-
-          op = null;
-
-          const nextDepth = currentDepth + 1;
-
-          while (op === null && check()) {
-            const exit = this.runLoop(body(), stackIndex, stackIndex, nextDepth, ops);
-
-            if (exit === null) {
-              return null;
-            }
-
-            switch (exit._tag) {
-              case ExitTag.Success:
-                process(exit.value);
-                break;
-              case ExitTag.Failure:
-                op = IO.concrete(IO.failCauseNow(exit.cause));
-                break;
-            }
-
-            ops += 1;
-          }
-
-          stackIndex -= 1;
-          this.popStackFrame(stackIndex);
-
-          if (op === null) {
+          this.updateLastTrace(op.trace);
+          if (op.i0()) {
+            stackIndex = this.pushStackFrame(op, stackIndex);
+            op         = IO.concrete(op.i1());
+          } else {
             op = IO.concrete(IO.unit);
           }
-
           break;
         }
         case IOTag.YieldNow: {
           this.updateLastTrace(op.trace);
-          this.inbox.enqueue(FiberMessage.Resume(IO.unit));
+          this._nextEffect = IO.concrete(IO.unit);
           return null;
         }
         case IOTag.Commit: {
@@ -634,16 +563,16 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
         }
       }
     }
-
-    throw new Error("runLoop must exist with a return statement from within the while loop");
   }
 
   setFiberRef<A>(fiberRef: FiberRef<A>, value: A): void {
     this._fiberRefs = this._fiberRefs.updateAs(this.fiberId, fiberRef, value);
+    this.syncCachedFiberRef(fiberRef, value);
   }
 
   setFiberRefs(fiberRefs0: FiberRefs): void {
     this._fiberRefs = fiberRefs0;
+    this.syncAllCachedFiberRefs();
   }
 
   shouldYieldBeforeFork(): boolean {
@@ -661,27 +590,26 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
     if (!this.running) {
       try {
         this.running = true;
-        result       = this.evaluateEffect(0, IO.concrete(effect));
+        result       = this.evaluateEffect(IO.concrete(effect));
       } finally {
         this.running = false;
-        if (!this.inbox.isEmpty) {
-          this.running = true;
-          this.drainQueueLaterOnExecutor();
+        if (this._nextEffect !== null) {
+          this.scheduleIfNeeded();
         }
       }
     } else {
-      this.tell(FiberMessage.Resume(effect));
+      this.scheduleResume(IO.concrete(effect));
     }
 
     return result;
   }
 
   startConcurrently(io: IO<any, E, A>): void {
-    this.tell(FiberMessage.Resume(io));
+    this.scheduleResume(IO.concrete(io));
   }
 
   startFork<R>(effect: IO<R, E, A>): void {
-    this.tell(FiberMessage.Resume(effect));
+    this.scheduleResume(IO.concrete(effect));
   }
 
   startSuspended(): (io: IO<any, E, A>) => any {
@@ -689,7 +617,7 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
     const callback    = (io: IO<any, E, A>) => {
       if (!alreadyCalled) {
         alreadyCalled = true;
-        this.tell(FiberMessage.Resume(io));
+        this.scheduleResume(IO.concrete(io));
       }
     };
 
@@ -698,31 +626,20 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
     return callback;
   }
 
-  tell(message: FiberMessage): void {
-    this.inbox.enqueue(message);
-    if (!this.running) {
-      this.running = true;
-      this.drainQueueLaterOnExecutor();
-    }
-  }
-
-  tellAddChild(child: FiberRuntime<any, any>): void {
-    return this.tell(FiberMessage.Stateful((parentFiber) => parentFiber.addChild(child)));
-  }
-
-  tellAddChildren(children: Iterable<FiberRuntime<any, any>>): void {
-    return this.tell(FiberMessage.Stateful((parentFiber) => parentFiber.addChildren(children)));
-  }
-
   tellInterrupt(cause: Cause<never>): void {
-    this.tell(FiberMessage.InterruptSignal(cause));
+    if (this._exitValue !== null) {
+      return;
+    }
+
+    this.recordInterrupt(cause);
+    this.sendInterruptSignalToAllChildren();
   }
 
   transferChildren(scope: FiberScope) {
     const children = this._children;
-    if (children !== null && children.size > 0) {
+    if (children !== null) {
       const childs   = this.childrenChunk(children);
-      this._children = null!;
+      this._children = null;
       if (!childs.isEmpty) {
         const flags = this._runtimeFlags;
         for (const child of childs) {
@@ -761,117 +678,48 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
     }
   }
 
-  private childrenChunk(children: IterableWeakSet<FiberRuntime<any, any>>): Conc<FiberRuntime<any, any>> {
+  private childrenChunk(children: IterableWeakSet<FiberRuntime<any, any>> | null): Conc<FiberRuntime<any, any>> {
     if (children === null) {
       return Conc.empty();
     }
     const builder = Conc.builder<FiberRuntime<any, any>>();
     children.forEach((child) => {
-      if (child !== null) {
+      if (child !== null && child.isAlive()) {
         builder.append(child);
       }
     });
     return builder.result();
   }
 
-  private drainQueueAfterAsync(): IO.Concrete | null {
-    let resumption: IO.Concrete | null = null;
-    let message = this.inbox.dequeue(null!);
+  private endAbruptly(exit: Exit<E, A>): Exit<E, A> | null {
+    this._stackSize     = 0;
+    this._nextEffect    = null;
+    this._asyncContWith = null;
+    this._runtimeFlags  = this._runtimeFlags.enable(RuntimeFlag.WindDown);
 
-    while (message !== null) {
-      switch (message._tag) {
-        case FiberMessageTag.InterruptSignal:
-          this.processNewInterruptSignal(message.cause);
-          break;
-        case FiberMessageTag.Stateful:
-          this.processStatefulMessage(message.onFiber);
-          break;
-        case FiberMessageTag.Resume:
-          resumption = IO.concrete(message.cont);
-          break;
-      }
-
-      message = this.inbox.dequeue(null!);
+    // The interpreter itself failed, so wait for children without running another effect.
+    const children = this.childrenChunk(this._children);
+    this._children = null;
+    if (children.isEmpty) {
+      this.setExitValue(exit);
+      return exit;
     }
 
-    return resumption;
-  }
-
-  private drainQueueLaterOnExecutor(): void {
-    // assert(this.running, "Invalid state in FiberRuntime: Fiber is not running");
-
-    this.getFiberRef(FiberRef.currentScheduler).scheduleTask(() => this.run());
-  }
-
-  private drainQueueOnCurrentThread(depth: number): void {
-    // assert(this.running, "Invalid state in FiberRuntime: Fiber is not running");
-
-    let recurse = true;
-
-    while (recurse) {
-      let evaluationSignal = EvaluationSignal.Continue;
-      if (this._runtimeFlags.currentFiber) {
-        // TODO
+    let remaining = children.length;
+    const onEnd   = () => {
+      if (--remaining === 0) {
+        this._currentScheduler.scheduleTask(() => this.endAbruptly(exit));
       }
-      try {
-        while (evaluationSignal === EvaluationSignal.Continue) {
-          evaluationSignal = this.inbox.isEmpty
-            ? EvaluationSignal.Done
-            : this.evaluateMessageWhileSuspended(depth, this.inbox.dequeue(null!));
-        }
-      } finally {
-        this.running = false;
-        if (this._runtimeFlags.currentFiber) {
-          // TODO
-        }
-      }
-
-      if (!this.inbox.isEmpty && !this.running) {
-        this.running = true;
-        if (evaluationSignal === EvaluationSignal.YieldNow) {
-          this.drainQueueLaterOnExecutor();
-          recurse = false;
-        } else {
-          recurse = true;
-        }
-      } else {
-        recurse = false;
-      }
+    };
+    for (const child of children) {
+      child.addObserver(onEnd);
+      child.tellInterrupt(Cause.interrupt(this.id));
     }
-  }
-
-  private drainQueueWhileRunning(cur0: IO.Concrete): IO<any, any, any> {
-    let cur = cur0;
-
-    let message = this.inbox.dequeue(null!);
-
-    while (message) {
-      switch (message._tag) {
-        case FiberMessageTag.InterruptSignal: {
-          this.updateLastTrace(cur.trace);
-          this.processNewInterruptSignal(message.cause);
-          if (this.isInterruptible()) {
-            cur = IO.concrete(IO.failCauseNow(message.cause));
-          }
-          break;
-        }
-        case FiberMessageTag.Stateful: {
-          this.processStatefulMessage(message.onFiber);
-          break;
-        }
-        case FiberMessageTag.Resume: {
-          throw new IllegalStateError("It is illegal to have multiple concurrent run loops in a single fiber");
-        }
-      }
-
-      message = this.inbox.dequeue(null!);
-    }
-
-    return cur;
+    return null;
   }
 
   private ensureStackCapacity(size: number) {
-    const stack       = this._stack;
+    const stack       = this._stack!;
     const stackLength = stack.length;
     if (stackLength < size) {
       const newSize  = (size & (size - 1)) == 0 ? size : highestOneBit(size) << 1;
@@ -881,15 +729,16 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
     }
   }
 
-  private evaluateEffect(initialDepth: number, effect0: IO.Concrete): Exit<E, A> | null {
-    // assert(this.running, "Invalid state in FiberRuntime: Fiber is not running");
-    this._asyncContWith = null;
-    this._blockingOn    = null;
+  private evaluateEffect(effect0: IO.Concrete): Exit<E, A> | null {
+    this._asyncContWith    = null;
+    this._blockingOn       = null;
+    this._pendingInterrupt = false;
 
     this.updateLastTrace(effect0.trace);
 
-    const supervisor = this.getSupervisor();
-    supervisor.unsafeOnResume(this);
+    if (this._currentSupervisor !== Supervisor.none) {
+      this._currentSupervisor.unsafeOnResume(this);
+    }
 
     if (this._stack === null) {
       this._stack = new Array(INITIAL_STACK_SIZE);
@@ -898,6 +747,7 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
     try {
       let effect: IO.Concrete | null   = effect0;
       let finalExit: Exit<E, A> | null = null;
+      let isDefect                     = false;
 
       while (effect !== null) {
         try {
@@ -905,7 +755,7 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
             effect = IO.concrete(IO.failCause(this.getInterruptedCause()));
           }
 
-          const exit = this.runLoop(effect, 0, this._stackSize, initialDepth, 0);
+          const exit = this.runLoop(effect);
 
           if (exit === null) {
             this._forksSinceYield = 0;
@@ -915,60 +765,38 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
             const interruption = this.interruptAllChildren();
 
             if (interruption === null) {
-              if (this.inbox.isEmpty) {
-                finalExit = exit;
-
-                supervisor.unsafeOnEnd(finalExit, this);
-
-                this.setExitValue(exit);
-              } else {
-                this.tell(FiberMessage.Resume(IO.fromExitNow(exit)));
-              }
-
-              effect = null;
+              finalExit = exit;
+              effect    = null;
             } else {
-              effect = IO.concrete(interruption.flatMap(() => IO.fromExitNow(exit), this.id.location));
+              effect   = IO.concrete(interruption.flatMap(() => IO.fromExitNow(exit), this.id.location));
+              isDefect = false;
             }
           }
         } catch (t) {
           if (this.isFatal(t)) {
-            // TODO
+            this.handleFatalError(t);
           }
 
-          if (isIOError(t)) {
-            effect = IO.concrete(IO.failCauseNow(t.cause));
+          const cause = isIOError(t) ? t.cause : Cause.halt(t);
+
+          if (isDefect && !this._unwound) {
+            return this.endAbruptly(Exit.failCause(cause) as Exit<E, A>);
           } else {
-            effect = IO.concrete(IO.failCauseNow(Cause.halt(t)));
+            effect        = IO.concrete(IO.failCauseNow(cause));
+            isDefect      = true;
+            this._unwound = false;
           }
         }
       }
 
+      if (finalExit !== null) {
+        this.setExitValue(finalExit);
+      }
       return finalExit;
     } finally {
       this.gcStack();
-      this.getSupervisor().unsafeOnSuspend(this);
-    }
-  }
-
-  private evaluateMessageWhileSuspended(depth: number, fiberMessage: FiberMessage): EvaluationSignal {
-    switch (fiberMessage._tag) {
-      case FiberMessageTag.InterruptSignal: {
-        this.processNewInterruptSignal(fiberMessage.cause);
-
-        return EvaluationSignal.Continue;
-      }
-      case FiberMessageTag.Stateful: {
-        this.processStatefulMessage(fiberMessage.onFiber);
-
-        return EvaluationSignal.Continue;
-      }
-      case FiberMessageTag.Resume: {
-        const nextEffect = fiberMessage.cont;
-        const exit       = this.evaluateEffect(depth, IO.concrete(nextEffect));
-        if (exit === null) {
-          return EvaluationSignal.YieldNow;
-        }
-        return EvaluationSignal.Continue;
+      if (this._currentSupervisor !== Supervisor.none) {
+        this._currentSupervisor.unsafeOnSuspend(this);
       }
     }
   }
@@ -987,27 +815,43 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
   private gcStack(): void {
     const fromIndex = this._stackSize;
     if (fromIndex === 0) {
-      this._stack = null!;
+      this._stack = null;
     } else {
-      const stack   = this._stack;
-      const toIndex = Math.min(STACK_IDX_GC_THRESHOLD, stack.length);
+      const stack = this._stack;
+      if (stack !== null) {
+        const toIndex = Math.min(STACK_IDX_GC_THRESHOLD, stack.length);
 
-      if (fromIndex < toIndex && stack[fromIndex] !== null) {
-        stack.fill(null!, fromIndex, toIndex);
+        if (fromIndex < toIndex && stack[fromIndex] !== null) {
+          stack.fill(null!, fromIndex, toIndex);
+        }
       }
     }
+  }
+
+  private getParentInterruptCause(): Cause<never> {
+    return this._isInterrupted ? this.getInterruptedCause() : Cause.interrupt(this.id);
   }
 
   private getStatus(): FiberStatus {
     if (this._exitValue !== null) {
       return FiberStatus.done;
+    } else if (this.running || this._scheduled || this._nextEffect !== null) {
+      return FiberStatus.running(this._runtimeFlags, this._lastTrace);
     } else {
-      if (this._asyncContWith !== null) {
-        return FiberStatus.suspended(this._runtimeFlags, this._blockingOn ?? FiberId.none, this._lastTrace);
-      } else {
-        return FiberStatus.running(this._runtimeFlags, this._lastTrace);
-      }
+      return FiberStatus.suspended(this._runtimeFlags, this._blockingOn ?? FiberId.none, this._lastTrace);
     }
+  }
+
+  private handleFatalError(t: unknown): never {
+    return this.getFiberRef(FiberRef.currentReportFatal)(t);
+  }
+
+  private ignoreFlagsUpdate(patch: RuntimeFlags.Patch, stackIndex: number): boolean {
+    if (patch === enableInterruption && stackIndex > 0) {
+      const next = this._stack![stackIndex - 1];
+      return next !== undefined && next._ioOpCode === IOTag.UpdateRuntimeFlags && next.i0 === disableInterruption;
+    }
+    return false;
   }
 
   private initiateAsync(asyncRegister: (k: (_: IO<any, any, any>) => void) => any): IO.Concrete | null {
@@ -1016,14 +860,14 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
     const callback = (effect: IO<any, any, any>) => {
       if (!alreadyCalled) {
         alreadyCalled = true;
-        this.tell(FiberMessage.Resume(effect));
+        this.scheduleResume(IO.concrete(effect));
       }
     };
 
     if (this.isInterruptible()) {
       this._asyncContWith = callback;
     } else {
-      this._asyncContWith = () => void 0;
+      this._asyncContWith = null;
     }
 
     try {
@@ -1034,7 +878,7 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
           alreadyCalled       = true;
           this._asyncContWith = null;
           this._blockingOn    = null;
-          return sync;
+          return IO.concrete(sync);
         } else {
           this.log(
             () =>
@@ -1050,44 +894,33 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
         return null;
       }
     } catch (t) {
+      if (this.isFatal(t)) {
+        throw t;
+      }
+
       callback(IO.failCauseNow(Cause.halt(t)));
 
       return null;
     }
   }
 
-  private interruptAllChildren(): UIO<any> {
-    if (this.sendInterruptSignalToAllChildren()) {
-      const iterator = this._children[Symbol.iterator]();
-
-      this._children = null!;
-
-      let value: IteratorResult<FiberRuntime<any, any>>;
-
-      const check = () => {
-        value = iterator.next();
-        return !value.done;
-      };
-
-      const body = () => {
-        if (value != null && !value.done) {
-          return value.value.await;
-        } else {
-          return IO.unit;
-        }
-      };
-
-      const io = new IOPrimitive(IOTag.WhileLoop) as any;
-      io.i0    = check;
-      io.i1    = body;
-      io.i2    = () => {
-        //
-      };
-
-      return io;
-    } else {
-      return null!;
+  private interruptAllChildren(): UIO<any> | null {
+    if (!this.sendInterruptSignalToAllChildren()) {
+      this._children = null;
+      return null;
     }
+
+    // Keep children visible to emergency cleanup, but only await this interrupted batch.
+    const iterator = this.childrenChunk(this._children)[Symbol.iterator]();
+    let current    = iterator.next();
+    const io       = new IOPrimitive(IOTag.WhileLoop) as any;
+    io.i0          = () => !current.done;
+    io.i1          = () => current.value.await;
+    io.i2          = () => {
+      current = iterator.next();
+    };
+
+    return io;
   }
 
   private isInterruptible() {
@@ -1143,37 +976,9 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
    */
   private popStackFrame(nextStackIndex: number): void {
     if (nextStackIndex >= STACK_IDX_GC_THRESHOLD) {
-      this._stack[nextStackIndex] = null!;
+      this._stack![nextStackIndex] = null!;
     }
     this._stackSize = nextStackIndex;
-  }
-
-  private processNewInterruptSignal(cause: Cause<never>): void {
-    this.addInterruptedCause(cause);
-    this.sendInterruptSignalToAllChildren();
-
-    const k = this._asyncContWith;
-
-    if (k !== null) {
-      k(IO.failCauseNow(cause));
-    }
-  }
-
-  private processStatefulMessage(onFiber: (_: FiberRuntime<any, any>) => void): void {
-    try {
-      onFiber(this);
-    } catch (t) {
-      if (this.isFatal(t)) {
-        // TODO
-      } else {
-        this.log(
-          () => `An unexpected error was encountered while processing stateful fiber message with callback ${onFiber}`,
-          Cause.halt(t),
-          Just(LogLevel.Error),
-          this.id.location,
-        );
-      }
-    }
   }
 
   private pushStackFrame(k: Continuation, stackIndex: number): number {
@@ -1181,53 +986,140 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
 
     this.ensureStackCapacity(newSize);
 
-    this._stack[stackIndex] = k;
-    this._stackSize         = newSize;
+    this._stack![stackIndex] = k;
+    this._stackSize          = newSize;
 
     return newSize;
   }
 
+  private recordInterrupt(cause: Cause<never>): void {
+    this.addInterruptedCause(cause);
+    if (this.running) {
+      this._pendingInterrupt = true;
+    }
+
+    const k = this._asyncContWith;
+    if (k !== null) {
+      this._asyncContWith = null;
+      k(IO.failCauseNow(this.getInterruptedCause()));
+    }
+  }
+
   private run(): void {
-    this.drainQueueOnCurrentThread(0);
+    this._scheduled = false;
+    if (this._exitValue !== null) {
+      this._nextEffect = null;
+      return;
+    }
+    const next = this._nextEffect;
+    if (next === null) {
+      return;
+    }
+    this._nextEffect = null;
+    this.running     = true;
+    try {
+      this.evaluateEffect(next);
+    } finally {
+      this.running = false;
+      if (this._nextEffect !== null) {
+        this.scheduleIfNeeded();
+      }
+    }
+  }
+
+  private scheduleIfNeeded(): void {
+    if (!this._scheduled) {
+      this._scheduled = true;
+      this._currentScheduler.scheduleTask(() => this.run());
+    }
+  }
+
+  private scheduleResume(effect: IO.Concrete): void {
+    if (this._exitValue !== null) {
+      return;
+    }
+    this._nextEffect = effect;
+    if (!this.running) {
+      this.scheduleIfNeeded();
+    }
   }
 
   private sendInterruptSignalToAllChildren(): boolean {
-    if (this._children === null || this._children.size === 0) return false;
-    else {
-      let told = false;
-      for (const child of this._children) {
-        if (child !== null) {
-          child.tell(FiberMessage.InterruptSignal(Cause.interrupt(this.id)));
+    if (this._children === null) {
+      return false;
+    }
+    let told = false;
+    const pending: Array<FiberRuntime<any, any>> = [this];
+    while (pending.length > 0) {
+      const parent = pending.pop()!;
+      for (const child of parent._children!) {
+        if (child !== null && child.isAlive()) {
+          child.recordInterrupt(Cause.interrupt(parent.id));
           told = true;
+          if (child._children !== null) {
+            pending.push(child);
+          }
         }
       }
-      return told;
     }
+    return told;
   }
 
   private setExitValue(exit: Exit<E, A>): void {
     this._exitValue = exit;
-    for (const observer of this.observers) {
-      observer(exit);
+    if (this._lifecycleSupervisor !== Supervisor.none) {
+      try {
+        this._lifecycleSupervisor.unsafeOnEnd(exit, this);
+      } catch (t) {
+        if (this.isFatal(t)) {
+          this.handleFatalError(t);
+        }
+      }
     }
-    this.observers = List.empty();
+
+    const observers = this._observers;
+    this._observers = null;
+    if (observers !== null) {
+      for (const observer of observers) {
+        try {
+          observer(exit);
+        } catch (t) {
+          if (this.isFatal(t)) {
+            this.handleFatalError(t);
+          }
+        }
+      }
+    }
   }
 
   private shouldInterrupt() {
     return this.isInterruptible() && this.isInterrupted();
   }
 
+  private syncAllCachedFiberRefs(): void {
+    this._maxFiberOps       = this.getFiberRef(FiberRef.currentMaxFiberOps);
+    this._currentScheduler  = this.getFiberRef(FiberRef.currentScheduler);
+    this._currentSupervisor = this.getFiberRef(FiberRef.currentSupervisor);
+    this._isInterrupted     = !this.getFiberRef(FiberRef.interruptedCause).isEmpty;
+  }
+
+  private syncCachedFiberRef(fiberRef: FiberRef<any>, value: any): void {
+    if (fiberRef === FiberRef.currentMaxFiberOps) {
+      this._maxFiberOps = value;
+    } else if (fiberRef === FiberRef.currentScheduler) {
+      this._currentScheduler = value;
+    } else if (fiberRef === FiberRef.currentSupervisor) {
+      this._currentSupervisor = value;
+    } else if (fiberRef === FiberRef.interruptedCause) {
+      this._isInterrupted = !(value as Cause<never>).isEmpty;
+    }
+  }
+
   private updateLastTrace(newTrace?: string): void {
-    if (newTrace !== null && newTrace !== "" && this._lastTrace !== newTrace) {
+    if (newTrace != null && newTrace !== "" && this._lastTrace !== newTrace) {
       this._lastTrace = newTrace;
     }
   }
-}
-
-const enum EvaluationSignal {
-  Continue,
-  YieldNow,
-  Done,
 }
 
 export function highestOneBit(i: number) {
