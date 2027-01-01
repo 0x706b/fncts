@@ -532,14 +532,14 @@ export function doneCollect<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone
 function doneCollectReader<OutErr, OutElem, OutDone>(
   builder: ConcBuilder<OutElem>,
 ): Channel<never, OutErr, OutElem, OutDone, OutErr, never, OutDone> {
-  return Channel.readWith(
+  return Channel.readWithCause(
     (out) =>
       Channel.fromIO(
         IO.succeed(() => {
           builder.append(out);
         }),
       ).zipRight(doneCollectReader(builder)),
-    Channel.failNow,
+    Channel.failCauseNow,
     Channel.endNow,
   );
 }
@@ -1070,9 +1070,17 @@ export function pipeToOrFail<Env, InErr, InElem, InDone, OutErr, OutElem, OutDon
     .catchAll((err) => Channel.failCauseNow(Cause.halt(new ChannelFailure(err))))
     .pipeTo(right)
     .catchAllCause((cause) =>
-      cause.isHalt() && isChannelFailure(cause.value)
-        ? Channel.failNow(cause.value.error as OutErr)
-        : Channel.haltNow(cause),
+      Channel.failCauseNow(
+        cause.fold<OutErr | OutErr1, Cause<OutErr | OutErr1>>({
+          Empty: () => Cause.empty(),
+          Fail: (e, trace) => Cause.fail(e, trace),
+          Halt: (t, trace) => (isChannelFailure(t) ? Cause.fail(t.error as OutErr, trace) : Cause.halt(t, trace)),
+          Interrupt: (fiberId, trace) => Cause.interrupt(fiberId, trace),
+          Then: (l, r) => Cause.sequential(l, r),
+          Both: (l, r) => Cause.parallel(l, r),
+          Stackless: (z, stackless) => Cause.stackless(z, stackless),
+        }),
+      ),
     );
 }
 

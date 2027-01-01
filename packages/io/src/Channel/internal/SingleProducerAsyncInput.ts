@@ -57,7 +57,8 @@ export class SingleProducerAsyncInput<Err, Elem, Done>
   constructor(readonly ref: Ref<State<Err, Elem, Done>>) {}
 
   get awaitRead(): UIO<void> {
-    return this.ref.modify((s) => (s._stateTag === StateTag.Empty ? [s.notifyProducer.await, s] : [IO.unit, s]));
+    return this.ref.modify((s) => (s._stateTag === StateTag.Empty ? [s.notifyProducer.await, s] : [IO.unit, s]))
+      .flatten;
   }
 
   emit(el: Elem): UIO<unknown> {
@@ -85,7 +86,7 @@ export class SingleProducerAsyncInput<Err, Elem, Done>
               return tuple(IO.interrupt, state);
             }
             case StateTag.Empty: {
-              return tuple(state.notifyProducer.await, state);
+              return tuple(state.notifyProducer.await.zipRight(this.emit(el)), state);
             }
           }
         }).flatten,
@@ -108,7 +109,7 @@ export class SingleProducerAsyncInput<Err, Elem, Done>
           return tuple(IO.interrupt, state);
         }
         case StateTag.Empty: {
-          return tuple(state.notifyProducer.await, state);
+          return tuple(state.notifyProducer.succeed(undefined), new StateDone(a));
         }
       }
     }).flatten;
@@ -130,7 +131,7 @@ export class SingleProducerAsyncInput<Err, Elem, Done>
           return tuple(IO.interrupt, state);
         }
         case StateTag.Empty: {
-          return tuple(state.notifyProducer.await, state);
+          return tuple(state.notifyProducer.succeed(undefined), new StateError(cause));
         }
       }
     }).flatten;

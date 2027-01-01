@@ -1,4 +1,5 @@
 import { identity } from "@fncts/base/data/function";
+import { SingleProducerAsyncInput } from "@fncts/io/Channel/internal/SingleProducerAsyncInput";
 
 export type MergeStrategy = "BackPressure" | "BufferSliding";
 
@@ -37,7 +38,9 @@ export function mergeAllWith<
     IO.withChildren((getChildren) =>
       Do((Δ) => {
         Δ(IO.addFinalizer(getChildren.flatMap(Fiber.interruptAll)));
-        const queue = Δ(
+        const input       = Δ(SingleProducerAsyncInput<InErr & InErr1, InElem & InElem1, InDone & InDone1>());
+        const queueReader = Channel.fromInput(input);
+        const queue       = Δ(
           IO.acquireRelease(
             Queue.makeBounded<IO<Env, OutErr | OutErr1, Either<OutDone, OutElem>>>(bufferSize),
             (queue) => queue.shutdown,
@@ -47,7 +50,7 @@ export function mergeAllWith<
         const lastDone     = Δ(Ref.make<Maybe<OutDone>>(Nothing()));
         const errorSignal  = Δ(Future.make<never, void>());
         const permits      = Δ(Semaphore(n));
-        const pull         = Δ(channels.toPull);
+        const pull         = Δ(queueReader.pipeTo(channels).toPull);
         const evaluatePull = (pull: IO<Env | Env1, OutErr | OutErr1, Either<OutDone, OutElem>>) =>
           pull
             .flatMap((ea) =>
@@ -68,6 +71,9 @@ export function mergeAllWith<
                     ),
                   ),
               ),
+            )
+            .catchAllCause(
+              (cause) => queue.offer(IO.failCauseNow(cause)).zipRight(errorSignal.succeed(undefined)).asUnit,
             );
         Δ(
           pull
@@ -77,8 +83,8 @@ export function mergeAllWith<
               (doneOrChannel) =>
                 doneOrChannel.match(
                   (outDone) =>
-                    errorSignal.await.raceWith(
-                      permits.withPermits(n)(IO.unit),
+                    errorSignal.await.interruptible.raceWith(
+                      permits.withPermits(n)(IO.unit).interruptible,
                       (_, permitAcquisition) =>
                         getChildren.flatMap(Fiber.interruptAll).zipRight(permitAcquisition.interrupt.as(false)),
                       (_, failureAwait) =>
@@ -98,9 +104,9 @@ export function mergeAllWith<
                       case "BackPressure":
                         return Do((Δ) => {
                           const latch   = Δ(Future.make<never, void>());
-                          const raceIOs = channel.toPull.flatMap((io) =>
-                            evaluatePull(io).race(errorSignal.await),
-                          ).scoped;
+                          const raceIOs = queueReader
+                            .pipeTo(channel)
+                            .toPull.flatMap((io) => evaluatePull(io).race(errorSignal.await.interruptible)).scoped;
                           Δ(permits.withPermit(latch.succeed(undefined).zipRight(raceIOs)).fork);
                           Δ(latch.await);
                           return Δ(errorSignal.isDone.map((b) => !b));
@@ -110,10 +116,13 @@ export function mergeAllWith<
                           const canceler = Δ(Future.make<never, void>());
                           const latch    = Δ(Future.make<never, void>());
                           const size     = Δ(cancelers.size);
-                          Δ(cancelers.take.flatMap((f) => f.succeed(undefined)).when(size >= 0));
-                          const raceIOs = channel.toPull.flatMap((io) =>
-                            evaluatePull(io).race(errorSignal.await).race(canceler.await),
-                          ).scoped;
+                          Δ(cancelers.take.flatMap((f) => f.succeed(undefined)).when(size >= n));
+                          Δ(cancelers.offer(canceler));
+                          const raceIOs = queueReader
+                            .pipeTo(channel)
+                            .toPull.flatMap((io) =>
+                              evaluatePull(io).race(errorSignal.await.interruptible).race(canceler.await.interruptible),
+                            ).scoped;
                           Δ(permits.withPermit(latch.succeed(undefined).zipRight(raceIOs)).fork);
                           Δ(latch.await);
                           return Δ(errorSignal.isDone.map((b) => !b));
@@ -124,16 +133,16 @@ export function mergeAllWith<
             )
             .repeatWhile(identity).fork,
         );
-        return queue;
+        return [queue, input] as const;
       }),
-    ).map((queue) => {
+    ).map(([queue, input]) => {
       const consumer: Channel<Env | Env1, unknown, unknown, unknown, OutErr | OutErr1, OutElem, OutDone> =
         Channel.unwrap(
           queue.take.flatten.matchCause(Channel.failCauseNow, (out) =>
             out.match(Channel.endNow, (outElem) => Channel.writeNow(outElem).zipRight(consumer)),
           ),
         );
-      return consumer;
+      return consumer.embedInput(input);
     }),
   );
 }
