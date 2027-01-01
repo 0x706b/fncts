@@ -1,0 +1,20 @@
+{
+  "name": "@fncts/benchmarks",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "bench": "node ./build/esm/main.js",
+    "build": "pnpm -w run org:tsc -b ./tsconfig.json",
+    "test": "pnpm -w run org:tsc -b ./tsconfig.test.json && pnpm -w run org:vitest",
+    "lint": "pnpm -w run org:eslint \"{src,test}/**/*.ts\"",
+    "format": "pnpm -w run org:prettier --list-different -w \"{src,test}/**/*.ts\"",
+    "clean": "rm -rf ./build"
+  },
+  "devDependencies": {
+    "@fncts/config": "workspace:*",
+    "@fncts/eslint-config": "workspace:*",
+    "@types/node": "^26.6.5",
+    "tinybench": "^6.2.2"
+  }
+}

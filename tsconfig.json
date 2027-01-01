@@ -48,6 +48,9 @@
       "path": "./packages/config"
     },
     {
+      "path": "./packages/benchmarks"
+    },
+    {
       "path": "./tsconfig.configs.json"
     }
   ]

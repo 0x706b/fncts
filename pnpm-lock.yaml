@@ -179,6 +179,21 @@ importers:
         version: 11.0.0
     publishDirectory: dist
 
+  packages/benchmarks:
+    devDependencies:
+      '@fncts/config':
+        specifier: workspace:*
+        version: link:../config
+      '@fncts/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config/dist
+      '@types/node':
+        specifier: ^26.6.5
+        version: 26.6.5
+      tinybench:
+        specifier: ^6.2.2
+        version: 6.2.2
+
   packages/cache:
     dependencies:
       '@fncts/base':
