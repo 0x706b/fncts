@@ -133,7 +133,9 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
     this._fiberRefs    = fiberRefs0;
     this._runtimeFlags = runtimeFlags0;
     this._lastTrace    = fiberId.location;
-    this.syncAllCachedFiberRefs();
+    if (!fiberRefs0.unFiberRefs.isEmpty) {
+      this.syncAllCachedFiberRefs();
+    }
     this._lifecycleSupervisor = this._currentSupervisor;
   }
 
@@ -1097,6 +1099,13 @@ export class FiberRuntime<E, A> implements Fiber.Runtime<E, A> {
   }
 
   private syncAllCachedFiberRefs(): void {
+    if (this._fiberRefs.unFiberRefs.isEmpty) {
+      this._maxFiberOps       = FiberRef.currentMaxFiberOps.initial;
+      this._currentScheduler  = FiberRef.currentScheduler.initial;
+      this._currentSupervisor = Supervisor.none;
+      this._isInterrupted     = false;
+      return;
+    }
     this._maxFiberOps       = this.getFiberRef(FiberRef.currentMaxFiberOps);
     this._currentScheduler  = this.getFiberRef(FiberRef.currentScheduler);
     this._currentSupervisor = this.getFiberRef(FiberRef.currentSupervisor);

@@ -105,8 +105,4 @@ export const none = 0 as RuntimeFlags;
 /**
  * @@ static fncts.io.RuntimeFlagsOps default
  */
-export const defaultRuntimeFlags = RuntimeFlags(
-  RuntimeFlag.FiberRoots,
-  RuntimeFlag.Interruption,
-  RuntimeFlag.CooperativeYielding,
-);
+export const defaultRuntimeFlags = RuntimeFlags(RuntimeFlag.Interruption, RuntimeFlag.CooperativeYielding);

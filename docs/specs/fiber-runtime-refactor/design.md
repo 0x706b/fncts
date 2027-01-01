@@ -285,7 +285,7 @@ Covers Requirement: R8.
 
 - `AsyncScheduler`:
   - Replace `ListBuffer<() => void>` with `private tasks: Array<() => void> = []`.
-  - Lower microtask starvation limit from `2048` to `64`.
+  - Lower microtask starvation limit from `2048` to `512` and yield to a macrotask via `setImmediate` when available (falling back to `setTimeout(..., 0)`).
   - In `starveInternal(depth: number)`:
     ```ts
     private starveInternal(depth: number) {

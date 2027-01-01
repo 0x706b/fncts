@@ -1,4 +1,3 @@
-import { MaybeTag } from "@fncts/base/data/Maybe";
 import { FiberRefs } from "@fncts/io/FiberRefs/definition";
 
 /**
@@ -20,6 +19,9 @@ export function make(fiberRefLocals: HashMap<FiberRef<unknown>, Cons<readonly [F
  * @@ fluent fncts.io.FiberRefs forkAs
  */
 export function forkAs(self: FiberRefs, childId: FiberId.Runtime): FiberRefs {
+  if (self.unFiberRefs.isEmpty) {
+    return self;
+  }
   const childFiberRefLocals = self.unFiberRefs.mapWithIndex((fiberRef, stack) => {
     const oldValue = stack.head[1];
     const newValue = fiberRef.patch(fiberRef.fork)(oldValue);
@@ -43,22 +45,17 @@ export function get<A>(self: FiberRefs, fiberRef: FiberRef<A>): Maybe<A> {
  * @@ fluent fncts.io.FiberRefs getOrDefault
  */
 export function getOrDefault<A>(self: FiberRefs, fiberRef: FiberRef<A>): A {
-  const v = self.unFiberRefs.get(fiberRef);
-  Maybe.concrete(v);
-  if (v._tag === MaybeTag.Just) {
-    return v.value.head[1] as A;
-  } else {
-    return fiberRef.initial;
-  }
+  const stack = self.unFiberRefs.unsafeGet(fiberRef);
+  return stack !== undefined ? (stack.head[1] as A) : fiberRef.initial;
 }
 
 /**
  * @@ fluent fncts.io.FiberRefs updateAs
  */
 export function updateAs<A>(self: FiberRefs, fiberId: FiberId.Runtime, fiberRef: FiberRef<A>, value: A): FiberRefs {
-  const oldStack = self.unFiberRefs.get(fiberRef).getOrElse(List.empty<readonly [FiberId.Runtime, unknown]>());
+  const oldStack = self.unFiberRefs.unsafeGet(fiberRef);
   let newStack: Cons<readonly [FiberId.Runtime, unknown]>;
-  if (oldStack.isEmpty()) {
+  if (oldStack === undefined) {
     newStack = Cons([fiberId, value]);
   } else if (oldStack.head[0] == fiberId) {
     newStack = Cons([fiberId, value], oldStack.tail);

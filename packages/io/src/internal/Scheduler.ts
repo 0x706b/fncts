@@ -1,3 +1,16 @@
+const _setImmediate: ((cb: () => void) => unknown) | undefined =
+  typeof (globalThis as { setImmediate?: (cb: () => void) => unknown }).setImmediate === "function"
+    ? (globalThis as { setImmediate: (cb: () => void) => unknown }).setImmediate
+    : undefined;
+
+const scheduleMacrotask: (task: () => void) => void = _setImmediate
+  ? (task) => {
+      _setImmediate(task);
+    }
+  : (task) => {
+      setTimeout(task, 0);
+    };
+
 export interface Scheduler {
   scheduleTask(task: () => void): void;
 }
@@ -27,8 +40,8 @@ export class AsyncScheduler implements Scheduler {
   }
 
   starve(depth = 0) {
-    if (depth >= 64) {
-      setTimeout(() => this.starveInternal(0), 0);
+    if (depth >= 512) {
+      scheduleMacrotask(() => this.starveInternal(0));
     } else {
       queueMicrotask(() => this.starveInternal(depth + 1));
     }

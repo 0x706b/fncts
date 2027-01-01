@@ -5,15 +5,22 @@ import { RuntimeFlags } from "@fncts/io/RuntimeFlags";
 import { StagedScheduler } from "../internal/Scheduler.js";
 
 export class Runtime<R> {
+  private readonly needsEnvUpdate: boolean;
+
   constructor(
     readonly environment: Environment<R>,
     readonly runtimeFlags: RuntimeFlags,
     readonly fiberRefs: FiberRefs,
-  ) {}
+  ) {
+    this.needsEnvUpdate =
+      environment !== Environment.empty || fiberRefs.unFiberRefs.unsafeGet(FiberRef.currentEnvironment) !== undefined;
+  }
 
   makeFiber = <E, A>(io: IO<R, E, A>, __tsplusTrace?: string): FiberRuntime<E, A> => {
     const fiberId   = FiberId.unsafeMake(__tsplusTrace);
-    const fiberRefs = this.fiberRefs.updateAs(fiberId, FiberRef.currentEnvironment, this.environment);
+    const fiberRefs = this.needsEnvUpdate
+      ? this.fiberRefs.updateAs(fiberId, FiberRef.currentEnvironment, this.environment)
+      : this.fiberRefs;
 
     const fiber = new FiberRuntime<E, A>(fiberId, fiberRefs, this.runtimeFlags);
 
@@ -59,12 +66,13 @@ export class Runtime<R> {
   };
 
   unsafeRunOrFork = <E, A>(io: IO<R, E, A>, __tsplusTrace?: string): Either<Fiber.Runtime<E, A>, Exit<E, A>> => {
-    const fiberId   = FiberId.unsafeMake(__tsplusTrace);
-    const scheduler = new StagedScheduler();
-    const fiberRefs = this.fiberRefs
-      .updateAs(fiberId, FiberRef.currentEnvironment, this.environment)
-      .updateAs(fiberId, FiberRef.currentScheduler, scheduler);
-    const fiber = new FiberRuntime<E, A>(fiberId, fiberRefs, this.runtimeFlags);
+    const fiberId       = FiberId.unsafeMake(__tsplusTrace);
+    const scheduler     = new StagedScheduler();
+    const baseFiberRefs = this.needsEnvUpdate
+      ? this.fiberRefs.updateAs(fiberId, FiberRef.currentEnvironment, this.environment)
+      : this.fiberRefs;
+    const fiberRefs = baseFiberRefs.updateAs(fiberId, FiberRef.currentScheduler, scheduler);
+    const fiber     = new FiberRuntime<E, A>(fiberId, fiberRefs, this.runtimeFlags);
 
     FiberScope.global.unsafeAdd(null!, fiber.runtimeFlags0, fiber);
 
