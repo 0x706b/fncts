@@ -119,7 +119,10 @@ export function aggregateAsyncWithinEither<R, E, A extends A1, R1, E1, A1, B, R2
   ]);
   return Stream.fromIO(deps).flatMap(([handoff, sinkEndReason, sinkLeftovers, scheduleDriver, consumed]) => {
     const handoffProducer: Channel<never, E | E1, Conc<A1>, unknown, never, never, any> = Channel.readWithCause(
-      (_in: Conc<A1>) => Channel.fromIO(handoff.offer(HandoffSignal.Emit(_in))).zipRight(handoffProducer),
+      (chunk: Conc<A1>) =>
+        chunk.isEmpty
+          ? handoffProducer
+          : Channel.fromIO(handoff.offer(HandoffSignal.Emit(chunk))).zipRight(handoffProducer),
       (cause: Cause<E | E1>) => Channel.fromIO(handoff.offer(HandoffSignal.Halt(cause))),
       (_: any) => Channel.fromIO(handoff.offer(HandoffSignal.End(new UpstreamEnd()))),
     );
@@ -128,28 +131,33 @@ export function aggregateAsyncWithinEither<R, E, A extends A1, R1, E1, A1, B, R2
         if (leftovers.isNonEmpty) {
           return consumed.set(true) > IO.succeedNow(Channel.writeNow(leftovers) > handoffConsumer);
         } else {
-          return handoff.take.map((signal) =>
-            signal.match({
-              Emit: ({ els }) => Channel.fromIO(consumed.set(true)) > Channel.writeNow(els) > handoffConsumer,
-              Halt: ({ error }) => Channel.failCause(error),
-              End: ({ reason }) => {
-                if (reason._tag === SinkEndReasonTag.ScheduleEnd) {
-                  return Channel.unwrap(
-                    consumed.get.map((p) =>
-                      p
-                        ? Channel.fromIO(sinkEndReason.set(new ScheduleEnd()))
-                        : Channel.fromIO(sinkEndReason.set(new ScheduleEnd())) > handoffConsumer,
-                    ),
-                  );
-                } else {
-                  return Channel.fromIO(sinkEndReason.set(reason));
-                }
-              },
-            }),
-          );
+          return readSignal(false);
         }
       }),
     );
+
+    function readSignal(endAfterEmit: boolean): UIO<Channel<never, unknown, unknown, unknown, E | E1, Conc<A1>, void>> {
+      return handoff.take.map((signal) =>
+        signal.match({
+          Emit: ({ els }) =>
+            Channel.fromIO(consumed.set(true)) >
+            Channel.writeNow(els) >
+            (endAfterEmit ? Channel.unit : handoffConsumer),
+          Halt: ({ error }) => Channel.failCause(error),
+          End: ({ reason }) => {
+            const end = Channel.fromIO(sinkEndReason.set(reason));
+            if (reason._tag !== SinkEndReasonTag.ScheduleEnd) {
+              return end;
+            }
+            // A timeout before the first element closes the batch after the next nonempty chunk.
+            return (
+              end > Channel.unwrap(consumed.get.map((seen) => (seen ? Channel.unit : Channel.unwrap(readSignal(true)))))
+            );
+          },
+        }),
+      );
+    }
+
     function timeout(lastB: Maybe<B>, __tsplusTrace?: string): IO<R2, Nothing, C> {
       return scheduleDriver.next(lastB);
     }
@@ -397,7 +405,7 @@ export function broadcastDynamic<R, E, A>(
 ): IO<R | Scope, never, Stream<unknown, E, A>> {
   return stream
     .broadcastedQueuesDynamic(maximumLag)
-    .map((scoped) => Stream.scoped(scoped).flatMap(Stream.fromQueue).flattenTake);
+    .flatMap((subscriber) => subscriber.map((queue) => Stream.fromQueueWithShutdown(queue).flattenTake));
 }
 
 /**
@@ -434,8 +442,21 @@ export function broadcastedQueuesDynamic<R, E, A>(
   stream: Stream<R, E, A>,
   maximumLag: number,
   __tsplusTrace?: string,
-): IO<R | Scope, never, IO<Scope, never, Queue.Dequeue<Take<E, A>>>> {
-  return stream.toHub(maximumLag).map((hub) => hub.subscribe);
+): IO<R | Scope, never, IO<R | Scope, never, Queue.Dequeue<Take<E, A>>>> {
+  return Do((Δ) => {
+    const hub        = Δ(IO.acquireRelease(Hub.makeBounded<Take<E, A>>(maximumLag), (_) => _.shutdown));
+    const subscriber = Do((Δ2) => {
+      const queue = Δ2(hub.subscribe);
+      Δ2(
+        IO.whenIO(
+          stream.runIntoHubScoped(hub).forkScoped,
+          hub.size.map((n) => n === 0),
+        ),
+      );
+      return queue;
+    });
+    return subscriber;
+  });
 }
 
 /**
@@ -1037,11 +1058,11 @@ export function distributedWith<R, E, A>(
       )
       .flatMap((next) =>
         IO.sequenceIterable(
-          Conc.range(0, n).map((id) => next.map(([key, queue]) => [[key, id], queue] as const)),
+          Conc.range(0, n - 1).map((id) => next.map(([key, queue]) => [[key, id], queue] as const)),
         ).flatMap((entries) => {
           const [mappings, queues] = entries.foldRight(
             [HashMap.empty<symbol, number>(), Conc.empty<Queue.Dequeue<Exit<Maybe<E>, A>>>()] as const,
-            ([mapping, queue], [mappings, queues]) => [mappings.set(mapping[0], mapping[1]), queues.append(queue)],
+            ([mapping, queue], [mappings, queues]) => [mappings.set(mapping[0], mapping[1]), queues.prepend(queue)],
           );
           return p.succeed((a) => decide(a).map((f) => (key: symbol) => f(mappings.get(key).value!))).as(queues);
         }),
@@ -1550,7 +1571,7 @@ export function flatten<R, E, R1, E1, A>(
  * @@ getter fncts.io.Stream flattenChunks
  */
 export function flattenChunks<R, E, A>(stream: Stream<R, E, Conc<A>>, __tsplusTrace?: string): Stream<R, E, A> {
-  return new Stream(stream.channel.mapOut((c) => c.flatten));
+  return new Stream(stream.channel.concatMap((c) => Channel.writeChunk(c)));
 }
 
 /**
@@ -1724,6 +1745,7 @@ export function fromIterable<A>(
                 out[count] = result.value;
                 count++;
               }
+              out.length = count;
               return Channel.writeNow(Conc.from(out)).zipRight(loop(iterator));
             }
           }),
@@ -2096,14 +2118,14 @@ function mapAccumAccumulator<S, E = never, A = never, B = never>(
 
 /**
  * Statefully and effectfully maps over the elements of this stream to produce
- * new elements.
+ * new elements. The callback returns the next state followed by the output.
  *
  * @@ fluent fncts.io.Stream mapAccumIO
  */
 export function mapAccumIO<R, E, A, R1, E1, S, B>(
   stream: Stream<R, E, A>,
   s: S,
-  f: (s: S, a: A) => IO<R1, E1, readonly [B, S]>,
+  f: (s: S, a: A) => IO<R1, E1, readonly [S, B]>,
   __tsplusTrace?: string,
 ): Stream<R | R1, E | E1, B> {
   return new Stream(stream.channel.pipeTo(mapAccumIOAccumulator(s, f)));
@@ -2111,7 +2133,7 @@ export function mapAccumIO<R, E, A, R1, E1, S, B>(
 
 function mapAccumIOAccumulator<R, E, A, R1, E1, S, B>(
   s: S,
-  f: (s: S, a: A) => IO<R1, E1, readonly [B, S]>,
+  f: (s: S, a: A) => IO<R1, E1, readonly [S, B]>,
   __tsplusTrace?: string,
 ): Channel<R | R1, E, Conc<A>, unknown, E | E1, Conc<B>, void> {
   return Channel.readWith(
@@ -2123,7 +2145,7 @@ function mapAccumIOAccumulator<R, E, A, R1, E1, S, B>(
             IO.succeed(() => {
               outputChunk.append(b);
             });
-          return IO.foldLeft(inp, s, (s1, a) => f(s1, a).flatMap(([b, s2]) => emit(b).as(s2))).match(
+          return IO.foldLeft(inp, s, (s1, a) => f(s1, a).flatMap(([s2, b]) => emit(b).as(s2))).match(
             (e) => {
               const partialResult = outputChunk.result();
               return partialResult.isNonEmpty
@@ -2489,7 +2511,35 @@ export function onError<R, A, E, R1>(
   cleanup: (e: Cause<E>) => IO<R1, never, any>,
   __tsplusTrace?: string,
 ): Stream<R | R1, E, A> {
-  return stream.catchAllCause((cause) => fromIO(cleanup(cause).zipRight(IO.failCauseNow(cause))));
+  return new Stream(
+    Channel.defer(() => {
+      let hasEnded  = false;
+      const cleanUp = (cause: Cause<E>): IO<R1, never, any> =>
+        IO.defer(() => {
+          hasEnded = true;
+          return cleanup(cause);
+        });
+      return stream.channel
+        .matchCauseChannel(
+          (cause) => Channel.fromIO(cleanUp(cause).zipRight(IO.failCauseNow(cause))),
+          (done) => {
+            hasEnded = true;
+            return Channel.succeedNow(done);
+          },
+        )
+        .ensuringWith((exit) =>
+          exit.match(
+            (cause) =>
+              cause.isInterrupted
+                ? IO.descriptorWith((fiber) =>
+                    fiber.interruptors.size > 0 && !hasEnded ? cleanUp(cause.stripFailures) : IO.unit,
+                  )
+                : IO.unit,
+            () => IO.unit,
+          ),
+        );
+    }),
+  );
 }
 
 /**
@@ -2634,7 +2684,11 @@ export function provideSomeLayer<R, E, A, RIn, E1, ROut>(
  * @@ fluent fncts.io.Stream rechunk
  */
 export function rechunk<R, E, A>(stream: Stream<R, E, A>, n: number, __tsplusTrace?: string): Stream<R, E, A> {
-  return new Stream(stream.channel.pipeTo(rechunkProcess(new Rechunker(n), n)));
+  if (!Number.isInteger(n)) {
+    return halt(new IllegalArgumentError(`${n} should be an integer`, "Stream.rechunk"));
+  }
+  const target = Math.max(n, 1);
+  return Stream.defer(() => new Stream(stream.channel.pipeTo(rechunkProcess(new Rechunker(target), target))));
 }
 
 class Rechunker<A> {
@@ -2938,8 +2992,8 @@ export function scanReduceIO<R, E, A extends B, R1, E1, B>(
 ): Stream<R | R1, E | E1, B> {
   return fa.mapAccumIO(Nothing<B>(), (s, a) =>
     s.match(
-      () => IO.succeedNow([a, Just(a)]),
-      (b) => f(b, a).map((b) => [b, Just(b)]),
+      () => IO.succeedNow([Just(a), a]),
+      (b) => f(b, a).map((b) => [Just(b), b]),
     ),
   );
 }
@@ -2965,11 +3019,11 @@ export function sliding<R, E, A>(
   __tsplusTrace?: string,
 ): Stream<R, E, Conc<A>> {
   return Stream.defer(() => {
-    function slidingChunk(chunk: Conc<A>, input: Conc<A>): [Conc<A>, Conc<Conc<A>>] {
-      const updatedChunk = chunk.concat(input);
+    function slidingChunk(chunk: Conc<A>, skip: number, input: Conc<A>): [Conc<A>, number, Conc<Conc<A>>] {
+      const updatedChunk = chunk.concat(input.drop(skip));
       const length       = updatedChunk.length;
       if (length >= chunkSize) {
-        const array    = new Array<Conc<A>>((length - chunkSize) / stepSize + 1);
+        const array    = new Array<Conc<A>>(Math.floor((length - chunkSize) / stepSize) + 1);
         let arrayIndex = 0;
         let chunkIndex = 0;
         while (chunkIndex + chunkSize <= length) {
@@ -2977,19 +3031,23 @@ export function sliding<R, E, A>(
           arrayIndex       += 1;
           chunkIndex       += stepSize;
         }
-        return [updatedChunk.drop(chunkIndex), Conc.fromArray(array)];
+        return [updatedChunk.drop(chunkIndex), Math.max(chunkIndex - length, 0), Conc.fromArray(array)];
       } else {
-        return [updatedChunk, Conc.empty()];
+        return [updatedChunk, Math.max(skip - input.length, 0), Conc.empty()];
       }
     }
-    function sliding(chunk: Conc<A>, written: boolean): Channel<never, E, Conc<A>, any, E, Conc<Conc<A>>, any> {
+    function sliding(
+      chunk: Conc<A>,
+      skip: number,
+      written: boolean,
+    ): Channel<never, E, Conc<A>, any, E, Conc<Conc<A>>, any> {
       return Channel.readWithCause(
         (input) => {
-          const [updatedChunk, out] = slidingChunk(chunk, input);
+          const [updatedChunk, nextSkip, out] = slidingChunk(chunk, skip, input);
           if (out.isEmpty) {
-            return sliding(updatedChunk, written);
+            return sliding(updatedChunk, nextSkip, written);
           } else {
-            return Channel.writeNow(out) > sliding(updatedChunk, true);
+            return Channel.writeNow(out) > sliding(updatedChunk, nextSkip, true);
           }
         },
         (err) => {
@@ -3011,7 +3069,7 @@ export function sliding<R, E, A>(
       );
     }
 
-    return new Stream(self.channel >>> sliding(Conc.empty(), false));
+    return new Stream(self.channel >>> sliding(Conc.empty(), 0, false));
   });
 }
 
@@ -3199,7 +3257,7 @@ export function tapError<R, A, E, R1, E1>(
   f: (e: E) => IO<R1, E1, any>,
   __tsplusTrace?: string,
 ): Stream<R | R1, E | E1, A> {
-  return self.catchAll((e) => Stream.fromIO(f(e)));
+  return self.catchAll((e) => Stream.fromIO(f(e) > IO.failNow(e)));
 }
 
 /**
@@ -3230,13 +3288,15 @@ export function tapSink<R, E, A, R1, E1>(
   return Stream.fromIO(Queue.makeBounded<Take<E | E1, A>>(1).zip(Future.make<never, void>())).flatMap(
     ([queue, future]) => {
       const right = Stream.fromQueue(queue, 1).flattenTake;
+      const offer = (take: Take<E | E1, A>) =>
+        future.isDone.flatMap((done) => (done ? IO.unit : queue.offer(take).race(future.await)));
       const loop: Channel<R | R1, E, Conc<A>, any, E1, Conc<A>, any> = Channel.readWithCause(
-        (chunk: Conc<A>) => Channel.fromIO(queue.offer(Take.chunk(chunk))) > Channel.writeNow(chunk) > loop,
-        (cause: Cause<E>) => Channel.fromIO(queue.offer(Take.failCause(cause))),
-        () => Channel.fromIO(queue.offer(Take.end)),
+        (chunk: Conc<A>) => Channel.fromIO(offer(Take.chunk(chunk))) > Channel.writeNow(chunk) > loop,
+        (cause: Cause<E>) => Channel.fromIO(offer(Take.failCause(cause))),
+        () => Channel.fromIO(offer(Take.end)),
       );
-      return new Stream((self.channel >>> loop).ensuring(queue.offer(Take.end).forkDaemon > future.await)).merge(
-        Stream.execute(right.run(sink).ensuring(future.succeed(undefined))),
+      return new Stream((self.channel >>> loop).ensuring(offer(Take.end).forkDaemon > future.await)).merge(
+        Stream.execute(right.run(sink).ensuring(future.succeed(undefined) > queue.shutdown)),
         "Both",
       );
     },
@@ -3296,7 +3356,7 @@ function throttleEnforceIOLoop<E, A, R1, E1>(
 ): Channel<R1, E | E1, Conc<A>, unknown, E | E1, Conc<A>, void> {
   return Channel.readWith(
     (inp: Conc<A>) =>
-      Channel.unwrap(
+      Channel.unwrap(() =>
         costFn(inp).zipWith(Clock.currentTime, (weight, current) => {
           const elapsed   = current - timestamp;
           const cycles    = elapsed / duration;
@@ -3309,7 +3369,7 @@ function throttleEnforceIOLoop<E, A, R1, E1>(
             ? Channel.writeNow(inp).zipRight(
                 throttleEnforceIOLoop<E, A, R1, E1>(costFn, units, duration, burst, available - weight, current),
               )
-            : throttleEnforceIOLoop<E, A, R1, E1>(costFn, units, duration, burst, available - weight, current);
+            : throttleEnforceIOLoop<E, A, R1, E1>(costFn, units, duration, burst, tokens, timestamp);
         }),
       ),
     Channel.failNow,
@@ -3590,7 +3650,7 @@ export function zipWithLatest<R, E, A, R1, E1, B, C>(
   __tsplusTrace?: string,
 ): Stream<R | R1, E | E1, C> {
   function pullNonEmpty<R, E, A>(pull: IO<R, Maybe<E>, Conc<A>>, __tsplusTrace?: string): IO<R, Maybe<E>, Conc<A>> {
-    return pull.flatMap((chunk) => (chunk.isNonEmpty ? pullNonEmpty(pull) : IO.succeedNow(chunk)));
+    return pull.flatMap((chunk) => (chunk.isEmpty ? pullNonEmpty(pull) : IO.succeedNow(chunk)));
   }
   return Stream.fromPull(
     Do((Δ) => {

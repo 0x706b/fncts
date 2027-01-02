@@ -70,6 +70,10 @@ export class BoundedHubArb<A> extends Hub<A> {
   }
 
   publishAll(as: Iterable<A>): Conc<A> {
+    if (this.subscriberCount === 0) {
+      return Conc.empty();
+    }
+
     const asArray   = Conc.from(as);
     const n         = asArray.length;
     const size      = this.publisherIndex - this.subscribersIndex;
@@ -84,13 +88,14 @@ export class BoundedHubArb<A> extends Hub<A> {
     const publishAllIndex = this.publisherIndex + forHub;
 
     while (this.publisherIndex !== publishAllIndex) {
-      const a              = asArray[iteratorIndex++]!;
-      const index          = this.publisherIndex % this.capacity;
-      this.array[index]    = a;
-      this.publisherIndex += 1;
+      const a                 = asArray[iteratorIndex++]!;
+      const index             = this.publisherIndex % this.capacity;
+      this.array[index]       = a;
+      this.subscribers[index] = this.subscriberCount;
+      this.publisherIndex    += 1;
     }
 
-    return asArray.drop(iteratorIndex - 1);
+    return asArray.drop(iteratorIndex);
   }
 
   size(): number {
@@ -172,8 +177,13 @@ class BoundedHubArbSubscription<A> extends SubscriptionInternal<A> {
     const pollUpToIndex = this.subscriberIndex + toPoll;
 
     while (this.subscriberIndex !== pollUpToIndex) {
-      const index           = this.subscriberIndex % this.self.capacity;
-      const a               = this.self.array[index] as A;
+      const index = this.subscriberIndex % this.self.capacity;
+      const a     = this.self.array[index] as A;
+      this.self.subscribers[index] -= 1;
+      if (this.self.subscribers[index] === 0) {
+        this.self.array[index]      = null as unknown as A;
+        this.self.subscribersIndex += 1;
+      }
       builder               = builder.append(a);
       this.subscriberIndex += 1;
     }
@@ -252,6 +262,10 @@ export class BoundedHubPow2<A> extends Hub<A> {
   }
 
   publishAll(as: Iterable<A>): Conc<A> {
+    if (this.subscriberCount === 0) {
+      return Conc.empty();
+    }
+
     const asArray   = Conc.from(as);
     const n         = asArray.length;
     const size      = this.publisherIndex - this.subscribersIndex;
@@ -266,13 +280,14 @@ export class BoundedHubPow2<A> extends Hub<A> {
     const publishAllIndex = this.publisherIndex + forHub;
 
     while (this.publisherIndex !== publishAllIndex) {
-      const a              = asArray[iteratorIndex++]!;
-      const index          = this.publisherIndex & this.mask;
-      this.array[index]    = a;
-      this.publisherIndex += 1;
+      const a                 = asArray[iteratorIndex++]!;
+      const index             = this.publisherIndex & this.mask;
+      this.array[index]       = a;
+      this.subscribers[index] = this.subscriberCount;
+      this.publisherIndex    += 1;
     }
 
-    return asArray.drop(iteratorIndex - 1);
+    return asArray.drop(iteratorIndex);
   }
 
   size(): number {
@@ -354,8 +369,13 @@ class BoundedHubPow2Subcription<A> extends SubscriptionInternal<A> {
     const pollUpToIndex = this.subscriberIndex + toPoll;
 
     while (this.subscriberIndex !== pollUpToIndex) {
-      const index           = this.subscriberIndex & this.self.mask;
-      const a               = this.self.array[index] as A;
+      const index = this.subscriberIndex & this.self.mask;
+      const a     = this.self.array[index] as A;
+      this.self.subscribers[index] -= 1;
+      if (this.self.subscribers[index] === 0) {
+        this.self.array[index]      = null as unknown as A;
+        this.self.subscribersIndex += 1;
+      }
       builder               = builder.append(a);
       this.subscriberIndex += 1;
     }
@@ -425,6 +445,10 @@ export class BoundedHubSingle<A> extends Hub<A> {
   }
 
   publishAll(as: Iterable<A>): Conc<A> {
+    if (this.subscriberCount === 0) {
+      return Conc.empty();
+    }
+
     const list = Conc.from(as);
 
     if (list.isEmpty) {

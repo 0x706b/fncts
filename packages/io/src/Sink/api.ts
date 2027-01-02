@@ -902,7 +902,7 @@ function foldReader<S, In>(
         }
       },
       (_: never) => Channel.failNow(_),
-      (_: S) => Channel.succeedNow(_),
+      () => Channel.succeedNow(s),
     );
   }
 }
@@ -964,7 +964,7 @@ function foldChunksReader<In, S>(
         return foldChunksReader(nextS, contFn, f);
       },
       (err: never) => Channel.failNow(err),
-      (_: any) => Channel.succeedNow(_),
+      () => Channel.succeedNow(s),
     );
   }
 }
@@ -998,7 +998,7 @@ function foldChunksIOReader<Env, Err, In, S>(
     return Channel.readWith(
       (inp: Conc<In>) => Channel.fromIO(f(s, inp)).flatMap((s) => foldChunksIOReader(s, contFn, f)),
       (err: Err) => Channel.failNow(err),
-      (_: any) => Channel.succeedNow(_),
+      () => Channel.succeedNow(s),
     );
   }
 }
@@ -1113,7 +1113,7 @@ function foldIOReader<R, E, In, S>(
           ),
         ),
       (err: E) => Channel.failNow(err),
-      (_: any) => Channel.succeedNow(_),
+      () => Channel.succeedNow(s),
     );
   }
 }

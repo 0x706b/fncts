@@ -234,7 +234,11 @@ export class ChannelExecutor<Env, InErr, InElem, InDone, OutErr, OutElem, OutDon
     private providedEnv: Environment<unknown> | null,
     private executeCloseLastSubstream: (_: URIO<Env, unknown>) => URIO<Env, unknown>,
   ) {
-    this.currentChannel = initialChannel() as ErasedChannel<Env>;
+    try {
+      this.currentChannel = initialChannel() as ErasedChannel<Env>;
+    } catch (e) {
+      this.currentChannel = Channel.failCauseNow(Cause.halt(e)) as ErasedChannel<Env>;
+    }
   }
 
   getDone() {
@@ -908,7 +912,11 @@ export class ChannelExecutor<Env, InErr, InElem, InDone, OutErr, OutElem, OutDon
 
     return new State.Read(
       childExecutor,
-      identity,
+      (effect) => {
+        const closeLast         = this.closeLastSubstream === null ? IO.unit : this.closeLastSubstream;
+        this.closeLastSubstream = null;
+        return this.executeCloseLastSubstream(closeLast).zipRight(effect);
+      },
       (emitted) => {
         onEmitted(emitted).match(
           () => void 0,

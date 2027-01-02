@@ -1066,22 +1066,40 @@ export function pipeToOrFail<Env, InErr, InElem, InDone, OutErr, OutElem, OutDon
   left: Channel<Env, InErr, InElem, InDone, OutErr, OutElem, OutDone>,
   right: Channel<Env1, never, OutElem, OutDone, OutErr1, OutElem1, OutDone1>,
 ): Channel<Env | Env1, InErr, InElem, InDone, OutErr | OutErr1, OutElem1, OutDone1> {
-  return left
-    .catchAll((err) => Channel.failCauseNow(Cause.halt(new ChannelFailure(err))))
-    .pipeTo(right)
-    .catchAllCause((cause) =>
+  const reader: Channel<never, OutErr, OutElem, OutDone, never, OutElem, OutDone> = Channel.readWithCause(
+    (elem) => Channel.writeNow(elem).zipRight(reader),
+    (cause) =>
       Channel.failCauseNow(
-        cause.fold<OutErr | OutErr1, Cause<OutErr | OutErr1>>({
+        cause.fold<OutErr, Cause<never>>({
           Empty: () => Cause.empty(),
-          Fail: (e, trace) => Cause.fail(e, trace),
-          Halt: (t, trace) => (isChannelFailure(t) ? Cause.fail(t.error as OutErr, trace) : Cause.halt(t, trace)),
+          Fail: (e, trace) => Cause.halt(new ChannelFailure(e), trace),
+          Halt: (t, trace) => Cause.halt(t, trace),
           Interrupt: (fiberId, trace) => Cause.interrupt(fiberId, trace),
           Then: (l, r) => Cause.sequential(l, r),
           Both: (l, r) => Cause.parallel(l, r),
           Stackless: (z, stackless) => Cause.stackless(z, stackless),
         }),
       ),
+    (done) => Channel.succeedNow(done),
+  );
+  const writer: Channel<never, OutErr1, OutElem1, OutDone1, OutErr | OutErr1, OutElem1, OutDone1> =
+    Channel.readWithCause(
+      (elem) => Channel.writeNow(elem).zipRight(writer),
+      (cause) =>
+        Channel.failCauseNow(
+          cause.fold<OutErr | OutErr1, Cause<OutErr | OutErr1>>({
+            Empty: () => Cause.empty(),
+            Fail: (e, trace) => Cause.fail(e, trace),
+            Halt: (t, trace) => (isChannelFailure(t) ? Cause.fail(t.error as OutErr, trace) : Cause.halt(t, trace)),
+            Interrupt: (fiberId, trace) => Cause.interrupt(fiberId, trace),
+            Then: (l, r) => Cause.sequential(l, r),
+            Both: (l, r) => Cause.parallel(l, r),
+            Stackless: (z, stackless) => Cause.stackless(z, stackless),
+          }),
+        ),
+      (done) => Channel.succeedNow(done),
     );
+  return left.pipeTo(reader).pipeTo(right).pipeTo(writer);
 }
 
 /**

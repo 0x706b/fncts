@@ -74,8 +74,8 @@ function handleSuccess<A1, A2, A3>(
 ): readonly [Conc<A3>, State<A1, A2>] {
   const [out, remaining] = f(leftChunk, rightChunk);
   return remaining.match(
-    (l) => (leftChunk.isEmpty ? [out, new PullBoth()] : [out, new PullRight(leftChunk)]),
-    (r) => (rightChunk.isEmpty ? [out, new PullBoth()] : [out, new PullLeft(rightChunk)]),
+    (l) => (l.isEmpty ? [out, new PullBoth()] : [out, new PullRight(l)]),
+    (r) => (r.isEmpty ? [out, new PullBoth()] : [out, new PullLeft(r)]),
   );
 }
 
