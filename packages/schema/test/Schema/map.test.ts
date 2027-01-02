@@ -1,8 +1,10 @@
-import type { Declaration } from "@fncts/schema/AST";
+import type { Declaration, Transform } from "@fncts/schema/AST";
 
-import { DeclarationError, IterableError, KeyError, TypeError } from "@fncts/schema/ParseError";
+import { DeclarationError, IterableError, KeyError, TransformationError, TypeError } from "@fncts/schema/ParseError";
 import { map } from "@fncts/schema/Schema/api/map";
-import { isLeft, isRight } from "@fncts/test/control/Assertion";
+import { isRight } from "@fncts/test/control/Assertion";
+
+import { expectDecodeFailure, expectDecodeSuccess, expectEncodeFailure, expectEncodeSuccess } from "../utils.js";
 
 suite("Schema map", () => {
   test("record transforms preserve string and symbol entries", () => {
@@ -10,15 +12,13 @@ suite("Schema map", () => {
     const schema = Schema.mapFromRecord(Schema.union(Schema.string, Schema.symbol), Schema.number);
     const input  = { a: 1, [symbol]: 2 };
     return (
-      schema.decode(input).assert(
-        isRight(
-          deepEqualTo(
-            new Map<string | symbol, number>([
-              ["a", 1],
-              [symbol, 2],
-            ]),
-          ),
-        ),
+      expectDecodeSuccess(
+        schema,
+        input,
+        new Map<string | symbol, number>([
+          ["a", 1],
+          [symbol, 2],
+        ]),
       ) &&
       schema
         .decode(input)
@@ -32,7 +32,7 @@ suite("Schema map", () => {
     const schema = Derive<Schema<Map<symbol, number>>>();
     const input  = { [symbol]: 1 };
     return (
-      schema.decode(input).assert(isRight(deepEqualTo(new Map([[symbol, 1]])))) &&
+      expectDecodeSuccess(schema, input, new Map([[symbol, 1]])) &&
       schema
         .decode(input)
         .flatMap(schema.encode)
@@ -40,105 +40,175 @@ suite("Schema map", () => {
     );
   });
 
-  test("success", () => {
+  test("decodes a Map of string keys to number values", () => {
     const schema = map(Schema.string, Schema.number);
     const input  = new Map<string, number>([
       ["a", 1],
       ["b", 2],
     ]);
 
-    return schema.decode(input).assert(isRight(deepEqualTo(input)));
+    return expectDecodeSuccess(schema, input, input);
   });
 
-  test("failure - wrong outer type", () => {
+  test("fails decode when outer input is not a Map", () => {
     const schema = map(Schema.string, Schema.number);
 
-    return schema
-      .decode(42)
-      .assert(
-        isLeft(strictEqualTo(DeclarationError(schema.ast as Declaration, 42, TypeError(Equatable.anything, 42)))),
-      );
+    return expectDecodeFailure(
+      schema,
+      42,
+      strictEqualTo(DeclarationError(schema.ast as Declaration, 42, TypeError(Equatable.anything, 42))),
+    );
   });
 
-  test("failure - invalid key", () => {
+  test("fails decode when a Map key is invalid", () => {
     const schema = map(Schema.string, Schema.number);
     const input  = new Map<unknown, number>([
       [1, 1],
       ["b", 2],
     ]);
 
-    return schema
-      .decode(input)
-      .assert(
-        isLeft(
-          strictEqualTo(
-            DeclarationError(
-              schema.ast as Declaration,
-              input,
-              IterableError(
-                Equatable.anything,
-                input,
-                Vector(KeyError(AST.stringKeyword, 1, TypeError(AST.stringKeyword, 1))),
-              ),
-            ),
+    return expectDecodeFailure(
+      schema,
+      input,
+      strictEqualTo(
+        DeclarationError(
+          schema.ast as Declaration,
+          input,
+          IterableError(
+            Equatable.anything,
+            input,
+            Vector(KeyError(AST.stringKeyword, 1, TypeError(AST.stringKeyword, 1))),
           ),
         ),
-      );
+      ),
+    );
   });
 
-  test("failure - invalid value", () => {
+  test("fails decode when a Map value is invalid", () => {
     const schema = map(Schema.string, Schema.number);
     const input  = new Map<string, unknown>([
       ["a", "one"],
       ["b", 2],
     ]);
 
-    return schema
-      .decode(input)
-      .assert(
-        isLeft(
-          strictEqualTo(
-            DeclarationError(
-              schema.ast as Declaration,
-              input,
-              IterableError(
-                Equatable.anything,
-                input,
-                Vector(KeyError(AST.stringKeyword, "a", TypeError(AST.numberKeyword, "one"))),
-              ),
-            ),
+    return expectDecodeFailure(
+      schema,
+      input,
+      strictEqualTo(
+        DeclarationError(
+          schema.ast as Declaration,
+          input,
+          IterableError(
+            Equatable.anything,
+            input,
+            Vector(KeyError(AST.stringKeyword, "a", TypeError(AST.numberKeyword, "one"))),
           ),
         ),
-      );
+      ),
+    );
   });
 
-  test("failure - multiple invalid entries", () => {
+  test("fails decode with all invalid Map keys and values when allErrors is true", () => {
     const schema = map(Schema.string, Schema.number);
     const input  = new Map<unknown, unknown>([
       [1, "one"],
       ["b", "two"],
     ]);
 
-    return schema
-      .decode(input, { allErrors: true })
-      .assert(
-        isLeft(
-          strictEqualTo(
-            DeclarationError(
-              schema.ast as Declaration,
-              input,
-              IterableError(
-                Equatable.anything,
-                input,
-                Vector(
-                  KeyError(AST.stringKeyword, 1, TypeError(AST.stringKeyword, 1)),
-                  KeyError(AST.stringKeyword, 1, TypeError(AST.numberKeyword, "one")),
-                  KeyError(AST.stringKeyword, "b", TypeError(AST.numberKeyword, "two")),
+    return expectDecodeFailure(
+      schema,
+      input,
+      strictEqualTo(
+        DeclarationError(
+          schema.ast as Declaration,
+          input,
+          IterableError(
+            Equatable.anything,
+            input,
+            Vector(
+              KeyError(AST.stringKeyword, 1, TypeError(AST.stringKeyword, 1)),
+              KeyError(AST.stringKeyword, 1, TypeError(AST.numberKeyword, "one")),
+              KeyError(AST.stringKeyword, "b", TypeError(AST.numberKeyword, "two")),
+            ),
+          ),
+        ),
+      ),
+      { allErrors: true },
+    );
+  });
+
+  test("encodes Map entries with child encoders and distinguishes key and value failures", () => {
+    const keyCause   = TypeError(AST.stringKeyword, -1);
+    const valueCause = TypeError(AST.stringKeyword, -2);
+    const keySchema  = Schema.string.transformOrFail(
+      Schema.number,
+      (s) => ParseResult.succeed(parseInt(s, 10)),
+      (n) => (n === -1 ? ParseResult.fail(keyCause) : ParseResult.succeed(String(n))),
+    );
+    const valueSchema = Schema.string.transformOrFail(
+      Schema.number,
+      (s) => ParseResult.succeed(parseInt(s, 10)),
+      (n) => (n === -2 ? ParseResult.fail(valueCause) : ParseResult.succeed(String(n))),
+    );
+    const schema = map(keySchema, valueSchema);
+    const valid  = new Map<number, number>([
+      [1, 10],
+      [2, 20],
+    ]);
+    const badKey   = new Map<number, number>([[-1, 10]]);
+    const badValue = new Map<number, number>([[1, -2]]);
+
+    return (
+      expectEncodeSuccess(
+        schema,
+        valid,
+        new Map<string, string>([
+          ["1", "10"],
+          ["2", "20"],
+        ]),
+      ) &&
+      expectEncodeFailure(
+        schema,
+        badKey,
+        strictEqualTo(
+          DeclarationError(
+            schema.ast as Declaration,
+            badKey,
+            IterableError(
+              Equatable.anything,
+              badKey,
+              Vector(
+                KeyError(
+                  keySchema.ast,
+                  -1,
+                  TransformationError(keySchema.ast as Transform, -1, "Transformation", keyCause),
                 ),
               ),
             ),
           ),
         ),
-      );
+      ) &&
+      expectEncodeFailure(
+        schema,
+        badValue,
+        strictEqualTo(
+          DeclarationError(
+            schema.ast as Declaration,
+            badValue,
+            IterableError(
+              Equatable.anything,
+              badValue,
+              Vector(
+                KeyError(
+                  keySchema.ast,
+                  1,
+                  TransformationError(valueSchema.ast as Transform, -2, "Transformation", valueCause),
+                ),
+              ),
+            ),
+          ),
+        ),
+      )
+    );
   });
 });

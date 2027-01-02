@@ -2,17 +2,17 @@ import type { Refinement } from "@fncts/schema/AST";
 
 import { RefinementError, TypeError } from "@fncts/schema/ParseError";
 
-import { expectSuccess } from "../utils.js";
+import { expectDecodeSuccess } from "../utils.js";
 
 suite("Schema instanceOf", () => {
-  test("success", () => {
+  test("decodes a Date instance with instanceOf", () => {
     const schema = Schema.object.instanceOf(Date);
 
     const date = new Date();
-    expectSuccess(schema, date, date);
+    return expectDecodeSuccess(schema, date, date);
   });
 
-  test("failure - wrong constructor", () => {
+  test("fails decode when instanceOf receives a string", () => {
     const schema = Schema.object.instanceOf(Date);
 
     const result = schema.decode("not a date").match(
@@ -25,7 +25,7 @@ suite("Schema instanceOf", () => {
     return result._tag.assert(strictEqualTo(7));
   });
 
-  test("failure - plain object", () => {
+  test("fails decode when instanceOf receives a plain object", () => {
     const schema = Schema.object.instanceOf(Date);
 
     const result = schema.decode({}).match(
@@ -38,7 +38,7 @@ suite("Schema instanceOf", () => {
     return result._tag.assert(strictEqualTo(7));
   });
 
-  test("failure - null", () => {
+  test("fails decode when instanceOf receives null", () => {
     const schema = Schema.object.instanceOf(Date);
 
     const result = schema.decode(null).match(
@@ -58,7 +58,7 @@ suite("Schema instanceOf", () => {
 
     const schema = Schema.object.instanceOf(Person);
 
-    expectSuccess(schema, new Person("Alice"), new Person("Alice"));
+    const personCheck = expectDecodeSuccess(schema, new Person("Alice"), new Person("Alice"));
 
     const result = schema.decode({ name: "Alice" }).match(
       (e) => e,
@@ -67,6 +67,6 @@ suite("Schema instanceOf", () => {
       },
     );
 
-    return result._tag.assert(strictEqualTo(7));
+    return personCheck && result._tag.assert(strictEqualTo(7));
   });
 });

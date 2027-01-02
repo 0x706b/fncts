@@ -2,46 +2,48 @@ import type { Transform } from "@fncts/schema/AST";
 
 import { TransformationError, TypeError } from "@fncts/schema/ParseError";
 
-import { expectFailure, expectSuccess } from "../utils.js";
+import { expectDecodeFailure, expectDecodeSuccess, expectEncodeSuccess } from "../utils.js";
 
 suite("Schema transform", () => {
-  test("success - decode", () => {
+  test("decodes decimal strings as numbers", () => {
     const schema = Schema.string.transform(
       Schema.number,
       (s) => parseInt(s, 10),
       (n) => String(n),
     );
 
-    expectSuccess(schema, "42", 42);
-    expectSuccess(schema, "0", 0);
-    expectSuccess(schema, "-5", -5);
+    return (
+      expectDecodeSuccess(schema, "42", 42) &&
+      expectDecodeSuccess(schema, "0", 0) &&
+      expectDecodeSuccess(schema, "-5", -5)
+    );
   });
 
-  test("success - encode", () => {
+  test('encodes the number 42 as the string "42"', () => {
     const schema = Schema.string.transform(
       Schema.number,
       (s) => parseInt(s, 10),
       (n) => String(n),
     );
 
-    expectSuccess(schema, "42", 42);
+    return expectEncodeSuccess(schema, 42, "42");
   });
 
-  test("failure - from side", () => {
+  test("fails decode at the Encoded stage when input is not a string", () => {
     const schema = Schema.string.transform(
       Schema.number,
       (s) => parseInt(s, 10),
       (n) => String(n),
     );
 
-    expectFailure(
+    return expectDecodeFailure(
       schema,
       42,
       TransformationError(schema.ast as Transform, 42, "Encoded", TypeError(AST.stringKeyword, 42)),
     );
   });
 
-  test("failure - to side", () => {
+  test("fails decode at the Transformation stage when callback returns an error", () => {
     const schema = Schema.string.transformOrFail(
       Schema.number,
       (s) => {
@@ -52,7 +54,7 @@ suite("Schema transform", () => {
       (n) => ParseResult.succeed(String(n)),
     );
 
-    expectFailure(
+    return expectDecodeFailure(
       schema,
       "not a number",
       TransformationError(
@@ -76,6 +78,6 @@ suite("Schema transform", () => {
       (s) => parseInt(s.replace("num:", ""), 10),
     );
 
-    expectSuccess(schema, "42", "num:42");
+    return expectDecodeSuccess(schema, "42", "num:42");
   });
 });

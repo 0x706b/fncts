@@ -1,11 +1,11 @@
-import type { Transform } from "@fncts/schema/AST";
+import type { Refinement, Transform } from "@fncts/schema/AST";
 
-import { TransformationError, TypeError } from "@fncts/schema/ParseError";
+import { RefinementError, TransformationError, TypeError } from "@fncts/schema/ParseError";
 
-import { expectFailure, expectSuccess } from "../utils.js";
+import { expectDecodeFailure, expectDecodeSuccess, expectEncodeFailure, expectEncodeSuccess } from "../utils.js";
 
 suite("Schema transformOrFail", () => {
-  test("success - decode", () => {
+  test("decodes decimal strings as numbers", () => {
     const schema = Schema.string.transformOrFail(
       Schema.number,
       (s) => {
@@ -16,11 +16,10 @@ suite("Schema transformOrFail", () => {
       (n) => ParseResult.succeed(String(n)),
     );
 
-    expectSuccess(schema, "42", 42);
-    expectSuccess(schema, "0", 0);
+    return expectDecodeSuccess(schema, "42", 42) && expectDecodeSuccess(schema, "0", 0);
   });
 
-  test("success - encode", () => {
+  test('encodes the number 42 as the string "42"', () => {
     const schema = Schema.string.transformOrFail(
       Schema.number,
       (s) => {
@@ -31,10 +30,24 @@ suite("Schema transformOrFail", () => {
       (n) => ParseResult.succeed(String(n)),
     );
 
-    expectSuccess(schema, "42", 42);
+    return expectEncodeSuccess(schema, 42, "42");
   });
 
-  test("failure - decode returns error", () => {
+  test("fails decode at the Encoded stage when input validation fails", () => {
+    const schema = Schema.string.transformOrFail(
+      Schema.number,
+      (s) => ParseResult.succeed(parseInt(s, 10)),
+      (n) => ParseResult.succeed(String(n)),
+    );
+
+    return expectDecodeFailure(
+      schema,
+      42,
+      TransformationError(schema.ast as Transform, 42, "Encoded", TypeError(AST.stringKeyword, 42)),
+    );
+  });
+
+  test("fails decode at the Transformation stage when decode callback fails", () => {
     const schema = Schema.string.transformOrFail(
       Schema.number,
       (s) => {
@@ -45,7 +58,7 @@ suite("Schema transformOrFail", () => {
       (n) => ParseResult.succeed(String(n)),
     );
 
-    expectFailure(
+    return expectDecodeFailure(
       schema,
       "not a number",
       TransformationError(
@@ -57,21 +70,7 @@ suite("Schema transformOrFail", () => {
     );
   });
 
-  test("failure - from side", () => {
-    const schema = Schema.string.transformOrFail(
-      Schema.number,
-      (s) => ParseResult.succeed(parseInt(s, 10)),
-      (n) => ParseResult.succeed(String(n)),
-    );
-
-    expectFailure(
-      schema,
-      42,
-      TransformationError(schema.ast as Transform, 42, "Encoded", TypeError(AST.stringKeyword, 42)),
-    );
-  });
-
-  test("failure - to side validation", () => {
+  test("fails decode at the Transformation stage when callback rejects parsed negative number", () => {
     const schema = Schema.string.transformOrFail(
       Schema.number,
       (s) => {
@@ -82,10 +81,70 @@ suite("Schema transformOrFail", () => {
       (n) => ParseResult.succeed(String(n)),
     );
 
-    expectFailure(
+    return expectDecodeFailure(
       schema,
       "-5",
       TransformationError(schema.ast as Transform, "-5", "Transformation", TypeError(AST.numberKeyword, -5)),
+    );
+  });
+
+  test("fails decode at the Type stage when output validation fails", () => {
+    const positiveNumber = Schema.number.filter((n): n is number => n > 0);
+    const schema         = Schema.string.transformOrFail(
+      positiveNumber,
+      (s) => ParseResult.succeed(parseInt(s, 10)),
+      (n) => ParseResult.succeed(String(n)),
+    );
+
+    return expectDecodeFailure(
+      schema,
+      "-1",
+      TransformationError(
+        schema.ast as Transform,
+        "-1",
+        "Type",
+        RefinementError(positiveNumber.ast as Refinement, -1, "Predicate", TypeError(positiveNumber.ast, -1)),
+      ),
+    );
+  });
+
+  test("fails encode at the Type stage when input validation fails", () => {
+    const schema = Schema.string.transformOrFail(
+      Schema.number,
+      (s) => ParseResult.succeed(parseInt(s, 10)),
+      (n) => ParseResult.succeed(String(n)),
+    );
+
+    return expectEncodeFailure(
+      schema,
+      "42",
+      TransformationError(schema.ast as Transform, "42", "Type", TypeError(AST.numberKeyword, "42")),
+    );
+  });
+
+  test("fails encode at the Transformation stage when encode callback fails", () => {
+    const cause  = TypeError(AST.stringKeyword, -1);
+    const schema = Schema.string.transformOrFail(
+      Schema.number,
+      (s) => ParseResult.succeed(parseInt(s, 10)),
+      (n) => (n < 0 ? ParseResult.fail(cause) : ParseResult.succeed(String(n))),
+    );
+
+    return expectEncodeFailure(schema, -1, TransformationError(schema.ast as Transform, -1, "Transformation", cause));
+  });
+
+  test("fails encode at the Encoded stage when output validation fails", () => {
+    const nonEmptyString = Schema.string.filter((s): s is string => s.length > 0);
+    const schema         = nonEmptyString.transformOrFail(
+      Schema.number,
+      (s) => ParseResult.succeed(parseInt(s, 10)),
+      (n) => ParseResult.succeed(n === 0 ? "" : String(n)),
+    );
+
+    return expectEncodeFailure(
+      schema,
+      0,
+      TransformationError(schema.ast as Transform, 0, "Encoded", TypeError(nonEmptyString.ast, "")),
     );
   });
 
@@ -112,6 +171,6 @@ suite("Schema transformOrFail", () => {
       },
     );
 
-    expectSuccess(schema, { firstName: "John", lastName: "Doe" }, { fullName: "John Doe" });
+    return expectDecodeSuccess(schema, { firstName: "John", lastName: "Doe" }, { fullName: "John Doe" });
   });
 });

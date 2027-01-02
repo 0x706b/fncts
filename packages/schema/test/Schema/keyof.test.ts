@@ -1,17 +1,16 @@
-import { expectSuccess } from "../utils.js";
+import { expectDecodeSuccess } from "../utils.js";
 
 suite("Schema keyof", () => {
-  test("success - basic struct", () => {
+  test("decodes property names of a struct keyof schema", () => {
     const schema = Schema.struct({
       a: Schema.number,
       b: Schema.string,
     }).keyof;
 
-    expectSuccess(schema, "a", "a");
-    expectSuccess(schema, "b", "b");
+    return expectDecodeSuccess(schema, "a", "a") && expectDecodeSuccess(schema, "b", "b");
   });
 
-  test("failure - not a key", () => {
+  test("fails decode when string is not a key of the struct", () => {
     const schema = Schema.struct({
       a: Schema.number,
       b: Schema.string,
@@ -27,7 +26,7 @@ suite("Schema keyof", () => {
     return result._tag.assert(strictEqualTo(11));
   });
 
-  test("failure - wrong type", () => {
+  test("fails decode when keyof input is not a string", () => {
     const schema = Schema.struct({
       a: Schema.number,
     }).keyof;

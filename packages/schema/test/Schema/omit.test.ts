@@ -2,46 +2,46 @@ import type { TypeLiteral } from "@fncts/schema/AST";
 
 import { KeyError, MissingError, TypeError, TypeLiteralError } from "@fncts/schema/ParseError";
 
-import { expectFailure, expectSuccess } from "../utils.js";
+import { expectDecodeFailure, expectDecodeSuccess } from "../utils.js";
 
 suite("Schema omit", () => {
-  test("success", () => {
+  test("decodes a three-field struct with one omitted key", () => {
     const schema = Schema.struct({
       a: Schema.number,
       b: Schema.string,
       c: Schema.boolean,
     }).omit("b");
 
-    expectSuccess(schema, { a: 42, c: true }, { a: 42, c: true });
+    return expectDecodeSuccess(schema, { a: 42, c: true }, { a: 42, c: true });
   });
 
-  test("success - omit single key", () => {
+  test("decodes a two-field struct with one omitted key", () => {
     const schema = Schema.struct({
       a: Schema.number,
       b: Schema.string,
     }).omit("b");
 
-    expectSuccess(schema, { a: 42 }, { a: 42 });
+    return expectDecodeSuccess(schema, { a: 42 }, { a: 42 });
   });
 
-  test("success - omit multiple keys", () => {
+  test("decodes a struct with multiple omitted keys", () => {
     const schema = Schema.struct({
       a: Schema.number,
       b: Schema.string,
       c: Schema.boolean,
     }).omit("b", "c");
 
-    expectSuccess(schema, { a: 42 }, { a: 42 });
+    return expectDecodeSuccess(schema, { a: 42 }, { a: 42 });
   });
 
-  test("failure - wrong type in remaining field", () => {
+  test("fails decode when a remaining field after omit has the wrong type", () => {
     const schema = Schema.struct({
       a: Schema.number,
       b: Schema.string,
       c: Schema.boolean,
     }).omit("b");
 
-    expectFailure(
+    return expectDecodeFailure(
       schema,
       { a: "not a number", c: true },
       TypeLiteralError(
@@ -53,13 +53,13 @@ suite("Schema omit", () => {
     );
   });
 
-  test("failure - missing required field", () => {
+  test("fails decode when a required remaining field after omit is missing", () => {
     const schema = Schema.struct({
       a: Schema.number,
       b: Schema.string,
     }).omit("b");
 
-    expectFailure(
+    return expectDecodeFailure(
       schema,
       {},
       TypeLiteralError(
@@ -76,6 +76,6 @@ suite("Schema omit", () => {
       b: Schema.string,
     }).omit("b");
 
-    expectSuccess(schema, { a: 42, c: "extra" }, { a: 42 }, { isUnexpectedAllowed: true });
+    return expectDecodeSuccess(schema, { a: 42, c: "extra" }, { a: 42 }, { isUnexpectedAllowed: true });
   });
 });

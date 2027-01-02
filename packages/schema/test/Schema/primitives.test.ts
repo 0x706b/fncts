@@ -2,97 +2,113 @@ import type { Refinement } from "@fncts/schema/AST";
 
 import { RefinementError, TypeError } from "@fncts/schema/ParseError";
 
-import { expectFailure, expectSuccess } from "../utils.js";
+import { expectDecodeFailure, expectDecodeSuccess } from "../utils.js";
 
 suite("Schema Primitives", () => {
   test("never", () => {
     const schema = Schema.never;
-    expectFailure(schema, 1, TypeError(schema.ast, 1));
+    return expectDecodeFailure(schema, 1, TypeError(schema.ast, 1));
   });
 
   test("number", () => {
     const schema = Schema.number;
-    expectSuccess(schema, 1, 1);
-    expectFailure(schema, "a", TypeError(schema.ast, "a"));
+    return expectDecodeSuccess(schema, 1, 1) && expectDecodeFailure(schema, "a", TypeError(schema.ast, "a"));
   });
 
   test("string", () => {
     const schema = Schema.string;
-    expectSuccess(schema, "hello", "hello");
-    expectFailure(schema, 1, TypeError(schema.ast, 1));
+    return expectDecodeSuccess(schema, "hello", "hello") && expectDecodeFailure(schema, 1, TypeError(schema.ast, 1));
   });
 
   test("boolean", () => {
     const schema = Schema.boolean;
-    expectSuccess(schema, true, true);
-    expectSuccess(schema, false, false);
-    expectFailure(schema, 1, TypeError(schema.ast, 1));
-    expectFailure(schema, 0, TypeError(schema.ast, 0));
+    return (
+      expectDecodeSuccess(schema, true, true) &&
+      expectDecodeSuccess(schema, false, false) &&
+      expectDecodeFailure(schema, 1, TypeError(schema.ast, 1)) &&
+      expectDecodeFailure(schema, 0, TypeError(schema.ast, 0))
+    );
   });
 
   test("bigint", () => {
     const schema = Schema.bigint;
-    expectSuccess(schema, 1n, 1n);
-    expectSuccess(schema, BigInt(1), BigInt(1));
-    expectFailure(schema, 1, TypeError(schema.ast, 1));
+    return (
+      expectDecodeSuccess(schema, 1n, 1n) &&
+      expectDecodeSuccess(schema, BigInt(1), BigInt(1)) &&
+      expectDecodeFailure(schema, 1, TypeError(schema.ast, 1))
+    );
   });
 
   test("any", () => {
     const schema = Schema.any;
-    expectSuccess(schema, 42, 42);
+    return expectDecodeSuccess(schema, 42, 42);
   });
 
   test("unknown", () => {
     const schema = Schema.unknown;
-    expectSuccess(schema, 42, 42);
+    return expectDecodeSuccess(schema, 42, 42);
   });
 
   test("undefined", () => {
     const schema = Schema.undefined;
-    expectSuccess(schema, undefined, undefined);
-    expectFailure(schema, null, TypeError(schema.ast, null));
-    expectFailure(schema, 42, TypeError(schema.ast, 42));
-    expectFailure(schema, {}, TypeError(schema.ast, {}));
+    return (
+      expectDecodeSuccess(schema, undefined, undefined) &&
+      expectDecodeFailure(schema, null, TypeError(schema.ast, null)) &&
+      expectDecodeFailure(schema, 42, TypeError(schema.ast, 42)) &&
+      expectDecodeFailure(schema, {}, TypeError(schema.ast, {}))
+    );
   });
 
   test("null", () => {
     const schema = Schema.null;
-    expectSuccess(schema, null, null);
-    expectFailure(schema, undefined, TypeError(schema.ast, undefined));
-    expectFailure(schema, 42, TypeError(schema.ast, 42));
-    expectFailure(schema, {}, TypeError(schema.ast, {}));
+    return (
+      expectDecodeSuccess(schema, null, null) &&
+      expectDecodeFailure(schema, undefined, TypeError(schema.ast, undefined)) &&
+      expectDecodeFailure(schema, 42, TypeError(schema.ast, 42)) &&
+      expectDecodeFailure(schema, {}, TypeError(schema.ast, {}))
+    );
   });
 
   test("symbol", () => {
     const schema = Schema.symbol;
     const symbol = Symbol();
-    expectSuccess(schema, symbol, symbol);
-    expectFailure(schema, "symbol", TypeError(schema.ast, "symbol"));
+    return (
+      expectDecodeSuccess(schema, symbol, symbol) &&
+      expectDecodeFailure(schema, "symbol", TypeError(schema.ast, "symbol"))
+    );
   });
 
   test("object", () => {
     const schema = Schema.object;
-    expectSuccess(schema, {}, {});
-    expectSuccess(schema, { a: 1 }, { a: 1 });
-    expectFailure(schema, null, TypeError(schema.ast, null));
-    expectFailure(schema, undefined, TypeError(schema.ast, undefined));
-    expectFailure(schema, 42, TypeError(schema.ast, 42));
+    return (
+      expectDecodeSuccess(schema, {}, {}) &&
+      expectDecodeSuccess(schema, { a: 1 }, { a: 1 }) &&
+      expectDecodeFailure(schema, null, TypeError(schema.ast, null)) &&
+      expectDecodeFailure(schema, undefined, TypeError(schema.ast, undefined)) &&
+      expectDecodeFailure(schema, 42, TypeError(schema.ast, 42))
+    );
   });
 
   test("date", () => {
     const schema = Schema.date;
     const date   = new Date();
-    expectSuccess(schema, date, date);
-    expectFailure(
-      schema,
-      date.toISOString(),
-      RefinementError(
-        schema.ast as Refinement,
+    return (
+      expectDecodeSuccess(schema, date, date) &&
+      expectDecodeFailure(
+        schema,
         date.toISOString(),
-        "From",
-        TypeError(schema.ast.getFrom, date.toISOString()),
-      ),
+        RefinementError(
+          schema.ast as Refinement,
+          date.toISOString(),
+          "From",
+          TypeError(schema.ast.getFrom, date.toISOString()),
+        ),
+      ) &&
+      expectDecodeFailure(
+        schema,
+        {},
+        RefinementError(schema.ast as Refinement, {}, "Predicate", TypeError(schema.ast, {})),
+      )
     );
-    expectFailure(schema, {}, RefinementError(schema.ast as Refinement, {}, "Predicate", TypeError(schema.ast, {})));
   });
 });

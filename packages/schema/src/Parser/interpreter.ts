@@ -1,3 +1,4 @@
+import type { Refinement as RefinementAST, Validation as ValidationAST } from "../AST.js";
 import type { IndexError, KeyError, TypeError, TypeLiteralError, UnionMemberError } from "../ParseError/ParseError.js";
 import type { MutableVector } from "@fncts/base/collection/immutable/Vector";
 import type { Validation } from "@fncts/base/data/Branded";
@@ -16,7 +17,7 @@ import {
 
 import { ASTTag, concrete, getSearchTree } from "../AST.js";
 import { DeclarationError, ParseErrorTag, RefinementError, TransformationError } from "../ParseError/ParseError.js";
-import { getKeysForIndexSignature, getTemplateLiteralRegex, memoize, ownKeys } from "../utils.js";
+import { getKeysForIndexSignature, getSearchTreeBucket, getTemplateLiteralRegex, memoize, ownKeys } from "../utils.js";
 
 const decodeMemoMap = globalValue(
   Symbol.for("fncts.schema.Parser.decodeMemoMap"),
@@ -27,6 +28,83 @@ const encodeMemoMap = globalValue(
   Symbol.for("fncts.schema.Parser.encodeMemoMap"),
   () => new WeakMap<AST, Parser<any>>(),
 );
+
+function setProperty(target: any, key: PropertyKey, value: unknown): void {
+  if (key === "__proto__") {
+    Object.defineProperty(target, key, {
+      value,
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
+  } else {
+    target[key] = value;
+  }
+}
+
+function makeValidationParser(ast: ValidationAST): Parser<any> {
+  return Parser.make((u, options) => {
+    const missedBrands = Vector.emptyPushable<Validation<any, string>>();
+    const allErrors    = options?.allErrors;
+    for (const validation of ast.validation) {
+      if (!validation.validate(u)) {
+        missedBrands.push(validation);
+        if (allErrors) {
+          continue;
+        } else {
+          return ParseResult.fail(
+            ParseError.TypeError(AST.createValidation(ast.from, missedBrands, ast.annotations), u),
+          );
+        }
+      }
+    }
+    return missedBrands.length > 0
+      ? ParseResult.fail(ParseError.TypeError(AST.createValidation(ast.from, missedBrands, ast.annotations), u))
+      : ParseResult.succeed(u);
+  });
+}
+
+function encodePredicateChain(ast: RefinementAST | ValidationAST): Parser<any> {
+  const wrappers: Array<RefinementAST | ValidationAST> = [];
+  let base: AST = ast;
+  while (true) {
+    concrete(base);
+    if (base._tag === ASTTag.Refinement || base._tag === ASTTag.Validation) {
+      wrappers.push(base);
+      base = base.from;
+    } else {
+      break;
+    }
+  }
+  const to   = goMemo(base.getTo, false);
+  const from = goMemo(base, false);
+  const steps: Array<Parser<any>> = [];
+  for (let i = wrappers.length - 1; i >= 0; i--) {
+    const wrapper = wrappers[i]!;
+    if (wrapper._tag === ASTTag.Refinement) {
+      steps.push(Parser.make((a, options) => wrapper.decode(a, options)));
+    } else {
+      steps.push(makeValidationParser(wrapper));
+    }
+  }
+  return Parser.make((input, options) => {
+    let result = to(input, options);
+    Either.concrete(result);
+    if (result.isLeft()) {
+      return result;
+    }
+    let current = result.right;
+    for (let i = 0; i < steps.length; i++) {
+      result = steps[i]!(current, options);
+      Either.concrete(result);
+      if (result.isLeft()) {
+        return result;
+      }
+      current = result.right;
+    }
+    return from(current, options);
+  });
+}
 
 function goMemo(ast: AST, isDecoding: boolean): Parser<any> {
   const memoMap = isDecoding ? decodeMemoMap : encodeMemoMap;
@@ -160,17 +238,14 @@ function go(ast: AST, isDecoding: boolean): Parser<any> {
               output.push(t.right);
             }
           }
-        } else {
-          const isUnexpectedAllowed = options?.isUnexpectedAllowed;
+        } else if (!options?.isUnexpectedAllowed) {
           for (; i < input.length; i++) {
             const e = ParseError.IndexError(i, ParseError.UnexpectedError(input[i]));
-            if (!isUnexpectedAllowed) {
-              if (allErrors) {
-                errors.push(e);
-                continue;
-              } else {
-                return ParseResult.fail(ParseError.TupleError(ast, input, Vector(e), output));
-              }
+            if (allErrors) {
+              errors.push(e);
+              continue;
+            } else {
+              return ParseResult.fail(ParseError.TupleError(ast, input, Vector(e), output));
             }
           }
         }
@@ -181,7 +256,7 @@ function go(ast: AST, isDecoding: boolean): Parser<any> {
     }
     case ASTTag.TypeLiteral: {
       if (ast.propertySignatures.length === 0 && ast.indexSignatures.length === 0) {
-        return Parser.fromRefinement(ast, (u): u is Exclude<typeof u, null> => u !== null);
+        return Parser.fromRefinement(ast, (u): u is NonNullable<typeof u> => u !== null && u !== undefined);
       }
       const propertySignatureTypes = ast.propertySignatures.map((f) => goMemo(f.type, isDecoding));
       const indexSignatures        = ast.indexSignatures.map(
@@ -191,9 +266,9 @@ function go(ast: AST, isDecoding: boolean): Parser<any> {
         if (!isRecord(input)) {
           return ParseResult.fail(ParseError.TypeError(AST.unknownRecord, input));
         }
-        const output: any                     = {};
-        const expectedKeys: any               = {};
-        const errors: MutableVector<KeyError> = Vector.emptyPushable();
+        const output: any = {};
+        const expectedKeys: Record<PropertyKey, null> = Object.create(null);
+        const errors: MutableVector<KeyError>         = Vector.emptyPushable();
         const allErrors = options?.allErrors;
 
         for (let i = 0; i < propertySignatureTypes.length; i++) {
@@ -223,7 +298,7 @@ function go(ast: AST, isDecoding: boolean): Parser<any> {
                 return ParseResult.fail(ParseError.TypeLiteralError(ast, input, Vector(e), output));
               }
             }
-            output[name] = t.right;
+            setProperty(output, name, t.right);
           }
         }
 
@@ -260,7 +335,7 @@ function go(ast: AST, isDecoding: boolean): Parser<any> {
                 }
               }
 
-              output[key] = t.right;
+              setProperty(output, key, t.right);
             }
           }
         } else {
@@ -303,9 +378,9 @@ function go(ast: AST, isDecoding: boolean): Parser<any> {
               const name    = ownKeys[i]!;
               const buckets = searchTree.keys[name]!.buckets;
               if (Object.prototype.hasOwnProperty.call(input, name)) {
-                const literal = String(input[name]);
-                if (Object.prototype.hasOwnProperty.call(buckets, literal)) {
-                  candidates = candidates.concat(buckets[literal]!);
+                const bucket = getSearchTreeBucket(buckets, input[name]);
+                if (bucket !== undefined) {
+                  candidates = candidates.concat(bucket);
                 } else {
                   const literals = AST.createUnion(Vector.from(searchTree.keys[name]!.literals));
                   errors.push(
@@ -376,13 +451,7 @@ function go(ast: AST, isDecoding: boolean): Parser<any> {
             ),
         );
       } else {
-        const from = goMemo(ast.from, false);
-        const to   = goMemo(ast.from.getTo, false);
-        return Parser.make((input, options) =>
-          to(input, options)
-            .flatMap((a) => ast.decode(a, options))
-            .flatMap((a) => from(a, options)),
-        );
+        return encodePredicateChain(ast);
       }
     }
     case ASTTag.Transform: {
@@ -403,36 +472,12 @@ function go(ast: AST, isDecoding: boolean): Parser<any> {
       );
     }
     case ASTTag.Validation: {
-      const validateAll: Parser<any> = (u, options) => {
-        const missedBrands = Vector.emptyPushable<Validation<any, string>>();
-        const allErrors    = options?.allErrors;
-        for (const validation of ast.validation) {
-          if (!validation.validate(u)) {
-            missedBrands.push(validation);
-            if (allErrors) {
-              continue;
-            } else {
-              return ParseResult.fail(
-                ParseError.TypeError(AST.createValidation(ast.from, missedBrands, ast.annotations), u),
-              );
-            }
-          }
-        }
-        return missedBrands.length > 0
-          ? ParseResult.fail(ParseError.TypeError(AST.createValidation(ast.from, missedBrands, ast.annotations), u))
-          : ParseResult.succeed(u);
-      };
       if (isDecoding) {
-        const from = goMemo(ast.from, true);
+        const validateAll = makeValidationParser(ast);
+        const from        = goMemo(ast.from, true);
         return Parser.make((input, options) => from(input, options).flatMap((a) => validateAll(a, options)));
       } else {
-        const to   = goMemo(ast.from.getTo, false);
-        const from = goMemo(ast.from, false);
-        return Parser.make((input, options) =>
-          to(input, options)
-            .flatMap((a) => validateAll(a, options))
-            .flatMap((a) => from(a, options)),
-        );
+        return encodePredicateChain(ast);
       }
     }
   }

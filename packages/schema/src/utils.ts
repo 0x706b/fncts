@@ -20,15 +20,19 @@ export function ownKeys(o: object | undefined): Vector<PropertyKey> {
   return o ? Vector.from(Reflect.ownKeys(o)) : Vector.empty();
 }
 
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export function getTemplateLiteralRegex(ast: TemplateLiteral): RegExp {
-  let pattern = `^${ast.head}`;
+  let pattern = `^${escapeRegExp(ast.head)}`;
   for (const span of ast.spans) {
     if (span.type.isStringKeyword()) {
       pattern += ".*";
     } else if (span.type.isNumberKeyword()) {
       pattern += "-?\\d+(\\.\\d+)?";
     }
-    pattern += span.literal;
+    pattern += escapeRegExp(span.literal);
   }
   pattern += "$";
   return new RegExp(pattern);
@@ -49,6 +53,25 @@ export function getKeysForIndexSignature(
     case ASTTag.Validation:
       return getKeysForIndexSignature(input, parameter.from as any);
   }
+}
+
+export function getSearchTreeBucket<A>(
+  buckets: { readonly [literal: string]: ReadonlyArray<A> },
+  tag: unknown,
+): ReadonlyArray<A> | undefined {
+  if (
+    tag === null ||
+    typeof tag === "string" ||
+    typeof tag === "number" ||
+    typeof tag === "boolean" ||
+    typeof tag === "bigint"
+  ) {
+    const literal = String(tag);
+    if (Object.prototype.hasOwnProperty.call(buckets, literal)) {
+      return buckets[literal];
+    }
+  }
+  return undefined;
 }
 
 export function formatUnknown(u: unknown): string {

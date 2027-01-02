@@ -1,4 +1,4 @@
-import { expectSuccess } from "../utils.js";
+import { expectDecodeSuccess } from "../utils.js";
 
 suite("Schema optional", () => {
   test("optional field in struct - present", () => {
@@ -7,7 +7,7 @@ suite("Schema optional", () => {
       optional: Schema.string.optional,
     });
 
-    expectSuccess(schema, { required: 42, optional: "hello" }, { required: 42, optional: "hello" });
+    return expectDecodeSuccess(schema, { required: 42, optional: "hello" }, { required: 42, optional: "hello" });
   });
 
   test("optional field in struct - missing", () => {
@@ -16,7 +16,7 @@ suite("Schema optional", () => {
       optional: Schema.string.optional,
     });
 
-    expectSuccess(schema, { required: 42 }, { required: 42 });
+    return expectDecodeSuccess(schema, { required: 42 }, { required: 42 });
   });
 
   test("optional field with wrong type fails", () => {
@@ -42,9 +42,11 @@ suite("Schema optional", () => {
       c: Schema.boolean.optional,
     });
 
-    expectSuccess(schema, { a: 1 }, { a: 1 });
-    expectSuccess(schema, { a: 1, b: "x" }, { a: 1, b: "x" });
-    expectSuccess(schema, { a: 1, b: "x", c: true }, { a: 1, b: "x", c: true });
-    expectSuccess(schema, { a: 1, c: false }, { a: 1, c: false });
+    return (
+      expectDecodeSuccess(schema, { a: 1 }, { a: 1 }) &&
+      expectDecodeSuccess(schema, { a: 1, b: "x" }, { a: 1, b: "x" }) &&
+      expectDecodeSuccess(schema, { a: 1, b: "x", c: true }, { a: 1, b: "x", c: true }) &&
+      expectDecodeSuccess(schema, { a: 1, c: false }, { a: 1, c: false })
+    );
   });
 });

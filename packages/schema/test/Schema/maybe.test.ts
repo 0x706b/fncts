@@ -1,10 +1,12 @@
 import type { Declaration } from "@fncts/schema/AST";
 
 import { DeclarationError, TypeError } from "@fncts/schema/ParseError";
-import { isJust, isLeft, isNothing } from "@fncts/test/control/Assertion";
+import { isJust, isNothing } from "@fncts/test/control/Assertion";
+
+import { expectDecodeFailure } from "../utils.js";
 
 suite("Schema maybe", () => {
-  test("success - Just", () => {
+  test("decodes a Just value with a valid number payload", () => {
     const schema = Schema.maybe(Schema.number);
 
     const result = schema.decode(Just(42)).match(
@@ -17,7 +19,7 @@ suite("Schema maybe", () => {
     return result.assert(isJust(strictEqualTo(42)));
   });
 
-  test("success - Nothing", () => {
+  test("decodes Nothing for a maybe number schema", () => {
     const schema = Schema.maybe(Schema.number);
 
     const result = schema.decode(Nothing()).match(
@@ -30,27 +32,23 @@ suite("Schema maybe", () => {
     return result.assert(isNothing);
   });
 
-  test("failure - wrong outer type", () => {
+  test("fails decode when outer input is not a Maybe", () => {
     const schema = Schema.maybe(Schema.number);
 
-    return schema
-      .decode(42)
-      .assert(
-        isLeft(strictEqualTo(DeclarationError(schema.ast as Declaration, 42, TypeError(Equatable.anything, 42)))),
-      );
+    return expectDecodeFailure(
+      schema,
+      42,
+      strictEqualTo(DeclarationError(schema.ast as Declaration, 42, TypeError(Equatable.anything, 42))),
+    );
   });
 
-  test("failure - invalid Just payload", () => {
+  test("fails decode when Just payload has the wrong type", () => {
     const schema = Schema.maybe(Schema.number);
     const input  = Just("not a number");
-    return schema
-      .decode(input)
-      .assert(
-        isLeft(
-          strictEqualTo(
-            DeclarationError(schema.ast as Declaration, input, TypeError(AST.numberKeyword, "not a number")),
-          ),
-        ),
-      );
+    return expectDecodeFailure(
+      schema,
+      input,
+      DeclarationError(schema.ast as Declaration, input, TypeError(AST.numberKeyword, "not a number")),
+    );
   });
 });

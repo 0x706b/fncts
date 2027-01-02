@@ -3,31 +3,31 @@ import type { Tuple } from "@fncts/schema/AST";
 import { IndexError, TupleError, TypeError } from "@fncts/schema/ParseError";
 import { assert } from "vitest";
 
-import { expectFailure, expectSuccess } from "../utils.js";
+import { expectDecodeFailure, expectDecodeSuccess } from "../utils.js";
 
 suite("Schema mutableArray", () => {
-  test("success", () => {
+  test("decodes a mutable array of strings", () => {
     const schema = Schema.mutableArray(Schema.string);
 
-    expectSuccess(schema, ["a", "b", "c"], ["a", "b", "c"]);
+    return expectDecodeSuccess(schema, ["a", "b", "c"], ["a", "b", "c"]);
   });
 
-  test("success - empty array", () => {
+  test("decodes an empty mutable array of numbers", () => {
     const schema = Schema.mutableArray(Schema.number);
 
-    expectSuccess(schema, [], []);
+    return expectDecodeSuccess(schema, [], []);
   });
 
-  test("failure - not an array", () => {
+  test("fails decode when mutableArray input is not an array", () => {
     const schema = Schema.mutableArray(Schema.string);
 
-    expectFailure(schema, "not an array", TypeError(AST.unknownArray, "not an array"));
+    return expectDecodeFailure(schema, "not an array", TypeError(AST.unknownArray, "not an array"));
   });
 
-  test("failure - wrong element type", () => {
+  test("fails decode when a mutableArray element has the wrong type", () => {
     const schema = Schema.mutableArray(Schema.number);
 
-    expectFailure(
+    return expectDecodeFailure(
       schema,
       [1, "two", 3],
       TupleError(schema.ast as Tuple, [1, "two", 3], Vector(IndexError(1, TypeError(AST.numberKeyword, "two"))), [1]),

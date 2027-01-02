@@ -4,20 +4,22 @@ import { DeclarationError, TypeError } from "@fncts/schema/ParseError";
 import { isLeft, isRight, strictEqualTo } from "@fncts/test/control/Assertion";
 import { assert } from "vitest";
 
+import { expectDecodeSuccess } from "../utils.js";
+
 suite("Schema either", () => {
-  test("success - Left", () => {
+  test("decodes a Left value with a valid left payload", () => {
     const schema = Schema.either(Schema.string, Schema.number);
 
-    return schema.decode(Either.left("error")).assert(isRight(isLeft(strictEqualTo("error"))));
+    return expectDecodeSuccess(schema, Either.left("error"), isLeft(strictEqualTo("error")));
   });
 
-  test("success - Right", () => {
+  test("decodes a Right value with a valid right payload", () => {
     const schema = Schema.either(Schema.string, Schema.number);
 
-    return schema.decode(Either.right(42)).assert(isRight(isRight(strictEqualTo(42))));
+    return expectDecodeSuccess(schema, Either.right(42), isRight(strictEqualTo(42)));
   });
 
-  test("failure - wrong outer type", () => {
+  test("fails decode when outer input is not an Either", () => {
     const schema = Schema.either(Schema.string, Schema.number);
 
     const result = schema.decode(42);
@@ -32,7 +34,7 @@ suite("Schema either", () => {
     );
   });
 
-  test("failure - invalid Left payload", () => {
+  test("fails decode when Left payload has the wrong type", () => {
     const schema = Schema.either(Schema.string, Schema.number);
     const input  = Either.left(1);
 
@@ -48,7 +50,7 @@ suite("Schema either", () => {
     );
   });
 
-  test("failure - invalid Right payload", () => {
+  test("fails decode when Right payload has the wrong type", () => {
     const schema = Schema.either(Schema.string, Schema.number);
     const input  = Either.right("not a number");
 

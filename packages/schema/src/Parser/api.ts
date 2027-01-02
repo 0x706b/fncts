@@ -14,8 +14,8 @@ export function decode<A>(schema: Schema<A>): Parser<A> {
  * @@ getter fncts.schema.Schema decodeMaybe
  * @@ getter fncts.schema.Parser decodeMaybe
  */
-export function decodeMaybe<A>(schema: Schema<A>): <A>(input: A, options?: ParseOptions) => Maybe<A> {
-  return parseMaybe(schema.ast.getTo);
+export function decodeMaybe<A>(schema: Schema<A>): (input: unknown, options?: ParseOptions) => Maybe<A> {
+  return parseMaybe(schema.ast);
 }
 
 /**

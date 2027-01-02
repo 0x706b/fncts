@@ -1,15 +1,15 @@
 import { implicitDate } from "@fncts/schema/Schema/api";
 import { assert } from "vitest";
 
-import { expectSuccess } from "../utils.js";
+import { expectDecodeSuccess } from "../utils.js";
 
 suite("Schema implicitDate", () => {
-  test("success - Date input", () => {
+  test("decodes a Date instance unchanged", () => {
     const date = new Date("2024-01-01T00:00:00.000Z");
-    expectSuccess(implicitDate, date, date);
+    return expectDecodeSuccess(implicitDate, date, date);
   });
 
-  test("success - string input", () => {
+  test("decodes an ISO date string into a Date", () => {
     const result = implicitDate.decode("2024-01-01T00:00:00.000Z").match(
       () => {
         throw new Error("should succeed");
@@ -21,7 +21,7 @@ suite("Schema implicitDate", () => {
     assert.equal(result.getTime(), new Date("2024-01-01T00:00:00.000Z").getTime());
   });
 
-  test("success - number input", () => {
+  test("decodes a numeric timestamp into a Date", () => {
     const timestamp = 1704067200000;
     const result    = implicitDate.decode(timestamp).match(
       () => {
@@ -34,7 +34,7 @@ suite("Schema implicitDate", () => {
     assert.equal(result.getTime(), timestamp);
   });
 
-  test("failure - wrong type (object)", () => {
+  test("fails decode when input is a plain object", () => {
     const result = implicitDate.decode({}).match(
       (e) => e,
       () => {

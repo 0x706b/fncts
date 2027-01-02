@@ -1,4 +1,4 @@
-import { expectFailure, expectSuccess } from "../utils.js";
+import { expectDecodeFailure, expectDecodeSuccess } from "../utils.js";
 
 suite("Schema enum", () => {
   enum Direction {
@@ -8,25 +8,27 @@ suite("Schema enum", () => {
     Right = "RIGHT",
   }
 
-  test("success", () => {
+  test("decodes valid string enum values", () => {
     const schema = Schema.enum(Direction);
 
-    expectSuccess(schema, Direction.Up, Direction.Up);
-    expectSuccess(schema, Direction.Down, Direction.Down);
-    expectSuccess(schema, Direction.Left, Direction.Left);
-    expectSuccess(schema, Direction.Right, Direction.Right);
+    return (
+      expectDecodeSuccess(schema, Direction.Up, Direction.Up) &&
+      expectDecodeSuccess(schema, Direction.Down, Direction.Down) &&
+      expectDecodeSuccess(schema, Direction.Left, Direction.Left) &&
+      expectDecodeSuccess(schema, Direction.Right, Direction.Right)
+    );
   });
 
-  test("failure - invalid value", () => {
+  test("fails decode for an unknown string enum value", () => {
     const schema = Schema.enum(Direction);
 
-    expectFailure(schema, "INVALID", ParseError.TypeError(schema.ast, "INVALID"));
+    return expectDecodeFailure(schema, "INVALID", ParseError.TypeError(schema.ast, "INVALID"));
   });
 
-  test("failure - wrong type", () => {
+  test("fails decode when string enum receives a number", () => {
     const schema = Schema.enum(Direction);
 
-    expectFailure(schema, 42, ParseError.TypeError(schema.ast, 42));
+    return expectDecodeFailure(schema, 42, ParseError.TypeError(schema.ast, 42));
   });
 
   enum NumericStatus {
@@ -35,17 +37,19 @@ suite("Schema enum", () => {
     Pending = 2,
   }
 
-  test("success - numeric enum", () => {
+  test("decodes valid numeric enum values", () => {
     const schema = Schema.enum(NumericStatus);
 
-    expectSuccess(schema, NumericStatus.Active, NumericStatus.Active);
-    expectSuccess(schema, NumericStatus.Inactive, NumericStatus.Inactive);
-    expectSuccess(schema, NumericStatus.Pending, NumericStatus.Pending);
+    return (
+      expectDecodeSuccess(schema, NumericStatus.Active, NumericStatus.Active) &&
+      expectDecodeSuccess(schema, NumericStatus.Inactive, NumericStatus.Inactive) &&
+      expectDecodeSuccess(schema, NumericStatus.Pending, NumericStatus.Pending)
+    );
   });
 
-  test("failure - numeric enum invalid", () => {
+  test("fails decode for an unknown numeric enum value", () => {
     const schema = Schema.enum(NumericStatus);
 
-    expectFailure(schema, 99, ParseError.TypeError(schema.ast, 99));
+    return expectDecodeFailure(schema, 99, ParseError.TypeError(schema.ast, 99));
   });
 });

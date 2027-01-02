@@ -2,44 +2,46 @@ import type { Literal, Union } from "@fncts/schema/AST";
 
 import { TypeError, UnionError, UnionMemberError } from "@fncts/schema/ParseError";
 
-import { expectFailure, expectSuccess } from "../utils.js";
+import { expectDecodeFailure, expectDecodeSuccess } from "../utils.js";
 
 suite("Schema literal", () => {
-  test("success - single literal", () => {
+  test("decodes a matching single string literal", () => {
     const schema = Schema.literal("hello");
 
-    expectSuccess(schema, "hello", "hello");
+    return expectDecodeSuccess(schema, "hello", "hello");
   });
 
-  test("success - multiple literals", () => {
+  test("decodes any member of a string literal union", () => {
     const schema = Schema.literal("a", "b", "c");
 
-    expectSuccess(schema, "a", "a");
-    expectSuccess(schema, "b", "b");
-    expectSuccess(schema, "c", "c");
+    return (
+      expectDecodeSuccess(schema, "a", "a") &&
+      expectDecodeSuccess(schema, "b", "b") &&
+      expectDecodeSuccess(schema, "c", "c")
+    );
   });
 
-  test("success - numeric literals", () => {
+  test("decodes any member of a numeric literal union", () => {
     const schema = Schema.literal(1, 2, 3);
 
-    expectSuccess(schema, 1, 1);
-    expectSuccess(schema, 2, 2);
-    expectSuccess(schema, 3, 3);
+    return expectDecodeSuccess(schema, 1, 1) && expectDecodeSuccess(schema, 2, 2) && expectDecodeSuccess(schema, 3, 3);
   });
 
-  test("success - mixed literals", () => {
+  test("decodes any member of a mixed literal union", () => {
     const schema = Schema.literal("a", 1, true, null);
 
-    expectSuccess(schema, "a", "a");
-    expectSuccess(schema, 1, 1);
-    expectSuccess(schema, true, true);
-    expectSuccess(schema, null, null);
+    return (
+      expectDecodeSuccess(schema, "a", "a") &&
+      expectDecodeSuccess(schema, 1, 1) &&
+      expectDecodeSuccess(schema, true, true) &&
+      expectDecodeSuccess(schema, null, null)
+    );
   });
 
-  test("failure - wrong value", () => {
+  test("fails decode when string is not in the literal union", () => {
     const schema = Schema.literal("a", "b");
 
-    expectFailure(
+    return expectDecodeFailure(
       schema,
       "c",
       UnionError(
@@ -53,10 +55,10 @@ suite("Schema literal", () => {
     );
   });
 
-  test("failure - wrong type", () => {
+  test("fails decode when input type does not match any literal", () => {
     const schema = Schema.literal("a", "b");
 
-    expectFailure(
+    return expectDecodeFailure(
       schema,
       42,
       UnionError(
@@ -70,9 +72,9 @@ suite("Schema literal", () => {
     );
   });
 
-  test("failure - null vs undefined", () => {
+  test("fails decode when undefined is passed for a null literal", () => {
     const schema = Schema.literal(null);
 
-    expectFailure(schema, undefined, TypeError(AST.createLiteral(null), undefined));
+    return expectDecodeFailure(schema, undefined, TypeError(AST.createLiteral(null), undefined));
   });
 });

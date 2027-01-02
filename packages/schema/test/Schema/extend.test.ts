@@ -2,30 +2,30 @@ import type { TypeLiteral, Union } from "@fncts/schema/AST";
 
 import { KeyError, TypeError, TypeLiteralError } from "@fncts/schema/ParseError";
 
-import { expectFailure, expectSuccess } from "../utils.js";
+import { expectDecodeFailure, expectDecodeSuccess } from "../utils.js";
 
 suite("Schema extend", () => {
-  test("success", () => {
+  test("decodes an object matching a single extended struct", () => {
     const base = Schema.struct({
       a: Schema.number,
     });
     const schema = base.extend(Schema.struct({ b: Schema.string }));
 
-    expectSuccess(schema, { a: 42, b: "hello" }, { a: 42, b: "hello" });
+    return expectDecodeSuccess(schema, { a: 42, b: "hello" }, { a: 42, b: "hello" });
   });
 
-  test("success - multiple extensions", () => {
+  test("decodes an object matching chained struct extensions", () => {
     const base   = Schema.struct({ a: Schema.number });
     const schema = base.extend(Schema.struct({ b: Schema.string })).extend(Schema.struct({ c: Schema.boolean }));
 
-    expectSuccess(schema, { a: 1, b: "x", c: true }, { a: 1, b: "x", c: true });
+    return expectDecodeSuccess(schema, { a: 1, b: "x", c: true }, { a: 1, b: "x", c: true });
   });
 
-  test("failure - wrong type in extended field", () => {
+  test("fails decode when an extended field has the wrong type", () => {
     const base   = Schema.struct({ a: Schema.number });
     const schema = base.extend(Schema.struct({ b: Schema.string }));
 
-    expectFailure(
+    return expectDecodeFailure(
       schema,
       { a: 42, b: 123 },
       TypeLiteralError(
@@ -37,11 +37,11 @@ suite("Schema extend", () => {
     );
   });
 
-  test("failure - missing required field", () => {
+  test("fails decode when a required extended field is missing", () => {
     const base   = Schema.struct({ a: Schema.number });
     const schema = base.extend(Schema.struct({ b: Schema.string }));
 
-    expectFailure(
+    return expectDecodeFailure(
       schema,
       { a: 42 },
       TypeLiteralError(
@@ -53,10 +53,10 @@ suite("Schema extend", () => {
     );
   });
 
-  test("failure - not an object", () => {
+  test("fails decode when input to an extended struct is not an object", () => {
     const base   = Schema.struct({ a: Schema.number });
     const schema = base.extend(Schema.struct({ b: Schema.string }));
 
-    expectFailure(schema, 42, TypeError(AST.unknownRecord, 42));
+    return expectDecodeFailure(schema, 42, TypeError(AST.unknownRecord, 42));
   });
 });

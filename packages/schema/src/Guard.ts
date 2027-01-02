@@ -1,6 +1,6 @@
 import { globalValue } from "@fncts/base/data/Global";
 import { isRecord } from "@fncts/base/util/predicates";
-import { getKeysForIndexSignature, memoize } from "@fncts/schema/utils";
+import { getKeysForIndexSignature, getSearchTreeBucket, memoize } from "@fncts/schema/utils";
 
 import { ASTTag, concrete, getSearchTree } from "./AST.js";
 import { parserFor } from "./Parser.js";
@@ -139,7 +139,7 @@ function go(ast: AST): Guard<any> {
     }
     case ASTTag.TypeLiteral: {
       if (ast.propertySignatures.length === 0 && ast.indexSignatures.length === 0) {
-        return Guard((input): input is Exclude<typeof input, null> => input !== null);
+        return Guard((input): input is NonNullable<typeof input> => input !== null && input !== undefined);
       }
       const propertySignatureTypes = ast.propertySignatures.map((ps) => goMemo(ps.type));
       const indexSignatures        = ast.indexSignatures.map((is) => [goMemo(is.parameter), goMemo(is.type)] as const);
@@ -205,11 +205,10 @@ function go(ast: AST): Guard<any> {
               const name    = ownKeys[i]!;
               const buckets = searchTree.keys[name]!.buckets;
               if (Object.prototype.hasOwnProperty.call(input, name)) {
-                const literal = String(input[name]);
-                if (Object.prototype.hasOwnProperty.call(buckets, literal)) {
-                  const bucket: ReadonlyArray<AST> = buckets[literal]!;
-                  for (let i = 0; i < bucket.length; i++) {
-                    if (map.get(bucket[i])!(input)) {
+                const bucket: ReadonlyArray<AST> | undefined = getSearchTreeBucket(buckets, input[name]);
+                if (bucket !== undefined) {
+                  for (let j = 0; j < bucket.length; j++) {
+                    if (map.get(bucket[j])!(input)) {
                       return true;
                     }
                   }

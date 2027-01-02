@@ -1,35 +1,80 @@
-import { expectFailure, expectSuccess } from "../utils.js";
+import {} from "@fncts/schema/Guard";
+import { anything, isFalse, isTrue } from "@fncts/test/control/Assertion";
+
+import { expectDecodeFailure, expectDecodeSuccess, expectEncodeFailure, expectEncodeSuccess } from "../utils.js";
 
 suite("Schema templateLiteral", () => {
-  test("success - simple template", () => {
+  test("decodes strings matching a literal prefix and string part", () => {
     const schema = Schema.templateLiteral(Schema.literal("user:"), Schema.string);
 
-    expectSuccess(schema, "user:123", "user:123");
-    expectSuccess(schema, "user:abc", "user:abc");
+    return expectDecodeSuccess(schema, "user:123", "user:123") && expectDecodeSuccess(schema, "user:abc", "user:abc");
   });
 
-  test("success - numeric template", () => {
+  test("decodes strings matching a literal prefix and numeric part", () => {
     const schema = Schema.templateLiteral(Schema.literal("id-"), Schema.number);
 
-    expectSuccess(schema, "id-1", "id-1");
-    expectSuccess(schema, "id-42", "id-42");
+    return expectDecodeSuccess(schema, "id-1", "id-1") && expectDecodeSuccess(schema, "id-42", "id-42");
   });
 
-  test("success - multiple parts", () => {
+  test("matches and rejects strings across decode, encode, and guard for multi-part templates", () => {
     const schema = Schema.templateLiteral(Schema.literal("http://"), Schema.string, Schema.literal(".com"));
 
-    expectSuccess(schema, "http://example.com", "http://example.com");
+    return (
+      expectDecodeSuccess(schema, "http://example.com", "http://example.com") &&
+      expectEncodeSuccess(schema, "http://example.com", "http://example.com") &&
+      schema.is("http://example.com").assert(isTrue) &&
+      expectDecodeFailure(schema, "http://exampleXcom", ParseError.TypeError(schema.ast, "http://exampleXcom")) &&
+      expectEncodeFailure(schema, "http://exampleXcom", anything) &&
+      schema.is("http://exampleXcom").assert(isFalse)
+    );
   });
 
-  test("failure - wrong prefix", () => {
+  test("escapes regex metacharacters in fixed text", () => {
+    const schema = Schema.templateLiteral(
+      Schema.literal("["),
+      Schema.string,
+      Schema.literal("\\"),
+      Schema.number,
+      Schema.literal(".com"),
+    );
+
+    const validChecks = ["[foo\\42.com", "[bar\\3.14.com"]
+      .map(
+        (valid) =>
+          expectDecodeSuccess(schema, valid, valid) &&
+          expectEncodeSuccess(schema, valid, valid) &&
+          schema.is(valid).assert(isTrue),
+      )
+      .reduce((a, b) => a && b);
+
+    const invalidChecks = [
+      "[foo\\42Xcom",
+      "prefix[foo\\42.com",
+      "[foo\\42.comsuffix",
+      "[foo\\abc.com",
+      "[foo42.com",
+      "foo\\42.com",
+    ]
+      .map(
+        (invalid) =>
+          expectDecodeFailure(schema, invalid, ParseError.TypeError(schema.ast, invalid)) &&
+          expectEncodeFailure(schema, invalid, anything) &&
+          schema.is(invalid).assert(isFalse),
+      )
+      .reduce((a, b) => a && b);
+
+    return validChecks && invalidChecks;
+  });
+
+  test("fails decode when template prefix does not match", () => {
     const schema = Schema.templateLiteral(Schema.literal("user:"), Schema.string);
 
-    expectFailure(schema, "admin:123", ParseError.TypeError(schema.ast, "admin:123"));
+    return expectDecodeFailure(schema, "admin:123", ParseError.TypeError(schema.ast, "admin:123"));
   });
 
-  test("failure - not a string", () => {
+  test("fails decode when template input is not a string", () => {
     const schema = Schema.templateLiteral(Schema.literal("prefix-"), Schema.number);
 
-    expectFailure(schema, 42, ParseError.TypeError(schema.ast, 42));
+    return expectDecodeFailure(schema, 42, ParseError.TypeError(schema.ast, 42));
   });
 });

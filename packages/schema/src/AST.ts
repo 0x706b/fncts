@@ -1680,7 +1680,7 @@ export function getSearchTree(
       literals: Array<Literal>;
       ast: AST;
     };
-  } = {};
+  } = Object.create(null);
   const otherwise: Array<AST> = [];
   for (let i = 0; i < members.length; i++) {
     const member = members[i]!;
@@ -1689,7 +1689,7 @@ export function getSearchTree(
       for (let j = 0; j < tags.length; j++) {
         const [key, literal] = tags[j]!;
         const hash           = String(literal.literal);
-        keys[key]!         ||= { buckets: {}, ast: AST.neverKeyword, literals: [] };
+        keys[key]!         ||= { buckets: Object.create(null), ast: AST.neverKeyword, literals: [] };
         const buckets        = keys[key]!.buckets;
         if (Object.prototype.hasOwnProperty.call(buckets, hash)) {
           if (j < tags.length - 1) {

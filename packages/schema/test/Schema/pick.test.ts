@@ -2,36 +2,36 @@ import type { TypeLiteral } from "@fncts/schema/AST";
 
 import { KeyError, MissingError, TypeError, TypeLiteralError } from "@fncts/schema/ParseError";
 
-import { expectFailure, expectSuccess } from "../utils.js";
+import { expectDecodeFailure, expectDecodeSuccess } from "../utils.js";
 
 suite("Schema pick", () => {
-  test("success", () => {
+  test("decodes a struct containing multiple picked keys", () => {
     const schema = Schema.struct({
       a: Schema.number,
       b: Schema.string,
       c: Schema.boolean,
     }).pick("a", "c");
 
-    expectSuccess(schema, { a: 42, c: true }, { a: 42, c: true });
+    return expectDecodeSuccess(schema, { a: 42, c: true }, { a: 42, c: true });
   });
 
-  test("success - single key", () => {
+  test("decodes a struct containing a single picked key", () => {
     const schema = Schema.struct({
       a: Schema.number,
       b: Schema.string,
     }).pick("a");
 
-    expectSuccess(schema, { a: 42 }, { a: 42 });
+    return expectDecodeSuccess(schema, { a: 42 }, { a: 42 });
   });
 
-  test("failure - wrong type in picked field", () => {
+  test("fails decode when a picked field has the wrong type", () => {
     const schema = Schema.struct({
       a: Schema.number,
       b: Schema.string,
       c: Schema.boolean,
     }).pick("a", "c");
 
-    expectFailure(
+    return expectDecodeFailure(
       schema,
       { a: "not a number", c: true },
       TypeLiteralError(
@@ -43,13 +43,13 @@ suite("Schema pick", () => {
     );
   });
 
-  test("failure - missing picked field", () => {
+  test("fails decode when a picked required field is missing", () => {
     const schema = Schema.struct({
       a: Schema.number,
       b: Schema.string,
     }).pick("a");
 
-    expectFailure(
+    return expectDecodeFailure(
       schema,
       {},
       TypeLiteralError(
@@ -66,6 +66,6 @@ suite("Schema pick", () => {
       b: Schema.string,
     }).pick("a");
 
-    expectSuccess(schema, { a: 42, b: "hello", c: "extra" }, { a: 42 }, { isUnexpectedAllowed: true });
+    return expectDecodeSuccess(schema, { a: 42, b: "hello", c: "extra" }, { a: 42 }, { isUnexpectedAllowed: true });
   });
 });
